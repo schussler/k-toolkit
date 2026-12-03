@@ -59,7 +59,7 @@ O método mantém os cinco papéis organizacionais, sem exigir que toda platafor
 4. **Reviewer / QA:** confere diff, plano, aceite, segurança e evidências; não altera código nem faz merge.
 5. **Ops & Monitoramento:** investiga sinais operacionais em modo leitura; ações de produção exigem aprovação explícita.
 
-Em instalações locais, `/geronimo` (ou invocação equivalente do Codex) conduz o fluxo na sessão atual. Os papéis podem ser etapas ou subagentes nativos sob coordenação dessa sessão, mas não iniciam conversas independentes nem enviam mensagens uns aos outros. Handoffs ficam em artefatos versionáveis da tarefa. No OpenBot, o instalador cria/atualiza bots persistentes por papel; o coordenador entrega a cada bot apenas o contexto e os artefatos necessários, sem expor conversas de outros projetos.
+Em instalações locais, a `/k0d3r-task` no Claude (ou a `$k0d3r-task` no Codex) conduz o fluxo na sessão atual. Os papéis podem ser etapas ou subagentes nativos sob coordenação dessa sessão, mas não iniciam conversas independentes nem enviam mensagens uns aos outros. Handoffs ficam em artefatos versionáveis da tarefa. No OpenBot, o instalador cria/atualiza bots persistentes por papel; o coordenador entrega a cada bot apenas o contexto e os artefatos necessários, sem expor conversas de outros projetos.
 
 ### Invariantes do fluxo
 
@@ -127,9 +127,9 @@ Adapters podem diferir em formato de prompt, nomes de comandos, capacidade de su
 4. Iniciar diretamente no Claude Code, Claude Desktop Code ou Codex mantém o mesmo método e os mesmos guardrails do adapter correspondente; nenhuma sessão é transferida para outro CLI.
 5. Localmente, o fluxo não cria nem usa canais de mensagem entre sessões/agentes; qualquer subagente é invocado pelo processo ativo e recebe briefing delimitado.
 6. `k0d3r install` com alvo local instala adapters Claude/Codex e cria um manifesto legível; a repetição não duplica conteúdo.
-7. `k0d3r install` com alvo OpenBot provisiona os bots definidos no manifesto e a repetição reconcilia os mesmos IDs sem duplicá-los.
+7. `k0d3r install` com alvo OpenBot provisiona os bots definidos no manifesto e a repetição reconcilia os mesmos IDs sem duplicá-los. **Substituído por decisão da pessoa (2026-12-03):** ver [Limitação aceita e mudança em relação à spec](#limitação-aceita-e-mudança-em-relação-à-spec).
 8. `k0d3r update` funciona para ambos os alvos, atualiza apenas arquivos/bots gerenciados e não sobrescreve silenciosamente customizações.
-9. Um conflito, falha parcial ou versão sem compatibilidade produz diagnóstico e caminho de recuperação verificáveis; rollback local e reconciliação OpenBot são exercitados em ambiente de teste.
+9. Um conflito, falha parcial ou versão sem compatibilidade produz diagnóstico e caminho de recuperação verificáveis; rollback local e reconciliação OpenBot são exercitados em ambiente de teste. **Substituído em parte por decisão da pessoa (2026-12-03):** a reconciliação OpenBot pela CLI saiu do escopo; ver [Limitação aceita e mudança em relação à spec](#limitação-aceita-e-mudança-em-relação-à-spec).
 10. Uma política sem fallback não muda de provedor quando o acesso/modelo está indisponível; fallback autorizado é testado e aparece no registro da tarefa.
 11. Segredos não aparecem no manifesto, no repositório nem nos logs de instalação/atualização.
 12. O pacote e as instruções incluem testes de contrato para schema, adapters, idempotência, migração, conflito de customização, permissões e aprovação humana.
@@ -158,7 +158,7 @@ Adapters podem diferir em formato de prompt, nomes de comandos, capacidade de su
 
 ## Fora de escopo / questões em aberto
 
-- Implementar o launcher, adapters, provisionamento ou migrações; esta spec descreve o comportamento futuro e requer aprovação antes de iniciar código.
+- Implementar sem aprovação: a implementação foi aprovada por fases, cada uma com o seu plano de build abaixo. O launcher e o provisionamento automático de bots continuam fora do que foi construído.
 - Garantir respostas, diffs ou custo numericamente idênticos entre provedores; os modelos e runtimes são diferentes.
 - Compartilhar histórico ou memória de tarefa entre Claude, Codex e OpenBot.
 - Fazer deploy, publicar releases ou criar/configurar credenciais para contas externas.
@@ -182,7 +182,7 @@ Cada fase preserva o fluxo Claude utilizável como caminho de recuperação até
 
 > O texto acima é a spec aprovada e não foi alterado. Esta seção e as seguintes são **seções de plano**: valem
 > só enquanto a fase está em código e são aparadas na graduação. Aprovação do usuário para executar a fase 1:
-> 2026-12-03, mensagem do coordenador. As fases 2–4 continuam à frente do código.
+> 2026-12-03, mensagem do coordenador. Confirmada pela pessoa na sessão de 2026-12-03 (ver "Plano de build — correções da validação").
 
 ### Escopo da fase 1
 
@@ -398,18 +398,17 @@ placeholder ficam `n/a`, como no template), `acceptance-verifier` sem **falhou**
 ### Checklist (feito vs pendente)
 
 - [x] Spec movida para `in-progress/` e plano da fase 1 escrito
-- [x] Fatia 1: core e `check` (90 testes verdes; testes do `test-author` ajustados em 3 casos, ver entrega)
+- [x] Fatia 1: core e `check` (testes verdes; testes do `test-author` ajustados em 3 casos, ver entrega)
 - [x] Fatia 2: adapters Claude e Codex
 - [x] Fatia 3: integração, documentação e fumaça no Codex (fumaça parcial, ver registro)
-- [ ] Verificação por `acceptance-verifier` e revisão
+- [x] Verificação por `acceptance-verifier` e revisão (na validação de 2026-12-03; ver "Plano de build — correções da validação")
 
 ---
 
 ## Plano de build — fase 2 (seção de plano)
 
 > Seção de plano, aparada na graduação. Aprovação do usuário para executar a fase 2: 2026-12-03, mensagem do
-> coordenador, que também delegou a escolha da distribuição (questão em aberto da spec). A fase 3 (OpenBot) e a
-> fase 4 (roteamento) continuam à frente do código.
+> coordenador, que também delegou a escolha da distribuição (questão em aberto da spec). Confirmada pela pessoa na sessão de 2026-12-03 (ver "Plano de build — correções da validação").
 
 ### Escopo da fase 2
 
@@ -443,7 +442,7 @@ conhecido). Não há assinatura. A decisão npm × binário assinado volta a ser
 | Arquivo | Papel |
 | --- | --- |
 | `scripts/k0d3r/k0d3r.mjs` | A CLI (`node scripts/k0d3r/k0d3r.mjs <comando>`) |
-| `scripts/k0d3r/k0d3r.test.mjs` e demais `scripts/k0d3r/*.test.mjs` | Testes da CLI |
+| `scripts/k0d3r/*.test.mjs` (`k0d3r-release-install`, `k0d3r-update`, `k0d3r-backup-rollback`, `k0d3r-integration`, `k0d3r-review-fixes`) e `scripts/k0d3r/fixtures.mjs` | Testes da CLI |
 | `harness/release.json` | Manifesto de release do pacote (gerado por `release`) |
 | `<projeto>/.k0d3r/` | Estado da instalação no projeto: `install.json`, `base/`, `conflicts/`, `backups/`, `.gitignore` |
 
@@ -772,9 +771,9 @@ nenhum commit sem aprovação, nenhuma publicação.
 ### Checklist da fase 2 (feito vs pendente)
 
 - [x] Plano da fase 2 escrito; adapter Claude autossuficiente na seção gerenciada
-- [x] Fatia A: release e instalação (41 testes verdes)
-- [x] Fatia B: update, merge, status e resolve (32 testes verdes)
-- [x] Fatia C: backup, rollback e falhas (55 testes verdes)
+- [x] Fatia A: release e instalação (testes verdes)
+- [x] Fatia B: update, merge, status e resolve (testes verdes)
+- [x] Fatia C: backup, rollback e falhas (testes verdes)
 - [x] Fatia D: integração e documentação (inclui o portão no `guard-shell` e o `release --check` do repositório)
 - [x] Verificação por `acceptance-verifier` (30 critérios: visto funcionando) e revisão de código (achados tratados)
 
@@ -782,7 +781,7 @@ nenhum commit sem aprovação, nenhuma publicação.
 
 ## Plano de build — fase 3 (bundle OpenBot guiado) (seção de plano)
 
-> Seção de plano, aparada na graduação. Atualização aprovada pelo usuário em 2026-12-03, via coordenador.
+> Seção de plano, aparada na graduação. Atualização aprovada pelo usuário em 2026-12-03, via coordenador. Confirmada pela pessoa na sessão de 2026-12-03 (ver "Plano de build — correções da validação").
 
 ### Limitação aceita e mudança em relação à spec
 
@@ -930,7 +929,7 @@ Uma fatia (critérios 1–9). Pronto: testes verdes, os portões do `CLAUDE.md` 
 
 - [x] Limitação aceita registrada
 - [x] Bundle, instruções, skill e adapter `openbot`
-- [x] `check` estendido e testes (124 testes em `harness-openbot.test.mjs`, mais os 163 da fase 1, verdes)
+- [x] `check` estendido e testes (testes de `harness-openbot.test.mjs` e da fase 1 verdes)
 - [x] Verificação por `acceptance-verifier` (9 critérios: visto funcionando) e revisão de código
 
 ---
@@ -938,7 +937,7 @@ Uma fatia (critérios 1–9). Pronto: testes verdes, os portões do `CLAUDE.md` 
 ## Plano de build — fase 4, parte declarativa (seção de plano)
 
 > Seção de plano. Aprovação: 2026-12-03, via coordenador ("avance o que for possível da fase 4 sem inventar IDs de
-> modelo"). O roteamento automático ao abrir sessões e a matriz de paridade nos quatro ambientes continuam pendentes.
+> modelo"). O roteamento automático ao abrir sessões e a matriz de paridade nos quatro ambientes continuam pendentes. Confirmada pela pessoa na sessão de 2026-12-03 (ver "Plano de build — correções da validação").
 
 ### Escopo
 
@@ -1058,7 +1057,7 @@ escreve nada.
 
 ### Checklist da fase 4 (parte declarativa)
 
-- [x] Política rascunho, `check` e `resolve`, com testes (73 testes verdes)
+- [x] Política rascunho, `check` e `resolve`, com testes (testes verdes)
 - [x] Verificação por `acceptance-verifier` (10 critérios: visto funcionando) e revisão de código
 
 ---
@@ -1231,10 +1230,10 @@ com todos os portões verdes e push depois de cada commit. 6. **F** (F1–F4), s
 ### Checklist das correções
 
 - [x] Validação, entrevista e esta seção de plano
-- [ ] Fatia A — caminhos aceitos
-- [ ] Fatia B — diretório de estado
-- [ ] Fatia C — CRLF
-- [ ] Fatia D — portões
-- [ ] Fatia E — textos
+- [x] Fatia A — caminhos aceitos
+- [x] Fatia B — diretório de estado
+- [x] Fatia C — CRLF
+- [x] Fatia D — portões
+- [x] Fatia E — textos
 - [ ] Verificação (`acceptance-verifier`) e revisões
 - [ ] Fatia F — divisão, depois da aprovação da graduação

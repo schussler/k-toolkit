@@ -104,8 +104,9 @@ está disponível, a sessão roda sem conselheiro e sem erro. As regras de uso e
 ## Usando o Codex
 
 O Codex é um segundo adapter do mesmo fluxo, com os mesmos papéis, artefatos, paradas de aprovação e portões.
-Abra o Codex na raiz do repositório: ele lê o [`AGENTS.md`](AGENTS.md) e descobre a skill `k0d3r-task` em
-`.agents/skills/`; invoque-a com `$k0d3r-task` e o objetivo. A sessão aberta executa todas as etapas; os
+Abra o Codex na raiz do repositório: ele lê o [`AGENTS.md`](AGENTS.md). Invoque a skill com `$k0d3r-task` e o
+objetivo; a invocação carrega a skill de `.agents/skills/k0d3r-task/`. Que o Codex ache a skill sozinho, sem a
+invocação, não foi demonstrado. A sessão aberta executa todas as etapas; os
 runtimes não conversam entre si e nenhuma sessão é transferida para outro CLI. Diferenças: o Codex não carrega os
 hooks do `.claude/` (os guardrails valem como instrução e pela política de aprovação do Codex) e o modelo da sessão
 é o da sua configuração do Codex, não o do `model-routing.json`.
