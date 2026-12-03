@@ -6,7 +6,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -696,4 +696,13 @@ test('d2: a observação do portão no CLAUDE.md deixou de prometer "sem modelo 
   const row = readFileSync(path.join(REPO, 'CLAUDE.md'), 'utf8').split('\n').find((l) => l.includes('routing-policy.mjs check'));
   assert.ok(row, 'linha do portão Política de roteamento não achada');
   assert.doesNotMatch(row, /sem modelo inventado/i);
+});
+
+// Revisão das correções: um link simbólico quebrado no lugar do arquivo de níveis não é "arquivo ausente". Ele é
+// recusado, e não vira o aviso de níveis não conferidos.
+test('d1: .claude/model-routing.json como link simbólico quebrado é recusado, não tratado como ausente', () => {
+  const root = fixture({ omit: [MODEL_ROUTING] });
+  symlinkSync(path.join(root, 'nao-existe.json'), path.join(root, MODEL_ROUTING));
+  const r = refuses(root, MODEL_ROUTING);
+  assert.doesNotMatch(r.out, /não\s+(foram|foi)\s+conferid/i);
 });

@@ -7,7 +7,7 @@
 // entrada do chamador. O formato está em docs/in-progress/processo/harness-mult-runtime-atualizavel.md
 // (seção "Plano de build — fase 4, parte declarativa").
 
-import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -36,6 +36,19 @@ const UNREADABLE = Symbol('unreadable');
 // Valores de `model_reasoning_effort` que o Codex CLI conhece (enum `ReasoningEffort`, codex-rs/protocol). O Codex
 // aceita outros como valor do modelo; a política recusa, porque um valor fora da lista é quase sempre digitação.
 const CODEX_EFFORTS = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra', 'persistent'];
+
+/**
+ * Presença pelo próprio caminho, sem seguir link: um link quebrado está presente e é recusado pelo `readJson`, em vez
+ * de passar como arquivo ausente. Um erro que não seja de ausência também conta como presente e vira violação lá.
+ */
+function isPresent(abs) {
+  try {
+    lstatSync(abs);
+    return true;
+  } catch (e) {
+    return !(e.code === 'ENOENT' || e.code === 'ENOTDIR');
+  }
+}
 
 /** Lê um JSON dentro da raiz. Devolve UNREADABLE (e registra a violação) quando não dá para ler. */
 function readJson(root, rel, violations) {
@@ -102,10 +115,9 @@ function validate(root) {
   if (profiles && Object.values(profiles).some((p) => isObject(p) && p.runtime === 'claude-code')) {
     // Num projeto que só instalou o harness, o arquivo de níveis não existe: os níveis ficam sem conferência, e a
     // saída diz isso, em vez de o portão nunca passar.
-    const routing = existsSync(path.resolve(root, MODEL_ROUTING_FILE)) ? readJson(root, MODEL_ROUTING_FILE, violations) : UNREADABLE;
-    if (routing === UNREADABLE && !existsSync(path.resolve(root, MODEL_ROUTING_FILE))) {
-      notices.push(`routing-policy: aviso: ${MODEL_ROUTING_FILE} ausente; os níveis dos perfis Claude não foram conferidos`);
-    }
+    const present = isPresent(path.resolve(root, MODEL_ROUTING_FILE));
+    const routing = present ? readJson(root, MODEL_ROUTING_FILE, violations) : UNREADABLE;
+    if (!present) notices.push(`routing-policy: aviso: ${MODEL_ROUTING_FILE} ausente; os níveis dos perfis Claude não foram conferidos`);
     if (routing !== UNREADABLE) {
       if (isObject(routing) && isObject(routing.niveis)) niveis = routing.niveis;
       else violations.push(`${MODEL_ROUTING_FILE}: niveis ausente`);

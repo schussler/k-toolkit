@@ -54,7 +54,7 @@ O harness é um produto versionado, separado do código do projeto que o instala
 O método mantém os cinco papéis organizacionais, sem exigir que toda plataforma tenha cinco processos ou subagentes nativos:
 
 1. **Triagem & PM:** somente leitura; identifica cliente/repositório/stack, classifica impacto `low`, `medium` ou `high`, registra fatos, dúvidas e critérios de aceite.
-2. **Plano Técnico:** lê o contexto relevante e define arquivos/contratos afetados, gates reais, riscos de dados/infra/deploy e recuperação. Aguarda aceite humano antes de implementação nos casos definidos pelas regras da fábrica.
+2. **Plano Técnico:** lê o contexto relevante e define arquivos/contratos afetados, gates reais, riscos de dados/infra/deploy e recuperação. Aguarda aceite humano antes da implementação, em qualquer impacto (decisão da pessoa, 2026-12-03).
 3. **Builder / Dev:** implementa apenas escopo aprovado, em branch isolada, executa os gates existentes e interrompe após três ciclos completos de correção sem sucesso.
 4. **Reviewer / QA:** confere diff, plano, aceite, segurança e evidências; não altera código nem faz merge.
 5. **Ops & Monitoramento:** investiga sinais operacionais em modo leitura; ações de produção exigem aprovação explícita.
@@ -1121,8 +1121,10 @@ Critérios de aceite:
 
 ### Fatia B — diretório de estado (S4)
 
-- **B1.** Se `.k0d3r`, `.k0d3r/backups`, `.k0d3r/backups/NNNN`, `.k0d3r/base` ou `.k0d3r/conflicts` for link
-  simbólico, todo comando que grava sai 1 antes de gravar, nomeando o caminho, e nada aparece no destino do link.
+- **B1.** Se qualquer componente sob `.k0d3r` for link simbólico (o próprio `.k0d3r`, `backups`, `backups/NNNN` e
+  o que fica dentro dele, como `files/` e `discarded/`, `base`, `conflicts` e os subdiretórios deles), todo comando
+  que grava sai 1 antes de gravar, nomeando o caminho, e nada aparece no destino do link. *(Redação ampliada na
+  revisão de 2026-12-03; a anterior listava só `.k0d3r`, `backups`, `backups/NNNN`, `base` e `conflicts`.)*
 - **B2.** Os comandos só de leitura (`status`) também recusam ler journals por um `.k0d3r/backups` que é link, com
   a mesma mensagem.
 
@@ -1204,9 +1206,9 @@ Na entrega, a sessão pede a graduação. Com o sim da pessoa:
   mensagem e pela ausência do arquivo, e não dependem de o FS distinguir caixa.
 - Fatias E e F: `docs-check links`, `docs-check diff` e a leitura do `acceptance-verifier`.
 
-### Ferramentas do ECC para esta tarefa (Proposta (agente))
+### Ferramentas do ECC para esta tarefa (aprovadas com a spec em 2026-12-03)
 
-- [ ] `typescript-reviewer` (agent): revisor de TypeScript e JavaScript, com foco em Node e assincronia. Ajuda
+- [x] `typescript-reviewer` (agent): revisor de TypeScript e JavaScript, com foco em Node e assincronia. Ajuda
   porque todo o código desta tarefa é Node e mexe em escrita de arquivo; entra na Etapa 3, ao lado do
   `code-reviewer` e do `security-reviewer`, no nível `padrao` do `model-routing.json`.
 
@@ -1226,6 +1228,29 @@ com todos os portões verdes e push depois de cada commit. 6. **F** (F1–F4), s
   acrescenta linhas" comparava com `HEAD` e falhava em qualquer edição legítima do `.claude/` ainda não commitada
   (aqui, a adoção do `typescript-reviewer`), travando o portão de teste. Passou a rodar só com `K0D3R_BASE_REF`
   informado; sem ele, é pulado com o motivo.
+
+- **Revisão de 2026-12-03 — achados corrigidos.** O `security-reviewer` gravou fora da raiz por links mais fundos
+  que os da redação antiga do B1 (`backups/10000/files` com um `backups/9999` plantado, `backups/<id>/discarded` no
+  `rollback --force`) e leu fora por `base/harness` e `backups/<id>/files`. A CLI agora percorre todo o `.k0d3r` com
+  `lstat` antes de qualquer comando e de novo depois da confirmação, aceita ids de backup com quatro dígitos ou mais
+  em ordem numérica e cria o diretório do backup com exclusividade. Casos de borda decididos na implementação, com
+  testes da sessão em `scripts/k0d3r/k0d3r-review-hardening.test.mjs`, provados vermelhos contra o código anterior:
+  - o manifesto e o release recusam dois caminhos que só diferem na caixa, o `CLAUDE.md` fora da grafia exata ou
+    fora do tipo `section`, e o tipo `section` em outro arquivo; o `update` recusa remover um item do manifesto cuja
+    grafia só difere na caixa de um caminho do pacote (uma chave `claude.md` apagava o `CLAUDE.md` inteiro);
+  - o `rollback` recusa um `install.json` legível com caminho inseguro (A2), mas tolera um ilegível, que pode ser o
+    que ele vai desfazer;
+  - o `rollback` recusa journal com operação, estado ou versão fora do formato, e o release e o manifesto, nome de
+    pacote fora de `[a-z0-9._-]`, porque esses campos vão para o terminal;
+  - o `writeSection` não deixa mais um `\r` solto no fim de um `CLAUDE.md` em CRLF cuja seção fecha o arquivo; os
+    testes C1 a C3 passaram a conferir isso;
+  - o `routing-policy` trata um link quebrado no lugar do `.claude/model-routing.json` como presente e o recusa, em
+    vez de avisar que o arquivo está ausente.
+- **Risco aceito, por desenho.** Um journal plantado e interrompido (`in-progress`) faz o `rollback`, sem `--force`,
+  gravar o conteúdo dele num caminho gerenciado, inclusive `.claude/rules/`, `.claude/commands/` e
+  `scripts/harness/`, que são instrução de agente e código executado pelos portões. Quem consegue plantar o journal
+  consegue versionar o mesmo conteúdo direto nesses caminhos; a recusa de backup versionado ficou no backlog
+  (Fatia B).
 
 ### Checklist das correções
 

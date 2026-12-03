@@ -16,6 +16,8 @@ const abs = (root, rel) => path.join(root, rel);
 const toCrlf = (s) => s.replace(/\r?\n/g, '\r\n');
 const rawText = (root, rel) => readFileSync(abs(root, rel)).toString('latin1');
 const loneLf = (s) => /(^|[^\r])\n/.test(s);
+// Um `\r` sem `\n` (por exemplo no fim do arquivo) também quebra o CRLF; acrescentado na revisão das correções.
+const notAllCrlf = (s) => loneLf(s) || /\r(?!\n)/.test(s);
 const headingCount = (s) => s.split('\n').filter((l) => l.replace(/\r$/, '') === SECTION_HEADING).length;
 
 const update = (root, pkg) => run(['update', '--root', root, '--source', pkg, '--yes']);
@@ -47,7 +49,7 @@ test('C1: update de CLAUDE.md em CRLF troca a seção sem conflito, com uma só 
   assert.ok(text.includes('Segunda linha NOVA do pacote'), 'a seção nova foi gravada');
   assert.ok(!text.includes('Segunda linha da secao'), 'a seção antiga saiu');
   assert.ok(text.includes('texto do projeto'), 'o texto do projeto ficou');
-  assert.equal(loneLf(text), false, 'toda linha termina em CRLF');
+  assert.equal(notAllCrlf(text), false, 'toda linha termina em CRLF');
 });
 
 // ======================= C2 =======================
@@ -71,7 +73,7 @@ test('C2: resolve CLAUDE.md --take-incoming em CRLF deixa uma só seção, a do 
   assert.equal(headingCount(text), 1);
   assert.ok(text.includes('Segunda linha NOVA do pacote') && !text.includes('Segunda linha LOCAL'), text);
   assert.ok(text.includes('texto do projeto'));
-  assert.equal(loneLf(text), false, 'o arquivo continua em CRLF');
+  assert.equal(notAllCrlf(text), false, 'o arquivo continua em CRLF');
 });
 
 test('C2: resolve CLAUDE.md --keep-local em CRLF deixa uma só seção, a local, e o arquivo em CRLF', () => {
@@ -81,7 +83,7 @@ test('C2: resolve CLAUDE.md --keep-local em CRLF deixa uma só seção, a local,
   const text = rawText(root, 'CLAUDE.md');
   assert.equal(headingCount(text), 1);
   assert.ok(text.includes('Segunda linha LOCAL') && !text.includes('Segunda linha NOVA do pacote'), text);
-  assert.equal(loneLf(text), false, 'o arquivo continua em CRLF');
+  assert.equal(notAllCrlf(text), false, 'o arquivo continua em CRLF');
 });
 
 // ======================= C3 =======================
@@ -96,7 +98,7 @@ test('C3: install num CLAUDE.md em CRLF sem a seção anexa a seção com CRLF e
   assert.ok(text.startsWith(original), 'o conteúdo original ficou byte a byte no começo');
   assert.equal(headingCount(text), 1);
   assert.ok(text.includes(`Primeira linha da secao ${MARK.section}\r\n`), 'as linhas da seção terminam em CRLF');
-  assert.equal(loneLf(text), false, 'toda linha termina em CRLF');
+  assert.equal(notAllCrlf(text), false, 'toda linha termina em CRLF');
 });
 
 // ======================= C4 =======================

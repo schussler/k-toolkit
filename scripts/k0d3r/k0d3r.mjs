@@ -27,6 +27,10 @@ const EXTRA_FILES = ['AGENTS.md', 'scripts/harness/harness-contract.mjs', 'scrip
 const GITIGNORE = `${STATE_DIR}/.gitignore`;
 const GITIGNORE_BODY = 'backups/\nconflicts/\n';
 const SEMVER = /^\d+\.\d+\.\d+$/;
+// O nome do pacote vai para o terminal no `status`: só caracteres de nome, nenhum de controle.
+const PACKAGE_NAME = /^[a-z0-9][a-z0-9._-]*$/;
+const OPERATIONS = ['install', 'update', 'resolve'];
+const JOURNAL_STATES = ['in-progress', 'complete', 'rolled-back'];
 const SCRIPT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 /** Erro com código de saída: a CLI responde com a mensagem em vez de despejar um stack trace. */
@@ -65,6 +69,23 @@ function isStatePath(p) {
   if (p.startsWith(base)) return isManagedPath(p.slice(base.length));
   if (p.startsWith(conflicts)) return CONFLICT_SUFFIX.test(p) && isManagedPath(p.slice(conflicts.length).replace(CONFLICT_SUFFIX, ''));
   return false;
+}
+
+/**
+ * Valida o conjunto de caminhos de um manifesto ou release. Como a lista de permitidos ignora caixa e o FS do macOS
+ * também, `claude.md` e `CLAUDE.md` são o mesmo arquivo: dois caminhos que só diferem na caixa, ou uma variação de
+ * caixa do arquivo da seção, fariam um item apagar ou sobrescrever o outro.
+ */
+function assertPathSet(entries, fail) {
+  const seen = new Map();
+  for (const { path: p, kind } of entries) {
+    const low = p.toLowerCase();
+    if (seen.has(low)) throw fail(`caminhos que só diferem na caixa: ${seen.get(low)} e ${p}`);
+    seen.set(low, p);
+    const isSection = low === SECTION_FILE.toLowerCase();
+    if (isSection && (p !== SECTION_FILE || kind !== 'section')) throw fail(`${p}: o ${SECTION_FILE} só entra como seção, com essa grafia`);
+    if (!isSection && kind === 'section') throw fail(`${p}: só o ${SECTION_FILE} é do tipo section`);
+  }
 }
 
 /** Valida um caminho vindo de pacote, manifesto ou journal: relativo, normalizado e dentro do conjunto permitido. */
@@ -108,8 +129,9 @@ function assertNoSymlinks(root, rel) {
     let st;
     try {
       st = lstatSync(cur);
-    } catch {
-      return;
+    } catch (e) {
+      if (e.code === 'ENOENT' || e.code === 'ENOTDIR') return;
+      throw new Fail(`${rel}: não foi possível conferir o caminho (${e.code ?? e.message})`);
     }
     if (st.isSymbolicLink()) throw new Fail(`caminho com link simbólico: ${rel}`);
   }
@@ -156,7 +178,9 @@ function writeSection(fileText, section) {
   const region = lines.slice(b.start, b.end);
   let tail = 0;
   while (tail < region.length - 1 && bare(region[region.length - 1 - tail]) === '') tail++;
-  return [...lines.slice(0, b.start), ...sectionLines, ...Array(tail).fill(crlf ? '\r' : ''), ...lines.slice(b.end)].join('\n');
+  // As linhas em branco do fim da região ficam como estavam: a última, quando a seção fecha o arquivo, é o vazio
+  // depois do `\n` final, e trocá-la por `\r` deixaria um `\r` solto no fim de um arquivo CRLF.
+  return [...lines.slice(0, b.start), ...sectionLines, ...region.slice(region.length - tail), ...lines.slice(b.end)].join('\n');
 }
 
 // --- o pacote --------------------------------------------------------------------------------------------
@@ -288,7 +312,7 @@ function loadPackage(source) {
   const rel = readJsonFile(path.join(source, RELEASE), RELEASE);
   const bad = (msg) => new Fail(`pacote corrompido ou release.json desatualizado: ${msg}`);
   if (typeof rel !== 'object' || rel === null || !SEMVER.test(rel.version ?? '') || !SEMVER.test(rel.compatibleFrom ?? '')
-    || !Array.isArray(rel.files) || !Array.isArray(rel.adapters) || !Number.isInteger(rel.contractVersion)) {
+    || !Array.isArray(rel.files) || !Array.isArray(rel.adapters) || !Number.isInteger(rel.contractVersion) || !PACKAGE_NAME.test(rel.name ?? '')) {
     throw bad(`${RELEASE} com formato inválido`);
   }
   const seenPaths = new Set();
@@ -308,6 +332,7 @@ function loadPackage(source) {
       throw bad(`${f.path}: kind ou heading diferem do conjunto gerenciado (${e.kind}${e.heading ? ` '${e.heading}'` : ''})`);
     }
   }
+  assertPathSet(rel.files, bad);
   const contents = new Map();
   for (const f of rel.files) {
     const content = sourceContent(source, f);
@@ -347,34 +372,65 @@ function readManifest(root) {
       throw new Fail(`${MANIFEST}: entrada inválida para ${p} (kind deve ser file ou section; base, um sha256)`);
     }
   }
+  assertPathSet(Object.entries(m.files).map(([p, e]) => ({ path: p, kind: e.kind })), (msg) => new Fail(`${MANIFEST}: ${msg}`));
+  if (typeof m.package.name !== 'string' || !PACKAGE_NAME.test(m.package.name)) throw new Fail(`${MANIFEST}: nome de pacote inválido`);
   return m;
+}
+
+/**
+ * O rollback não usa o manifesto, e um manifesto ilegível pode ser justamente o que ele vai desfazer. Por isso
+ * aqui só se recusa o manifesto legível que lista um caminho fora do conjunto gerenciado (plantado).
+ */
+function assertManifestPathsSafe(root) {
+  let m;
+  try {
+    m = JSON.parse(readFileSync(path.join(root, MANIFEST), 'utf8'));
+  } catch {
+    return;
+  }
+  const files = m && typeof m.files === 'object' && m.files !== null ? Object.keys(m.files) : [];
+  for (const p of files) if (!safeRel(p)) throw new Fail(`${MANIFEST}: caminho inseguro: ${p}`);
 }
 
 const backupsDir = (root) => path.join(root, STATE_DIR, 'backups');
 
 /**
- * Nenhum diretório do estado pode ser link simbólico: o backup, a base e os conflitos seriam lidos e gravados no
- * destino do link, fora da raiz. Vale para todo comando que toca o projeto, inclusive o `status`, que lê os journals.
+ * Nenhum componente do estado pode ser link simbólico, em qualquer profundidade: o backup (`files/`, `discarded/`),
+ * a base e os conflitos seriam lidos e gravados no destino do link, fora da raiz. Vale para todo comando que toca o
+ * projeto, inclusive o `status`, que lê os journals, e roda de novo logo antes de gravar, depois da confirmação.
  */
 function assertStateNotLinked(root) {
-  const isLink = (rel) => {
+  const walk = (rel) => {
+    let st;
     try {
-      return lstatSync(path.join(root, rel)).isSymbolicLink();
-    } catch {
-      return false;
+      st = lstatSync(path.join(root, rel));
+    } catch (e) {
+      if (e.code === 'ENOENT') return;
+      throw new Fail(`${rel}: não foi possível ler o estado da CLI (${e.code ?? e.message})`);
     }
+    if (st.isSymbolicLink()) throw new Fail(`caminho com link simbólico: ${rel}; o estado da CLI precisa ficar dentro do projeto`);
+    if (st.isFile()) return;
+    if (!st.isDirectory()) throw new Fail(`${rel}: não é arquivo nem diretório; o estado da CLI só guarda esses dois`);
+    let names;
+    try {
+      names = readdirSync(path.join(root, rel)).sort();
+    } catch (e) {
+      throw new Fail(`${rel}: não foi possível ler o estado da CLI (${e.code ?? e.message})`);
+    }
+    for (const name of names) walk(`${rel}/${name}`);
   };
-  const dirs = [STATE_DIR, `${STATE_DIR}/backups`, `${STATE_DIR}/base`, `${STATE_DIR}/conflicts`];
-  for (const rel of dirs) if (isLink(rel)) throw new Fail(`caminho com link simbólico: ${rel}; o estado da CLI precisa ficar dentro do projeto`);
-  const backups = backupsDir(root);
-  const children = existsSync(backups) ? readdirSync(backups) : [];
-  for (const name of children) {
-    const rel = `${STATE_DIR}/backups/${name}`;
-    if (isLink(rel)) throw new Fail(`caminho com link simbólico: ${rel}; o estado da CLI precisa ficar dentro do projeto`);
+  walk(STATE_DIR);
+  for (const rel of [STATE_DIR, `${STATE_DIR}/backups`, `${STATE_DIR}/base`, `${STATE_DIR}/conflicts`]) {
+    const abs = path.join(root, rel);
+    if (existsSync(abs) && !statSync(abs).isDirectory()) throw new Fail(`${rel}: precisa ser um diretório`);
   }
 }
 
-const backupIds = (root) => (existsSync(backupsDir(root)) ? readdirSync(backupsDir(root)).filter((n) => /^\d{4}$/.test(n)).sort() : []);
+// Ids com quatro dígitos ou mais, em ordem numérica: `10000` vem depois de `9999`, e um diretório com esse nome
+// nunca fica invisível nem é reaproveitado.
+const backupIds = (root) => (existsSync(backupsDir(root))
+  ? readdirSync(backupsDir(root)).filter((n) => /^\d{4,}$/.test(n)).sort((a, b) => Number(a) - Number(b) || cmpPath(a, b))
+  : []);
 
 /** Os backups com journal. Um diretório sem `journal.json` é sobra de uma falha antes de qualquer gravação no projeto: não há o que desfazer e ele é ignorado. */
 function listJournals(root) {
@@ -540,8 +596,12 @@ function computePlan(root, pkg, manifest) {
 
   // Itens gerenciados que saíram do pacote.
   const current = new Set(pkg.release.files.map((f) => f.path));
+  const currentLow = new Map(pkg.release.files.map((f) => [f.path.toLowerCase(), f.path]));
   for (const [rel, old] of Object.entries(oldFiles)) {
     if (current.has(rel)) continue;
+    // Num FS que ignora caixa, remover `HARNESS/x` apagaria o `harness/x` que o pacote acabou de gravar.
+    const twin = currentLow.get(rel.toLowerCase());
+    if (twin) throw new Fail(`${MANIFEST}: ${rel} e ${twin}, do pacote, só diferem na caixa; nada foi gravado`);
     const entry = { path: rel, kind: old.kind };
     const L = localContent(root, entry);
     const unmodified = L === null || matchesSha(L, old.base);
@@ -666,6 +726,16 @@ function applyOps(root, ops, meta) {
     state: 'in-progress',
     entries: ops.map((o) => ({ path: o.rel, before: o.have === null ? null : sha(o.have), after: o.want === null ? null : sha(o.want) })),
   };
+  // Confere de novo depois da confirmação: entre a pergunta e a resposta, alguém pode ter trocado um diretório por link.
+  assertStateNotLinked(root);
+  for (const o of ops) assertNoSymlinks(root, o.rel);
+  // O diretório do backup é criado com exclusividade: um diretório plantado com o id seguinte não é reaproveitado.
+  try {
+    mkdirSync(backupsDir(root), { recursive: true });
+    mkdirSync(dir);
+  } catch (e) {
+    throw new Fail(`não foi possível criar o backup ${id} (${e.code ?? e.message}); nada foi gravado no projeto`);
+  }
   try {
     for (const o of ops) if (o.have !== null) writeAtomic(path.join(dir, 'files', o.rel), o.have);
     writeJournal(root, id, journal);
@@ -860,8 +930,13 @@ async function cmdRollback(opts) {
   if (!target.journal) throw new Fail(`backup ${target.id}: journal ilegível; não é possível desfazer com segurança`);
   const { id, journal } = target;
   // O manifesto também vale aqui: um install.json plantado não pode esperar o próximo update para ser recusado.
-  readManifest(root);
+  assertManifestPathsSafe(root);
   const shaOrNull = (v) => v === null || (typeof v === 'string' && /^[0-9a-f]{64}$/.test(v));
+  const versionOrNull = (v) => v === null || v === undefined || (typeof v === 'string' && SEMVER.test(v));
+  // Esses campos vão para o terminal: fora do formato, o journal não é da CLI.
+  if (!OPERATIONS.includes(journal.operation) || !JOURNAL_STATES.includes(journal.state) || !versionOrNull(journal.from) || !versionOrNull(journal.to)) {
+    throw new Fail(`backup ${id}: journal com operação, estado ou versão fora do formato; não é possível desfazer com segurança`);
+  }
   if (!Array.isArray(journal.entries)) throw new Fail(`backup ${id}: journal sem lista de entradas; não é possível desfazer com segurança`);
   for (const e of journal.entries) {
     if (!e || !safeRel(e.path, { allowState: true })) {
@@ -892,6 +967,8 @@ async function cmdRollback(opts) {
     return 0;
   }
   if (!(await confirm(opts, 'Desfazer?'))) throw new Fail('cancelado; nada foi gravado', 2);
+  assertStateNotLinked(root);
+  for (const e of journal.entries) assertNoSymlinks(root, e.path);
   for (const rel of changed) {
     const cur = readIfFile(path.join(root, rel));
     if (cur !== null) writeAtomic(path.join(backupsDir(root), id, 'discarded', rel), cur);
