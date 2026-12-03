@@ -1275,5 +1275,5 @@ com todos os portões verdes e push depois de cada commit. 6. **F** (F1–F4), s
 - [x] Fatia C — CRLF
 - [x] Fatia D — portões
 - [x] Fatia E — textos
-- [ ] Verificação (`acceptance-verifier`) e revisões
+- [x] Verificação (`acceptance-verifier`) e revisões (duas rodadas de segurança; achados no registro acima)
 - [ ] Fatia F — divisão, depois da aprovação da graduação
