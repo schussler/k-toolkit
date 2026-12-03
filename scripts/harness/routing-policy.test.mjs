@@ -64,7 +64,7 @@ const basePolicy = () => ({
     'claude-orchestrator': { provider: 'anthropic', runtime: 'claude-code', level: 'fronteira' },
     'claude-fast': { provider: 'anthropic', runtime: 'claude-code', level: 'rapido' },
     'codex-default': { provider: 'openai', runtime: 'codex', model: null, effort: null },
-    'codex-full': { provider: 'openai', runtime: 'codex', model: 'modelo-teste-codex', effort: 'nivel-teste' },
+    'codex-full': { provider: 'openai', runtime: 'codex', model: 'modelo-teste-codex', effort: 'high' },
   },
   classes: {
     low: { primary: 'claude-orchestrator', fallback: [] },
@@ -600,8 +600,35 @@ test('c9: nenhuma classe real resolve para o Codex, mesmo com os dois runtimes d
 // than failing for the wrong reason.
 const needsCli = { skip: !existsSync(CLI) && 'scripts/k0d3r/k0d3r.mjs ausente neste checkout' };
 
-test('c10: (sem a CLI) alvo com política e core mas sem .claude/model-routing.json: check sai 1 nomeando o arquivo', () => {
-  refuses(fixture({ omit: [MODEL_ROUTING] }), 'model-routing.json');
+// Fatia D, D1 (substitui o antigo "sai 1"): sem o model-routing o check sai 0 e avisa que os níveis não foram conferidos.
+function assertSkipNotice(r) {
+  const line = r.out.split('\n').find((l) => l.includes('model-routing.json') && /não\s+(foram|foi)\s+conferid/i.test(l));
+  assert.ok(line, 'esperava uma linha dizendo que os níveis Claude não foram conferidos porque o arquivo falta:\n' + r.out);
+}
+
+test('d1: sem .claude/model-routing.json o check sai 0 e diz que os níveis dos perfis Claude não foram conferidos', () => {
+  const root = fixture({ omit: [MODEL_ROUTING] });
+  assert.ok(!existsSync(path.join(root, MODEL_ROUTING)), 'o fixture não pode ter o model-routing');
+  assertSkipNotice(accepts(root));
+});
+
+test('d1: sem .claude/model-routing.json o resolve continua funcionando', () => {
+  const root = fixture({ omit: [MODEL_ROUTING] });
+  const r = resolveJson(root, 'medium', 'claude-code');
+  assert.equal(r.status, 0, r.out);
+  assert.equal(r.json.selected, 'claude-orchestrator');
+});
+
+test('d1: com o arquivo presente, level inexistente continua saindo 1 e o aviso de arquivo ausente não aparece', () => {
+  const root = fixture({ mutate: (p) => { p.profiles['claude-fast'].level = 'nivel-que-nao-existe'; } });
+  const r = refuses(root, 'claude-fast');
+  assert.doesNotMatch(r.out, /não\s+(foram|foi)\s+conferid/i);
+  const ok = accepts(fixture());
+  assert.doesNotMatch(ok.out, /não\s+(foram|foi)\s+conferid/i);
+});
+
+test('d1: sem o arquivo, uma violação que não depende dele continua saindo 1', () => {
+  refuses(fixture({ omit: [MODEL_ROUTING], mutate: (p) => { p.profiles['codex-full'].model = 'sonnet'; } }), 'codex-full');
 });
 
 function installedWithPolicy({ modelRouting }) {
@@ -632,10 +659,41 @@ test('c10: o install grava a política no projeto-alvo e o check dela passa se o
   assert.equal(r.status, 0, r.out);
 });
 
-test('c10: no alvo sem .claude/model-routing.json o check sai 1 nomeando o arquivo ausente', needsCli, () => {
+test('d1: no alvo instalado sem .claude/model-routing.json o check sai 0 com o aviso, e o resolve funciona', needsCli, () => {
   const { project, install } = installedWithPolicy({ modelRouting: false });
   assert.equal(install.status, 0, install.out);
   assert.ok(existsSync(path.join(project, POLICY)));
   assert.ok(!existsSync(path.join(project, MODEL_ROUTING)), 'o fixture não pode ter o model-routing');
-  refuses(project, 'model-routing.json');
+  assertSkipNotice(accepts(project));
+  const r = resolve(project, 'medium', 'claude-code', ['--json']);
+  assert.equal(r.status, 0, r.out);
+  assert.ok(!existsSync(path.join(project, MODEL_ROUTING)), 'o check não pode instalar o arquivo');
+});
+
+// --- Fatia D, D2: effort do perfil Codex ---------------------------------------------------------------
+
+const CODEX_EFFORTS = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra', 'persistent'];
+
+test('d2: effort do Codex fora da lista sai 1 nomeando o perfil', () => {
+  for (const bad of ['altissimo', 'nivel-teste', 'hgih']) {
+    refusesWith((p) => { p.profiles['codex-full'].effort = bad; }, 'codex-full');
+    refusesWith((p) => { p.profiles['codex-default'].effort = bad; }, 'codex-default');
+  }
+});
+
+test('d2: cada effort da lista é aceito, e null continua aceito', () => {
+  for (const ok of CODEX_EFFORTS) accepts(fixture({ mutate: (p) => { p.profiles['codex-full'].effort = ok; } }));
+  accepts(fixture());
+});
+
+test('d2: o model do Codex continua qualquer texto não vazio que não seja nome Claude', () => {
+  accepts(fixture({ mutate: (p) => { p.profiles['codex-full'].model = 'um-modelo-qualquer-123'; } }));
+  refusesWith((p) => { p.profiles['codex-full'].model = ''; }, 'codex-full');
+  refusesWith((p) => { p.profiles['codex-full'].model = 'opus'; }, 'codex-full');
+});
+
+test('d2: a observação do portão no CLAUDE.md deixou de prometer "sem modelo inventado"', () => {
+  const row = readFileSync(path.join(REPO, 'CLAUDE.md'), 'utf8').split('\n').find((l) => l.includes('routing-policy.mjs check'));
+  assert.ok(row, 'linha do portão Política de roteamento não achada');
+  assert.doesNotMatch(row, /sem modelo inventado/i);
 });

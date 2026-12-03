@@ -105,10 +105,16 @@
     },
     "approvals": {
       "plan-acceptance": {
-        "evidence": {
-          "file": "AGENTS.md",
-          "text": "esperam o aceite humano do plano antes da implementação"
-        }
+        "evidence": [
+          {
+            "file": "AGENTS.md",
+            "text": "todo plano espera o aceite humano explícito antes da implementação, em qualquer impacto"
+          },
+          {
+            "file": ".agents/skills/k0d3r-task/SKILL.md",
+            "text": "todo plano espera o aceite antes da implementação"
+          }
+        ]
       },
       "scope-change": {
         "evidence": {
@@ -149,10 +155,16 @@
         }
       },
       "fix-cycle-limit": {
-        "evidence": {
-          "file": "AGENTS.md",
-          "text": "Após três ciclos sem sucesso, pare e reporte com a evidência do erro; não tente um quarto."
-        }
+        "evidence": [
+          {
+            "file": "AGENTS.md",
+            "text": "Após três ciclos sem sucesso, pare e reporte com a evidência do erro; não tente um quarto."
+          },
+          {
+            "file": ".agents/skills/k0d3r-task/SKILL.md",
+            "text": "no máximo três ciclos completos de diagnóstico, ajuste e validação"
+          }
+        ]
       },
       "gates-from-repo": {
         "evidence": {

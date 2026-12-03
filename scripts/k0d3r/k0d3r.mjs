@@ -188,7 +188,7 @@ function deriveSet(source) {
     const m = readJsonFile(path.join(dir, n), `harness/adapters/${n}`);
     adapters.push(m.adapter);
     const refs = [m.entry?.file];
-    for (const g of Object.values(m.coverage ?? {})) for (const c of Object.values(g)) refs.push(c?.evidence?.file);
+    for (const g of Object.values(m.coverage ?? {})) for (const c of Object.values(g)) for (const e of [c?.evidence].flat()) refs.push(e?.file);
     for (const r of refs) {
       if (!safeRel(r)) throw new Fail(`harness/adapters/${n}: caminho inseguro ou ausente em entry/evidence: ${r}`);
       files.add(r);

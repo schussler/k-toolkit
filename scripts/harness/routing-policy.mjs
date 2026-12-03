@@ -33,6 +33,9 @@ const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
 const isText = (v) => typeof v === 'string' && v.trim() !== '';
 
 const UNREADABLE = Symbol('unreadable');
+// Valores de `model_reasoning_effort` que o Codex CLI conhece (enum `ReasoningEffort`, codex-rs/protocol). O Codex
+// aceita outros como valor do modelo; a política recusa, porque um valor fora da lista é quase sempre digitação.
+const CODEX_EFFORTS = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra', 'persistent'];
 
 /** Lê um JSON dentro da raiz. Devolve UNREADABLE (e registra a violação) quando não dá para ler. */
 function readJson(root, rel, violations) {
@@ -95,8 +98,14 @@ function validate(root) {
   const profiles = isObject(policy.profiles) ? policy.profiles : null;
   if (!profiles) v('profiles: precisa ser um objeto');
   let niveis = null;
+  const notices = [];
   if (profiles && Object.values(profiles).some((p) => isObject(p) && p.runtime === 'claude-code')) {
-    const routing = readJson(root, MODEL_ROUTING_FILE, violations);
+    // Num projeto que só instalou o harness, o arquivo de níveis não existe: os níveis ficam sem conferência, e a
+    // saída diz isso, em vez de o portão nunca passar.
+    const routing = existsSync(path.resolve(root, MODEL_ROUTING_FILE)) ? readJson(root, MODEL_ROUTING_FILE, violations) : UNREADABLE;
+    if (routing === UNREADABLE && !existsSync(path.resolve(root, MODEL_ROUTING_FILE))) {
+      notices.push(`routing-policy: aviso: ${MODEL_ROUTING_FILE} ausente; os níveis dos perfis Claude não foram conferidos`);
+    }
     if (routing !== UNREADABLE) {
       if (isObject(routing) && isObject(routing.niveis)) niveis = routing.niveis;
       else violations.push(`${MODEL_ROUTING_FILE}: niveis ausente`);
@@ -129,6 +138,9 @@ function validate(root) {
         if (!(key in profile)) v(`${where}: ${key} ausente (use null para escolha pendente)`);
         else if (profile[key] !== null && !isText(profile[key])) v(`${where}: ${key} deve ser texto não vazio ou null`);
         else if (typeof profile[key] === 'string' && CLAUDE_ALIAS.test(profile[key])) v(`${where}: ${key} '${profile[key]}' é nome de modelo de outro provedor`);
+        else if (key === 'effort' && typeof profile.effort === 'string' && !CODEX_EFFORTS.includes(profile.effort)) {
+          v(`${where}: effort '${profile.effort}' não é um esforço do Codex (use ${CODEX_EFFORTS.join(', ')} ou null)`);
+        }
       }
     }
   }
@@ -184,7 +196,7 @@ function validate(root) {
       if (isObject(profiles?.[id]) && isIncomplete(profiles[id])) v(`profiles.${id}: perfil Codex incompleto (model ou effort null) numa política approved`);
     }
   }
-  return { violations, policy };
+  return { violations, policy, notices };
 }
 
 function usage(msg) {
@@ -225,8 +237,9 @@ function cmdCheck(argv) {
   if (error) return usage(error);
   const r = resolveRoot(opts.root);
   if (r.error) return usage(r.error);
-  const { violations, policy } = validate(r.root);
+  const { violations, policy, notices } = validate(r.root);
   if (violations.length) return fail(violations);
+  for (const n of notices) process.stdout.write(`${n}\n`);
   process.stdout.write(`routing-policy: ok (política v${policy.policyVersion}, status ${policy.status}, perfis: ${Object.keys(policy.profiles).sort().join(', ')})\n`);
   return 0;
 }
@@ -243,8 +256,10 @@ function cmdResolve(argv) {
   const r = resolveRoot(opts.root);
   if (r.error) return usage(r.error);
 
-  const { violations, policy } = validate(r.root);
+  const { violations, policy, notices } = validate(r.root);
   if (violations.length) return fail(violations);
+  // No stderr: o stdout do `--json` é uma linha só de JSON.
+  for (const n of notices) process.stderr.write(`${n}\n`);
 
   const entry = policy.classes[opts.class];
   const skipped = [];

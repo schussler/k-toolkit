@@ -154,7 +154,7 @@ export function expectedRelease(pkg, { version = '0.1.0', compatibleFrom = '0.1.
     const m = JSON.parse(readFileSync(path.join(pkg, 'harness/adapters', f), 'utf8'));
     adapters.push(m.adapter);
     files.add(m.entry.file);
-    for (const g of Object.values(m.coverage)) for (const c of Object.values(g)) files.add(c.evidence.file);
+    for (const g of Object.values(m.coverage)) for (const c of Object.values(g)) for (const e of [c.evidence].flat()) files.add(e.file);
   }
   files.delete('CLAUDE.md');
   const entries = [...files].sort().map((p) => ({ path: p, kind: 'file', sha256: sha(readFileSync(path.join(pkg, p))) }));

@@ -27,8 +27,8 @@ delta ou spec nova). Entreviste só o que o repositório não responde.
 Escreva a spec em `docs/planned/<área>/` a partir do `docs/implemented/processo/feature-spec-template.md`, ou
 use a via sem spec com o plano curto. O **plano** traz arquivos e contratos afetados, os gates reais da tabela do
 `CLAUDE.md`, os riscos de dados, infra e deploy, a recuperação e critérios de aceite verificáveis. Depois **pare e
-aguarde o aceite humano explícito**. Impacto `medium` ou `high`, e mudança de infra, banco ou schema ou
-autenticação, nunca seguem sem ele.
+aguarde o aceite humano explícito**, em qualquer impacto: todo plano espera o aceite antes da implementação, e o
+impacto muda só a profundidade do plano.
 
 ## Etapa 3 — Builder / Dev
 

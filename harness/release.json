@@ -15,7 +15,7 @@
     {
       "path": ".agents/skills/k0d3r-task/SKILL.md",
       "kind": "file",
-      "sha256": "e0fb0c30fd3b5e51995d8cb2d5de421b4b48e2b16c9af0cf60b620b16fdbd043"
+      "sha256": "fa4cfe1d2d260578bfeb763920aa930f37acb6b5271f880b8b249aabcc13ba4a"
     },
     {
       "path": ".claude/commands/k0d3r-task.md",
@@ -30,7 +30,7 @@
     {
       "path": "AGENTS.md",
       "kind": "file",
-      "sha256": "ca4872043312029338446517ff3d2689219d7494ba1be0b6f4c1c42aa3b54c73"
+      "sha256": "11152e529ab5bf4e93cdf9baca368aef08fc42db2e241fb67186ee97bcea1341"
     },
     {
       "path": "CLAUDE.md",
@@ -46,7 +46,7 @@
     {
       "path": "harness/adapters/codex.json",
       "kind": "file",
-      "sha256": "344ae4a65ab5ee950fd2fad57718eb7802d035c08d31ef4da0d9a8a37f0f08ce"
+      "sha256": "ee5940f3f4481e59977b62ba613c835998fe53011f18e97f2cf1ffa7693d9da2"
     },
     {
       "path": "harness/adapters/openbot.json",
@@ -101,12 +101,12 @@
     {
       "path": "scripts/harness/harness-contract.mjs",
       "kind": "file",
-      "sha256": "11d0e4f2e77fc791fadd8a2898b4041a08f826beefab2a62ff5f758e54bb9fe4"
+      "sha256": "d528df0cc1227c8a2215e0a36df115a7bf238866d1642d628fd6a03eb4709e82"
     },
     {
       "path": "scripts/harness/routing-policy.mjs",
       "kind": "file",
-      "sha256": "16cfd5341ab946836f7f827f4b1de8f0d5e037abad3230d54e7e4785dcf28499"
+      "sha256": "0421e3d605710f3d7a856a57cdf7b73594db03487e8a07a7b697cd90dfc17cb9"
     }
   ]
 }

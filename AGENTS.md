@@ -39,9 +39,9 @@ quando houver investigação operacional, os **achados operacionais** (sinais, e
 Em cada parada, escreva o que precisa de decisão, encerre a resposta e aguarde a resposta humana explícita.
 Silêncio, esclarecimento ou aprovação de outro assunto não contam.
 
-- **Aceite do plano:** impacto `medium` ou `high`, e qualquer mudança de infra, banco ou schema ou autenticação,
-  esperam o aceite humano do plano antes da implementação. Nas vias com spec do `CLAUDE.md`, a aprovação da
-  spec é essa parada; não implemente uma spec sem aprovação.
+- **Aceite do plano:** todo plano espera o aceite humano explícito antes da implementação, em qualquer impacto; o
+  impacto muda só a profundidade do plano. Nas vias com spec do `CLAUDE.md`, a aprovação da spec é essa parada;
+  não implemente uma spec sem aprovação.
 - **Mudança de escopo:** se o comportamento, o contrato ou o escopo aprovados tiverem de mudar, atualize a spec,
   pare e pergunte só sobre a parte afetada.
 - **Graduação** da spec para `docs/implemented/`: só com aprovação explícita na sessão; nunca se autogradue.

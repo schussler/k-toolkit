@@ -39,7 +39,8 @@ function evidenceFiles(adapter) {
   const files = [];
   for (const [group, items] of Object.entries(adapter.coverage ?? {})) {
     for (const [id, item] of Object.entries(items)) {
-      files.push({ group, id, file: item?.evidence?.file });
+      // `evidence` pode ser um objeto ou uma lista (fatia D das correções); cada arquivo é conferido.
+      for (const ev of [item?.evidence].flat()) files.push({ group, id, file: ev?.file });
     }
   }
   return files;

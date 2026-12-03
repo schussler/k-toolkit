@@ -262,22 +262,25 @@ function validateAdapter(name, adapter, file, core, root, texts, violations) {
       const where = `coverage.${group}.${id}`;
       const allowed = isOpenbot ? ['persistent-bot'] : REALIZED_AS;
       if (group === 'roles' && !allowed.includes(item?.realizedAs)) v(`${where}: realizedAs deve ser ${allowed.join(' ou ')}`);
-      const ev = item?.evidence;
-      if (!isObject(ev) || !isText(ev.file) || !isText(ev.text)) {
-        v(`${where}: evidence precisa de file e text`);
-        continue;
+      // Uma lista exige o texto em cada arquivo: a instrução que o runtime carrega sozinho e a da entrada.
+      const evidences = Array.isArray(item?.evidence) && item.evidence.length ? item.evidence : [item?.evidence];
+      for (const ev of evidences) {
+        if (!isObject(ev) || !isText(ev.file) || !isText(ev.text)) {
+          v(`${where}: evidence precisa de file e text`);
+          continue;
+        }
+        if (isOpenbot && !inOpenbotDir(ev.file)) {
+          v(`${where}: arquivo de evidência '${ev.file}' fica fora de ${OPENBOT_DIR} (adapter ${name})`);
+          continue;
+        }
+        const abs = insideRoot(root, ev.file);
+        if (!abs) {
+          v(`${where}: arquivo de evidência '${ev.file}' não existe (adapter ${name})`);
+          continue;
+        }
+        if (!texts.has(abs)) texts.set(abs, collapse(readFileSync(abs, 'utf8')));
+        if (!texts.get(abs).includes(collapse(ev.text))) v(`${where}: o texto de evidência não aparece em '${ev.file}' (adapter ${name})`);
       }
-      if (isOpenbot && !inOpenbotDir(ev.file)) {
-        v(`${where}: arquivo de evidência '${ev.file}' fica fora de ${OPENBOT_DIR} (adapter ${name})`);
-        continue;
-      }
-      const abs = insideRoot(root, ev.file);
-      if (!abs) {
-        v(`${where}: arquivo de evidência '${ev.file}' não existe (adapter ${name})`);
-        continue;
-      }
-      if (!texts.has(abs)) texts.set(abs, collapse(readFileSync(abs, 'utf8')));
-      if (!texts.get(abs).includes(collapse(ev.text))) v(`${where}: o texto de evidência não aparece em '${ev.file}' (adapter ${name})`);
     }
   }
 }
