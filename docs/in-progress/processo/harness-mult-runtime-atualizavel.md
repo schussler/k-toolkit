@@ -64,7 +64,7 @@ Em instalações locais, `/geronimo` (ou invocação equivalente do Codex) condu
 ### Invariantes do fluxo
 
 - A classificação, a spec/plano, as aprovações, o diff, os resultados dos gates e o parecer de revisão têm formato e significado equivalentes em todos os adapters.
-- Impacto `medium` ou `high`, e mudanças de infra, banco/schema ou autenticação, aguardam aceite humano antes da implementação.
+- Todo plano aguarda aceite humano antes da implementação, em qualquer impacto; o impacto (`low`, `medium` ou `high`) e as mudanças de infra, banco/schema ou autenticação mudam só a profundidade do plano. (Decisão da pessoa, 2026-12-03, que substitui o texto anterior: "Impacto `medium` ou `high`, e mudanças de infra, banco/schema ou autenticação, aguardam aceite humano antes da implementação".)
 - Push direto em `main`, merge pelo Reviewer, deploy, alteração de produção/credenciais e operação destrutiva não são autorizados implicitamente pelo harness.
 - Gates são descobertos no repositório e validados pelo próprio projeto. O harness não inventa comandos nem presume que todos os projetos usem o layout do template.
 - O coordenador preserva o limite de três ciclos completos de correção; depois escala com evidência do erro.
@@ -148,6 +148,10 @@ Adapters podem diferir em formato de prompt, nomes de comandos, capacidade de su
 - **Proposta — contrato comum com adapters próprios.** Mantém um método para os usuários sem exigir prompts, hooks ou capacidades idênticas entre plataformas. Alternativa rejeitada: copiar integralmente `.claude/` para o Codex e declarar compatibilidade.
 - **Decisão da pessoa — não há comunicação entre sessões locais.** Os handoffs locais são artefatos da tarefa e a sessão iniciada conduz o fluxo; a instalação OpenBot cria bots persistentes, que o coordenador pode acionar segundo os mesmos contratos.
 - **Decisão da pessoa — roteamento automático.** O launcher escolhe provider/runtime antes de iniciar a sessão conforme a classe da tarefa; adapters usados dentro de sessão aberta não podem migrá-la.
+- **Decisão da pessoa (2026-12-03) — todo plano para antes do Builder, em qualquer adapter e impacto.** O Codex
+  seguia a condição do corpo (só `medium`/`high` e infra, banco ou auth) enquanto o contrato e o Claude paravam
+  sempre, e o impacto é classificado pelo próprio agente. Alternativa rejeitada: manter a condição e registrar o
+  Claude como mais estrito que o contrato.
 - **Decisão da pessoa — Codex tem paridade básica na fase 1.** A paridade é de resultados exigidos e guardrails, não de passos internos ou texto byte a byte.
 - **Proposta — conta indisponível não causa troca silenciosa de assinatura.** Só há fallback cruzado se estiver explicitamente configurado e autorizado. Alternativa rejeitada: experimentar credenciais/provedores sem transparência.
 - **Proposta — upgrades preservam customizações por overlays e merge de três vias.** Evita sobrescrita silenciosa e permite resolver conflitos. Alternativa rejeitada: substituir todo arquivo divergente pela versão mais nova.
@@ -1056,3 +1060,181 @@ escreve nada.
 
 - [x] Política rascunho, `check` e `resolve`, com testes (73 testes verdes)
 - [x] Verificação por `acceptance-verifier` (10 critérios: visto funcionando) e revisão de código
+
+---
+
+## Plano de build — correções da validação (seção de plano)
+
+> Seção de plano, aparada na graduação. Origem: a validação da branch `bot/hybrid-harness-spec` em 2026-12-03
+> (portões, mutantes dos portões, CLI em projetos descartáveis, a mesma tarefa no Claude e no Codex, e as
+> revisões de código, de segurança e de aceite). Via da `/k0d3r-task`: **editar a spec**, porque a spec ainda está
+> em `in-progress/` e as correções mudam comportamento e contrato das fases já construídas.
+
+**Decisões da pessoa na entrevista (2026-12-03):**
+
+1. As correções são commitadas direto na `bot/hybrid-harness-spec`.
+2. No Codex, todo plano espera aceite humano, em qualquer impacto (ver "Invariantes do fluxo" e "Decisões").
+3. A divisão entre o entregue e o pendente acontece no fim desta tarefa, com a graduação pedida à parte.
+4. As aprovações das fases 1 a 4, registradas acima como "via coordenador", foram confirmadas pela pessoa.
+
+### Achados que esta seção corrige (estado antes)
+
+| Id | Achado | Reprodução em 2026-12-03 |
+| --- | --- | --- |
+| S1 | Um journal plantado em `.k0d3r/backups/NNNN/` faz o `rollback --yes` gravar fora do conjunto gerenciado | journal com `.claude/settings.local.json` e `state: in-progress`: o `update` recusa e manda rodar `rollback`; o `rollback --yes` cria o arquivo, sem `--force` |
+| S2 | A recusa de `.git/` depende de caixa e só olha o início do caminho (`safeRel`) | o mesmo journal com `.GIT/info/pwned-marker`: o `rollback --yes` cria `.git/info/pwned-marker` (macOS, FS sem distinção de caixa) |
+| S3 | Um manifesto plantado faz o `update` apagar caminhos fora do conjunto gerenciado | relatado pelo `security-reviewer`: entradas `src.txt` e `.GIT/HEAD` no `install.json` foram apagadas; não reproduzido pela sessão |
+| S4 | Com `.k0d3r/backups` como link simbólico, o backup é gravado fora da raiz | `install --yes` gravou `0001/journal.json` e `0001/files/CLAUDE.md` no destino do link |
+| B1 | `CLAUDE.md` em CRLF: a seção não é achada | `update` marca `conflict CLAUDE.md (deleted-locally)`; `resolve --take-incoming` deixa duas linhas `## Contrato do harness` |
+| B2 | `routing-policy check` falha num projeto instalado | sai 1 com `.claude/model-routing.json: arquivo ausente`; o arquivo não é instalado |
+| G1 | Apagar o limite de três ciclos só da skill do Codex passa no `check` | o adapter `codex` aponta a evidência de `fix-cycle-limit` só para o `AGENTS.md` |
+| G2 | `routing-policy check` aceita qualquer `effort` no perfil Codex | `"effort": "altissimo"` sai 0; a observação do portão no `CLAUDE.md` promete "sem modelo inventado" |
+| G3 | O aceite do plano no Codex depende do impacto | `AGENTS.md` › "Paradas de aprovação" condiciona a parada a `medium`/`high`; o contrato e a skill param sempre |
+| D1 | O texto da spec e do README diverge do entregue | `/geronimo` no corpo; critérios 7 e 9 do corpo substituídos sem marca; README diz que o Codex "descobre a skill", o que não foi demonstrado; tabela da fase 2 cita `scripts/k0d3r/k0d3r.test.mjs`, que não existe; checklist da fase 1 com a verificação em aberto |
+
+### Escopo
+
+Entra: as fatias A a F abaixo. Não entra: launcher, matriz de paridade, provisionamento real de bots, assinatura
+do pacote, e os achados menores da validação, que viram linhas no backlog na fatia F.
+
+### Fatia A — caminhos que a CLI aceita (S1, S2, S3)
+
+**Proposta (agente) — uma lista de raízes permitidas no lugar da lista de proibidos.** Um caminho de projeto só é
+aceito se cair numa destas raízes: `AGENTS.md`, `CLAUDE.md`, `harness/`, `.agents/skills/k0d3r-task/`,
+`scripts/harness/`, `.claude/commands/` e `.claude/rules/`. A comparação ignora caixa, e um segmento `.git` ou
+`.k0d3r` em qualquer posição é recusado. O estado da CLI só aceita `.k0d3r/install.json`, `.k0d3r/.gitignore`,
+`.k0d3r/base/<caminho permitido>` e `.k0d3r/conflicts/<caminho permitido>`. A regra vale para o `release.json`, a
+evidência dos adapters, as entradas do manifesto de instalação e as entradas do journal. Alternativa rejeitada:
+só corrigir a caixa do `.git`, que deixa `.claude/settings.local.json`, `.husky/` e `.vscode/` abertos.
+
+Critérios de aceite:
+
+- **A1.** Um pacote cujo adapter aponta evidência para `.git/x`, `.GIT/x`, `sub/.git/x`, `.K0D3R/x`,
+  `.claude/settings.local.json` ou `src/x`: `release` e `install` saem 1 e a mensagem nomeia o caminho; nenhum
+  arquivo é criado no projeto.
+- **A2.** Um `install.json` com uma entrada fora das raízes (`src.txt`, `.GIT/HEAD`, `.claude/settings.json`):
+  `update`, `status`, `resolve` e `rollback` saem 1 nomeando o caminho, e nenhum arquivo do projeto é apagado nem
+  criado.
+- **A3.** Um journal com uma entrada fora das raízes ou do estado permitido (`.claude/settings.local.json`,
+  `.GIT/info/x`, `.k0d3r/qualquer`): `rollback` sai 1 nomeando o caminho, com e sem `--force`, e nada é gravado.
+- **A4.** Os caminhos legítimos continuam funcionando: os testes existentes da CLI passam, e o pacote real instala,
+  atualiza, resolve e desfaz como antes.
+
+### Fatia B — diretório de estado (S4)
+
+- **B1.** Se `.k0d3r`, `.k0d3r/backups`, `.k0d3r/backups/NNNN`, `.k0d3r/base` ou `.k0d3r/conflicts` for link
+  simbólico, todo comando que grava sai 1 antes de gravar, nomeando o caminho, e nada aparece no destino do link.
+- **B2.** Os comandos só de leitura (`status`) também recusam ler journals por um `.k0d3r/backups` que é link, com
+  a mesma mensagem.
+
+**Proposta (agente) — fica de fora a recusa de backup versionado no git** (sugestão do `security-reviewer`): com a
+fatia A, um journal plantado só alcança arquivos gerenciados, que quem consegue plantar o journal já consegue
+versionar direto. Vai para o backlog.
+
+### Fatia C — CRLF (B1)
+
+- **C1.** Com o `CLAUDE.md` instalado e convertido para CRLF, um `update` de um pacote que muda a seção troca a
+  seção sem conflito; o arquivo fica com uma só linha `## Contrato do harness` e todas as linhas terminam em CRLF.
+- **C2.** No mesmo arquivo em CRLF, depois de um conflito na seção, `resolve CLAUDE.md --take-incoming` e
+  `--keep-local` deixam uma só seção, e o arquivo continua em CRLF.
+- **C3.** `install` num `CLAUDE.md` em CRLF sem a seção anexa a seção com fim de linha CRLF.
+- **C4.** **Proposta (agente):** um arquivo do tipo `file` (por exemplo o `AGENTS.md`) cujo conteúdo local difere
+  da base só no fim de linha conta como não editado: o `update` grava o conteúdo novo no fim de linha do arquivo
+  local, sem conflito. Um arquivo com edição de verdade, além do fim de linha, continua no merge de três vias.
+
+### Fatia D — portões (B2, G1, G2, G3)
+
+- **D1.** Num projeto sem `.claude/model-routing.json`, `routing-policy check` sai 0 e imprime uma linha dizendo
+  que os níveis dos perfis Claude não foram conferidos porque o arquivo falta; `resolve` funciona. Com o arquivo
+  presente, um `level` que não existe nele continua saindo 1. **Proposta (agente)**, no lugar de instalar o
+  arquivo: ele é do projeto (níveis dos agents de `.claude/agents/`, que a CLI não instala).
+- **D2.** O `effort` de um perfil Codex fora de `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`,
+  `ultra` e `persistent` faz o `check` sair 1, nomeando o perfil. Fonte: o enum `ReasoningEffort` do Codex CLI
+  (`codex-rs/protocol/src/openai_models.rs`). O `model` continua aceito como qualquer texto não vazio que não seja
+  nome de modelo Claude, porque o Codex não publica uma lista fechada. A observação do portão no `CLAUDE.md` deixa de
+  dizer "sem modelo inventado" e passa a dizer o que é conferido. **Proposta (agente):** o Codex aceita um
+  esforço desconhecido como valor do modelo, e a política recusa, porque um valor fora da lista é quase sempre erro
+  de digitação.
+- **D3.** A `evidence` de um item do adapter aceita um objeto ou uma lista de objetos, e cada um é conferido. O
+  adapter `codex` passa a exigir `fix-cycle-limit` e `plan-acceptance` no `AGENTS.md` **e** na skill: apagar a
+  linha do limite de três ciclos só da skill faz o `check` sair 1, nomeando o arquivo da skill.
+- **D4.** O `AGENTS.md` (seção "Paradas de aprovação") e a skill `k0d3r-task` do Codex dizem que todo plano para
+  antes do Builder, em qualquer impacto. Um teste sobre os arquivos reais falha se a frase de aceite do plano num
+  dos dois voltar a condicionar a parada a `medium`, `high`, infra, banco ou autenticação.
+
+### Fatia E — textos da spec e do README (D1)
+
+Sem código; conferida pelo `docs-check links` e pela leitura do `acceptance-verifier`.
+
+- **E1.** O corpo da spec não cita `/geronimo`: a entrada local é a `/k0d3r-task` no Claude e a `$k0d3r-task` no
+  Codex.
+- **E2.** Os critérios 7 e 9 do corpo trazem, ao lado, a marca de que foram substituídos pela decisão da fase 3, com
+  link para "Limitação aceita e mudança em relação à spec"; o primeiro item de "Fora de escopo" diz que a
+  implementação foi aprovada por fases, com link para os planos.
+- **E3.** O README, em "Usando o Codex", diz que a skill é carregada pela invocação `$k0d3r-task` e que a descoberta
+  sem invocação não foi demonstrada.
+- **E4.** A tabela de arquivos da fase 2 cita os arquivos de teste que existem; as contagens de testes das seções de
+  plano batem com a execução ou são removidas; o checklist da fase 1 marca a verificação com a referência a esta
+  validação; cada "via coordenador" ganha a confirmação da pessoa de 2026-12-03.
+
+### Fatia F — divisão entre o entregue e o pendente (graduação; só com aprovação explícita na sessão)
+
+Na entrega, a sessão pede a graduação. Com o sim da pessoa:
+
+- **F1.** A spec vai para `docs/implemented/processo/harness-mult-runtime-atualizavel.md` descrevendo só o que roda:
+  o contrato, os adapters Claude e Codex, o pacote OpenBot guiado, a CLI local e a política declarativa. As
+  seções de plano saem, e o `conferido-em` é a data da graduação.
+- **F2.** O que tem desenho aprovado e não foi construído vira spec em `docs/planned/processo/`: o launcher que
+  roteia antes de abrir a sessão, a matriz de paridade nos quatro ambientes, o fallback autorizado entre
+  provedores e o comando de remoção (critérios 2, 3, 4 e 10 do corpo, e a remoção de "Atualização").
+- **F3.** O que não tem desenho vira linha em `docs/planned/backlog.md`: a reconciliação real numa sessão OpenBot, a
+  instalação combinada local + OpenBot, e os achados menores da validação (ganchos de falha por variável de ambiente
+  sem uma variável de teste explícita; `writeAtomic` que não preserva o modo do arquivo; `.k0d3r/.gitignore` já
+  existente sem `backups/`; dotfiles entrando no pacote; temporários órfãos após queda; reconferência de link logo
+  antes de gravar; testes do `merge3` e o comentário do cabeçalho que contradiz o código; os dois testes da CLI que
+  passariam com o código errado; marcador de bot OpenBot aceito de qualquer dono; a recusa de backup versionado; e
+  o Claude, chamado sem a `/k0d3r-task`, que tentou editar sem spec enquanto o Codex parou).
+- **F4.** `docs-check links` e `docs-check diff` saem 0, e o doc de `implemented/` não afirma nada que o código não
+  faça.
+
+### Estratégia de testes
+
+- Fatias A a D: testes escritos pelo `test-author` a partir desta seção, por fatia, nos arquivos de teste existentes
+  da CLI e do harness, mais os mutantes da validação (G1, G2) como testes de regressão.
+- Os ataques são montados em diretórios temporários, sem rede; os testes de caixa (`.GIT`) afirmam a recusa pela
+  mensagem e pela ausência do arquivo, e não dependem de o FS distinguir caixa.
+- Fatias E e F: `docs-check links`, `docs-check diff` e a leitura do `acceptance-verifier`.
+
+### Ferramentas do ECC para esta tarefa (Proposta (agente))
+
+- [ ] `typescript-reviewer` (agent): revisor de TypeScript e JavaScript, com foco em Node e assincronia. Ajuda
+  porque todo o código desta tarefa é Node e mexe em escrita de arquivo; entra na Etapa 3, ao lado do
+  `code-reviewer` e do `security-reviewer`, no nível `padrao` do `model-routing.json`.
+
+Regras de linguagem, desmarcadas (ficam no contexto de toda sessão): `typescript/coding-style`,
+`typescript/patterns`, `typescript/testing`, `typescript/security`. Procurei no `.claude/ecc-sync/catalog.json`,
+nos itens com `adopted: false` ligados a JavaScript, Node, CLI e segurança.
+
+### Fatias, ordem e commits
+
+1. **A** (A1–A4), 2. **B** (B1–B2), 3. **C** (C1–C4), 4. **D** (D1–D4), 5. **E** (E1–E4): um commit por fatia,
+com todos os portões verdes e push depois de cada commit. 6. **F** (F1–F4), só depois da aprovação da graduação.
+`release --check` precisa ser regenerado (`k0d3r.mjs release`) em toda fatia que muda arquivo gerenciado.
+
+### Registro da execução das correções
+
+- **Desvio técnico — teste do critério 12 da fase 1.** O teste "o diff de `.claude/` e `CLAUDE.md` contra a base só
+  acrescenta linhas" comparava com `HEAD` e falhava em qualquer edição legítima do `.claude/` ainda não commitada
+  (aqui, a adoção do `typescript-reviewer`), travando o portão de teste. Passou a rodar só com `K0D3R_BASE_REF`
+  informado; sem ele, é pulado com o motivo.
+
+### Checklist das correções
+
+- [x] Validação, entrevista e esta seção de plano
+- [ ] Fatia A — caminhos aceitos
+- [ ] Fatia B — diretório de estado
+- [ ] Fatia C — CRLF
+- [ ] Fatia D — portões
+- [ ] Fatia E — textos
+- [ ] Verificação (`acceptance-verifier`) e revisões
+- [ ] Fatia F — divisão, depois da aprovação da graduação
