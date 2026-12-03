@@ -44,14 +44,36 @@ const cmpPath = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 // --- caminhos e arquivos ---------------------------------------------------------------------------------
 
-/** Valida um caminho vindo de manifesto: relativo, normalizado, sem `..` e fora do estado da CLI. */
+// Lista de permitidos, não de proibidos: um pacote, um manifesto ou um journal plantado não alcança hooks do git,
+// settings do Claude nem CI. A comparação ignora caixa porque o FS do macOS e do Windows também ignora (`.GIT` é `.git`).
+const MANAGED_FILES = new Set(['agents.md', 'claude.md']);
+const MANAGED_DIRS = ['harness/', '.agents/skills/k0d3r-task/', 'scripts/harness/', '.claude/commands/', '.claude/rules/'];
+const FORBIDDEN_SEGMENTS = new Set(['.git', STATE_DIR]);
+const CONFLICT_SUFFIX = /\.(incoming|merge)$/;
+
+function isManagedPath(p) {
+  const low = p.toLowerCase();
+  if (low.split('/').some((s) => FORBIDDEN_SEGMENTS.has(s))) return false;
+  return MANAGED_FILES.has(low) || MANAGED_DIRS.some((d) => low.startsWith(d) && low.length > d.length);
+}
+
+/** O estado que a própria CLI grava: manifesto, `.gitignore`, base e conflitos de um caminho gerenciado. */
+function isStatePath(p) {
+  if (p === MANIFEST || p === GITIGNORE) return true;
+  const base = `${STATE_DIR}/base/`;
+  const conflicts = `${STATE_DIR}/conflicts/`;
+  if (p.startsWith(base)) return isManagedPath(p.slice(base.length));
+  if (p.startsWith(conflicts)) return CONFLICT_SUFFIX.test(p) && isManagedPath(p.slice(conflicts.length).replace(CONFLICT_SUFFIX, ''));
+  return false;
+}
+
+/** Valida um caminho vindo de pacote, manifesto ou journal: relativo, normalizado e dentro do conjunto permitido. */
 function safeRel(p, { allowState = false } = {}) {
   if (typeof p !== 'string' || p === '' || p.includes('\\') || p.includes('\0') || path.posix.isAbsolute(p)) return false;
   if (path.posix.normalize(p) !== p || p.split('/').includes('..') || p === '.') return false;
-  // `.git/` e `.github/` não são do harness: um pacote não decide onde ficam hooks do git nem fluxos de CI do projeto.
-  if (/^\.git(hub)?(\/|$)/.test(p)) return false;
-  // O journal também lista o estado da própria CLI (manifesto, bases, conflitos), que o manifesto não pode listar.
-  return allowState || (p !== STATE_DIR && !p.startsWith(`${STATE_DIR}/`));
+  if (isManagedPath(p)) return true;
+  // O journal também lista o estado da CLI, que o manifesto e o pacote não podem listar.
+  return allowState && isStatePath(p);
 }
 
 function readIfFile(abs) {
@@ -793,9 +815,15 @@ async function cmdRollback(opts) {
   if (!target) throw new Fail('não há operação gravada para desfazer');
   if (!target.journal) throw new Fail(`backup ${target.id}: journal ilegível; não é possível desfazer com segurança`);
   const { id, journal } = target;
+  // O manifesto também vale aqui: um install.json plantado não pode esperar o próximo update para ser recusado.
+  readManifest(root);
   const shaOrNull = (v) => v === null || (typeof v === 'string' && /^[0-9a-f]{64}$/.test(v));
-  if (!Array.isArray(journal.entries) || !journal.entries.every((e) => e && safeRel(e.path, { allowState: true }) && shaOrNull(e.before) && shaOrNull(e.after))) {
-    throw new Fail(`backup ${id}: journal com entradas inválidas; não é possível desfazer com segurança`);
+  if (!Array.isArray(journal.entries)) throw new Fail(`backup ${id}: journal sem lista de entradas; não é possível desfazer com segurança`);
+  for (const e of journal.entries) {
+    if (!e || !safeRel(e.path, { allowState: true })) {
+      throw new Fail(`backup ${id}: journal com caminho fora do conjunto gerenciado: ${e?.path}; não é possível desfazer com segurança`);
+    }
+    if (!shaOrNull(e.before) || !shaOrNull(e.after)) throw new Fail(`backup ${id}: journal com checksum inválido em ${e.path}; não é possível desfazer com segurança`);
   }
   for (const e of journal.entries) assertNoSymlinks(root, e.path);
   loadBackupFiles(root, id, journal);
