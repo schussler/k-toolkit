@@ -117,37 +117,46 @@ function assertNoSymlinks(root, rel) {
 
 // --- a seção do CLAUDE.md ----------------------------------------------------------------------------------
 
+// Fim de linha: a CLI compara e faz merge em LF e grava no estilo do arquivo local. Só um arquivo inteiro em CRLF
+// conta como CRLF; um arquivo misto é tratado como está, byte a byte.
+const isCrlf = (text) => text.includes('\r\n') && !/(^|[^\r])\n/.test(text);
+const toLf = (text) => text.replace(/\r\n/g, '\n');
+const toCrlf = (text) => text.replace(/\r?\n/g, '\r\n');
+const bare = (line) => line.replace(/\r$/, '');
+
 function sectionBounds(lines) {
-  const start = lines.findIndex((l) => l === SECTION_HEADING);
+  const start = lines.findIndex((l) => bare(l) === SECTION_HEADING);
   if (start < 0) return null;
-  let end = lines.findIndex((l, i) => i > start && l.startsWith('## '));
+  let end = lines.findIndex((l, i) => i > start && bare(l).startsWith('## '));
   if (end < 0) end = lines.length;
   return { start, end };
 }
 
-/** Texto da seção: do título até a linha anterior ao próximo `## `, com as quebras finais reduzidas a uma. */
+/** Texto da seção em LF: do título até a linha anterior ao próximo `## `, com as quebras finais reduzidas a uma. */
 function extractSection(text) {
   const lines = text.split('\n');
   const b = sectionBounds(lines);
   if (!b) return null;
-  return `${lines.slice(b.start, b.end).join('\n').replace(/\n+$/, '')}\n`;
+  return `${lines.slice(b.start, b.end).map(bare).join('\n').replace(/\n+$/, '')}\n`;
 }
 
-/** Devolve o arquivo inteiro com a seção trocada (ou anexada), sem mexer nas outras linhas. */
+/** Devolve o arquivo inteiro com a seção trocada (ou anexada), no fim de linha do arquivo, sem mexer nas outras linhas. */
 function writeSection(fileText, section) {
-  const sectionLines = section.replace(/\n+$/, '').split('\n');
   if (fileText === null) return `# CLAUDE.md\n\n${section}`;
+  const crlf = isCrlf(fileText);
+  const nl = crlf ? '\r\n' : '\n';
   const lines = fileText.split('\n');
   const b = sectionBounds(lines);
   if (!b) {
-    let base = fileText.endsWith('\n') ? fileText : `${fileText}\n`;
-    if (!base.endsWith('\n\n')) base += '\n';
-    return `${base}${section}`;
+    let base = fileText.endsWith('\n') ? fileText : `${fileText}${nl}`;
+    if (!base.endsWith(nl + nl)) base += nl;
+    return `${base}${crlf ? toCrlf(section) : section}`;
   }
+  const sectionLines = section.replace(/\n+$/, '').split('\n').map((l) => (crlf ? `${l}\r` : l));
   const region = lines.slice(b.start, b.end);
   let tail = 0;
-  while (tail < region.length - 1 && region[region.length - 1 - tail] === '') tail++;
-  return [...lines.slice(0, b.start), ...sectionLines, ...Array(tail).fill(''), ...lines.slice(b.end)].join('\n');
+  while (tail < region.length - 1 && bare(region[region.length - 1 - tail]) === '') tail++;
+  return [...lines.slice(0, b.start), ...sectionLines, ...Array(tail).fill(crlf ? '\r' : ''), ...lines.slice(b.end)].join('\n');
 }
 
 // --- o pacote --------------------------------------------------------------------------------------------
@@ -405,7 +414,19 @@ function localContent(root, entry) {
   return section === null ? null : Buffer.from(section, 'latin1');
 }
 
+/** O conteúdo a gravar num arquivo gerenciado, no fim de linha do arquivo local quando ele é todo CRLF. */
+function inLocalEol(root, rel, buf) {
+  const cur = readIfFile(path.join(root, rel));
+  return cur !== null && isCrlf(cur.toString('latin1')) ? Buffer.from(toCrlf(buf.toString('latin1')), 'latin1') : buf;
+}
+
 const eq = (a, b) => a !== null && b !== null && Buffer.compare(a, b) === 0;
+
+// Um arquivo local que só mudou de fim de linha (checkout com autocrlf) não conta como editado: ele bate com um
+// conteúdo ou um hash se bater cru ou na forma LF.
+const lfOf = (buf) => (buf !== null && isCrlf(buf.toString('latin1')) ? Buffer.from(toLf(buf.toString('latin1')), 'latin1') : null);
+const sameContent = (local, other) => eq(local, other) || eq(lfOf(local), other);
+const matchesSha = (local, hash) => local !== null && (sha(local) === hash || (lfOf(local) !== null && sha(lfOf(local)) === hash));
 
 function baseContent(root, rel) {
   try {
@@ -437,7 +458,7 @@ function computePlan(root, pkg, manifest) {
   };
   const setLocal = (entry, content) => {
     if (entry.kind === 'file') {
-      desired.set(entry.path, content);
+      desired.set(entry.path, inLocalEol(root, entry.path, content));
       return;
     }
     claude.text = writeSection(readClaude(), content.toString('latin1'));
@@ -470,13 +491,13 @@ function computePlan(root, pkg, manifest) {
         action = 'conflict';
         conflict = 'deleted-locally';
       }
-    } else if (eq(L, N)) {
+    } else if (sameContent(L, N)) {
       action = baseSha === sha(N) ? 'unchanged' : 'adopt';
       newBase = sha(N);
     } else if (!hasBase) {
       action = 'conflict';
       conflict = 'existing-file';
-    } else if (sha(L) === baseSha) {
+    } else if (matchesSha(L, baseSha)) {
       action = 'update';
       setLocal(entry, N);
       newBase = sha(N);
@@ -486,7 +507,8 @@ function computePlan(root, pkg, manifest) {
       action = 'conflict';
       conflict = 'local-edit';
     } else {
-      const m = merge3(B.toString('latin1').split('\n'), L.toString('latin1').split('\n'), N.toString('latin1').split('\n'));
+      const Lm = lfOf(L) !== null && lfOf(B) === null ? lfOf(L) : L;
+      const m = merge3(B.toString('latin1').split('\n'), Lm.toString('latin1').split('\n'), N.toString('latin1').split('\n'));
       if (m.ok) {
         action = 'merge';
         setLocal(entry, Buffer.from(m.lines.join('\n'), 'latin1'));
@@ -522,7 +544,7 @@ function computePlan(root, pkg, manifest) {
     if (current.has(rel)) continue;
     const entry = { path: rel, kind: old.kind };
     const L = localContent(root, entry);
-    const unmodified = L === null || sha(L) === old.base;
+    const unmodified = L === null || matchesSha(L, old.base);
     if (old.kind === 'file' && unmodified) {
       lines.push(`remove ${rel}`);
       desired.set(rel, null);
@@ -758,7 +780,7 @@ function cmdStatus(opts) {
     if (info.conflict) state = 'conflict';
     else {
       const L = localContent(root, { path: rel, kind: info.kind });
-      state = L === null ? 'missing' : sha(L) === info.base ? 'clean' : 'modified';
+      state = L === null ? 'missing' : matchesSha(L, info.base) ? 'clean' : 'modified';
     }
     files[rel] = state;
   }
@@ -804,7 +826,7 @@ async function cmdResolve(opts) {
   const desired = new Map();
   const files = { ...manifest.files, [rel]: { kind: info.kind, base: sha(incoming) } };
   if (opts.takeIncoming) {
-    if (info.kind === 'file') desired.set(rel, incoming);
+    if (info.kind === 'file') desired.set(rel, inLocalEol(root, rel, incoming));
     else {
       const buf = readIfFile(path.join(root, SECTION_FILE));
       desired.set(SECTION_FILE, Buffer.from(writeSection(buf === null ? null : buf.toString('latin1'), incoming.toString('latin1')), 'latin1'));
