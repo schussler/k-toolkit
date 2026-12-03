@@ -343,6 +343,28 @@ function readManifest(root) {
 
 const backupsDir = (root) => path.join(root, STATE_DIR, 'backups');
 
+/**
+ * Nenhum diretório do estado pode ser link simbólico: o backup, a base e os conflitos seriam lidos e gravados no
+ * destino do link, fora da raiz. Vale para todo comando que toca o projeto, inclusive o `status`, que lê os journals.
+ */
+function assertStateNotLinked(root) {
+  const isLink = (rel) => {
+    try {
+      return lstatSync(path.join(root, rel)).isSymbolicLink();
+    } catch {
+      return false;
+    }
+  };
+  const dirs = [STATE_DIR, `${STATE_DIR}/backups`, `${STATE_DIR}/base`, `${STATE_DIR}/conflicts`];
+  for (const rel of dirs) if (isLink(rel)) throw new Fail(`caminho com link simbólico: ${rel}; o estado da CLI precisa ficar dentro do projeto`);
+  const backups = backupsDir(root);
+  const children = existsSync(backups) ? readdirSync(backups) : [];
+  for (const name of children) {
+    const rel = `${STATE_DIR}/backups/${name}`;
+    if (isLink(rel)) throw new Fail(`caminho com link simbólico: ${rel}; o estado da CLI precisa ficar dentro do projeto`);
+  }
+}
+
 const backupIds = (root) => (existsSync(backupsDir(root)) ? readdirSync(backupsDir(root)).filter((n) => /^\d{4}$/.test(n)).sort() : []);
 
 /** Os backups com journal. Um diretório sem `journal.json` é sobra de uma falha antes de qualquer gravação no projeto: não há o que desfazer e ele é ignorado. */
@@ -922,6 +944,7 @@ async function main(argv) {
   try {
     const { command, opts } = parse(argv);
     if (command === 'release') return cmdRelease(opts);
+    assertStateNotLinked(opts.root);
     if (command === 'status') return cmdStatus(opts);
     if (command === 'resolve') return await cmdResolve(opts);
     if (command === 'rollback') return await cmdRollback(opts);
