@@ -415,6 +415,14 @@
         "scripts/lib/transcript-context.js",
         "scripts/lib/file-tail.js"
       ]
+    },
+    {
+      "downstream": ".claude/agents/typescript-reviewer.md",
+      "source": "agents/typescript-reviewer.md",
+      "type": "file",
+      "policy": "adapt",
+      "lastSyncedRef": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "adaptation": "`model:` e `effort:` do frontmatter vêm do `.claude/model-routing.json`, escritos pelo `model-routing.mjs apply`, e não do upstream. `description` sem \"MUST BE USED\"/\"Use for all\": chamado pela /k0d3r-task na revisão. Citações a `react-reviewer`, `frontend-patterns` e `backend-patterns` (não adotados) trocadas pelo que existe aqui."
     }
   ],
   "discarded": []

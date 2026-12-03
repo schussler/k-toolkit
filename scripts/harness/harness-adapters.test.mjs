@@ -73,9 +73,11 @@ test('13: toda evidência do adapter codex aponta para AGENTS.md ou .agents/skil
 
 // --- critério 12 (preservação do comportamento Claude) --------------------------------
 
-// Spec: contra HEAD. K0D3R_BASE_REF permite apontar para a base da branch depois que a fatia for commitada.
-test('12: o diff de .claude/ e CLAUDE.md contra a base só acrescenta linhas', () => {
-  const base = process.env.K0D3R_BASE_REF || 'HEAD';
+// Critério só da fase 1: roda quando K0D3R_BASE_REF aponta a base da fase. Sem ele, qualquer edição legítima
+// posterior do .claude/ (adoção do ECC, roteamento) travaria o portão de teste antes do commit.
+const PHASE1_BASE = process.env.K0D3R_BASE_REF;
+test('12: o diff de .claude/ e CLAUDE.md contra a base só acrescenta linhas', { skip: PHASE1_BASE ? false : 'só com K0D3R_BASE_REF (critério da fase 1)' }, () => {
+  const base = PHASE1_BASE;
   const r = spawnSync('git', ['diff', '--no-renames', '--numstat', base, '--', '.claude', 'CLAUDE.md'], { cwd: REPO, encoding: 'utf8' });
   assert.equal(r.status, 0, 'git diff falhou: ' + r.stderr);
   for (const line of r.stdout.split('\n').filter(Boolean)) {

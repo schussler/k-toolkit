@@ -22,7 +22,8 @@
     "doc-updater": "padrao",
     "tdd-guide": "padrao",
     "test-author": "padrao",
-    "docs-lookup": "rapido"
+    "docs-lookup": "rapido",
+    "typescript-reviewer": "padrao"
   },
   "nativos": {
     "Plan": "fronteira",

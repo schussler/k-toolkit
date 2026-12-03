@@ -45,6 +45,7 @@ catálogo.
 | `acceptance-verifier` | local | Contexto limpo, depois dos portões verdes, uma vez sobre a spec inteira: confere cada critério de aceite rodando, e lista o que o diff muda e a spec não cobre. Não edita. |
 | `code-reviewer` | ECC (adapt) | Revisar todo diff de código. |
 | `security-reviewer` | ECC (adapt) | Diff que toca auth, entrada de usuário, segredo ou dados sensíveis. |
+| `typescript-reviewer` | ECC (adapt) | Revisão de stack quando o diff toca TypeScript ou JavaScript (os scripts Node do toolset e do harness). |
 | `silent-failure-hunter` | ECC (adapt) | Erros engolidos, fallbacks perigosos. |
 | `code-simplifier` | ECC (adapt) | Simplificar sem mudar comportamento. |
 | `type-design-analyzer` | ECC (adapt) | Invariantes e encapsulamento dos tipos. |
