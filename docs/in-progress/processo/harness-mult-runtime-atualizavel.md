@@ -158,7 +158,7 @@ Adapters podem diferir em formato de prompt, nomes de comandos, capacidade de su
 
 ## Fora de escopo / questões em aberto
 
-- Implementar sem aprovação: a implementação foi aprovada por fases, cada uma com o seu plano de build abaixo. O launcher e o provisionamento automático de bots continuam fora do que foi construído.
+- Implementar sem aprovação: a implementação foi aprovada por fases, cada uma com o seu plano de build abaixo ([fase 1](#plano-de-build--fase-1-seção-de-plano), [fase 2](#plano-de-build--fase-2-seção-de-plano), [fase 3](#plano-de-build--fase-3-bundle-openbot-guiado-seção-de-plano), [fase 4](#plano-de-build--fase-4-parte-declarativa-seção-de-plano), [correções](#plano-de-build--correções-da-validação-seção-de-plano)). O launcher e o provisionamento automático de bots continuam fora do que foi construído.
 - Garantir respostas, diffs ou custo numericamente idênticos entre provedores; os modelos e runtimes são diferentes.
 - Compartilhar histórico ou memória de tarefa entre Claude, Codex e OpenBot.
 - Fazer deploy, publicar releases ou criar/configurar credenciais para contas externas.
