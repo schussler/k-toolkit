@@ -12,7 +12,11 @@ Ponto de partida para um projeto **docs-first** conduzido com o Claude Code, em 
   `strategic-compact` (sugere `/compact` nas fronteiras de fase);
 - o MCP Context7, para documentação atual de bibliotecas;
 - um arquivo único de modelo e esforço dos agents ([`.claude/model-routing.json`](.claude/model-routing.json)),
-  com o Fable nos papéis em que ele é pertinente.
+  com o Fable nos papéis em que ele é pertinente;
+- um contrato portável do fluxo ([`harness/core/contract.json`](harness/core/contract.json)) e três adapters que o
+  cumprem: Claude Code (`CLAUDE.md` e `.claude/`), Codex ([`AGENTS.md`](AGENTS.md) e
+  [`.agents/skills/`](.agents/skills/k0d3r-task/SKILL.md)) e OpenBot (um bundle guiado em
+  [`harness/openbot/`](harness/openbot/coordinator/SKILL.md)); veja "Usando o Codex" e "Instalando o harness";
 
 ## Pré-requisitos
 
@@ -66,7 +70,8 @@ limite estourar, as consultas falham até a janela renovar.
 - [ ] Registrar as primeiras **Regras de arquitetura**, cada uma com o porquê e o doc que a detalha.
 - [ ] Rodar os testes do toolset: `node --test` em `scripts/hooks/guard-shell.test.mjs`, `scripts/hooks/routing-guard.test.mjs`,
       `scripts/hooks/toolset-staleness.test.mjs`, `scripts/ecc-sync/report.test.mjs`,
-      `scripts/docs-check/docs-check.test.mjs` e `scripts/model-routing/model-routing.test.mjs`.
+      `scripts/docs-check/docs-check.test.mjs`, `scripts/model-routing/model-routing.test.mjs`, `scripts/harness/*.test.mjs`
+      e `scripts/k0d3r/*.test.mjs` (use o glob, não o diretório).
 - [ ] Conferir o [`.claude/model-routing.json`](.claude/model-routing.json) contra os modelos que a sua conta
       tem (ver "Modelo e esforço dos agents" abaixo) e rodar `node scripts/model-routing/model-routing.mjs check`.
 - [ ] Rodar `node scripts/docs-check/docs-check.mjs links` e `stale` para ver o estado dos docs.
@@ -95,6 +100,47 @@ O `apply` escreve `model:` e `effort:` no frontmatter de cada agent e cuida da c
 ligado, usa o recurso advisor do Claude Code, que é experimental e exige a API da Anthropic ou a Claude Platform on AWS; onde ele não
 está disponível, a sessão roda sem conselheiro e sem erro. As regras de uso estão em
 [`model-routing.md`](.claude/rules/common/model-routing.md).
+
+## Usando o Codex
+
+O Codex é um segundo adapter do mesmo fluxo, com os mesmos papéis, artefatos, paradas de aprovação e portões.
+Abra o Codex na raiz do repositório: ele lê o [`AGENTS.md`](AGENTS.md) e descobre a skill `k0d3r-task` em
+`.agents/skills/`; invoque-a com `$k0d3r-task` e o objetivo. A sessão aberta executa todas as etapas; os
+runtimes não conversam entre si e nenhuma sessão é transferida para outro CLI. Diferenças: o Codex não carrega os
+hooks do `.claude/` (os guardrails valem como instrução e pela política de aprovação do Codex) e o modelo da sessão
+é o da sua configuração do Codex, não o do `model-routing.json`.
+
+`node scripts/harness/harness-contract.mjs check` (portão na tabela do `CLAUDE.md`) confere que os dois adapters
+cobrem o contrato. Ele é uma verificação estática do texto das instruções; que o modelo as obedece é demonstrado
+só pela execução. O launcher que abre a sessão e roteia entre runtimes ainda não existe (fases seguintes da spec em
+[`docs/in-progress/processo/`](docs/in-progress/processo/harness-mult-runtime-atualizavel.md)).
+
+## Instalando o harness em outro projeto
+
+`node scripts/k0d3r/k0d3r.mjs` instala e atualiza o harness (o `harness/`, o `AGENTS.md`, a skill do Codex, o script de
+conferência e a seção `## Contrato do harness` do `CLAUDE.md`) num projeto, sem publicar nada: o pacote é este
+repositório, versionado em [`harness/release.json`](harness/release.json). Comandos: `install`, `update`, `status`,
+`resolve <arquivo> --keep-local|--take-incoming`, `rollback` e, para quem mantém o pacote, `release` e `release --check`.
+Cada um mostra o plano antes de gravar (`--dry-run` só mostra; sem terminal, a gravação exige `--yes`), guarda um
+backup em `.k0d3r/backups/` e mantém a sua customização: um arquivo que você editou e que o pacote também mudou
+vira um merge de três vias ou, se não fecha, um conflito pendente (saída 3) que você resolve com `resolve`. Limites:
+a CLI não instala o `.claude/` do projeto (agents, skills, hooks), não assina o pacote e não protege contra duas
+execuções ao mesmo tempo. Detalhes na spec.
+
+## Usando o OpenBot
+
+O alvo OpenBot é um **bundle guiado**, não uma instalação automática: [`harness/openbot/`](harness/openbot/bundle.json)
+traz o manifesto dos cinco bots (um por papel), a instrução de cada um com um bloco gerenciado e a skill
+[`k0d3r-openbot-coordinator`](harness/openbot/coordinator/SKILL.md), que um coordenador numa sessão OpenBot segue para
+criar ou atualizar os bots com as ferramentas da plataforma, sempre com a sua aprovação. A CLI local só copia esse
+bundle; ela não cria nem edita bot. Provedor, modelo e esforço de cada bot ficam com você.
+
+## Política de roteamento entre provedores (rascunho)
+
+[`harness/routing/policy.json`](harness/routing/policy.json) declara perfis por provedor (Claude e Codex) e a classe
+de tarefa (`low`, `medium`, `high`) que usa cada um, sem fallback entre provedores. `node scripts/harness/routing-policy.mjs check`
+valida o arquivo, e `resolve --class <classe> --available <runtimes>` mostra, de forma determinística, qual perfil
+valeria. O modelo e o esforço do Codex ainda não foram escolhidos (ficam `null`), e nada abre sessão por essa política.
 
 ## Mantendo o toolset atualizado
 

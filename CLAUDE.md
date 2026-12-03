@@ -67,6 +67,9 @@ comandos. Marque `n/a` no portão que a stack não tem.
 | Docs ligados ao código alterado | `node scripts/docs-check/docs-check.mjs diff` | na iteração | todo doc listado resolvido ([`docs-writing.md`](.claude/rules/common/docs-writing.md)) |
 | Links e âncoras dos docs | `node scripts/docs-check/docs-check.mjs links` | na iteração | |
 | Modelo e esforço dos agents | `node scripts/model-routing/model-routing.mjs check` | na iteração | o frontmatter dos agents e o `advisorModel` batem com o `.claude/model-routing.json` ([`model-routing.md`](.claude/rules/common/model-routing.md)) |
+| Release do harness | `node scripts/k0d3r/k0d3r.mjs release --check` | na iteração | o `harness/release.json` está em dia com os arquivos gerenciados (se falhar, rode `node scripts/k0d3r/k0d3r.mjs release`) |
+| Contrato do harness | `node scripts/harness/harness-contract.mjs check` | na iteração | os adapters Claude e Codex (e o `openbot`, com o bundle de `harness/openbot/`, quando existe) cobrem os papéis, artefatos, aprovações e invariantes de `harness/core/contract.json` (a seção "Contrato do harness" abaixo) |
+| Política de roteamento | `node scripts/harness/routing-policy.mjs check` | na iteração | `harness/routing/policy.json` é válida contra o `.claude/model-routing.json` (perfis por provedor, classes e fallback; sem modelo inventado) |
 
 - **Quando rodar.** Enquanto itera numa mudança, rode só os portões "na iteração", que são rápidos. Antes de
   qualquer commit, rode **todos**, os "antes do commit" também. Ao preencher a tabela, marque como "antes do
@@ -162,6 +165,33 @@ Toda decisão técnica fica na seção **Decisões** do doc de arquitetura ou de
 da mudança: **o quê / por quê / alternativa rejeitada**, em 2 a 6 linhas. Sem ADRs numerados, sem ledger; o
 porquê extenso vai na descrição do PR. Decisão que o agente propôs e a pessoa ainda não aprovou é escrita como
 proposta.
+
+## Contrato do harness
+
+O fluxo acima cumpre o contrato portável de [`harness/core/contract.json`](harness/core/contract.json), o mesmo
+que o adapter Codex ([`AGENTS.md`](AGENTS.md)) cumpre com arquivos próprios. O manifesto deste adapter é
+[`harness/adapters/claude.json`](harness/adapters/claude.json), e `node scripts/harness/harness-contract.mjs check`
+confere que cada papel, artefato, aprovação e invariante do contrato tem texto que o impõe aqui. Os pontos que o
+fluxo acima ainda não dizia:
+
+- **Papéis.** Triagem & PM, Plano Técnico e Builder / Dev são as etapas da `/k0d3r-task`; Reviewer / QA são o
+  `acceptance-verifier` e os reviewers. O Reviewer não altera código nem faz merge.
+- **Ops & Monitoramento:** investigação operacional só em leitura, que devolve achados operacionais
+  (`ops-findings`) com a evidência de cada um. Ação em produção exige aprovação explícita.
+- **Limite de correção.** O Builder para após três ciclos completos de correção sem sucesso (diagnóstico, ajuste e
+  validação dos portões) e escala com a evidência do erro, em vez de tentar um quarto.
+- **Branch isolada.** O Builder trabalha numa branch isolada da tarefa, nunca na `main`.
+- **Sem segredos nos artefatos.** Credenciais e segredos nunca entram no repositório, nos artefatos da tarefa, no
+  manifesto nem em logs.
+- **Sem ação implícita.** Deploy, alteração de produção ou de credenciais e operação destrutiva só com aprovação
+  explícita na sessão; a aprovação de uma ação não vale para a seguinte.
+- **Aprovações humanas.** A graduação de uma spec só acontece com aprovação humana explícita na sessão, e o agente
+  nunca se autogradua; um PR só é aberto quando a pessoa pede aquele PR na conversa.
+- **Gates do repositório.** Os gates são os comandos da tabela "Portões de verificação" do `CLAUDE.md` do projeto,
+  a fonte única deles; o harness não inventa comandos.
+- **Sem canal entre sessões.** O fluxo local não cria nem usa canais de mensagem entre sessões ou agentes: o
+  subagent recebe um briefing delimitado e o handoff é por artefato (a spec, o diff contra a ref base, os
+  resultados dos portões, o veredito e a entrega).
 
 ## Toolbox
 

@@ -165,6 +165,27 @@ test('the model-routing script is a gate in both subcommands: piped is blocked, 
   assert.equal(evaluate(safe), null);
 });
 
+test('the harness-contract script is a gate: piped is blocked, a search for its name is not', () => {
+  assert.equal(evaluate('node scripts/harness/harness-contract.mjs check | tail')?.id, 'verification-pipe');
+  assert.equal(evaluate('node scripts/harness/harness-contract.mjs 2>&1 | head -5')?.id, 'verification-pipe');
+  assert.equal(evaluate('grep harness-contract CLAUDE.md | head'), null, 'read-only exception');
+  const safe = 'node scripts/harness/harness-contract.mjs check > "$TMPDIR/h.log" 2>&1; echo "EXIT: $?"; tail -20 "$TMPDIR/h.log"';
+  assert.equal(evaluate(safe), null);
+});
+
+test('the k0d3r CLI is a gate: piped is blocked, a search for its name is not', () => {
+  assert.equal(evaluate('node scripts/k0d3r/k0d3r.mjs release --check | tail')?.id, 'verification-pipe');
+  assert.equal(evaluate('node scripts/k0d3r/k0d3r.mjs update --dry-run 2>&1 | head -5')?.id, 'verification-pipe');
+  assert.equal(evaluate('grep k0d3r README.md | head'), null, 'read-only exception');
+  const safe = 'node scripts/k0d3r/k0d3r.mjs release --check > "$TMPDIR/k.log" 2>&1; echo "EXIT: $?"; tail -20 "$TMPDIR/k.log"';
+  assert.equal(evaluate(safe), null);
+});
+
+test('the routing policy check is a gate: piped is blocked', () => {
+  assert.equal(evaluate('node scripts/harness/routing-policy.mjs check | tail')?.id, 'verification-pipe');
+  assert.equal(evaluate('grep routing-policy README.md | head'), null, 'read-only exception');
+});
+
 // --- Guarda de entrada: chamado por um caminho com link simbólico (spec guarda-de-entrada-dos-scripts.md) ---
 import { spawnSync as linkSpawn } from 'node:child_process';
 import { mkdtempSync as linkMkdtemp, symlinkSync as linkSymlink, rmSync as linkRm } from 'node:fs';

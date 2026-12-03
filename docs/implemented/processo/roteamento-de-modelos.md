@@ -4,7 +4,7 @@ codigo:
   - scripts/model-routing/model-routing.mjs
   - scripts/hooks/routing-guard.mjs
   - .claude/rules/common/model-routing.md
-conferido-em: 2026-11-13
+conferido-em: 2026-12-03
 ---
 
 # Roteamento de modelo e esforço dos agents

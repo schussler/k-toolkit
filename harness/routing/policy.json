@@ -1,0 +1,32 @@
+{
+  "policyVersion": 1,
+  "contractVersion": 1,
+  "status": "draft",
+  "profiles": {
+    "claude-orchestrator": {
+      "provider": "anthropic",
+      "runtime": "claude-code",
+      "level": "fronteira"
+    },
+    "codex-default": {
+      "provider": "openai",
+      "runtime": "codex",
+      "model": null,
+      "effort": null
+    }
+  },
+  "classes": {
+    "low": { "primary": "claude-orchestrator", "fallback": [] },
+    "medium": { "primary": "claude-orchestrator", "fallback": [] },
+    "high": { "primary": "claude-orchestrator", "fallback": [] }
+  },
+  "fallback": {
+    "crossProvider": false
+  },
+  "pending": [
+    "modelo e esforço do Codex",
+    "perfis por classe de tarefa e critérios de custo e qualidade",
+    "se o fallback entre provedores será permitido",
+    "versões mínimas dos runtimes e integração com o launcher de sessão"
+  ]
+}

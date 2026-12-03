@@ -1,0 +1,81 @@
+{
+  "bundleVersion": "0.1.0",
+  "contractVersion": 1,
+  "identity": {
+    "scheme": "marker",
+    "marker": "k0d3r-harness:key=<key>",
+    "where": "description"
+  },
+  "coordinator": {
+    "key": "k0d3r.coordinator",
+    "skill": "harness/openbot/coordinator/SKILL.md"
+  },
+  "bots": [
+    {
+      "key": "k0d3r.triage",
+      "role": "triage",
+      "title": "Triagem & PM",
+      "summary": "Classifica a tarefa (cliente, repositório, stack, impacto, fatos, dúvidas e critérios de aceite), somente em leitura.",
+      "instructions": "harness/openbot/instructions/triage.md",
+      "mutatesCode": false
+    },
+    {
+      "key": "k0d3r.plan",
+      "role": "plan",
+      "title": "Plano Técnico",
+      "summary": "Escreve o plano técnico (arquivos e contratos, gates, riscos, recuperação e critérios) e espera o aceite humano.",
+      "instructions": "harness/openbot/instructions/plan.md",
+      "mutatesCode": false
+    },
+    {
+      "key": "k0d3r.builder",
+      "role": "builder",
+      "title": "Builder / Dev",
+      "summary": "Implementa só o escopo aprovado, em branch isolada, roda os gates do repositório e entrega diff, resultados e relatório.",
+      "instructions": "harness/openbot/instructions/builder.md",
+      "mutatesCode": true
+    },
+    {
+      "key": "k0d3r.reviewer",
+      "role": "reviewer",
+      "title": "Reviewer / QA",
+      "summary": "Revisa com contexto limpo, somente em leitura, e devolve um veredito por critério de aceite.",
+      "instructions": "harness/openbot/instructions/reviewer.md",
+      "mutatesCode": false
+    },
+    {
+      "key": "k0d3r.ops",
+      "role": "ops",
+      "title": "Ops & Monitoramento",
+      "summary": "Investiga sinais operacionais somente em leitura e propõe ações, que esperam aprovação.",
+      "instructions": "harness/openbot/instructions/ops.md",
+      "mutatesCode": false
+    }
+  ],
+  "managedFields": [
+    "title",
+    "summary",
+    "instructions-block"
+  ],
+  "localFields": [
+    "name",
+    "provider",
+    "model",
+    "effort",
+    "integrations",
+    "schedule",
+    "memory",
+    "files",
+    "instructions-outside-block"
+  ],
+  "reconcile": {
+    "match": "marker",
+    "onMissing": "create-after-approval",
+    "onFound": "update-managed-fields",
+    "onDuplicate": "stop-and-ask",
+    "onRemovedFromBundle": "keep",
+    "delete": "never",
+    "approval": "required",
+    "secrets": "never"
+  }
+}

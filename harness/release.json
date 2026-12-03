@@ -1,0 +1,112 @@
+{
+  "name": "k0d3r-harness",
+  "version": "0.1.0",
+  "contractVersion": 1,
+  "compatibleFrom": "0.1.0",
+  "requires": {
+    "node": ">=20"
+  },
+  "adapters": [
+    "claude",
+    "codex",
+    "openbot"
+  ],
+  "files": [
+    {
+      "path": ".agents/skills/k0d3r-task/SKILL.md",
+      "kind": "file",
+      "sha256": "e0fb0c30fd3b5e51995d8cb2d5de421b4b48e2b16c9af0cf60b620b16fdbd043"
+    },
+    {
+      "path": ".claude/commands/k0d3r-task.md",
+      "kind": "file",
+      "sha256": "5a8fe911b42c3558fa38afe8a195fd3b351b736c813fea00e6785196212a519d"
+    },
+    {
+      "path": ".claude/rules/common/git-workflow.md",
+      "kind": "file",
+      "sha256": "0c8832e931ea266e07e1acbe40f95d395ffb3b0b6037f0269255094c265c7af9"
+    },
+    {
+      "path": "AGENTS.md",
+      "kind": "file",
+      "sha256": "ca4872043312029338446517ff3d2689219d7494ba1be0b6f4c1c42aa3b54c73"
+    },
+    {
+      "path": "CLAUDE.md",
+      "kind": "section",
+      "heading": "## Contrato do harness",
+      "sha256": "dba7a6c559fcbac448abdb616e9ea73b4f7794439c4430be79123d63d24fff17"
+    },
+    {
+      "path": "harness/adapters/claude.json",
+      "kind": "file",
+      "sha256": "8a890ce770ae77680d940ebe51227c912d49c864cd04a58d2e4f77628f954a1c"
+    },
+    {
+      "path": "harness/adapters/codex.json",
+      "kind": "file",
+      "sha256": "344ae4a65ab5ee950fd2fad57718eb7802d035c08d31ef4da0d9a8a37f0f08ce"
+    },
+    {
+      "path": "harness/adapters/openbot.json",
+      "kind": "file",
+      "sha256": "d46d0e55d0c01a1356288a0bc68b7822f236defc4625243de910a057c2767535"
+    },
+    {
+      "path": "harness/core/contract.json",
+      "kind": "file",
+      "sha256": "28349477a8bbac2ef9dc6edfde4451475b5b4772b7e0ca1b340d1727212c3cf1"
+    },
+    {
+      "path": "harness/openbot/bundle.json",
+      "kind": "file",
+      "sha256": "9f9c8dc3baef4588b79ccd49cf6364f19f9c13f91f7cab6b982dfabafdd94ea8"
+    },
+    {
+      "path": "harness/openbot/coordinator/SKILL.md",
+      "kind": "file",
+      "sha256": "8b8a12796dd2964b1f92134f190f49e3c66e2f634bab9146de81762655049110"
+    },
+    {
+      "path": "harness/openbot/instructions/builder.md",
+      "kind": "file",
+      "sha256": "9d17a62066346debf7515c22e29965d38a0f7e48615cc74f23d902ccf06d028f"
+    },
+    {
+      "path": "harness/openbot/instructions/ops.md",
+      "kind": "file",
+      "sha256": "cbed295680b38c025b3d7c4bbf89f5968bd1f11e69424eb358a3bee08a0737aa"
+    },
+    {
+      "path": "harness/openbot/instructions/plan.md",
+      "kind": "file",
+      "sha256": "0d8849e436d1ad3cce7e5a786560dcd7b155c1f7c9f195ddffa387cac39a25c3"
+    },
+    {
+      "path": "harness/openbot/instructions/reviewer.md",
+      "kind": "file",
+      "sha256": "bee74c2267b05718a3a9a1764dd5a77d3e3d6e3a6d9db8335b8e599e0bf3f9d7"
+    },
+    {
+      "path": "harness/openbot/instructions/triage.md",
+      "kind": "file",
+      "sha256": "d61c2ff51c28d3c4e47e73b10ea2b177f8784561bb1fc300af73f63f03a450ce"
+    },
+    {
+      "path": "harness/routing/policy.json",
+      "kind": "file",
+      "sha256": "6d8c8f8f7a9802e20fca8c94436a2225bc797e7f307e76bf7b8cb5a86a20878d"
+    },
+    {
+      "path": "scripts/harness/harness-contract.mjs",
+      "kind": "file",
+      "sha256": "11d0e4f2e77fc791fadd8a2898b4041a08f826beefab2a62ff5f758e54bb9fe4"
+    },
+    {
+      "path": "scripts/harness/routing-policy.mjs",
+      "kind": "file",
+      "sha256": "16cfd5341ab946836f7f827f4b1de8f0d5e037abad3230d54e7e4785dcf28499"
+    }
+  ]
+}

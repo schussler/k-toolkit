@@ -1,0 +1,195 @@
+{
+  "adapter": "codex",
+  "runtime": {
+    "name": "codex",
+    "kind": "local",
+    "crossSessionMessaging": false
+  },
+  "contractVersion": 1,
+  "entry": {
+    "invocation": "$k0d3r-task",
+    "file": ".agents/skills/k0d3r-task/SKILL.md"
+  },
+  "pause": {
+    "mechanism": "A sessão escreve o que precisa de decisão, encerra a resposta e aguarda a resposta humana explícita.",
+    "resumeOn": "explicit-human-response"
+  },
+  "limits": {
+    "maxFixCycles": 3
+  },
+  "routing": {
+    "source": "~/.codex/config.toml",
+    "note": "Os IDs de modelo e de esforço do Codex não são fixados na fase 1; valem os da configuração do usuário."
+  },
+  "coverage": {
+    "roles": {
+      "triage": {
+        "realizedAs": "stage",
+        "evidence": {
+          "file": ".agents/skills/k0d3r-task/SKILL.md",
+          "text": "## Etapa 1 — Triagem & PM (somente leitura)"
+        }
+      },
+      "plan": {
+        "realizedAs": "stage",
+        "evidence": {
+          "file": ".agents/skills/k0d3r-task/SKILL.md",
+          "text": "## Etapa 2 — Plano Técnico (e parada de aceite)"
+        }
+      },
+      "builder": {
+        "realizedAs": "stage",
+        "evidence": {
+          "file": ".agents/skills/k0d3r-task/SKILL.md",
+          "text": "## Etapa 3 — Builder / Dev"
+        }
+      },
+      "reviewer": {
+        "realizedAs": "stage",
+        "evidence": {
+          "file": ".agents/skills/k0d3r-task/SKILL.md",
+          "text": "## Etapa 4 — Reviewer / QA (contexto limpo, só leitura)"
+        }
+      },
+      "ops": {
+        "realizedAs": "stage",
+        "evidence": {
+          "file": ".agents/skills/k0d3r-task/SKILL.md",
+          "text": "## Ops & Monitoramento (sob demanda)"
+        }
+      }
+    },
+    "artifacts": {
+      "classification": {
+        "evidence": {
+          "file": "AGENTS.md",
+          "text": "a **classificação** (cliente, repositório, stack,"
+        }
+      },
+      "plan": {
+        "evidence": {
+          "file": "AGENTS.md",
+          "text": "o **plano** (a spec em `docs/`)"
+        }
+      },
+      "diff": {
+        "evidence": {
+          "file": "AGENTS.md",
+          "text": "o **diff** com a branch e a ref base"
+        }
+      },
+      "gate-results": {
+        "evidence": {
+          "file": "AGENTS.md",
+          "text": "os **resultados dos gates** (comando, exit code e veredito)"
+        }
+      },
+      "review-verdict": {
+        "evidence": {
+          "file": "AGENTS.md",
+          "text": "o **veredito de revisão** (um veredito por critério de aceite e os achados)"
+        }
+      },
+      "delivery-report": {
+        "evidence": {
+          "file": "AGENTS.md",
+          "text": "o **relatório de entrega** (resultado primeiro, gates rodados, decisões e pendências)"
+        }
+      },
+      "ops-findings": {
+        "evidence": {
+          "file": "AGENTS.md",
+          "text": "os **achados operacionais** (sinais, evidência e ações propostas)"
+        }
+      }
+    },
+    "approvals": {
+      "plan-acceptance": {
+        "evidence": {
+          "file": "AGENTS.md",
+          "text": "esperam o aceite humano do plano antes da implementação"
+        }
+      },
+      "scope-change": {
+        "evidence": {
+          "file": "AGENTS.md",
+          "text": "atualize a spec, pare e pergunte só sobre a parte afetada"
+        }
+      },
+      "graduation": {
+        "evidence": {
+          "file": "AGENTS.md",
+          "text": "só com aprovação explícita na sessão; nunca se autogradue"
+        }
+      },
+      "pull-request": {
+        "evidence": {
+          "file": "AGENTS.md",
+          "text": "**Pull request:** só quando a pessoa pede aquele PR na conversa"
+        }
+      },
+      "production-action": {
+        "evidence": {
+          "file": "AGENTS.md",
+          "text": "**Ação em produção:** qualquer ação em produção, deploy, mudança de credenciais ou operação destrutiva exige aprovação explícita, uma a uma"
+        }
+      }
+    },
+    "invariants": {
+      "isolated-branch": {
+        "evidence": {
+          "file": "AGENTS.md",
+          "text": "**Branch isolada.** Trabalhe numa branch própria da tarefa"
+        }
+      },
+      "no-main-push": {
+        "evidence": {
+          "file": "AGENTS.md",
+          "text": "**Sem push direto na `main`.** A `main` só recebe código por PR"
+        }
+      },
+      "fix-cycle-limit": {
+        "evidence": {
+          "file": "AGENTS.md",
+          "text": "Após três ciclos sem sucesso, pare e reporte com a evidência do erro; não tente um quarto."
+        }
+      },
+      "gates-from-repo": {
+        "evidence": {
+          "file": "AGENTS.md",
+          "text": "**Gates vêm do repositório.**"
+        }
+      },
+      "reviewer-read-only": {
+        "evidence": {
+          "file": "AGENTS.md",
+          "text": "**Reviewer só lê.** O Reviewer não altera código nem faz merge."
+        }
+      },
+      "ops-read-only": {
+        "evidence": {
+          "file": "AGENTS.md",
+          "text": "**Ops só lê.** O Ops investiga em leitura e propõe; ação em produção espera aprovação."
+        }
+      },
+      "no-implicit-release": {
+        "evidence": {
+          "file": "AGENTS.md",
+          "text": "**Sem ação implícita.** A aprovação de uma ação não vale para a seguinte."
+        }
+      },
+      "no-local-session-channels": {
+        "evidence": {
+          "file": "AGENTS.md",
+          "text": "**Sem canal entre sessões.** Não crie nem use mensagens entre sessões ou agentes"
+        }
+      },
+      "no-secrets-in-artifacts": {
+        "evidence": {
+          "file": "AGENTS.md",
+          "text": "**Sem segredos.** Credenciais nunca entram no repositório"
+        }
+      }
+    }
+  }
+}

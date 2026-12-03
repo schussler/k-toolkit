@@ -3,7 +3,7 @@ codigo:
   - .claude/commands/k0d3r-task.md
   - .claude/agents/test-author.md
   - .claude/agents/acceptance-verifier.md
-conferido-em: 2026-11-13
+conferido-em: 2026-12-03
 ---
 
 # Tarefa autônoma: entrevista, uma parada e conferência com contexto limpo
@@ -275,8 +275,8 @@ Comportamento desejado:
 **Portões rápidos e lentos** (decisão da pessoa, 2026-11-12: "ele irá servir em outros projetos"):
 
 - A tabela **Portões de verificação** do `CLAUDE.md` ganha a coluna "Quando", com dois valores: "na iteração"
-  (rápido) e "antes do commit" (lento). No template: lint, typecheck, teste e os três portões do toolset
-  (`docs-check diff`, `docs-check links`, `model-routing check`) ficam "na iteração"; build e auditoria de
+  (rápido) e "antes do commit" (lento). No template: lint, typecheck, teste e os portões do toolset
+  (`docs-check diff`, `docs-check links`, `model-routing check` e, desde o harness, `harness-contract check`) ficam "na iteração"; build e auditoria de
   dependências ficam "antes do commit". O projeto ajusta a coluna ao preencher a tabela, e um E2E entra como
   "antes do commit".
 - Enquanto a sessão itera numa fatia, roda só os portões "na iteração". **Antes de qualquer commit, roda

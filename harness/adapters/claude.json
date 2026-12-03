@@ -1,0 +1,194 @@
+{
+  "adapter": "claude",
+  "runtime": {
+    "name": "claude-code",
+    "kind": "local",
+    "crossSessionMessaging": false
+  },
+  "contractVersion": 1,
+  "entry": {
+    "invocation": "/k0d3r-task",
+    "file": ".claude/commands/k0d3r-task.md"
+  },
+  "pause": {
+    "mechanism": "A /k0d3r-task apresenta a spec ou o plano curto, encerra a resposta e aguarda a aprovação explícita da pessoa.",
+    "resumeOn": "explicit-human-response"
+  },
+  "limits": {
+    "maxFixCycles": 3
+  },
+  "routing": {
+    "source": ".claude/model-routing.json"
+  },
+  "coverage": {
+    "roles": {
+      "triage": {
+        "realizedAs": "stage",
+        "evidence": {
+          "file": ".claude/commands/k0d3r-task.md",
+          "text": "## ETAPA 1 — INVESTIGAÇÃO, ENTREVISTA E SPEC"
+        }
+      },
+      "plan": {
+        "realizedAs": "stage",
+        "evidence": {
+          "file": ".claude/commands/k0d3r-task.md",
+          "text": "### Prepare a spec"
+        }
+      },
+      "builder": {
+        "realizedAs": "stage",
+        "evidence": {
+          "file": ".claude/commands/k0d3r-task.md",
+          "text": "## ETAPA 2 — TESTES PRIMEIRO E IMPLEMENTAÇÃO"
+        }
+      },
+      "reviewer": {
+        "realizedAs": "subagent",
+        "evidence": {
+          "file": ".claude/commands/k0d3r-task.md",
+          "text": "## ETAPA 3 — VERIFICAÇÃO E REVISÃO"
+        }
+      },
+      "ops": {
+        "realizedAs": "stage",
+        "evidence": {
+          "file": "CLAUDE.md",
+          "text": "**Ops & Monitoramento:** investigação operacional só em leitura"
+        }
+      }
+    },
+    "artifacts": {
+      "classification": {
+        "evidence": {
+          "file": ".claude/commands/k0d3r-task.md",
+          "text": "Na parada, mostre a via, o motivo, o doc e a seção citados"
+        }
+      },
+      "plan": {
+        "evidence": {
+          "file": ".claude/commands/k0d3r-task.md",
+          "text": "Plano de implementação em etapas proporcionais à mudança"
+        }
+      },
+      "diff": {
+        "evidence": {
+          "file": "CLAUDE.md",
+          "text": "o diff contra a ref base"
+        }
+      },
+      "gate-results": {
+        "evidence": {
+          "file": ".claude/commands/k0d3r-task.md",
+          "text": "As verificações executadas, seus resultados (com exit code) e limitações."
+        }
+      },
+      "review-verdict": {
+        "evidence": {
+          "file": ".claude/commands/k0d3r-task.md",
+          "text": "o veredito do `acceptance-verifier`"
+        }
+      },
+      "delivery-report": {
+        "evidence": {
+          "file": ".claude/commands/k0d3r-task.md",
+          "text": "## ENTREGA FINAL"
+        }
+      },
+      "ops-findings": {
+        "evidence": {
+          "file": "CLAUDE.md",
+          "text": "achados operacionais (`ops-findings`)"
+        }
+      }
+    },
+    "approvals": {
+      "plan-acceptance": {
+        "evidence": {
+          "file": ".claude/commands/k0d3r-task.md",
+          "text": "Não prossiga para implementação sem aprovação explícita."
+        }
+      },
+      "scope-change": {
+        "evidence": {
+          "file": ".claude/commands/k0d3r-task.md",
+          "text": "atualize a spec, pare e pergunte só sobre a parte afetada"
+        }
+      },
+      "graduation": {
+        "evidence": {
+          "file": "CLAUDE.md",
+          "text": "A graduação de uma spec só acontece com aprovação humana explícita na sessão"
+        }
+      },
+      "pull-request": {
+        "evidence": {
+          "file": "CLAUDE.md",
+          "text": "um PR só é aberto quando a pessoa pede aquele PR na conversa"
+        }
+      },
+      "production-action": {
+        "evidence": {
+          "file": "CLAUDE.md",
+          "text": "Ação em produção exige aprovação explícita."
+        }
+      }
+    },
+    "invariants": {
+      "isolated-branch": {
+        "evidence": {
+          "file": "CLAUDE.md",
+          "text": "O Builder trabalha numa branch isolada da tarefa, nunca na `main`."
+        }
+      },
+      "no-main-push": {
+        "evidence": {
+          "file": ".claude/rules/common/git-workflow.md",
+          "text": "Never push to `main` directly"
+        }
+      },
+      "fix-cycle-limit": {
+        "evidence": {
+          "file": "CLAUDE.md",
+          "text": "O Builder para após três ciclos completos de correção sem sucesso"
+        }
+      },
+      "gates-from-repo": {
+        "evidence": {
+          "file": "CLAUDE.md",
+          "text": "o harness não inventa comandos"
+        }
+      },
+      "reviewer-read-only": {
+        "evidence": {
+          "file": "CLAUDE.md",
+          "text": "O Reviewer não altera código nem faz merge."
+        }
+      },
+      "ops-read-only": {
+        "evidence": {
+          "file": "CLAUDE.md",
+          "text": "investigação operacional só em leitura"
+        }
+      },
+      "no-implicit-release": {
+        "evidence": {
+          "file": "CLAUDE.md",
+          "text": "Deploy, alteração de produção ou de credenciais e operação destrutiva só com aprovação explícita na sessão"
+        }
+      },
+      "no-local-session-channels": {
+        "evidence": {
+          "file": "CLAUDE.md",
+          "text": "O fluxo local não cria nem usa canais de mensagem entre sessões ou agentes"
+        }
+      },
+      "no-secrets-in-artifacts": {
+        "evidence": {
+          "file": "CLAUDE.md",
+          "text": "Credenciais e segredos nunca entram no repositório, nos artefatos da tarefa, no manifesto nem em logs."
+        }
+      }
+    }
+  }
+}

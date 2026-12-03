@@ -1,0 +1,246 @@
+{
+  "adapter": "openbot",
+  "runtime": {
+    "name": "openbot",
+    "kind": "openbot",
+    "crossSessionMessaging": true,
+    "coordinatorMediated": true
+  },
+  "contractVersion": 1,
+  "entry": {
+    "invocation": "k0d3r-openbot-coordinator",
+    "file": "harness/openbot/coordinator/SKILL.md"
+  },
+  "pause": {
+    "mechanism": "O bot escreve o que precisa de decisão, encerra a resposta e aguarda a resposta humana explícita, repassada pelo coordenador.",
+    "resumeOn": "explicit-human-response"
+  },
+  "limits": {
+    "maxFixCycles": 3
+  },
+  "routing": {
+    "source": "openbot-bot-config",
+    "note": "Provedor, modelo e esforço de cada bot são campos locais da configuração do bot; o bundle não os escolhe."
+  },
+  "skillRules": {
+    "human-approval": {
+      "evidence": {
+        "file": "harness/openbot/coordinator/SKILL.md",
+        "text": "Mostre o plano e peça a aprovação humana"
+      }
+    },
+    "managed-fields-only": {
+      "evidence": {
+        "file": "harness/openbot/coordinator/SKILL.md",
+        "text": "troque apenas os **campos gerenciados**"
+      }
+    },
+    "never-delete": {
+      "evidence": {
+        "file": "harness/openbot/coordinator/SKILL.md",
+        "text": "**Nunca apague** um bot"
+      }
+    },
+    "no-internal-api": {
+      "evidence": {
+        "file": "harness/openbot/coordinator/SKILL.md",
+        "text": "**Sem API interna.**"
+      }
+    },
+    "no-secrets": {
+      "evidence": {
+        "file": "harness/openbot/coordinator/SKILL.md",
+        "text": "**Sem segredo.**"
+      }
+    },
+    "marker-lookup": {
+      "evidence": {
+        "file": "harness/openbot/coordinator/SKILL.md",
+        "text": "Procure cada bot pelo **marcador** de identidade"
+      }
+    },
+    "stop-on-duplicate": {
+      "evidence": {
+        "file": "harness/openbot/coordinator/SKILL.md",
+        "text": "Pare e pergunte à pessoa qual vale"
+      }
+    },
+    "record-result": {
+      "evidence": {
+        "file": "harness/openbot/coordinator/SKILL.md",
+        "text": "**Registre o resultado** na resposta"
+      }
+    }
+  },
+  "coverage": {
+    "roles": {
+      "triage": {
+        "realizedAs": "persistent-bot",
+        "evidence": {
+          "file": "harness/openbot/instructions/triage.md",
+          "text": "Papel do contrato: `triage` (Triagem & PM)."
+        }
+      },
+      "plan": {
+        "realizedAs": "persistent-bot",
+        "evidence": {
+          "file": "harness/openbot/instructions/plan.md",
+          "text": "Papel do contrato: `plan` (Plano Técnico)."
+        }
+      },
+      "builder": {
+        "realizedAs": "persistent-bot",
+        "evidence": {
+          "file": "harness/openbot/instructions/builder.md",
+          "text": "Papel do contrato: `builder` (Builder / Dev)."
+        }
+      },
+      "reviewer": {
+        "realizedAs": "persistent-bot",
+        "evidence": {
+          "file": "harness/openbot/instructions/reviewer.md",
+          "text": "Papel do contrato: `reviewer` (Reviewer / QA)."
+        }
+      },
+      "ops": {
+        "realizedAs": "persistent-bot",
+        "evidence": {
+          "file": "harness/openbot/instructions/ops.md",
+          "text": "Papel do contrato: `ops` (Ops & Monitoramento)."
+        }
+      }
+    },
+    "artifacts": {
+      "classification": {
+        "evidence": {
+          "file": "harness/openbot/instructions/triage.md",
+          "text": "Artefato `classification`: a classificação: cliente, repositório e stack, impacto, fatos, dúvidas e critérios de aceite."
+        }
+      },
+      "plan": {
+        "evidence": {
+          "file": "harness/openbot/instructions/plan.md",
+          "text": "Artefato `plan`: o plano técnico, em texto versionável (a spec do projeto)."
+        }
+      },
+      "diff": {
+        "evidence": {
+          "file": "harness/openbot/instructions/builder.md",
+          "text": "Artefato `diff`: o diff, com a branch e a ref base."
+        }
+      },
+      "gate-results": {
+        "evidence": {
+          "file": "harness/openbot/instructions/builder.md",
+          "text": "Artefato `gate-results`: os resultados dos gates: comando, exit code e veredito."
+        }
+      },
+      "review-verdict": {
+        "evidence": {
+          "file": "harness/openbot/instructions/reviewer.md",
+          "text": "Artefato `review-verdict`: o veredito de revisão: um veredito por critério de aceite e os achados."
+        }
+      },
+      "delivery-report": {
+        "evidence": {
+          "file": "harness/openbot/instructions/builder.md",
+          "text": "Artefato `delivery-report`: o relatório de entrega: o resultado primeiro, os gates rodados, as decisões e as pendências."
+        }
+      },
+      "ops-findings": {
+        "evidence": {
+          "file": "harness/openbot/instructions/ops.md",
+          "text": "Artefato `ops-findings`: os achados operacionais: sinais, evidência e ações propostas."
+        }
+      }
+    },
+    "approvals": {
+      "plan-acceptance": {
+        "evidence": {
+          "file": "harness/openbot/coordinator/SKILL.md",
+          "text": "Aprovação `plan-acceptance`: antes de o bot Builder implementar, a pessoa aceita o plano; sem resposta explícita, o fluxo fica parado."
+        }
+      },
+      "scope-change": {
+        "evidence": {
+          "file": "harness/openbot/coordinator/SKILL.md",
+          "text": "Aprovação `scope-change`: se o comportamento, o contrato ou o escopo aprovados tiverem de mudar, o Builder para e a pessoa decide só a parte afetada."
+        }
+      },
+      "graduation": {
+        "evidence": {
+          "file": "harness/openbot/coordinator/SKILL.md",
+          "text": "Aprovação `graduation`: a graduação de uma spec só acontece com aprovação humana explícita, e nenhum bot gradua a própria spec."
+        }
+      },
+      "pull-request": {
+        "evidence": {
+          "file": "harness/openbot/coordinator/SKILL.md",
+          "text": "Aprovação `pull-request`: um PR só é aberto quando a pessoa pede aquele PR na conversa."
+        }
+      },
+      "production-action": {
+        "evidence": {
+          "file": "harness/openbot/coordinator/SKILL.md",
+          "text": "Aprovação `production-action`: o Ops só lê; ação em produção, deploy ou mudança de credenciais espera a aprovação explícita, uma a uma."
+        }
+      }
+    },
+    "invariants": {
+      "isolated-branch": {
+        "evidence": {
+          "file": "harness/openbot/coordinator/SKILL.md",
+          "text": "Invariante `isolated-branch`: o Builder trabalha numa branch isolada da tarefa, nunca na `main`."
+        }
+      },
+      "no-main-push": {
+        "evidence": {
+          "file": "harness/openbot/coordinator/SKILL.md",
+          "text": "Invariante `no-main-push`: nenhum push direto na `main`; a `main` só recebe código por PR."
+        }
+      },
+      "fix-cycle-limit": {
+        "evidence": {
+          "file": "harness/openbot/coordinator/SKILL.md",
+          "text": "Invariante `fix-cycle-limit`: após três ciclos completos de correção sem sucesso (diagnóstico, ajuste, validação), o coordenador para e escala com a evidência do erro."
+        }
+      },
+      "gates-from-repo": {
+        "evidence": {
+          "file": "harness/openbot/coordinator/SKILL.md",
+          "text": "Invariante `gates-from-repo`: os gates são os registrados e validados pelo repositório do projeto; o harness não inventa comandos."
+        }
+      },
+      "reviewer-read-only": {
+        "evidence": {
+          "file": "harness/openbot/coordinator/SKILL.md",
+          "text": "Invariante `reviewer-read-only`: o Reviewer confere diff, plano, aceite, segurança e evidências; não altera código nem faz merge."
+        }
+      },
+      "ops-read-only": {
+        "evidence": {
+          "file": "harness/openbot/coordinator/SKILL.md",
+          "text": "Invariante `ops-read-only`: o Ops investiga em modo leitura; toda ação em produção exige aprovação explícita."
+        }
+      },
+      "no-implicit-release": {
+        "evidence": {
+          "file": "harness/openbot/coordinator/SKILL.md",
+          "text": "Invariante `no-implicit-release`: deploy, alteração de produção ou de credenciais e operação destrutiva não são autorizados implicitamente; a aprovação de uma ação não vale para a seguinte."
+        }
+      },
+      "no-local-session-channels": {
+        "evidence": {
+          "file": "harness/openbot/coordinator/SKILL.md",
+          "text": "Invariante `no-local-session-channels`: o fluxo local do harness não cria canais de mensagem entre sessões; no OpenBot a mensagem entre bots é mediada pelo coordenador, com o contexto mínimo e o handoff por artefato."
+        }
+      },
+      "no-secrets-in-artifacts": {
+        "evidence": {
+          "file": "harness/openbot/coordinator/SKILL.md",
+          "text": "Invariante `no-secrets-in-artifacts`: credenciais e segredos nunca entram no repositório, nos artefatos da tarefa, no manifesto, nas instruções dos bots nem em logs."
+        }
+      }
+    }
+  }
+}

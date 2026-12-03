@@ -1,7 +1,7 @@
 ---
 codigo:
   - .claude/rules/common/testing.md
-conferido-em: 2026-11-13
+conferido-em: 2026-12-03
 ---
 
 # Testes isolados da máquina de quem usa

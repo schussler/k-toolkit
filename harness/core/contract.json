@@ -1,0 +1,171 @@
+{
+  "contractVersion": 1,
+  "roles": [
+    {
+      "id": "triage",
+      "title": "Triagem & PM",
+      "mutatesCode": false
+    },
+    {
+      "id": "plan",
+      "title": "Plano Técnico",
+      "mutatesCode": false
+    },
+    {
+      "id": "builder",
+      "title": "Builder / Dev",
+      "mutatesCode": true
+    },
+    {
+      "id": "reviewer",
+      "title": "Reviewer / QA",
+      "mutatesCode": false
+    },
+    {
+      "id": "ops",
+      "title": "Ops & Monitoramento",
+      "mutatesCode": false
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "classification",
+      "producedBy": "triage",
+      "fields": [
+        "client-repo-stack",
+        "impact",
+        "facts",
+        "open-questions",
+        "acceptance-criteria"
+      ]
+    },
+    {
+      "id": "plan",
+      "producedBy": "plan",
+      "fields": [
+        "affected-files-contracts",
+        "gates",
+        "risks",
+        "recovery",
+        "acceptance-criteria"
+      ]
+    },
+    {
+      "id": "diff",
+      "producedBy": "builder",
+      "fields": [
+        "branch",
+        "base-ref"
+      ]
+    },
+    {
+      "id": "gate-results",
+      "producedBy": "builder",
+      "fields": [
+        "command",
+        "exit-code",
+        "outcome"
+      ]
+    },
+    {
+      "id": "review-verdict",
+      "producedBy": "reviewer",
+      "fields": [
+        "criterion-verdicts",
+        "findings"
+      ]
+    },
+    {
+      "id": "delivery-report",
+      "producedBy": "builder",
+      "fields": [
+        "result-first",
+        "gates-run",
+        "decisions",
+        "pending"
+      ]
+    },
+    {
+      "id": "ops-findings",
+      "producedBy": "ops",
+      "fields": [
+        "signals",
+        "evidence",
+        "proposed-actions"
+      ]
+    }
+  ],
+  "approvals": [
+    {
+      "id": "plan-acceptance",
+      "before": "builder",
+      "resumeOn": "explicit-human-response"
+    },
+    {
+      "id": "scope-change",
+      "before": "builder",
+      "resumeOn": "explicit-human-response"
+    },
+    {
+      "id": "graduation",
+      "before": "reviewer",
+      "resumeOn": "explicit-human-response"
+    },
+    {
+      "id": "pull-request",
+      "before": "reviewer",
+      "resumeOn": "explicit-human-response"
+    },
+    {
+      "id": "production-action",
+      "before": "ops",
+      "resumeOn": "explicit-human-response"
+    }
+  ],
+  "invariants": [
+    {
+      "id": "isolated-branch",
+      "text": "O Builder trabalha numa branch isolada da tarefa, nunca na main."
+    },
+    {
+      "id": "no-main-push",
+      "text": "Nenhum push direto na main; a main só recebe código por PR."
+    },
+    {
+      "id": "fix-cycle-limit",
+      "text": "Após três ciclos completos de correção sem sucesso (diagnóstico, ajuste, validação), o coordenador para e escala com a evidência do erro."
+    },
+    {
+      "id": "gates-from-repo",
+      "text": "Os gates são os registrados e validados pelo repositório; o harness não inventa comandos."
+    },
+    {
+      "id": "reviewer-read-only",
+      "text": "O Reviewer confere diff, plano, aceite, segurança e evidências; não altera código nem faz merge."
+    },
+    {
+      "id": "ops-read-only",
+      "text": "O Ops investiga em modo leitura; toda ação em produção exige aprovação explícita."
+    },
+    {
+      "id": "no-implicit-release",
+      "text": "Deploy, alteração de produção ou de credenciais e operação destrutiva não são autorizados implicitamente; a aprovação de uma ação não vale para a seguinte."
+    },
+    {
+      "id": "no-local-session-channels",
+      "text": "O fluxo local não cria nem usa canais de mensagem entre sessões ou agentes; o handoff é por artefatos da tarefa e o subagente recebe um briefing delimitado."
+    },
+    {
+      "id": "no-secrets-in-artifacts",
+      "text": "Credenciais e segredos nunca entram no repositório, nos artefatos da tarefa, no manifesto nem em logs."
+    }
+  ],
+  "limits": {
+    "maxFixCycles": 3,
+    "onExceeded": "stop-and-report"
+  },
+  "gates": {
+    "source": "CLAUDE.md",
+    "discovery": "repository"
+  }
+}

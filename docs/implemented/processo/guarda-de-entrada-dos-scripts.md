@@ -4,7 +4,7 @@ codigo:
   - scripts/ecc-sync/report.mjs
   - scripts/hooks/guard-shell.mjs
   - scripts/hooks/toolset-staleness.mjs
-conferido-em: 2026-11-13
+conferido-em: 2026-12-03
 ---
 
 # Guarda de entrada dos scripts do toolset
