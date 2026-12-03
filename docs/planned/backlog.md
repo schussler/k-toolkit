@@ -9,6 +9,9 @@ fica em [`processo/toolset-backlog.md`](processo/toolset-backlog.md).
 
 | Item | Reprodução ou o que falta | Origem (tarefa e data) |
 | --- | --- | --- |
+| CLI `k0d3r`: links do lado do pacote | com `.agents/skills/k0d3r-task` ou `harness/adapters/x.json` do pacote como link, o `release` lista e assina o conteúdo de fora, e o `install` o copia para o projeto; com `harness` como link, o `release` grava o `release.json` fora do pacote | correções do harness (`bot/hybrid-harness-spec`), revisão de 2026-12-03 |
+| CLI `k0d3r`: `resolve --take-incoming` não confere o hash do `.incoming` | um `.k0d3r/conflicts/<caminho>.incoming` plantado é aplicado sem comparar com o que o pacote trouxe | correções do harness (`bot/hybrid-harness-spec`), revisão de 2026-12-03 |
+| `routing-policy`: caracteres de controle nas mensagens | `effort`, chaves desconhecidas e nomes de perfil e de fallback da política vão crus para o stderr | correções do harness (`bot/hybrid-harness-spec`), revisão de 2026-12-03 |
 | CLI `k0d3r`: corrida entre a conferência de links e a gravação | a CLI confere de novo depois da confirmação, mas um processo local que troca um diretório por link entre essa conferência e o `writeAtomic` ainda grava fora da raiz; fechar de vez pede abrir cada componente sem seguir link (`O_NOFOLLOW` por componente) | correções do harness (`bot/hybrid-harness-spec`), revisão de 2026-12-03 |
 | CLI `k0d3r`: nomes que o Windows ou o HFS+ reescrevem | `.git.`, `.git ` (espaço), `GIT~1`, `x::$DATA` e caracteres invisíveis (`\u200c`) passam pela lista de permitidos; só importam em NTFS e HFS+, não testados | correções do harness (`bot/hybrid-harness-spec`), revisão de 2026-12-03 |
 | CLI `k0d3r`: hard link no projeto | `rename` e `unlink` não escrevem através de hard link pela leitura do código; não testado | correções do harness (`bot/hybrid-harness-spec`), revisão de 2026-12-03 |

@@ -42,8 +42,12 @@ class Fail extends Error {
 }
 
 const sha = (buf) => createHash('sha256').update(buf).digest('hex');
-const out = (line = '') => process.stdout.write(`${line}\n`);
-const err = (line) => process.stderr.write(`${line}\n`);
+// Toda saída passa por aqui: um caminho ou campo plantado num manifesto, journal ou pacote não manda sequência de
+// escape ao terminal (apagar linha, mover o cursor) para esconder uma linha do plano. A quebra de linha fica.
+const CONTROL_CHARS = /[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/g;
+const printable = (text) => String(text).replace(CONTROL_CHARS, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
+const out = (line = '') => process.stdout.write(`${printable(line)}\n`);
+const err = (line) => process.stderr.write(`${printable(line)}\n`);
 const cmpPath = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 // --- caminhos e arquivos ---------------------------------------------------------------------------------
@@ -76,11 +80,13 @@ function isStatePath(p) {
  * também, `claude.md` e `CLAUDE.md` são o mesmo arquivo: dois caminhos que só diferem na caixa, ou uma variação de
  * caixa do arquivo da seção, fariam um item apagar ou sobrescrever o outro.
  */
+const foldPath = (p) => p.normalize('NFC').toLowerCase();
+
 function assertPathSet(entries, fail) {
   const seen = new Map();
   for (const { path: p, kind } of entries) {
-    const low = p.toLowerCase();
-    if (seen.has(low)) throw fail(`caminhos que só diferem na caixa: ${seen.get(low)} e ${p}`);
+    const low = foldPath(p);
+    if (seen.has(low)) throw fail(`caminhos que só diferem na caixa ou na forma Unicode: ${seen.get(low)} e ${p}`);
     seen.set(low, p);
     const isSection = low === SECTION_FILE.toLowerCase();
     if (isSection && (p !== SECTION_FILE || kind !== 'section')) throw fail(`${p}: o ${SECTION_FILE} só entra como seção, com essa grafia`);
@@ -90,7 +96,7 @@ function assertPathSet(entries, fail) {
 
 /** Valida um caminho vindo de pacote, manifesto ou journal: relativo, normalizado e dentro do conjunto permitido. */
 function safeRel(p, { allowState = false } = {}) {
-  if (typeof p !== 'string' || p === '' || p.includes('\\') || p.includes('\0') || path.posix.isAbsolute(p)) return false;
+  if (typeof p !== 'string' || p === '' || p.includes('\\') || /[\u0000-\u001f\u007f-\u009f]/.test(p) || path.posix.isAbsolute(p)) return false;
   if (path.posix.normalize(p) !== p || p.split('/').includes('..') || p === '.') return false;
   if (isManagedPath(p)) return true;
   // O journal também lista o estado da CLI, que o manifesto e o pacote não podem listar.
@@ -312,7 +318,8 @@ function loadPackage(source) {
   const rel = readJsonFile(path.join(source, RELEASE), RELEASE);
   const bad = (msg) => new Fail(`pacote corrompido ou release.json desatualizado: ${msg}`);
   if (typeof rel !== 'object' || rel === null || !SEMVER.test(rel.version ?? '') || !SEMVER.test(rel.compatibleFrom ?? '')
-    || !Array.isArray(rel.files) || !Array.isArray(rel.adapters) || !Number.isInteger(rel.contractVersion) || !PACKAGE_NAME.test(rel.name ?? '')) {
+    || !Array.isArray(rel.files) || !Array.isArray(rel.adapters) || !Number.isInteger(rel.contractVersion) || !PACKAGE_NAME.test(rel.name ?? '')
+    || !rel.adapters.every((a) => typeof a === 'string' && PACKAGE_NAME.test(a))) {
     throw bad(`${RELEASE} com formato inválido`);
   }
   const seenPaths = new Set();
@@ -374,6 +381,8 @@ function readManifest(root) {
   }
   assertPathSet(Object.entries(m.files).map(([p, e]) => ({ path: p, kind: e.kind })), (msg) => new Fail(`${MANIFEST}: ${msg}`));
   if (typeof m.package.name !== 'string' || !PACKAGE_NAME.test(m.package.name)) throw new Fail(`${MANIFEST}: nome de pacote inválido`);
+  if (!Number.isInteger(m.package.contractVersion)) throw new Fail(`${MANIFEST}: contractVersion inválido`);
+  if (!Array.isArray(m.adapters ?? []) || !(m.adapters ?? []).every((a) => typeof a === 'string' && PACKAGE_NAME.test(a))) throw new Fail(`${MANIFEST}: adapters inválidos`);
   return m;
 }
 
@@ -426,10 +435,12 @@ function assertStateNotLinked(root) {
   }
 }
 
-// Ids com quatro dígitos ou mais, em ordem numérica: `10000` vem depois de `9999`, e um diretório com esse nome
-// nunca fica invisível nem é reaproveitado.
+// Ids de quatro a nove dígitos, em ordem numérica: `10000` vem depois de `9999`. O teto mantém o id exato num
+// Number e com o mesmo formato do filtro; um diretório plantado no teto trava os comandos em vez de esconder o backup.
+const BACKUP_ID = /^\d{4,9}$/;
+const MAX_BACKUP_ID = 999999999;
 const backupIds = (root) => (existsSync(backupsDir(root))
-  ? readdirSync(backupsDir(root)).filter((n) => /^\d{4,}$/.test(n)).sort((a, b) => Number(a) - Number(b) || cmpPath(a, b))
+  ? readdirSync(backupsDir(root)).filter((n) => BACKUP_ID.test(n)).sort((a, b) => Number(a) - Number(b) || cmpPath(a, b))
   : []);
 
 /** Os backups com journal. Um diretório sem `journal.json` é sobra de uma falha antes de qualquer gravação no projeto: não há o que desfazer e ele é ignorado. */
@@ -463,6 +474,8 @@ const cmpVersion = (a, b) => {
 
 /** Conteúdo local de um item: bytes do arquivo, ou o texto da seção. Null se ausente. */
 function localContent(root, entry) {
+  // Um diretório gerenciado trocado por link levaria o conteúdo de fora para o merge e para conflicts/.
+  assertNoSymlinks(root, entry.path);
   const buf = readIfFile(path.join(root, entry.path));
   if (buf === null) return null;
   if (entry.kind === 'file') return buf;
@@ -596,12 +609,13 @@ function computePlan(root, pkg, manifest) {
 
   // Itens gerenciados que saíram do pacote.
   const current = new Set(pkg.release.files.map((f) => f.path));
-  const currentLow = new Map(pkg.release.files.map((f) => [f.path.toLowerCase(), f.path]));
+  const currentLow = new Map(pkg.release.files.map((f) => [foldPath(f.path), f.path]));
   for (const [rel, old] of Object.entries(oldFiles)) {
     if (current.has(rel)) continue;
-    // Num FS que ignora caixa, remover `HARNESS/x` apagaria o `harness/x` que o pacote acabou de gravar.
-    const twin = currentLow.get(rel.toLowerCase());
-    if (twin) throw new Fail(`${MANIFEST}: ${rel} e ${twin}, do pacote, só diferem na caixa; nada foi gravado`);
+    // Num FS que ignora caixa e normaliza Unicode, remover `HARNESS/x` (ou `café` em outra forma) apagaria o
+    // arquivo que o pacote acabou de gravar.
+    const twin = currentLow.get(foldPath(rel));
+    if (twin) throw new Fail(`${MANIFEST}: ${rel} e ${twin}, do pacote, só diferem na caixa ou na forma Unicode; nada foi gravado`);
     const entry = { path: rel, kind: old.kind };
     const L = localContent(root, entry);
     const unmodified = L === null || matchesSha(L, old.base);
@@ -685,7 +699,9 @@ function effectiveOps(root, desired, extra) {
 
 function nextBackupId(root) {
   const ids = backupIds(root).map(Number);
-  return String((ids.length ? Math.max(...ids) : 0) + 1).padStart(4, '0');
+  const next = (ids.length ? Math.max(...ids) : 0) + 1;
+  if (next > MAX_BACKUP_ID) throw new Fail(`não há id de backup livre (o último é ${MAX_BACKUP_ID}); nada foi gravado`);
+  return String(next).padStart(4, '0');
 }
 
 const writeJournal = (root, id, journal) => writeAtomic(path.join(backupsDir(root), id, 'journal.json'), Buffer.from(serialize(journal)));

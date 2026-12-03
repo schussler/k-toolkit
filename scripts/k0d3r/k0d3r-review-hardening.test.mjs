@@ -177,3 +177,85 @@ test('controle: journal bem formado de install interrompido é desfeito', () => 
   assert.equal(r.status, 0, r.out);
   assert.ok(!existsSync(abs(project, 'AGENTS.md')));
 });
+
+// --- segunda revisão de segurança (2026-12-03) ------------------------------------------------------------
+
+test('diretório plantado com id enorme não esconde o backup novo nem a operação interrompida', () => {
+  const pkg = makePackage();
+  const project = makeProject({ 'CLAUDE.md': '# Projeto\n' });
+  mkdirSync(abs(project, '.k0d3r/backups/1000000000000000000000'), { recursive: true });
+  const crash = run(['install', '--root', project, '--source', pkg, '--yes'], { env: { K0D3R_CRASH_AFTER_WRITES: '2' } });
+  assert.notEqual(crash.status, 0, crash.out);
+  const st = run(['status', '--root', project, '--source', pkg, '--json']);
+  const install2 = install(project, pkg);
+  assert.equal(install2.status, 1, 'a operação interrompida é vista: ' + install2.out);
+  assert.match(install2.out, /interrompida/);
+  assert.ok(existsSync(abs(project, '.k0d3r/backups/0001/journal.json')), 'o backup usa o id seguinte aos ids válidos: ' + st.out);
+});
+
+test('diretório plantado no teto dos ids: o install recusa sem gravar', () => {
+  const pkg = makePackage();
+  const project = makeProject({ 'CLAUDE.md': '# Projeto\n' });
+  mkdirSync(abs(project, '.k0d3r/backups/999999999'), { recursive: true });
+  const before = snapshot(project);
+  const r = install(project, pkg);
+  assert.equal(r.status, 1, r.out);
+  assert.match(r.out, /id de backup livre/);
+  assert.deepEqual(snapshot(project), before);
+});
+
+test('caminho com caractere de controle no journal é recusado e a saída não leva escape', () => {
+  const project = makeProject({ 'CLAUDE.md': '# Projeto\n' });
+  const cur = readFileSync(abs(project, 'CLAUDE.md'));
+  plantJournal(project, '0001', {
+    id: '0001', operation: 'install', from: null, to: '0.1.0', state: 'in-progress',
+    entries: [{ path: 'CLAUDE.md', before: null, after: sha(cur) }, { path: 'harness/zz\u001b[1A\u001b[2K\r  restore harness/notas.txt', before: null, after: null }],
+  });
+  const r = rollback(project, makePackage());
+  assert.equal(r.status, 1, r.out);
+  assert.ok(!r.out.includes('\u001b'), 'a saída leva um escape de terminal');
+  assert.ok(existsSync(abs(project, 'CLAUDE.md')), 'o CLAUDE.md continua lá');
+});
+
+test('campos do manifesto que vão para o terminal: alvo com escape não chega cru, contractVersion precisa ser inteiro', () => {
+  const withTarget = installedWithManifest((m) => { m.target = 'local\u001b[2J'; });
+  const r1 = run(['status', '--root', withTarget]);
+  assert.equal(r1.status, 1, r1.out);
+  assert.ok(!r1.out.includes('\u001b'), 'a saída leva um escape de terminal');
+  const withContract = installedWithManifest((m) => { m.package.contractVersion = '1\u001b[2J'; });
+  const r2 = run(['status', '--root', withContract]);
+  assert.equal(r2.status, 1, r2.out);
+  assert.ok(!r2.out.includes('\u001b'));
+});
+
+test('diretório gerenciado trocado por link: status e update recusam e não copiam conteúdo de fora', () => {
+  const pkg = makePackage();
+  const project = makeProject({ 'CLAUDE.md': '# Projeto\n' });
+  assert.equal(install(project, pkg).status, 0);
+  const outside = path.join(tmp('k0d3r-out-'), 'alvo');
+  renameSync(abs(project, 'harness'), outside);
+  writeFileSync(path.join(outside, 'notas.txt'), 'SEGREDO-CANARIO-FORA\n');
+  symlinkSync(outside, abs(project, 'harness'));
+  const st = run(['status', '--root', project]);
+  assert.equal(st.status, 1, st.out);
+  assert.match(st.out, /link simbólico: harness/);
+  const next = makePackage({ version: '0.2.0', files: { 'harness/notas.txt': 'notas v2 do pacote\n' } });
+  const up = run(['update', '--root', project, '--source', next, '--yes']);
+  assert.equal(up.status, 1, up.out);
+  assert.ok(!existsSync(abs(project, '.k0d3r/conflicts/harness/notas.txt.merge')), 'nada de fora foi copiado para conflicts/');
+});
+
+test('manifesto com chave em outra forma Unicode de um caminho do pacote não apaga o arquivo', () => {
+  const nfd = 'harness/café.txt';
+  const nfc = 'harness/café.txt';
+  const pkg = makePackage({ files: { [nfd]: 'café\n' } });
+  const project = makeProject({ 'CLAUDE.md': '# Projeto\n' });
+  assert.equal(install(project, pkg).status, 0);
+  const m = readJson(project, '.k0d3r/install.json');
+  m.files[nfc] = { kind: 'file', base: sha('café\n') };
+  writeFileSync(abs(project, '.k0d3r/install.json'), JSON.stringify(m, null, 2));
+  const next = makePackage({ version: '0.2.0', files: { [nfd]: 'café v2\n' } });
+  const r = run(['update', '--root', project, '--source', next, '--yes']);
+  assert.equal(r.status, 1, r.out);
+  assert.ok(existsSync(abs(project, nfd)), 'o arquivo do pacote continua lá');
+});

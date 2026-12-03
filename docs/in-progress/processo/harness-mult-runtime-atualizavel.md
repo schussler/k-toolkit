@@ -1246,11 +1246,26 @@ com todos os portões verdes e push depois de cada commit. 6. **F** (F1–F4), s
     testes C1 a C3 passaram a conferir isso;
   - o `routing-policy` trata um link quebrado no lugar do `.claude/model-routing.json` como presente e o recusa, em
     vez de avisar que o arquivo está ausente.
-- **Risco aceito, por desenho.** Um journal plantado e interrompido (`in-progress`) faz o `rollback`, sem `--force`,
-  gravar o conteúdo dele num caminho gerenciado, inclusive `.claude/rules/`, `.claude/commands/` e
-  `scripts/harness/`, que são instrução de agente e código executado pelos portões. Quem consegue plantar o journal
-  consegue versionar o mesmo conteúdo direto nesses caminhos; a recusa de backup versionado ficou no backlog
-  (Fatia B).
+- **Segunda revisão de segurança (2026-12-03) — achados corrigidos**, com testes na mesma suíte, provados vermelhos
+  contra o commit anterior:
+  - toda saída da CLI escapa caracteres de controle (menos a quebra de linha), e caminhos com caractere de controle
+    são recusados: um journal plantado escondia um `remove CLAUDE.md` do plano com sequências de escape;
+  - o manifesto exige `contractVersion` inteiro e nomes de adapter no formato de nome, e o release também;
+  - a leitura de um arquivo gerenciado recusa link em qualquer componente do caminho: um `harness/` trocado por link
+    levava o conteúdo de fora para `.k0d3r/conflicts/`;
+  - os ids de backup vão de quatro a nove dígitos, e no teto a CLI recusa em vez de criar um id que o filtro não vê
+    (regressão da primeira revisão);
+  - a comparação de caixa também normaliza a forma Unicode (NFC), para `café` em NFD e NFC contarem como o mesmo.
+- **Risco aceito, por desenho.** Quem consegue plantar conteúdo em `.k0d3r/` consegue versionar o mesmo conteúdo
+  direto nos caminhos gerenciados, por isso a CLI não o trata como fronteira de confiança dentro do conjunto
+  gerenciado:
+  - um journal plantado e interrompido (`in-progress`) faz o `rollback`, sem `--force`, gravar o conteúdo dele num
+    caminho gerenciado, inclusive `.claude/rules/`, `.claude/commands/` e `scripts/harness/`, que são instrução de
+    agente e código executado pelos portões, e pode apagar ou trocar o `CLAUDE.md` inteiro, não só a seção;
+  - um `install.json` plantado com um caminho gerenciado que o pacote não lista e a `base` igual ao arquivo atual faz
+    o `update` apagar esse arquivo, com a linha `remove` no plano.
+
+  A recusa de backup versionado ficou no backlog (Fatia B).
 
 ### Checklist das correções
 
