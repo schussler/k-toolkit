@@ -453,7 +453,8 @@ conhecido). Não há assinatura. A decisão npm × binário assinado volta a ser
 `evidence.file` dos manifestos de adapter, sem repetição. Cada item é `kind: "file"` (o arquivo inteiro é do
 harness), exceto `CLAUDE.md`, que é `kind: "section"`: o harness só é dono da seção que começa na linha
 `## Contrato do harness` e vai até a linha anterior ao próximo `## ` (ou o fim do arquivo). O resto do `CLAUDE.md`
-é do projeto e nunca é lido nem alterado pela CLI, e é o overlay natural dessa seção.
+é do projeto e nunca é alterado pela CLI, e é o overlay natural dessa seção. A exceção é o `rollback` de um journal
+plantado em `.k0d3r/` (ver o risco em decisão no registro das correções).
 
 O sha256 de uma `section` é o do texto da seção com as quebras de linha finais reduzidas a uma só. Os arquivos
 `harness/release.json` e `.k0d3r/**` nunca entram no conjunto.
@@ -536,8 +537,13 @@ confirmação ausente; 3 operação concluída com conflitos pendentes.
 - Antes de qualquer escrita, a CLI confere que cada arquivo de `files` existe no pacote com o sha256 listado e que
   o conjunto gerenciado derivado do pacote é exatamente o listado. Qualquer diferença sai 1 nomeando o caminho
   ("pacote corrompido ou release.json desatualizado") e não escreve nada.
-- Os `path` do manifesto de release precisam ser relativos, sem `..` e fora de `.k0d3r/`; caso contrário, sai 1.
-- Se um caminho de destino, ou um diretório pai dele dentro de `--root`, é link simbólico, sai 1 antes de gravar.
+- Os `path` do manifesto de release precisam ser relativos, sem `..`, sem caractere de controle e dentro das raízes
+  permitidas da [Fatia A das correções](#fatia-a--caminhos-que-a-cli-aceita-s1-s2-s3); dois caminhos que só diferem na caixa
+  ou na forma Unicode, o `CLAUDE.md` fora do tipo `section` e o tipo `section` em outro arquivo também saem 1. As
+  mesmas regras valem para o `install.json`.
+- Se um caminho gerenciado, ou um diretório pai dele dentro de `--root`, é link simbólico, sai 1 antes de ler ou
+  gravar. Qualquer componente sob `.k0d3r/` que seja link também sai 1, em todo comando, e a conferência se repete
+  depois da confirmação.
 - `requires.node`: com Node mais antigo, sai 1. Sem `harness/release.json` no pacote, sai 1.
 - **Versão:** com `I` a versão instalada, `S` a do pacote e `C` o `compatibleFrom` do pacote: `I < C` sai 1
   ("instalação antiga demais; atualize em etapas"); `S < I` sai 1 sem `--allow-downgrade`; com a opção, segue.
@@ -575,8 +581,8 @@ lugar do local; `--keep-local` mantém o local. Nos dois, a base passa a ser `N`
 
 ### Backup, rollback e interrupção
 
-- Toda gravação (`install`, `update`, `resolve`) começa por `.k0d3r/backups/<NNNN>/` (número sequencial de 4
-  dígitos), que guarda uma cópia de cada caminho que a operação vai alterar, criar ou apagar, inclusive o manifesto,
+- Toda gravação (`install`, `update`, `resolve`) começa por `.k0d3r/backups/<NNNN>/` (número sequencial de 4 a 9
+  dígitos, em ordem numérica, num diretório criado com exclusividade; no último id possível, sai 1), que guarda uma cópia de cada caminho que a operação vai alterar, criar ou apagar, inclusive o manifesto,
   as bases e os arquivos de conflito, e um `journal.json` com a operação, as versões, a lista de caminhos (existia
   antes ou não), o sha256 de antes e o de depois planejado e o estado (`in-progress`, `complete` ou
   `rolled-back`). Uma operação sem nada a gravar não cria backup.
@@ -591,7 +597,8 @@ lugar do local; `--keep-local` mantém o local. Nos dois, a base passa a ser `N`
   caminho ao estado de antes (apaga o que não existia) e marca `rolled-back`. Antes, confere que cada caminho está
   como o journal espera (igual ao "antes" ou ao "depois"); se alguém editou depois, recusa nomeando o caminho
   (sai 1), a não ser com `--force`, que guarda a versão atual em `.k0d3r/backups/<NNNN>/discarded/` antes de
-  restaurar. Sem backup a desfazer, sai 1.
+  restaurar. Sem backup a desfazer, sai 1. Um journal com operação, estado, versão ou caminho fora do formato é
+  recusado; um `install.json` ilegível não impede o `rollback`, mas um legível com caminho inseguro, sim.
 - O `.k0d3r/.gitignore` criado no primeiro `install` ignora `backups/` e `conflicts/`; `install.json` e `base/`
   são versionáveis. Não há retenção: os backups só crescem (limite conhecido).
 - Ganchos de teste, documentados e só lidos se definidos: `K0D3R_FAIL_AFTER_WRITES=<n>` faz a gravação lançar erro
@@ -1256,16 +1263,19 @@ com todos os portões verdes e push depois de cada commit. 6. **F** (F1–F4), s
   - os ids de backup vão de quatro a nove dígitos, e no teto a CLI recusa em vez de criar um id que o filtro não vê
     (regressão da primeira revisão);
   - a comparação de caixa também normaliza a forma Unicode (NFC), para `café` em NFD e NFC contarem como o mesmo.
-- **Risco aceito, por desenho.** Quem consegue plantar conteúdo em `.k0d3r/` consegue versionar o mesmo conteúdo
-  direto nos caminhos gerenciados, por isso a CLI não o trata como fronteira de confiança dentro do conjunto
-  gerenciado:
-  - um journal plantado e interrompido (`in-progress`) faz o `rollback`, sem `--force`, gravar o conteúdo dele num
-    caminho gerenciado, inclusive `.claude/rules/`, `.claude/commands/` e `scripts/harness/`, que são instrução de
-    agente e código executado pelos portões, e pode apagar ou trocar o `CLAUDE.md` inteiro, não só a seção;
-  - um `install.json` plantado com um caminho gerenciado que o pacote não lista e a `base` igual ao arquivo atual faz
-    o `update` apagar esse arquivo, com a linha `remove` no plano.
+- **Risco aceito com a Fatia B.** Um journal plantado e interrompido (`in-progress`) faz o `rollback`, sem
+  `--force`, gravar o conteúdo dele num caminho gerenciado, inclusive `.claude/rules/`, `.claude/commands/` e
+  `scripts/harness/`, que são instrução de agente e código executado pelos portões. Quem consegue plantar o journal
+  consegue versionar o mesmo conteúdo direto nesses caminhos; a recusa de backup versionado ficou no backlog, como a
+  proposta aprovada da Fatia B diz.
+- **Proposta (agente), em decisão — aceitar mais dois riscos da mesma classe**, achados na segunda revisão de
+  segurança:
+  - o mesmo journal plantado pode apagar ou trocar o `CLAUDE.md` inteiro, não só a seção;
+  - um `install.json` plantado com um caminho gerenciado que o pacote não lista e a `base` igual ao arquivo atual
+    faz o `update` apagar esse arquivo, com a linha `remove` no plano.
 
-  A recusa de backup versionado ficou no backlog (Fatia B).
+  Alternativa: conferir, no `rollback` e no `update`, que cada caminho a apagar ou trocar inteiro foi gravado pela
+  própria CLI (por exemplo, pela base em `.k0d3r/base/`), o que pede desenho próprio.
 
 ### Checklist das correções
 
