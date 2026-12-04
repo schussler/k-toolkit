@@ -1,3 +1,15 @@
+---
+codigo:
+  - scripts/k0d3r/k0d3r.mjs
+  - harness/adapters/codex.json
+  - harness/routing/policy.json
+  - scripts/harness/routing-policy.mjs
+  - scripts/hooks/guard-shell.mjs
+  - .agents/skills/k0d3r-task/SKILL.md
+  - AGENTS.md
+conferido-em: 2026-12-04
+---
+
 # Paridade do adapter Codex com o Claude
 
 > Delta da spec [`harness-mult-runtime-atualizavel.md`](../../implemented/processo/harness-mult-runtime-atualizavel.md):
@@ -54,7 +66,8 @@ desvio anotado.
   rejeitadas: fixar modelo e esforço por papel (quebra para quem não tem o modelo) e não fixar nada (a independência
   do revisor ficaria só no contexto limpo).
 
-As demais escolhas abaixo são **Propostas (agente)** e só valem depois de aprovadas na parada.
+**Aprovada pela pessoa em 2026-12-04** ("aprovado, pode implementar"): a spec inteira, com as demais escolhas abaixo, que
+nasceram como Propostas (agente). A graduação continua pedindo aprovação à parte.
 
 - **Proposta — uma spec, cinco fatias.** Os quatro pontos compartilham a instalação de `.codex/` (Fatia A) e
   mudam os mesmos arquivos do adapter. Uma spec evita quatro planos que se pisam. Cada fatia entra num commit só.
@@ -234,9 +247,27 @@ e teste: nenhum agente, skill ou comando serve melhor do que os que já temos. R
 - **Em aberto:** se o `onFailure: block` e a mensagem de bloqueio do Codex chegam ao usuário de forma legível. A
   Fatia D confere com o Codex real e anota.
 
-<!-- Seções de plano: entram quando a spec vai para in-progress/ e saem na graduação.
 ## Plano de build
+
 ### Escopo e fatias
+
+Uma fatia por commit, com push, na ordem A, B, C, D, E. Em cada uma: o `test-author` (primeiro plano, brief só com o
+caminho desta spec e o nome da fatia) escreve os testes que falham; depois o código; depois todos os portões.
+
+| Fatia | Critérios | Arquivos principais | Cuidado conhecido |
+| --- | --- | --- | --- |
+| A | A1–A4 | `scripts/k0d3r/k0d3r.mjs` (`MANAGED_FILES`/`MANAGED_DIRS`, `deriveSet` por evidência), `harness-contract.mjs` | o critério 13 de `harness-adapters.test.mjs` só aceita evidência do Codex em `AGENTS.md` ou `.agents/skills/`: ampliar o teste e o `harness-contract` de propósito e dizer na entrega |
+| B | B1–B3 | `harness/routing/policy.json`, `scripts/harness/routing-policy.mjs` | `roles` só com perfil Codex; `model` `null` |
+| C | C1–C6 | `scripts/harness/codex-roles.mjs`, `.codex/agents/*.toml`, a skill | `codex-roles check` num projeto instalado (sem `.claude/agents/`): conferir só o que existe e avisar, como o `routing-policy` |
+| D | D1–D6 | `scripts/harness/shell-rules.mjs`, `codex-guard.mjs`, `.codex/hooks.json`, `guard-shell.mjs` | os scripts entram no conjunto gerenciado e são testados a partir de uma árvore instalada; `guard-shell` não pode falhar aberto se o import quebrar (só o exit 2 barra); a sonda D5 precisa de um controle (comando inofensivo que tem de rodar) |
+| E | E1–E3 | a skill, `agents/openai.yaml`, `README.md`, `AGENTS.md` | E2 só com Codex real |
+
 ### Definição de pronto
+
+Todos os portões do `CLAUDE.md` verdes (mais `codex-roles check` depois da Fatia C), `docs-check diff` e `links` com
+exit 0, cada critério conferido por um `acceptance-verifier` de contexto limpo e os critérios **[Codex real]** ou
+conferidos numa sessão real (com a autorização da pessoa) ou marcados **não conferido** na entrega.
+
 ### Feito vs pendente
--->
+
+Nada feito ainda (2026-12-04).
