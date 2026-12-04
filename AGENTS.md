@@ -68,8 +68,10 @@ Silêncio, esclarecimento ou aprovação de outro assunto não contam.
 
 - O Claude tem hooks (`guard-shell`) que barram push na `main`, `--no-verify`, operação destrutiva e portão com pipe. O
   Codex tem o equivalente em `.codex/hooks.json` (`scripts/harness/codex-guard.mjs`, com as mesmas regras de
-  `scripts/harness/shell-rules.mjs`), que só vale em pasta confiável e só vê comandos de shell: `apply_patch` e
-  chamadas MCP não passam por ele, e numa pasta não confiável o hook não carrega. A skill começa a Etapa 3 com uma
+  `scripts/harness/shell-rules.mjs`), que só vale em pasta confiável com o hook aprovado na confiança de hooks do Codex
+  (pasta confiável sozinha não basta) e só vê comandos de shell: `apply_patch` e chamadas MCP não passam por ele, e numa
+  pasta não confiável, ou sem a aprovação do hook, ele não carrega. Um hook global da pessoa pode barrar antes dele, com outra mensagem: o do projeto é o que
+  diz `[guard-shell:<regra>] Portão de verificação com pipe`. A skill começa a Etapa 3 com uma
   sonda (um portão com pipe que o guard tem de barrar, mais um controle sem pipe): se a sonda rodar, os guardrails
   valem só como instrução, junto da política de aprovação e do sandbox da sessão. Não considere um guardrail cumprido
   só porque nenhum hook o barrou. Se o script do guard sumir, o `onFailure: "block"` bloqueia todo comando de shell

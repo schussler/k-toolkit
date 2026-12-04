@@ -105,12 +105,14 @@ está disponível, a sessão roda sem conselheiro e sem erro. As regras de uso e
 
 O Codex é um segundo adapter do mesmo fluxo, com os mesmos papéis, artefatos, paradas de aprovação e portões.
 Abra o Codex na raiz do repositório: ele lê o [`AGENTS.md`](AGENTS.md). Invoque a skill com `$k0d3r-task` e o
-objetivo; a invocação carrega a skill de `.agents/skills/k0d3r-task/`. Que o Codex ache a skill sozinho, sem a
-invocação, não foi demonstrado: a `description` da skill e o `agents/openai.yaml` (`allow_implicit_invocation`)
-pedem essa descoberta, mas ela só conta como vista numa sessão real do Codex. A sessão aberta executa todas as etapas; os
-runtimes não conversam entre si e nenhuma sessão é transferida para outro CLI. Diferenças: o Codex não carrega os
-hooks do `.claude/`; o equivalente é o `.codex/hooks.json` (guard de shell, só em pasta confiável e só para comandos de
-shell), e a skill testa com uma sonda se ele está ativo. Os papéis `test-author` e `acceptance-verifier` ficam em
+objetivo; a invocação carrega a skill de `.agents/skills/k0d3r-task/`. O Codex também achou a skill sozinho, sem a
+invocação, numa sessão real (2026-12-04): um pedido em linguagem natural abriu o `SKILL.md` e a sessão começou pela
+Etapa 1 (via, plano, pedido de aceite). Foi uma sessão, vista pelo conteúdo dela; o registro `codex.skill_invocation` não foi
+lido. A `description` e o `agents/openai.yaml` (`allow_implicit_invocation`) pedem essa descoberta. A sessão aberta executa
+todas as etapas; os runtimes não conversam entre si e nenhuma sessão é transferida para outro CLI. Diferenças: o Codex não
+carrega os hooks do `.claude/`; o equivalente é o `.codex/hooks.json` (guard de shell, só para comandos de shell), que só
+carrega em pasta confiável **e** com o hook aprovado na confiança de hooks do Codex, e a skill testa com uma sonda se ele
+está ativo. Os papéis `test-author` e `acceptance-verifier` ficam em
 `.codex/agents/` e herdam o modelo da sessão, com o esforço fixado em `harness/routing/policy.json`; o modelo da
 sessão é o da sua configuração do Codex, não o do `model-routing.json`.
 

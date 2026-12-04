@@ -79,13 +79,14 @@ test('E1: openai.yaml traz policy.allow_implicit_invocation: true', () => {
   assert.equal(policy.allow_implicit_invocation, 'true');
 });
 
-// Sem a evidência do E2 (Codex real, não conferido), o README segue dizendo que a descoberta sem invocação não foi
-// demonstrada. Este teste passa hoje; deve ser trocado junto com o texto se uma sessão real demonstrar o contrário.
-test('E3: sem a evidência de E2, o README ("Usando o Codex") mantém "não foi demonstrado" para a descoberta sem invocação', () => {
+// E2 foi visto numa sessão real do Codex (2026-12-04): o README diz o que a sessão mostrou e não repete o "não foi demonstrado".
+test('E3: o README ("Usando o Codex") diz que a descoberta sem invocação foi vista numa sessão real', () => {
   const readme = readFileSync(path.join(REPO, 'README.md'), 'utf8');
   const start = readme.indexOf('## Usando o Codex');
   assert.ok(start >= 0, 'README sem a seção "Usando o Codex"');
   const next = readme.indexOf('\n## ', start + 1);
   const section = readme.slice(start, next < 0 ? undefined : next).replace(/\s+/g, ' ');
-  assert.match(section, /não foi demonstrado/);
+  assert.match(section, /achou a skill sozinho/);
+  assert.match(section, /sessão real/);
+  assert.doesNotMatch(section, /não foi demonstrado/);
 });
