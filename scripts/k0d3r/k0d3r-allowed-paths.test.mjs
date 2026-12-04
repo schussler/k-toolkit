@@ -1,5 +1,5 @@
 // Tests of "Fatia A — caminhos que a CLI aceita (S1, S2, S3)" (criteria A1-A4), written from the spec alone
-// (docs/in-progress/processo/harness-mult-runtime-atualizavel.md, "Plano de build — correções da validação").
+// (docs/implemented/processo/harness-mult-runtime-atualizavel.md).
 // The attacks are planted in throwaway directories; case tests (.GIT) assert the refusal by exit code, by the
 // message and by the absence of the file, so they do not depend on the file system telling cases apart.
 // Run: node --test scripts/k0d3r/k0d3r-allowed-paths.test.mjs

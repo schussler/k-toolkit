@@ -1,5 +1,5 @@
 // Shared fixtures for the k0d3r CLI tests (not a test file). Written from the spec alone
-// (docs/in-progress/processo/harness-mult-runtime-atualizavel.md, "Plano de build — fase 2").
+// (docs/implemented/processo/harness-mult-runtime-atualizavel.md).
 // The package and the project are throwaway directories; the CLI is exercised only through its command line.
 
 import assert from 'node:assert/strict';

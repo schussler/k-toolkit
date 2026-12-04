@@ -1,7 +1,6 @@
 // Tests for the k0d3r CLI, fatia A (critérios 1–9: release e instalação).
 // Run: node --test scripts/k0d3r/k0d3r-release-install.test.mjs
-// Written from the spec alone (docs/in-progress/processo/harness-mult-runtime-atualizavel.md, "Plano de build —
-// fase 2"). The CLI is exercised only through its command line, on throwaway packages and projects.
+// Written from the spec alone (docs/implemented/processo/harness-mult-runtime-atualizavel.md). The CLI is exercised only through its command line, on throwaway packages and projects.
 // Refusals and the "nothing is written" proofs come first.
 
 import { test, after } from 'node:test';

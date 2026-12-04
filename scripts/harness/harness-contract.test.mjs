@@ -1,5 +1,5 @@
 // Tests for harness-contract (fatia 1: critérios 1–9). Run: node --test scripts/harness/harness-contract.test.mjs
-// Written from the spec alone (docs/in-progress/processo/harness-mult-runtime-atualizavel.md). The script is
+// Written from the spec alone (docs/implemented/processo/harness-mult-runtime-atualizavel.md). The script is
 // exercised only through `check [--root <dir>]` on throwaway roots. Refusals come first.
 
 import { test, after } from 'node:test';

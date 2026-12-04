@@ -1,5 +1,5 @@
 // Tests of "Fatia B — diretório de estado (S4)" (criteria B1 and B2), written from the spec alone
-// (docs/in-progress/processo/harness-mult-runtime-atualizavel.md, "Plano de build — correções da validação").
+// (docs/implemented/processo/harness-mult-runtime-atualizavel.md).
 // The state directory pieces are replaced by symbolic links to a throwaway "outside" directory; a refusal is
 // proven by exit 1, by the message naming the path, and by nothing changing in the project nor in the link target.
 // Run: node --test scripts/k0d3r/k0d3r-state-dir.test.mjs

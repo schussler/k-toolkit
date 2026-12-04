@@ -1,6 +1,5 @@
-// Tests for routing-policy (fase 4, parte declarativa: critérios 1–10). Run: node --test scripts/harness/routing-policy.test.mjs
-// Written from the spec alone (docs/in-progress/processo/harness-mult-runtime-atualizavel.md, "Plano de build —
-// fase 4, parte declarativa"). The script is exercised only through `check` and `resolve` on throwaway roots,
+// Tests for routing-policy (política declarativa de roteamento). Run: node --test scripts/harness/routing-policy.test.mjs
+// Written from the spec alone (docs/implemented/processo/harness-mult-runtime-atualizavel.md). The script is exercised only through `check` and `resolve` on throwaway roots,
 // plus the real repository for criterion 9. Refusals come first.
 
 import { test, after } from 'node:test';

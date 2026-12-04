@@ -1,6 +1,6 @@
 // Tests for fatia 3 (critério 14): the contract gate is in the CLAUDE.md gate table, guard-shell treats it as a
 // gate, and the other doc/routing gates exit 0. Run: node --test scripts/harness/harness-integration.test.mjs
-// Written from the spec alone (docs/in-progress/processo/harness-mult-runtime-atualizavel.md).
+// Written from the spec alone (docs/implemented/processo/harness-mult-runtime-atualizavel.md).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

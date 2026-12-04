@@ -1,6 +1,5 @@
 // Tests for the OpenBot bundle (fase 3, critérios 1–9). Run: node --test scripts/harness/harness-openbot.test.mjs
-// Written from the spec alone (docs/in-progress/processo/harness-mult-runtime-atualizavel.md, "Plano de build —
-// fase 3"). The check is exercised only through `check [--root <dir>]` on throwaway roots; the real repository is
+// Written from the spec alone (docs/implemented/processo/harness-mult-runtime-atualizavel.md). The check is exercised only through `check [--root <dir>]` on throwaway roots; the real repository is
 // only read, and criterion 8 works on a throwaway copy of it. Refusals come first.
 
 import { test, after } from 'node:test';

@@ -1,7 +1,6 @@
 // Tests for the k0d3r CLI, fatia D (critérios 27–30: integração com o repositório real).
 // Run: node --test scripts/k0d3r/k0d3r-integration.test.mjs
-// Written from the spec alone (docs/in-progress/processo/harness-mult-runtime-atualizavel.md, "Plano de build —
-// fase 2"). The real repository is only ever READ: the end-to-end tests work on a throwaway copy of it, so
+// Written from the spec alone (docs/implemented/processo/harness-mult-runtime-atualizavel.md). The real repository is only ever READ: the end-to-end tests work on a throwaway copy of it, so
 // `release` never rewrites the real harness/release.json.
 
 import { test, after } from 'node:test';

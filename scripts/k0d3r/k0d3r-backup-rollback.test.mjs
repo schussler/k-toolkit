@@ -1,7 +1,6 @@
 // Tests for the k0d3r CLI, fatia C (critérios 20–26: backup, rollback e falhas).
 // Run: node --test scripts/k0d3r/k0d3r-backup-rollback.test.mjs
-// Written from the spec alone (docs/in-progress/processo/harness-mult-runtime-atualizavel.md, "Plano de build —
-// fase 2"). The CLI is exercised only through its command line, on throwaway packages and projects.
+// Written from the spec alone (docs/implemented/processo/harness-mult-runtime-atualizavel.md). The CLI is exercised only through its command line, on throwaway packages and projects.
 // The rollback refusals and the failure sweeps come first; the happy paths after.
 //
 // Layout the spec leaves open is not asserted: the journal's field names (it is searched for the spec's words),

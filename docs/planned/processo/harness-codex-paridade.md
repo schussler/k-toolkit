@@ -1,6 +1,6 @@
 # Paridade do adapter Codex com o Claude
 
-> Delta da spec [`harness-mult-runtime-atualizavel.md`](../../in-progress/processo/harness-mult-runtime-atualizavel.md):
+> Delta da spec [`harness-mult-runtime-atualizavel.md`](../../implemented/processo/harness-mult-runtime-atualizavel.md):
 > fecha as diferenças que o `AGENTS.md` declara entre o adapter Codex e o Claude. Depende da entrega daquela spec
 > (o contrato, a CLI `k0d3r` e o `harness-contract`).
 

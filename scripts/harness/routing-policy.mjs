@@ -4,8 +4,8 @@
 //      node scripts/harness/routing-policy.mjs resolve --class <low|medium|high> --available <runtime[,runtime]> [--json] [--root <dir>]
 // Saída: 0 ok, 1 política inválida ou nenhum perfil escolhível, 2 uso incorreto.
 // Só lê arquivos e não abre sessão, não chama `claude` nem `codex` e não verifica autenticação: a disponibilidade é
-// entrada do chamador. O formato está em docs/in-progress/processo/harness-mult-runtime-atualizavel.md
-// (seção "Plano de build — fase 4, parte declarativa").
+// entrada do chamador. O formato está em docs/implemented/processo/harness-mult-runtime-atualizavel.md
+// (seção "Política declarativa de roteamento").
 
 import { existsSync, lstatSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';

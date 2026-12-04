@@ -101,12 +101,12 @@
     {
       "path": "scripts/harness/harness-contract.mjs",
       "kind": "file",
-      "sha256": "d528df0cc1227c8a2215e0a36df115a7bf238866d1642d628fd6a03eb4709e82"
+      "sha256": "abcba46a000a80c1567a1dabf985928a7359903d9520d2abb22ce7bc51ff8199"
     },
     {
       "path": "scripts/harness/routing-policy.mjs",
       "kind": "file",
-      "sha256": "b97e197254f4d4ea18d0c90fc766144216d9dcafa9333df5abc2b14278677829"
+      "sha256": "83510af3ae92c24531c4879ba05f47cf37225864447aa4e792b7c92e1e00d970"
     }
   ]
 }

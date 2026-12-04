@@ -3,7 +3,7 @@
 // Uso: node scripts/harness/harness-contract.mjs check [--root <dir>]
 // Saída: 0 conforme, 1 violação (uma linha por violação, todas listadas), 2 uso incorreto.
 // Só lê arquivos. O contrato e o formato dos manifestos estão em
-// docs/in-progress/processo/harness-mult-runtime-atualizavel.md (seções "Plano de build — fase 1" e "fase 3").
+// docs/implemented/processo/harness-mult-runtime-atualizavel.md (seções "Contrato do core" e "Pacote OpenBot guiado").
 // Fase 3: o adapter `openbot` e o bundle de harness/openbot/ são opcionais, mas andam juntos: existindo um, o outro e
 // a validação do bundle passam a ser exigidos.
 

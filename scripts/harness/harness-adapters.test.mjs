@@ -1,5 +1,5 @@
 // Tests for the real adapters (fatia 2: critérios 10–13). Run: node --test scripts/harness/harness-adapters.test.mjs
-// Written from the spec alone (docs/in-progress/processo/harness-mult-runtime-atualizavel.md). Unlike the
+// Written from the spec alone (docs/implemented/processo/harness-mult-runtime-atualizavel.md). Unlike the
 // fatia 1 tests, these look at the real repository, not at throwaway fixtures.
 
 import { test, after } from 'node:test';

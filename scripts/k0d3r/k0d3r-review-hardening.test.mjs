@@ -1,7 +1,7 @@
 // Testes da revisão das correções (security-reviewer e code-reviewer, 2026-12-03), escritos pela sessão depois do
 // código existente e provados vermelhos contra ele (verification.md, regra 6). Cada caso tem o controle: o mesmo
 // cenário sem o defeito plantado funciona.
-// Spec: docs/in-progress/processo/harness-mult-runtime-atualizavel.md, "Registro da execução das correções".
+// Spec: docs/implemented/processo/harness-mult-runtime-atualizavel.md.
 // Run: node --test scripts/k0d3r/k0d3r-review-hardening.test.mjs
 
 import { test, after } from 'node:test';

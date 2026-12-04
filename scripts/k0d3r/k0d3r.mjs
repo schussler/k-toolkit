@@ -3,7 +3,7 @@
 // instalação, merge de três vias, backup e rollback. Só módulos `node:*`, sem dependências.
 // Uso: node scripts/k0d3r/k0d3r.mjs <release|install|update|status|resolve|rollback> [opções]
 // O contrato (arquivos gerenciados, regras por arquivo, códigos de saída) está em
-// docs/in-progress/processo/harness-mult-runtime-atualizavel.md, seção "Plano de build — fase 2".
+// docs/implemented/processo/harness-mult-runtime-atualizavel.md, seção "CLI local `k0d3r`".
 // Ganchos de teste, lidos só se definidos: K0D3R_FAIL_AFTER_WRITES=<n> (lança erro) e
 // K0D3R_CRASH_AFTER_WRITES=<n> (encerra com 137 sem limpeza) depois da n-ésima gravação ou remoção.
 

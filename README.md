@@ -113,8 +113,8 @@ hooks do `.claude/` (os guardrails valem como instrução e pela política de ap
 
 `node scripts/harness/harness-contract.mjs check` (portão na tabela do `CLAUDE.md`) confere que os dois adapters
 cobrem o contrato. Ele é uma verificação estática do texto das instruções; que o modelo as obedece é demonstrado
-só pela execução. O launcher que abre a sessão e roteia entre runtimes ainda não existe (fases seguintes da spec em
-[`docs/in-progress/processo/`](docs/in-progress/processo/harness-mult-runtime-atualizavel.md)).
+só pela execução. O launcher que abre a sessão e roteia entre runtimes ainda não existe (spec em
+[`docs/planned/processo/`](docs/planned/processo/harness-launcher-roteamento.md)).
 
 ## Instalando o harness em outro projeto
 

@@ -1,7 +1,6 @@
 // Tests for the k0d3r CLI, fatia B (critérios 10–19: update, merge, status e resolve).
 // Run: node --test scripts/k0d3r/k0d3r-update.test.mjs
-// Written from the spec alone (docs/in-progress/processo/harness-mult-runtime-atualizavel.md, "Plano de build —
-// fase 2"). The CLI is exercised only through its command line, on throwaway packages and projects. The installed
+// Written from the spec alone (docs/implemented/processo/harness-mult-runtime-atualizavel.md). The CLI is exercised only through its command line, on throwaway packages and projects. The installed
 // state of each scenario is made with `install` (fatia A), and every scenario asserts that it succeeded, so a
 // broken setup is reported as a setup failure and not as an update failure. Refusals come first.
 

@@ -1,5 +1,5 @@
 // Tests of "Fatia C — CRLF (B1)" (criteria C1 to C4), written from the spec alone
-// (docs/in-progress/processo/harness-mult-runtime-atualizavel.md, "Plano de build — correções da validação").
+// (docs/implemented/processo/harness-mult-runtime-atualizavel.md).
 // The installed CLAUDE.md / AGENTS.md are converted to CRLF after `install`; the CLI is exercised only through its
 // command line and the files are compared as raw bytes.
 // Run: node --test scripts/k0d3r/k0d3r-crlf.test.mjs
