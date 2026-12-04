@@ -32,7 +32,12 @@ impacto muda só a profundidade do plano.
 
 ## Etapa 3 — Builder / Dev
 
-Só depois do aceite. Confirme cliente, repositório e a branch isolada (`feat/`, `fix/`, `chore/` ou `bot/`),
+Só depois do aceite. Antes de tudo, as duas sondas do guard de shell (`.codex/hooks.json`). Rode
+`node scripts/harness/harness-contract.mjs check | cat`, que o guard tem de barrar (leitura pura, inofensiva se o hook
+não estiver ativo), e o controle, `node scripts/harness/harness-contract.mjs check` sem o pipe, que tem de rodar. Se a
+primeira **rodar**, o guard não está ativo (pasta não confiável ou hook ausente): diga na entrega que os guardrails
+valem só como instrução. Se o controle for barrado, o guard está bloqueando o que não devia: diga isso na entrega e
+pare para a pessoa olhar o `.codex/hooks.json`. Confirme cliente, repositório e a branch isolada (`feat/`, `fix/`, `chore/` ou `bot/`),
 nunca a `main`, e o estado inicial. Escreva os testes da spec antes do código chamando o papel `test-author`
 (`agent_type`, arquivo `.codex/agents/test-author.toml`) com um brief de só o caminho da spec e, havendo várias
 fatias, o nome da fatia; sem o seu plano nem o resultado que você espera. Depois da chamada, confira `git status` e

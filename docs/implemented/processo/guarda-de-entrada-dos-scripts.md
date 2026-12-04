@@ -4,7 +4,7 @@ codigo:
   - scripts/ecc-sync/report.mjs
   - scripts/hooks/guard-shell.mjs
   - scripts/hooks/toolset-staleness.mjs
-conferido-em: 2026-12-03
+conferido-em: 2026-12-04
 ---
 
 # Guarda de entrada dos scripts do toolset
@@ -124,6 +124,12 @@ simbólico para o diretório `scripts/` do repositório, criado num diretório t
 - **Sem módulo compartilhado** (proposta do agente): a guarda fica em cada arquivo. Por quê: o `guard-shell` não
   deve depender de outro arquivo para avaliar um comando. Rejeitado: um `scripts/lib/` com a função, importado
   pelos cinco.
+- **Mudança posterior, só nas regras** (proposta do agente, spec de paridade do Codex, 2026-12-04): as regras de
+  avaliação do comando saíram do `guard-shell.mjs` para `scripts/harness/shell-rules.mjs`, que o `codex-guard` do
+  Codex também usa; a guarda de entrada continua escrita no próprio `guard-shell.mjs`. O `guard-shell` carrega o
+  módulo por `import()` dinâmico e, se ele faltar ou não carregar, sai com 2 e uma mensagem: um import estático
+  quebrado sairia com 1 e o hook falharia aberto. A decisão acima ("não deve depender de outro arquivo") fica
+  superada por esta nesse ponto; o teste `scripts/hooks/guard-shell-shared-rules.test.mjs` cobre o módulo ausente.
 - **Os dois lados da dúvida** (decisão da pessoa, 2026-11-11, que substitui "na dúvida, roda", aprovada antes
   no mesmo dia): se o caminho do próprio arquivo não puder ser lido, o script roda; se o da linha de comando não
   existir, não roda. Por quê: "na dúvida, roda" fazia um módulo só importado rodar, o que os três revisores

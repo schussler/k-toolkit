@@ -66,9 +66,14 @@ Silêncio, esclarecimento ou aprovação de outro assunto não contam.
 
 ## Diferenças em relação ao adapter Claude
 
-- O Claude tem hooks (`guard-shell`) que barram push na `main` e portão com pipe; o Codex não os carrega daqui.
-  Neste adapter os guardrails valem como instrução, junto da política de aprovação e do sandbox da sessão do Codex.
-  Não considere um guardrail cumprido só porque nenhum hook o barrou.
+- O Claude tem hooks (`guard-shell`) que barram push na `main`, `--no-verify`, operação destrutiva e portão com pipe. O
+  Codex tem o equivalente em `.codex/hooks.json` (`scripts/harness/codex-guard.mjs`, com as mesmas regras de
+  `scripts/harness/shell-rules.mjs`), que só vale em pasta confiável e só vê comandos de shell: `apply_patch` e
+  chamadas MCP não passam por ele, e numa pasta não confiável o hook não carrega. A skill começa a Etapa 3 com uma
+  sonda (um portão com pipe que o guard tem de barrar, mais um controle sem pipe): se a sonda rodar, os guardrails
+  valem só como instrução, junto da política de aprovação e do sandbox da sessão. Não considere um guardrail cumprido
+  só porque nenhum hook o barrou. Se o script do guard sumir, o `onFailure: "block"` bloqueia todo comando de shell
+  até a instalação ser refeita (`k0d3r install`).
 - O arquivo de roteamento de modelos do Claude não se aplica ao Codex. O modelo e o esforço da sessão são os que a
   configuração do usuário no Codex define; não os troque por conta própria.
 - A paridade é de papéis, artefatos, gates, critérios e pausas, não de passos internos nem de texto.

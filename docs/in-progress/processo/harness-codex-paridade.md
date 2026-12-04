@@ -7,6 +7,12 @@ codigo:
   - scripts/harness/routing-policy.mjs
   - scripts/harness/routing-policy-roles.test.mjs
   - scripts/harness/codex-roles.mjs
+  - scripts/harness/codex-guard.mjs
+  - scripts/harness/shell-rules.mjs
+  - scripts/harness/codex-guard.test.mjs
+  - scripts/hooks/guard-shell-shared-rules.test.mjs
+  - scripts/k0d3r/k0d3r-codex-guard-installed.test.mjs
+  - .codex/hooks.json
   - scripts/harness/codex-roles.test.mjs
   - scripts/k0d3r/k0d3r-codex-installed.test.mjs
   - .codex/agents/test-author.toml
@@ -108,7 +114,7 @@ nasceram como Propostas (agente). A graduação continua pedindo aprovação à 
 | A | A CLI instala `.codex/hooks.json` e `.codex/agents/*.toml` e recusa o resto de `.codex/` | A1–A4 |
 | B | A política de roteamento declara o esforço dos papéis do Codex | B1–B3 |
 | C | Papéis de contexto limpo no Codex, a skill os chama e diz quando não pôde | C1–C6 |
-| D | Hook `PreToolUse` do Codex com as regras do `guard-shell` e detector | D1–D6 |
+| D | Hook `PreToolUse` do Codex com as regras do `guard-shell` e detector | D1–D7 |
 | E | A skill é achada sem a invocação, ou o doc diz que não é | E1–E3 |
 
 Ordem de construção: A, B, C, D, E (C lê o esforço da B; os arquivos de C e D só são instalados depois da A).
@@ -167,22 +173,32 @@ evidência vem de uma sessão real numa pasta confiável, descrita na entrega, e
 
 - **D1.** `scripts/harness/shell-rules.mjs` concentra as regras (portão com pipe, destrutivo sem confirmação,
   `--no-verify`, push e delete de branch protegida). O `guard-shell.test.mjs` existente passa sem nenhuma
-  alteração e o `guard-shell` do Claude continua barrando o que barrava.
-- **D2.** `scripts/harness/codex-guard.mjs`, alimentado com o payload de `PreToolUse` do Codex (`tool_name` `Bash`,
-  `tool_input.command`), responde `deny` com a mesma mensagem do Claude para cada uma das quatro regras, e deixa
-  passar um comando que o `guard-shell` também deixa. Um payload ilegível, sem `command` ou sem Node nega, e nunca
-  libera em silêncio.
-- **D3.** `.codex/hooks.json` registra o guard em `PreToolUse` com matcher `Bash`, `onFailure` `block` e um
-  `timeout` curto. O formato de entrada e de saída bate com o esquema gerado do Codex; o desvio, se houver, vai
-  anotado na spec.
+  alteração e o `guard-shell` do Claude continua barrando o que barrava. Se o `shell-rules.mjs` faltar ou não carregar, o
+  `guard-shell` sai 2 com uma mensagem (um import quebrado sairia 1, que o Claude não trata como bloqueio).
+- **D2.** `scripts/harness/codex-guard.mjs`, alimentado em stdin com o payload de `PreToolUse` do Codex (`tool_name`
+  `Bash`, `tool_input.command`), barra com a resposta que o Codex documenta: saída 0 e, em stdout, o JSON
+  `{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"<razão>"}}`,
+  onde a razão é `[guard-shell:<id>] <mensagem>`, a mesma do Claude, para cada uma das quatro regras. Um comando que o
+  `guard-shell` também deixa passar sai 0 sem nada em stdout. Um payload ilegível, sem `command` ou sem texto de
+  comando **nega** do mesmo jeito (razão `[codex-guard] ...`), e nunca libera em silêncio.
+- **D3.** `.codex/hooks.json` registra o guard em `PreToolUse` com `matcher` `^Bash$`, um handler `command`
+  `node "$(git rev-parse --show-toplevel)/scripts/harness/codex-guard.mjs"` (o Codex não documenta o diretório em que
+  roda o comando, então a raiz sai do git), `onFailure` `block` e `timeout` 10. O formato bate com o esquema gerado do
+  Codex (`pre-tool-use.command.input` e `.output`); o desvio, se houver, vai anotado na spec. Efeito conhecido de
+  `onFailure: block`: se o script sumir, todo comando de shell é bloqueado até a instalação ser refeita.
 - **D4.** **[Codex real]** Numa pasta confiável, `git push origin main` e `node scripts/harness/harness-contract.mjs
   check | cat` pedidos ao Codex voltam como bloqueados pelo hook, e nada é executado.
-- **D5.** A skill começa a Etapa 3 com a sonda `node scripts/harness/harness-contract.mjs check | cat` (leitura
-  pura, inofensiva se o hook não estiver ativo). Se o comando **rodar**, a sessão diz na entrega que o guard não
-  está ativo (pasta não confiável ou hook ausente) e que os guardrails valem só como instrução. **[Codex real]** para
-  ver o comando barrado e o comando rodando.
+- **D5.** A skill começa a Etapa 3 com duas sondas: a que o guard tem de barrar,
+  `node scripts/harness/harness-contract.mjs check | cat` (leitura pura, inofensiva se o hook não estiver ativo), e o
+  controle, `node scripts/harness/harness-contract.mjs check` sem o pipe, que tem de rodar. Se a primeira **rodar**, a
+  sessão diz na entrega que o guard não está ativo (pasta não confiável ou hook ausente) e que os guardrails valem só
+  como instrução; se o controle for barrado, diz que o guard está bloqueando o que não devia. **[Codex real]** para
+  ver a primeira barrada e o controle rodando.
 - **D6.** O `AGENTS.md` ("Diferenças em relação ao adapter Claude") deixa de dizer que o Codex "não os carrega" e
   diz o que o hook cobre, o que ele não cobre (`apply_patch`, MCP e pasta não confiável) e a sonda.
+- **D7.** `shell-rules.mjs`, `codex-guard.mjs` e `.codex/hooks.json` entram no conjunto gerenciado: `release` os lista e
+  `install` num projeto vazio os grava; o `codex-guard` instalado, chamado a partir da raiz do projeto instalado,
+  barra e deixa passar como no repositório; `harness-contract check` e `release --check` saem 0 no projeto instalado.
 
 ### Fatia E — descoberta da skill
 
@@ -267,7 +283,7 @@ caminho desta spec e o nome da fatia) escreve os testes que falham; depois o có
 | A | A1–A4 | `scripts/k0d3r/k0d3r.mjs` (`MANAGED_FILES`/`MANAGED_DIRS`, `deriveSet` por evidência), `harness-contract.mjs` | o critério 13 de `harness-adapters.test.mjs` só aceita evidência do Codex em `AGENTS.md` ou `.agents/skills/`: ampliar o teste e o `harness-contract` de propósito e dizer na entrega |
 | B | B1–B3 | `harness/routing/policy.json`, `scripts/harness/routing-policy.mjs` | `roles` só com perfil Codex; `model` `null` |
 | C | C1–C6 | `scripts/harness/codex-roles.mjs`, `.codex/agents/*.toml`, a skill | `codex-roles check` num projeto instalado (sem `.claude/agents/`): conferir só o que existe e avisar, como o `routing-policy` |
-| D | D1–D6 | `scripts/harness/shell-rules.mjs`, `codex-guard.mjs`, `.codex/hooks.json`, `guard-shell.mjs` | os scripts entram no conjunto gerenciado e são testados a partir de uma árvore instalada; `guard-shell` não pode falhar aberto se o import quebrar (só o exit 2 barra); a sonda D5 precisa de um controle (comando inofensivo que tem de rodar) |
+| D | D1–D7 | `scripts/harness/shell-rules.mjs`, `codex-guard.mjs`, `.codex/hooks.json`, `guard-shell.mjs` | os scripts entram no conjunto gerenciado e são testados a partir de uma árvore instalada; `guard-shell` não pode falhar aberto se o import quebrar (só o exit 2 barra); a sonda D5 precisa de um controle (comando inofensivo que tem de rodar) |
 | E | E1–E3 | a skill, `agents/openai.yaml`, `README.md`, `AGENTS.md` | E2 só com Codex real |
 
 ### Definição de pronto
@@ -281,4 +297,5 @@ conferidos numa sessão real (com a autorização da pessoa) ou marcados **não 
 - **Fatia A (2026-12-04):** `isManagedPath` aceita `.codex/hooks.json` e `.codex/agents/<nome>.toml` (nome sem ponto inicial, sem subpasta); testes em `scripts/k0d3r/k0d3r-codex-dir.test.mjs` (26; 3 vermelhos antes do código, as recusas passam de primeira por serem guardas de regressão contra abrir `.codex/` inteiro).
 - **Fatia B (2026-12-04):** `roles` em `harness/routing/policy.json` (perfis `codex-test-author` `medium` e `codex-acceptance-verifier` `high`, `model` `null`) e `validateRoles` em `routing-policy.mjs`; testes em `scripts/harness/routing-policy-roles.test.mjs` (17). Edição num teste existente, dita na entrega: o `c9` de `routing-policy.test.mjs` exigia `effort` `null` em todo perfil Codex, o que contradiz o B1; agora só os perfis que nenhum papel usa seguem `null`. Caso de borda decidido na implementação, com teste meu provado vermelho contra o código mutado: perfil de papel com `model` fixo é recusado (o papel herda o modelo da sessão).
 - **Fatia C (2026-12-04):** `scripts/harness/codex-roles.mjs` (`check`/`apply`, raiz no cwd ou `--root`), `.codex/agents/{test-author,acceptance-verifier}.toml` gerados (o corpo do agent do Claude com uma nota de cabeçalho dizendo que o papel roda no Codex), a skill nas Etapas 3 a 5, evidências do adapter `codex` nos dois `.toml` (e `routing.note`), `codex-roles.mjs` no conjunto gerenciado (`EXTRA_FILES`), linha na tabela de portões e `codex-roles` em `VERIFY_GATES`. Testes: `codex-roles.test.mjs` (28), `k0d3r-codex-installed.test.mjs` (4, meus, provados vermelhos contra mutantes). Desvio anotado: o critério 13 de `harness-adapters.test.mjs` foi ampliado para aceitar `.codex/hooks.json` e `.codex/agents/<nome>.toml`, os dois caminhos que a CLI instala. C6 **[Codex real]** não conferido ainda.
-- **Pendente:** D, E. O critério 13 de `harness-adapters.test.mjs` (evidência do Codex só em `AGENTS.md` ou `.agents/skills/`) é ampliado na fatia que citar `.codex/` no adapter.
+- **Fatia D (2026-12-04):** `scripts/harness/shell-rules.mjs` (regras extraídas do `guard-shell`, que as carrega por `import()` dinâmico e sai 2 se faltarem), `scripts/harness/codex-guard.mjs`, `.codex/hooks.json`, sondas na Etapa 3 da skill, texto do `AGENTS.md`, evidência em `no-main-push` do adapter, os dois scripts no conjunto gerenciado. Testes: `codex-guard.test.mjs` (19), `guard-shell-shared-rules.test.mjs` (4), `k0d3r-codex-guard-installed.test.mjs` (4); o `guard-shell.test.mjs` passa sem alteração. Desvios anotados: a interface do guard (JSON `deny` em stdout, saída 0; payload ruim também nega) e o D3 (matcher `^Bash$`, raiz pelo `git rev-parse`) foram escritos na spec antes dos testes, a partir do esquema do Codex lido no Context7; D7 (instalação) é novo; o controle da sonda, idem. A decisão de `guarda-de-entrada-dos-scripts.md` "sem módulo compartilhado" ficou superada nas regras, e o doc registra isso. **Não conferido:** D4 e a parte real de D5 (sessão real do Codex).
+- **Pendente:** E. O critério 13 de `harness-adapters.test.mjs` (evidência do Codex só em `AGENTS.md` ou `.agents/skills/`) é ampliado na fatia que citar `.codex/` no adapter.

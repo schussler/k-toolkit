@@ -161,10 +161,16 @@
         }
       },
       "no-main-push": {
-        "evidence": {
-          "file": "AGENTS.md",
-          "text": "**Sem push direto na `main`.** A `main` só recebe código por PR"
-        }
+        "evidence": [
+          {
+            "file": "AGENTS.md",
+            "text": "**Sem push direto na `main`.** A `main` só recebe código por PR"
+          },
+          {
+            "file": ".codex/hooks.json",
+            "text": "scripts/harness/codex-guard.mjs"
+          }
+        ]
       },
       "fix-cycle-limit": {
         "evidence": [

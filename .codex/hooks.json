@@ -1,0 +1,18 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/scripts/harness/codex-guard.mjs\"",
+            "timeout": 10,
+            "onFailure": "block",
+            "statusMessage": "guardrails do harness k0d3r"
+          }
+        ]
+      }
+    ]
+  }
+}

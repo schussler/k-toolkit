@@ -15,7 +15,7 @@
     {
       "path": ".agents/skills/k0d3r-task/SKILL.md",
       "kind": "file",
-      "sha256": "02eb8afcfe4bd9a708683a74ab2df7e22aa0e382547109925d4f6141171d1ab2"
+      "sha256": "32cc3518100a614a50598b9591ccefe572dad21dff3041bf54ff272714c8ce7c"
     },
     {
       "path": ".claude/commands/k0d3r-task.md",
@@ -38,9 +38,14 @@
       "sha256": "c1d2e40394aa68f99a5b4d2dc317724e51019d230f42231f96c73333fd9f4797"
     },
     {
+      "path": ".codex/hooks.json",
+      "kind": "file",
+      "sha256": "7eac25cc9d60c51610e727f078693652ce1349ed79ae3063f2166b00cfce9a9a"
+    },
+    {
       "path": "AGENTS.md",
       "kind": "file",
-      "sha256": "11152e529ab5bf4e93cdf9baca368aef08fc42db2e241fb67186ee97bcea1341"
+      "sha256": "2e968822ce505c2dd04b54a39365fd5b7ead2979ff6f8fe09e79e749053ce07e"
     },
     {
       "path": "CLAUDE.md",
@@ -56,7 +61,7 @@
     {
       "path": "harness/adapters/codex.json",
       "kind": "file",
-      "sha256": "611d4921d6db7dffc9b84d1659193ce8966434332d541fbc3918fbc16f38612a"
+      "sha256": "edde7328a346676945fa48f365dbc96154d10bccc42cc947cccde5eafdfc1cb7"
     },
     {
       "path": "harness/adapters/openbot.json",
@@ -109,6 +114,11 @@
       "sha256": "c441caef2ad18b0fe0975402919dec69566da0fdc7aa187b6b1b1c17f1cb3458"
     },
     {
+      "path": "scripts/harness/codex-guard.mjs",
+      "kind": "file",
+      "sha256": "87b078a65743dff0717defb2662763d2c83744905bbc8859291ba716069626d4"
+    },
+    {
       "path": "scripts/harness/codex-roles.mjs",
       "kind": "file",
       "sha256": "142a024250106845691068c4db0c6a48d04f40d4d612579d818b104174230b03"
@@ -122,6 +132,11 @@
       "path": "scripts/harness/routing-policy.mjs",
       "kind": "file",
       "sha256": "126365b751a197dac151034ccdd6051d509db62db5befe4e40b3ea731eb6b8ae"
+    },
+    {
+      "path": "scripts/harness/shell-rules.mjs",
+      "kind": "file",
+      "sha256": "3e82407dca750f4fc3236e972f8cf9dbfd1bf32957dd89c4a2ca2b851543214b"
     }
   ]
 }
