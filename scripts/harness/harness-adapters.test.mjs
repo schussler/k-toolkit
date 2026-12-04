@@ -60,14 +60,17 @@ test('13: toda evidência do adapter claude aponta para CLAUDE.md ou .claude/', 
   }
 });
 
-test('13: toda evidência do adapter codex aponta para AGENTS.md ou .agents/skills/', () => {
+test('13: toda evidência do adapter codex aponta para AGENTS.md, .agents/skills/ ou os arquivos de papel e hook de .codex/', () => {
   const codex = readJson('harness/adapters/codex.json');
   const list = evidenceFiles(codex);
   assert.ok(list.length > 0, 'o adapter codex não tem evidências');
   for (const { group, id, file } of list) {
     assert.equal(typeof file, 'string', `${group}/${id} sem evidence.file`);
     const norm = path.posix.normalize(file);
-    assert.ok(norm === 'AGENTS.md' || norm.startsWith('.agents/skills/'), `${group}/${id} aponta para ${file}`);
+    // A spec de paridade do Codex (Fatias C e D) põe evidência em .codex/hooks.json e em .codex/agents/<papel>.toml, os
+    // dois únicos caminhos de .codex/ que a CLI instala.
+    const codexDir = norm === '.codex/hooks.json' || /^\.codex\/agents\/[^/]+\.toml$/.test(norm);
+    assert.ok(norm === 'AGENTS.md' || norm.startsWith('.agents/skills/') || codexDir, `${group}/${id} aponta para ${file}`);
     assert.ok(!norm.startsWith('..'), `${group}/${id} sai da raiz: ${file}`);
   }
 });
@@ -151,7 +154,7 @@ function os_tmp() {
 function realCopy() {
   const root = mkdtempSync(path.join(tmpdir(), 'harness-real-'));
   tmpRoots.push(root);
-  for (const rel of ['harness', 'AGENTS.md', '.agents', 'CLAUDE.md', '.claude']) {
+  for (const rel of ['harness', 'AGENTS.md', '.agents', '.codex', 'CLAUDE.md', '.claude']) {
     if (existsSync(path.join(REPO, rel))) cpSync(path.join(REPO, rel), path.join(root, rel), { recursive: true });
   }
   return root;

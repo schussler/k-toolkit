@@ -33,8 +33,10 @@ impacto muda só a profundidade do plano.
 ## Etapa 3 — Builder / Dev
 
 Só depois do aceite. Confirme cliente, repositório e a branch isolada (`feat/`, `fix/`, `chore/` ou `bot/`),
-nunca a `main`, e o estado inicial. Escreva os testes da spec antes do código, preferindo um subagente de contexto
-limpo que receba só o caminho da spec. Implemente só o escopo aprovado. Enquanto itera, rode os gates "na
+nunca a `main`, e o estado inicial. Escreva os testes da spec antes do código chamando o papel `test-author`
+(`agent_type`, arquivo `.codex/agents/test-author.toml`) com um brief de só o caminho da spec e, havendo várias
+fatias, o nome da fatia; sem o seu plano nem o resultado que você espera. Depois da chamada, confira `git status` e
+relate o que mudou: o papel só cria arquivos de teste. Implemente só o escopo aprovado. Enquanto itera, rode os gates "na
 iteração"; antes do commit, todos, sem mascarar o exit code. Se o comportamento, o contrato ou o escopo
 aprovados tiverem de mudar, atualize a spec, pare e pergunte só sobre a parte afetada.
 
@@ -43,16 +45,20 @@ o erro com a evidência; não faça um quarto.
 
 ## Etapa 4 — Reviewer / QA (contexto limpo, só leitura)
 
-Com os gates verdes, confira o **diff** contra a ref base, o plano, cada critério de aceite e a segurança. Se a
-ferramenta permitir um subagente, entregue-lhe só o caminho da spec e a ref base, sem o seu resumo do trabalho. O
-**veredito de revisão** dá um veredito por critério (visto funcionando, falhou ou não conferido) e os achados.
+Com os gates verdes, confira o **diff** contra a ref base, o plano, cada critério de aceite e a segurança. Chame o
+papel `acceptance-verifier` (`agent_type`, arquivo `.codex/agents/acceptance-verifier.toml`) com um brief de
+só o caminho da spec e a ref base, sem o seu resumo do trabalho. Depois da chamada, confira `git status` e relate o que
+mudou: um verificador que editou arquivo aparece aí, e o papel não fixa sandbox. O **veredito de revisão**
+dá um veredito por critério (visto funcionando, falhou ou não conferido) e os achados.
 O Reviewer não altera código nem faz merge. Corrija o que falhou, rode os gates de novo e confira outra vez.
 
 ## Etapa 5 — Entrega
 
 O **relatório de entrega** começa pelo resultado: o que funciona e o que não ficou pronto. Depois, os gates rodados
 com o exit code de cada um, o que você decidiu sozinho, a reconciliação dos docs (`node scripts/docs-check/docs-check.mjs diff`
-e `links`) e as pendências. Commit e push só na branch da tarefa; PR só se o usuário pedir aquele PR; graduar a spec
+e `links`) e as pendências. Diga em uma linha se a revisão e os testes foram feitos pelos papéis `acceptance-verifier` e
+`test-author` ou pela própria sessão, e por quê: papel indisponível ou multiagente desligado. Uma revisão feita pela
+própria sessão não é de contexto limpo, e a entrega diz isso. Commit e push só na branch da tarefa; PR só se o usuário pedir aquele PR; graduar a spec
 só com aprovação explícita na sessão.
 
 ## Ops & Monitoramento (sob demanda)

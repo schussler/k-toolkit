@@ -22,7 +22,7 @@ function copyRepo() {
     mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
     cpSync(path.join(REPO, rel), path.join(root, rel), { recursive: true });
   }
-  for (const rel of ['AGENTS.md', 'CLAUDE.md', '.agents', '.claude/commands', '.claude/rules']) {
+  for (const rel of ['AGENTS.md', 'CLAUDE.md', '.agents', '.codex', '.claude/commands', '.claude/rules']) {
     mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
     cpSync(path.join(REPO, rel), path.join(root, rel), { recursive: true });
   }

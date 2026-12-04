@@ -70,6 +70,7 @@ comandos. Marque `n/a` no portão que a stack não tem.
 | Release do harness | `node scripts/k0d3r/k0d3r.mjs release --check` | na iteração | o `harness/release.json` está em dia com os arquivos gerenciados (se falhar, rode `node scripts/k0d3r/k0d3r.mjs release`) |
 | Contrato do harness | `node scripts/harness/harness-contract.mjs check` | na iteração | os adapters Claude e Codex (e o `openbot`, com o bundle de `harness/openbot/`, quando existe) cobrem os papéis, artefatos, aprovações e invariantes de `harness/core/contract.json` (a seção "Contrato do harness" abaixo) |
 | Política de roteamento | `node scripts/harness/routing-policy.mjs check` | na iteração | `harness/routing/policy.json` é válida: perfis por provedor, classes e fallback; o `level` dos perfis Claude existe no `.claude/model-routing.json` (sem o arquivo, a saída avisa que não conferiu); o `effort` do Codex é um dos valores do Codex CLI, e o `model` do Codex não é conferido contra lista |
+| Papéis do Codex | `node scripts/harness/codex-roles.mjs check` | na iteração | os `.codex/agents/*.toml` batem com o gerado dos agents de `.claude/agents/` e do esforço de `roles` em `harness/routing/policy.json` (se falhar, rode `node scripts/harness/codex-roles.mjs apply`; num projeto sem `.claude/agents/`, a saída avisa e confere só o esforço) |
 
 - **Quando rodar.** Enquanto itera numa mudança, rode só os portões "na iteração", que são rápidos. Antes de
   qualquer commit, rode **todos**, os "antes do commit" também. Ao preencher a tabela, marque como "antes do

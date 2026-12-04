@@ -11,6 +11,7 @@ codigo:
   - scripts/harness/harness-contract.mjs
   - scripts/harness/harness-contract.test.mjs
   - scripts/harness/routing-policy.mjs
+  - scripts/harness/codex-roles.mjs
   - scripts/harness/routing-policy.test.mjs
   - scripts/k0d3r/k0d3r.mjs
   - scripts/k0d3r/merge3.mjs
@@ -103,7 +104,7 @@ Um `install.json` com `target` diferente de `local` faz `install`, `update`, `st
 ## Roteamento de modelo e esforço
 
 - Os nomes de modelos e esforços são específicos do provedor. A configuração não converte um alias de Claude em nome de modelo Codex, nem o contrário: o `check` da política recusa um alias Claude em perfil Codex e um valor `gpt-` em perfil Claude, e o `check` dos adapters recusa `.claude/` e alias Claude no manifesto `codex`, e `.codex/` e `.agents/` no manifesto `claude`.
-- O Claude usa o `.claude/model-routing.json`. O Codex não tem modelo nem esforço fixados no harness: o perfil `codex-default` da política os deixa `null` (escolha pendente), e o `AGENTS.md` manda não trocá-los por conta própria, valendo a configuração do usuário no Codex.
+- O Claude usa o `.claude/model-routing.json`. O Codex não tem modelo fixado no harness: o perfil `codex-default` da política o deixa `null` (escolha pendente), e o `AGENTS.md` manda não trocá-lo por conta própria, valendo a configuração do usuário no Codex. Os dois papéis de contexto limpo do Codex, `test-author` e `acceptance-verifier`, herdam o modelo da sessão e fixam só o esforço (`roles` da política): `.codex/agents/<papel>.toml` é gerado por `node scripts/harness/codex-roles.mjs apply` a partir do corpo de `.claude/agents/<papel>.md` e do esforço da política, e o `check` do mesmo script (portão do `CLAUDE.md`) acusa a deriva; num projeto instalado, sem `.claude/agents/`, ele avisa e confere só o esforço e a ausência de `model`. A skill `$k0d3r-task` chama esses papéis por `agent_type`, confere `git status` depois de cada chamada e diz na entrega quando a revisão saiu da própria sessão.
 - A política declarativa classifica por `low`, `medium` e `high` e escolhe, a partir da disponibilidade declarada por quem chama, um perfil permitido para a classe, registrando a razão ([Política declarativa de roteamento](#política-declarativa-de-roteamento)). O resolvedor é determinístico e só lê arquivos.
 - Fallback para outro provedor só é aceito pela política se `fallback.crossProvider` for `true`; sem isso, a política é inválida e o `resolve` nunca devolve perfil de outro provedor que o do `primary`.
 

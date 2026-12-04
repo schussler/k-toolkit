@@ -15,7 +15,7 @@
     {
       "path": ".agents/skills/k0d3r-task/SKILL.md",
       "kind": "file",
-      "sha256": "fa4cfe1d2d260578bfeb763920aa930f37acb6b5271f880b8b249aabcc13ba4a"
+      "sha256": "02eb8afcfe4bd9a708683a74ab2df7e22aa0e382547109925d4f6141171d1ab2"
     },
     {
       "path": ".claude/commands/k0d3r-task.md",
@@ -26,6 +26,16 @@
       "path": ".claude/rules/common/git-workflow.md",
       "kind": "file",
       "sha256": "0c8832e931ea266e07e1acbe40f95d395ffb3b0b6037f0269255094c265c7af9"
+    },
+    {
+      "path": ".codex/agents/acceptance-verifier.toml",
+      "kind": "file",
+      "sha256": "ebc21c28a8cee9ee0755a951977c2673e0a862429b64470412f9420181d55815"
+    },
+    {
+      "path": ".codex/agents/test-author.toml",
+      "kind": "file",
+      "sha256": "c1d2e40394aa68f99a5b4d2dc317724e51019d230f42231f96c73333fd9f4797"
     },
     {
       "path": "AGENTS.md",
@@ -46,7 +56,7 @@
     {
       "path": "harness/adapters/codex.json",
       "kind": "file",
-      "sha256": "ee5940f3f4481e59977b62ba613c835998fe53011f18e97f2cf1ffa7693d9da2"
+      "sha256": "611d4921d6db7dffc9b84d1659193ce8966434332d541fbc3918fbc16f38612a"
     },
     {
       "path": "harness/adapters/openbot.json",
@@ -97,6 +107,11 @@
       "path": "harness/routing/policy.json",
       "kind": "file",
       "sha256": "c441caef2ad18b0fe0975402919dec69566da0fdc7aa187b6b1b1c17f1cb3458"
+    },
+    {
+      "path": "scripts/harness/codex-roles.mjs",
+      "kind": "file",
+      "sha256": "142a024250106845691068c4db0c6a48d04f40d4d612579d818b104174230b03"
     },
     {
       "path": "scripts/harness/harness-contract.mjs",

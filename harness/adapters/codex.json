@@ -19,7 +19,7 @@
   },
   "routing": {
     "source": "~/.codex/config.toml",
-    "note": "Os IDs de modelo e de esforço do Codex não são fixados na fase 1; valem os da configuração do usuário."
+    "note": "Os IDs de modelo do Codex não são fixados: valem os da configuração do usuário. Os papéis test-author e acceptance-verifier (`.codex/agents/*.toml`) herdam o modelo da sessão e fixam só o esforço, declarado em `roles` de harness/routing/policy.json."
   },
   "coverage": {
     "roles": {
@@ -39,17 +39,29 @@
       },
       "builder": {
         "realizedAs": "stage",
-        "evidence": {
-          "file": ".agents/skills/k0d3r-task/SKILL.md",
-          "text": "## Etapa 3 — Builder / Dev"
-        }
+        "evidence": [
+          {
+            "file": ".agents/skills/k0d3r-task/SKILL.md",
+            "text": "## Etapa 3 — Builder / Dev"
+          },
+          {
+            "file": ".codex/agents/test-author.toml",
+            "text": "A sua única fonte do comportamento é a spec."
+          }
+        ]
       },
       "reviewer": {
         "realizedAs": "stage",
-        "evidence": {
-          "file": ".agents/skills/k0d3r-task/SKILL.md",
-          "text": "## Etapa 4 — Reviewer / QA (contexto limpo, só leitura)"
-        }
+        "evidence": [
+          {
+            "file": ".agents/skills/k0d3r-task/SKILL.md",
+            "text": "## Etapa 4 — Reviewer / QA (contexto limpo, só leitura)"
+          },
+          {
+            "file": ".codex/agents/acceptance-verifier.toml",
+            "text": "Você não edita nada"
+          }
+        ]
       },
       "ops": {
         "realizedAs": "stage",

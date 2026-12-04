@@ -6,6 +6,12 @@ codigo:
   - harness/routing/policy.json
   - scripts/harness/routing-policy.mjs
   - scripts/harness/routing-policy-roles.test.mjs
+  - scripts/harness/codex-roles.mjs
+  - scripts/harness/codex-roles.test.mjs
+  - scripts/k0d3r/k0d3r-codex-installed.test.mjs
+  - .codex/agents/test-author.toml
+  - .codex/agents/acceptance-verifier.toml
+  - CLAUDE.md
   - scripts/hooks/guard-shell.mjs
   - .agents/skills/k0d3r-task/SKILL.md
   - AGENTS.md
@@ -274,4 +280,5 @@ conferidos numa sessão real (com a autorização da pessoa) ou marcados **não 
 
 - **Fatia A (2026-12-04):** `isManagedPath` aceita `.codex/hooks.json` e `.codex/agents/<nome>.toml` (nome sem ponto inicial, sem subpasta); testes em `scripts/k0d3r/k0d3r-codex-dir.test.mjs` (26; 3 vermelhos antes do código, as recusas passam de primeira por serem guardas de regressão contra abrir `.codex/` inteiro).
 - **Fatia B (2026-12-04):** `roles` em `harness/routing/policy.json` (perfis `codex-test-author` `medium` e `codex-acceptance-verifier` `high`, `model` `null`) e `validateRoles` em `routing-policy.mjs`; testes em `scripts/harness/routing-policy-roles.test.mjs` (17). Edição num teste existente, dita na entrega: o `c9` de `routing-policy.test.mjs` exigia `effort` `null` em todo perfil Codex, o que contradiz o B1; agora só os perfis que nenhum papel usa seguem `null`. Caso de borda decidido na implementação, com teste meu provado vermelho contra o código mutado: perfil de papel com `model` fixo é recusado (o papel herda o modelo da sessão).
-- **Pendente:** C, D, E. O critério 13 de `harness-adapters.test.mjs` (evidência do Codex só em `AGENTS.md` ou `.agents/skills/`) é ampliado na fatia que citar `.codex/` no adapter.
+- **Fatia C (2026-12-04):** `scripts/harness/codex-roles.mjs` (`check`/`apply`, raiz no cwd ou `--root`), `.codex/agents/{test-author,acceptance-verifier}.toml` gerados (o corpo do agent do Claude com uma nota de cabeçalho dizendo que o papel roda no Codex), a skill nas Etapas 3 a 5, evidências do adapter `codex` nos dois `.toml` (e `routing.note`), `codex-roles.mjs` no conjunto gerenciado (`EXTRA_FILES`), linha na tabela de portões e `codex-roles` em `VERIFY_GATES`. Testes: `codex-roles.test.mjs` (28), `k0d3r-codex-installed.test.mjs` (4, meus, provados vermelhos contra mutantes). Desvio anotado: o critério 13 de `harness-adapters.test.mjs` foi ampliado para aceitar `.codex/hooks.json` e `.codex/agents/<nome>.toml`, os dois caminhos que a CLI instala. C6 **[Codex real]** não conferido ainda.
+- **Pendente:** D, E. O critério 13 de `harness-adapters.test.mjs` (evidência do Codex só em `AGENTS.md` ou `.agents/skills/`) é ampliado na fatia que citar `.codex/` no adapter.
