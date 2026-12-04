@@ -9,6 +9,7 @@ codigo:
   - scripts/harness/codex-roles.mjs
   - scripts/harness/codex-guard.mjs
   - scripts/harness/skill-discovery.test.mjs
+  - scripts/harness/codex-hardening.test.mjs
   - .agents/skills/k0d3r-task/agents/openai.yaml
   - README.md
   - scripts/harness/shell-rules.mjs
@@ -239,6 +240,13 @@ evidência vem de uma sessão real numa pasta confiável, descrita na entrega, e
   cobre a falha do próprio hook.
 - **Risco aceito na Proposta:** o guard só vê o shell (`Bash`). `apply_patch` e chamadas MCP escapam às quatro
   regras. É o mesmo alcance do `guard-shell`, que só olha o shell.
+- **Risco aceito na Proposta, achado na revisão:** `shell-rules.mjs` é carregado pelo `guard-shell` do Claude e está no
+  conjunto gerenciado (precisa estar, para o `codex-guard` instalado achá-lo). Um pacote não confiável pode, então,
+  desligar o guard do Claude por um `update`; o plano mostra a linha, e o pacote confiável é premissa da CLI (a lista de
+  permitidos já não alcançava hooks do git nem settings do Claude, e `.codex/hooks.json` é do mesmo tipo).
+- **Limite conhecido do `.codex/hooks.json`:** o comando acha o script pela raiz do git a partir da pasta em que o Codex roda
+  o hook, que o Codex não documenta. Fora de um repositório git o comando falha e quem barra é o `onFailure: block`; num
+  repositório git aninhado, o guard daquele repositório é que rodaria. Conferir com o Codex real (D4).
 - **Segredos:** nenhum arquivo novo guarda credencial; as sondas e mensagens não ecoam o conteúdo do comando além do
   que o `guard-shell` já ecoa.
 
@@ -302,4 +310,5 @@ conferidos numa sessão real (com a autorização da pessoa) ou marcados **não 
 - **Fatia C (2026-12-04):** `scripts/harness/codex-roles.mjs` (`check`/`apply`, raiz no cwd ou `--root`), `.codex/agents/{test-author,acceptance-verifier}.toml` gerados (o corpo do agent do Claude com uma nota de cabeçalho dizendo que o papel roda no Codex), a skill nas Etapas 3 a 5, evidências do adapter `codex` nos dois `.toml` (e `routing.note`), `codex-roles.mjs` no conjunto gerenciado (`EXTRA_FILES`), linha na tabela de portões e `codex-roles` em `VERIFY_GATES`. Testes: `codex-roles.test.mjs` (28), `k0d3r-codex-installed.test.mjs` (4, meus, provados vermelhos contra mutantes). Desvio anotado: o critério 13 de `harness-adapters.test.mjs` foi ampliado para aceitar `.codex/hooks.json` e `.codex/agents/<nome>.toml`, os dois caminhos que a CLI instala. C6 **[Codex real]** não conferido ainda.
 - **Fatia D (2026-12-04):** `scripts/harness/shell-rules.mjs` (regras extraídas do `guard-shell`, que as carrega por `import()` dinâmico e sai 2 se faltarem), `scripts/harness/codex-guard.mjs`, `.codex/hooks.json`, sondas na Etapa 3 da skill, texto do `AGENTS.md`, evidência em `no-main-push` do adapter, os dois scripts no conjunto gerenciado. Testes: `codex-guard.test.mjs` (19), `guard-shell-shared-rules.test.mjs` (4), `k0d3r-codex-guard-installed.test.mjs` (4); o `guard-shell.test.mjs` passa sem alteração. Desvios anotados: a interface do guard (JSON `deny` em stdout, saída 0; payload ruim também nega) e o D3 (matcher `^Bash$`, raiz pelo `git rev-parse`) foram escritos na spec antes dos testes, a partir do esquema do Codex lido no Context7; D7 (instalação) é novo; o controle da sonda, idem. A decisão de `guarda-de-entrada-dos-scripts.md` "sem módulo compartilhado" ficou superada nas regras, e o doc registra isso. **Não conferido:** D4 e a parte real de D5 (sessão real do Codex).
 - **Fatia E (2026-12-04):** `description` da skill com os pedidos em português e em inglês, `agents/openai.yaml` com `policy.allow_implicit_invocation: true`, `README.md` ("Usando o Codex") atualizado; o E3 fica no ramo "sem a evidência": a frase "não foi demonstrado" permanece. Testes: `skill-discovery.test.mjs` (6). **Não conferido:** E2 (descoberta implícita numa sessão real do Codex).
+- **Revisão (2026-12-04), achados corrigidos:** `codex-guard` e `guard-shell` falham fechado também quando o módulo de regras carrega e não avalia (import dinâmico, exportação conferida, `evaluate` em try/catch); `codex-roles` confere links simbólicos em todo componente do caminho, grava o temporário com `wx`, recusa `description` em bloco YAML, entre aspas ou com caractere de controle, no modo parcial só aceita as quatro chaves do papel e `check` acumula o problema de cada papel; as seis instruções que mandavam ajustar o `guard-shell.mjs` agora apontam o `shell-rules.mjs`. Testes: `codex-hardening.test.mjs` (provados vermelhos contra o código anterior). Falhas antigas do `guard-shell` que o Codex herda foram para o backlog.
 - **Pendente:** os critérios **[Codex real]** (C6, D4, D5 parte real, E2), a verificação de contexto limpo, as revisões e a graduação. O critério 13 de `harness-adapters.test.mjs` (evidência do Codex só em `AGENTS.md` ou `.agents/skills/`) é ampliado na fatia que citar `.codex/` no adapter.

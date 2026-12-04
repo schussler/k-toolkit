@@ -35,6 +35,10 @@ function isEntrypoint() {
 let shared;
 try {
   shared = await import('../harness/shell-rules.mjs');
+  // Um pacote atualizado pode trocar o módulo sem trocar este arquivo: sem as funções, é falha de carga, não liberação.
+  for (const name of ['stripQuoted', 'extractCommand', 'evaluate']) {
+    if (typeof shared[name] !== 'function') throw new TypeError(`${name} não é exportado`);
+  }
 } catch (error) {
   if (!isEntrypoint()) throw error;
   process.stderr.write(`[guard-shell] não foi possível carregar scripts/harness/shell-rules.mjs (${error.code ?? error.name}); comando bloqueado\n`);
@@ -52,7 +56,14 @@ function main() {
     process.stderr.write('[guard-shell] payload ilegível; comando não verificado\n');
     process.exit(0);
   }
-  const violation = evaluate(extractCommand(payload));
+  let violation;
+  try {
+    violation = evaluate(extractCommand(payload));
+  } catch (error) {
+    // Exceção numa regra sairia 1, que o Claude Code não trata como bloqueio.
+    process.stderr.write(`[guard-shell] falha ao avaliar o comando (${error.name}); comando bloqueado\n`);
+    process.exit(2);
+  }
   if (!violation) process.exit(0);
   process.stderr.write(`[guard-shell:${violation.id}] ${violation.message}\n`);
   process.exit(2);

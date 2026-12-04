@@ -3,16 +3,26 @@
 // (scripts/harness/shell-rules.mjs), com a resposta que o Codex documenta.
 // Lê o payload do hook em stdin (`tool_name` "Bash", `tool_input.command`). Comando liberado: saída 0 e stdout vazio.
 // Comando barrado: saída 0 e, em stdout, `hookSpecificOutput.permissionDecision: "deny"` com a razão
-// `[guard-shell:<id>] <mensagem>`. Payload ilegível, sem `tool_input.command` ou com comando que não é texto também
-// nega (`[codex-guard] ...`): o guard nunca libera por erro. Se o próprio script falhar (Node ausente, import
-// quebrado, tempo esgotado), quem barra é o `onFailure: "block"` de `.codex/hooks.json`.
+// `[guard-shell:<id>] <mensagem>`. Payload ilegível, sem `tool_input.command`, com comando que não é texto, módulo de
+// regras que não carrega ou regra que lança também nega (`[codex-guard] ...`): o guard nunca libera por erro. Só quando
+// o Node nem chega a rodar este arquivo (Node ausente, caminho errado, tempo esgotado) quem barra é o
+// `onFailure: "block"` de `.codex/hooks.json`.
 // Só vê o shell: `apply_patch` e chamadas MCP escapam, como no `guard-shell`.
 // Spec: docs/in-progress/processo/harness-codex-paridade.md (Fatia D).
 
 import { readFileSync } from 'node:fs';
-import { evaluate } from './shell-rules.mjs';
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+// Import dinâmico: um import estático quebrado sairia 1 antes do `main`, e a negação dependeria só do `onFailure`.
+let evaluate = null;
+let loadError = null;
+try {
+  ({ evaluate } = await import('./shell-rules.mjs'));
+  if (typeof evaluate !== 'function') throw new TypeError('evaluate não é exportado');
+} catch (error) {
+  loadError = error;
+}
 
 /** O texto do comando, ou `{ reason }` quando o payload não permite verificar o que ia rodar. */
 function readCommand(raw) {
@@ -38,6 +48,21 @@ function deny(reason) {
   });
 }
 
+/** A linha de stdout do Codex para este payload, ou `null` quando o comando pode rodar. */
+function decide(raw) {
+  if (loadError) {
+    return deny(`[codex-guard] não foi possível carregar scripts/harness/shell-rules.mjs (${loadError.code ?? loadError.name}); comando bloqueado`);
+  }
+  const { command, reason } = readCommand(raw);
+  if (reason) return deny(reason);
+  try {
+    const violation = evaluate(command);
+    return violation ? deny(`[guard-shell:${violation.id}] ${violation.message}`) : null;
+  } catch (error) {
+    return deny(`[codex-guard] falha ao avaliar o comando (${error.name}); comando bloqueado`);
+  }
+}
+
 function main() {
   let raw;
   try {
@@ -46,13 +71,8 @@ function main() {
     process.stdout.write(`${deny('[codex-guard] stdin ilegível; comando bloqueado porque não pôde ser verificado')}\n`);
     return;
   }
-  const { command, reason } = readCommand(raw);
-  if (reason) {
-    process.stdout.write(`${deny(reason)}\n`);
-    return;
-  }
-  const violation = evaluate(command);
-  if (violation) process.stdout.write(`${deny(`[guard-shell:${violation.id}] ${violation.message}`)}\n`);
+  const answer = decide(raw);
+  if (answer) process.stdout.write(`${answer}\n`);
 }
 
 main();

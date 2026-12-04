@@ -65,7 +65,7 @@ limite estourar, as consultas falham até a janela renovar.
       Para adotar fora de uma tarefa, rode **`/sync-ecc-tools --adopt`**.
 - [ ] Preencher a tabela **Portões de verificação** do `CLAUDE.md`, com a coluna "Quando" ("na iteração" para
       os portões rápidos, "antes do commit" para os lentos), e ajustar `VERIFY_GATES` (e, se preciso,
-      `PROTECTED_BRANCHES`) no topo de `scripts/hooks/guard-shell.mjs`.
+      `PROTECTED_BRANCHES`) no topo de `scripts/harness/shell-rules.mjs` (as regras do `guard-shell` do Claude e do `codex-guard` do Codex).
 - [ ] Definir o idioma do código e dos docs em **Convenções** no `CLAUDE.md` (a primeira `/k0d3r-task` pergunta).
 - [ ] Registrar as primeiras **Regras de arquitetura**, cada uma com o porquê e o doc que a detalha.
 - [ ] Rodar os testes do toolset: `node --test` em `scripts/hooks/guard-shell.test.mjs`, `scripts/hooks/routing-guard.test.mjs`,

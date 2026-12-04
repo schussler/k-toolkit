@@ -7,7 +7,7 @@
 // O papel não fixa `model` (herda o da sessão) nem `sandbox_mode` (o Codex não deixa um papel fixá-lo).
 // Spec: docs/in-progress/processo/harness-codex-paridade.md (Fatia C).
 
-import { lstatSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { lstatSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const POLICY_FILE = 'harness/routing/policy.json';
@@ -27,17 +27,28 @@ const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
 const rolePath = (role) => `${ROLE_DIR}/${role}.toml`;
 const agentPath = (role) => `${AGENT_DIR}/${role}.md`;
 
-/** Lê um arquivo da raiz sem seguir link simbólico; `null` quando não existe. */
-function readOptional(root, rel) {
-  const abs = path.join(root, rel);
-  let st;
-  try {
-    st = lstatSync(abs);
-  } catch (e) {
-    if (e.code === 'ENOENT' || e.code === 'ENOTDIR') return null;
-    throw new Fail(`${rel}: não foi possível ler (${e.code ?? 'erro'})`);
+/** Nenhum componente do caminho, da raiz até o alvo, pode ser link simbólico: um `.codex` linkado levaria a escrita para fora. */
+function assertNoLinks(root, rel) {
+  let current = root;
+  for (const part of rel.split('/')) {
+    current = path.join(current, part);
+    let st;
+    try {
+      st = lstatSync(current);
+    } catch (e) {
+      if (e.code === 'ENOENT' || e.code === 'ENOTDIR') return false;
+      throw new Fail(`${rel}: não foi possível ler (${e.code ?? 'erro'})`);
+    }
+    if (st.isSymbolicLink()) throw new Fail(`${rel}: o caminho passa por um link simbólico`);
   }
-  if (st.isSymbolicLink() || !st.isFile()) throw new Fail(`${rel}: precisa ser um arquivo regular, não um link`);
+  return true;
+}
+
+/** Lê um arquivo da raiz sem seguir link simbólico em nenhum componente; `null` quando não existe. */
+function readOptional(root, rel) {
+  if (!assertNoLinks(root, rel)) return null;
+  const abs = path.join(root, rel);
+  if (!lstatSync(abs).isFile()) throw new Fail(`${rel}: precisa ser um arquivo regular`);
   return readFileSync(abs, 'utf8');
 }
 
@@ -71,6 +82,9 @@ function parseAgent(role, text) {
   if (field('name') !== role) throw new Fail(`${agentPath(role)}: o name do frontmatter não é '${role}'`);
   const description = field('description');
   if (!description) throw new Fail(`${agentPath(role)}: description ausente`);
+  // O leitor de frontmatter é de uma linha só: um bloco YAML (`>`, `|`) ou um valor entre aspas viraria texto errado, sem erro.
+  if (/^[>|"']/.test(description)) throw new Fail(`${agentPath(role)}: description precisa ser texto simples em uma linha`);
+  if (/[\u0000-\u001f\u007f]/.test(description)) throw new Fail(`${agentPath(role)}: a description tem caractere de controle`);
   const body = m[2].replace(/^\n+/, '').replace(/\n+$/, '');
   if (body === '') throw new Fail(`${agentPath(role)}: corpo vazio`);
   return { description, body };
@@ -93,30 +107,51 @@ function renderRole(role, effort, agent) {
   ].join('\n');
 }
 
-/** Esforço e ausência de `model` num `.toml` que não dá para regerar (fonte ausente): só o que a política decide. */
+const ROLE_KEYS = new Set(['name', 'description', 'model_reasoning_effort', 'developer_instructions']);
+
+/**
+ * Sem a fonte (projeto instalado), só o que a política decide é conferido: o esforço e as chaves de nível superior, que
+ * só podem ser as do papel (nada de `model`, `sandbox_mode`, nem uma chave entre aspas ou com ponto para escondê-las).
+ */
 function partialProblems(role, toml, effort) {
-  const found = toml.match(/^model_reasoning_effort\s*=\s*"([^"\n]*)"/m)?.[1];
   const problems = [];
+  const top = toml.replace(/'''[\s\S]*?'''/g, "''");
+  const keys = [...top.matchAll(/^([^\s#=[][^=\n]*?)\s*=/gm)].map((m) => m[1]);
+  for (const key of keys) {
+    if (!ROLE_KEYS.has(key)) problems.push(`${rolePath(role)}: a chave '${key}' não é de um papel gerado (o papel herda modelo e sandbox)`);
+  }
+  const found = top.match(/^model_reasoning_effort\s*=\s*"([^"\n]*)"/m)?.[1];
   if (found !== effort) problems.push(`${rolePath(role)}: model_reasoning_effort é ${JSON.stringify(found)}, a política diz '${effort}'`);
-  if (/^model\s*=/m.test(toml)) problems.push(`${rolePath(role)}: o papel não pode fixar model`);
   return problems;
 }
 
+function checkRole(root, role, effort) {
+  const current = readOptional(root, rolePath(role));
+  const source = readOptional(root, agentPath(role));
+  if (current === null) return { problems: [`${rolePath(role)}: arquivo ausente (rode apply)`] };
+  if (source === null) {
+    // Num projeto instalado o `.claude/agents/` não vem junto: só o que a política decide é conferido.
+    const notice = `codex-roles: aviso: ${agentPath(role)} ausente; ${rolePath(role)} não foi conferido contra o corpo do agent`;
+    return { problems: partialProblems(role, current, effort), notice };
+  }
+  if (renderRole(role, effort, parseAgent(role, source)) !== current) {
+    return { problems: [`${rolePath(role)}: difere do gerado de ${agentPath(role)} e de ${POLICY_FILE} (rode apply)`] };
+  }
+  return { problems: [] };
+}
+
 function check(root) {
-  const efforts = loadRoleEfforts(root);
   const problems = [];
   const notices = [];
-  for (const [role, effort] of efforts) {
-    const current = readOptional(root, rolePath(role));
-    const source = readOptional(root, agentPath(role));
-    if (current === null) {
-      problems.push(`${rolePath(role)}: arquivo ausente (rode apply)`);
-    } else if (source === null) {
-      // Num projeto instalado o `.claude/agents/` não vem junto: só o que a política decide é conferido.
-      notices.push(`codex-roles: aviso: ${agentPath(role)} ausente; ${rolePath(role)} não foi conferido contra o corpo do agent`);
-      problems.push(...partialProblems(role, current, effort));
-    } else if (renderRole(role, effort, parseAgent(role, source)) !== current) {
-      problems.push(`${rolePath(role)}: difere do gerado de ${agentPath(role)} e de ${POLICY_FILE} (rode apply)`);
+  for (const [role, effort] of loadRoleEfforts(root)) {
+    try {
+      const result = checkRole(root, role, effort);
+      problems.push(...result.problems);
+      if (result.notice) notices.push(result.notice);
+    } catch (e) {
+      // Um papel inválido não esconde o problema dos outros.
+      if (!(e instanceof Fail)) throw e;
+      problems.push(e.message);
     }
   }
   return { problems, notices };
@@ -135,9 +170,15 @@ function apply(root) {
     readOptional(root, rel);
     const abs = path.join(root, rel);
     mkdirSync(path.dirname(abs), { recursive: true });
+    // O mkdir segue links: confere de novo, agora que o diretório existe, antes de gravar.
+    assertNoLinks(root, path.posix.dirname(rel));
     const tmp = `${abs}.tmp-${process.pid}`;
-    writeFileSync(tmp, content);
-    renameSync(tmp, abs);
+    try {
+      writeFileSync(tmp, content, { flag: 'wx' });
+      renameSync(tmp, abs);
+    } finally {
+      rmSync(tmp, { force: true });
+    }
   }
   return planned.map((p) => p.rel);
 }

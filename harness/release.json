@@ -121,12 +121,12 @@
     {
       "path": "scripts/harness/codex-guard.mjs",
       "kind": "file",
-      "sha256": "87b078a65743dff0717defb2662763d2c83744905bbc8859291ba716069626d4"
+      "sha256": "0c1c7d5f6b1b02d9615e8fc8efc48eb5d4a4c27e3d52035c2a2f5da7d78fdca1"
     },
     {
       "path": "scripts/harness/codex-roles.mjs",
       "kind": "file",
-      "sha256": "142a024250106845691068c4db0c6a48d04f40d4d612579d818b104174230b03"
+      "sha256": "b0b40fc5cfc0ef5432564f58e5ebcda8aad7143d8a849f34a16e90fca96dc502"
     },
     {
       "path": "scripts/harness/harness-contract.mjs",

@@ -53,7 +53,9 @@ const cmpPath = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 // --- caminhos e arquivos ---------------------------------------------------------------------------------
 
 // Lista de permitidos, não de proibidos: um pacote, um manifesto ou um journal plantado não alcança hooks do git,
-// settings do Claude nem CI. A comparação ignora caixa porque o FS do macOS e do Windows também ignora (`.GIT` é `.git`).
+// settings do Claude nem CI. Exceção consciente: `.codex/hooks.json` e `scripts/harness/shell-rules.mjs` são código que
+// os guards executam a cada comando de shell; o `update` os mostra no plano e mescla, mas um pacote confiável é premissa.
+// A comparação ignora caixa porque o FS do macOS e do Windows também ignora (`.GIT` é `.git`).
 // `.codex/` entra só por nome: o `hooks.json` e um `.toml` direto em `agents/`. O `config.toml` guarda modelo, aprovação e
 // sandbox da pessoa, então nenhuma regra por diretório o alcança.
 const MANAGED_FILES = new Set(['agents.md', 'claude.md', '.codex/hooks.json']);
@@ -805,7 +807,7 @@ const MANUAL_STEPS = [
   'Passos manuais restantes:',
   '  - confira a instalação: node scripts/harness/harness-contract.mjs check',
   '  - o `.claude/` do projeto (agents, skills, hooks, settings) não é instalado por esta CLI, exceto os poucos arquivos que os manifestos dos adapters citam; o /k0d3r-task usa os demais',
-  '  - acrescente a linha do portão "Contrato do harness" na tabela de portões do CLAUDE.md e `harness-contract` em VERIFY_GATES do guard-shell',
+  '  - acrescente a linha do portão "Contrato do harness" na tabela de portões do CLAUDE.md e `harness-contract` em VERIFY_GATES de scripts/harness/shell-rules.mjs',
 ];
 
 // --- install e update --------------------------------------------------------------------------------------
