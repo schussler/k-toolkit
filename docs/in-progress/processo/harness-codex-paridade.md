@@ -1,6 +1,7 @@
 ---
 codigo:
   - scripts/k0d3r/k0d3r.mjs
+  - scripts/k0d3r/k0d3r-codex-dir.test.mjs
   - harness/adapters/codex.json
   - harness/routing/policy.json
   - scripts/harness/routing-policy.mjs
@@ -270,4 +271,5 @@ conferidos numa sessão real (com a autorização da pessoa) ou marcados **não 
 
 ### Feito vs pendente
 
-Nada feito ainda (2026-12-04).
+- **Fatia A (2026-12-04):** `isManagedPath` aceita `.codex/hooks.json` e `.codex/agents/<nome>.toml` (nome sem ponto inicial, sem subpasta); testes em `scripts/k0d3r/k0d3r-codex-dir.test.mjs` (26; 3 vermelhos antes do código, as recusas passam de primeira por serem guardas de regressão contra abrir `.codex/` inteiro).
+- **Pendente:** B, C, D, E. O critério 13 de `harness-adapters.test.mjs` (evidência do Codex só em `AGENTS.md` ou `.agents/skills/`) é ampliado na fatia que citar `.codex/` no adapter.

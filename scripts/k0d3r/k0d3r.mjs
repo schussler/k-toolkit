@@ -54,7 +54,10 @@ const cmpPath = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 // Lista de permitidos, não de proibidos: um pacote, um manifesto ou um journal plantado não alcança hooks do git,
 // settings do Claude nem CI. A comparação ignora caixa porque o FS do macOS e do Windows também ignora (`.GIT` é `.git`).
-const MANAGED_FILES = new Set(['agents.md', 'claude.md']);
+// `.codex/` entra só por nome: o `hooks.json` e um `.toml` direto em `agents/`. O `config.toml` guarda modelo, aprovação e
+// sandbox da pessoa, então nenhuma regra por diretório o alcança.
+const MANAGED_FILES = new Set(['agents.md', 'claude.md', '.codex/hooks.json']);
+const CODEX_ROLE_FILE = /^\.codex\/agents\/[^/.][^/]*\.toml$/;
 const MANAGED_DIRS = ['harness/', '.agents/skills/k0d3r-task/', 'scripts/harness/', '.claude/commands/', '.claude/rules/'];
 const FORBIDDEN_SEGMENTS = new Set(['.git', STATE_DIR]);
 const CONFLICT_SUFFIX = /\.(incoming|merge)$/;
@@ -62,7 +65,7 @@ const CONFLICT_SUFFIX = /\.(incoming|merge)$/;
 function isManagedPath(p) {
   const low = p.toLowerCase();
   if (low.split('/').some((s) => FORBIDDEN_SEGMENTS.has(s))) return false;
-  return MANAGED_FILES.has(low) || MANAGED_DIRS.some((d) => low.startsWith(d) && low.length > d.length);
+  return MANAGED_FILES.has(low) || CODEX_ROLE_FILE.test(low) || MANAGED_DIRS.some((d) => low.startsWith(d) && low.length > d.length);
 }
 
 /** O estado que a própria CLI grava: manifesto, `.gitignore`, base e conflitos de um caminho gerenciado. */

@@ -347,8 +347,8 @@ anterior continua pendente).
 ### Caminhos aceitos (lista de permitidos)
 
 Um caminho de projeto só é aceito se cair numa destas raízes: `AGENTS.md`, `CLAUDE.md`, `harness/`,
-`.agents/skills/k0d3r-task/`, `scripts/harness/`, `.claude/commands/` e `.claude/rules/`
-(`scripts/k0d3r/k0d3r.mjs#isManagedPath`). A comparação ignora caixa, e um segmento `.git` ou `.k0d3r` em qualquer posição
+`.agents/skills/k0d3r-task/`, `scripts/harness/`, `.claude/commands/` e `.claude/rules/`, mais, só por nome, `.codex/hooks.json` e um
+`.codex/agents/<nome>.toml` direto na pasta (`scripts/k0d3r/k0d3r.mjs#isManagedPath`); o `.codex/config.toml` e o resto de `.codex/` são recusados. A comparação ignora caixa, e um segmento `.git` ou `.k0d3r` em qualquer posição
 é recusado. O estado da CLI só aceita `.k0d3r/install.json`, `.k0d3r/.gitignore`, `.k0d3r/base/<caminho permitido>` e
 `.k0d3r/conflicts/<caminho permitido>` com sufixo `.incoming` ou `.merge` (`#isStatePath`), e só o journal pode listá-lo.
 A regra vale para o `release.json`, a evidência e a entrada dos adapters, as entradas do manifesto de instalação e as entradas do journal, e um caminho
