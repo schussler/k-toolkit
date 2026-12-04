@@ -106,10 +106,13 @@ está disponível, a sessão roda sem conselheiro e sem erro. As regras de uso e
 O Codex é um segundo adapter do mesmo fluxo, com os mesmos papéis, artefatos, paradas de aprovação e portões.
 Abra o Codex na raiz do repositório: ele lê o [`AGENTS.md`](AGENTS.md). Invoque a skill com `$k0d3r-task` e o
 objetivo; a invocação carrega a skill de `.agents/skills/k0d3r-task/`. Que o Codex ache a skill sozinho, sem a
-invocação, não foi demonstrado. A sessão aberta executa todas as etapas; os
+invocação, não foi demonstrado: a `description` da skill e o `agents/openai.yaml` (`allow_implicit_invocation`)
+pedem essa descoberta, mas ela só conta como vista numa sessão real do Codex. A sessão aberta executa todas as etapas; os
 runtimes não conversam entre si e nenhuma sessão é transferida para outro CLI. Diferenças: o Codex não carrega os
-hooks do `.claude/` (os guardrails valem como instrução e pela política de aprovação do Codex) e o modelo da sessão
-é o da sua configuração do Codex, não o do `model-routing.json`.
+hooks do `.claude/`; o equivalente é o `.codex/hooks.json` (guard de shell, só em pasta confiável e só para comandos de
+shell), e a skill testa com uma sonda se ele está ativo. Os papéis `test-author` e `acceptance-verifier` ficam em
+`.codex/agents/` e herdam o modelo da sessão, com o esforço fixado em `harness/routing/policy.json`; o modelo da
+sessão é o da sua configuração do Codex, não o do `model-routing.json`.
 
 `node scripts/harness/harness-contract.mjs check` (portão na tabela do `CLAUDE.md`) confere que os dois adapters
 cobrem o contrato. Ele é uma verificação estática do texto das instruções; que o modelo as obedece é demonstrado

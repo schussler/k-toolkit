@@ -15,7 +15,12 @@
     {
       "path": ".agents/skills/k0d3r-task/SKILL.md",
       "kind": "file",
-      "sha256": "32cc3518100a614a50598b9591ccefe572dad21dff3041bf54ff272714c8ce7c"
+      "sha256": "91707e74f856f47f115ac17b0e520a8bcb4387e48a4bd542558a94028927d142"
+    },
+    {
+      "path": ".agents/skills/k0d3r-task/agents/openai.yaml",
+      "kind": "file",
+      "sha256": "2e0b8979ed227be104137f5bc42f77f0a3beab37b75f5ec49cb9cab48f267971"
     },
     {
       "path": ".claude/commands/k0d3r-task.md",

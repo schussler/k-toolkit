@@ -1,0 +1,3 @@
+# Deixa o Codex usar a skill quando o pedido casa com a description, sem o usuário digitar $k0d3r-task.
+policy:
+  allow_implicit_invocation: true

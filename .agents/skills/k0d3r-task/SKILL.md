@@ -1,6 +1,6 @@
 ---
 name: k0d3r-task
-description: Conduz uma tarefa de código neste repositório docs-first, da investigação à entrega, com os cinco papéis do harness k0d3r, as paradas de aprovação humana e os gates do CLAUDE.md. Use para qualquer mudança de código ou de spec.
+description: Conduz uma tarefa de código neste repositório docs-first, da investigação à entrega (mudar código, corrigir um defeito, escrever uma spec), com os cinco papéis do harness k0d3r, as paradas de aprovação humana e os gates do CLAUDE.md. Use para qualquer mudança de código ou de spec. In English, use it to change code, fix a bug or write a spec in this repository.
 ---
 
 # k0d3r-task (adapter Codex)
