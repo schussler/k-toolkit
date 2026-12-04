@@ -16,7 +16,7 @@ const CORE_FILE = 'harness/core/contract.json';
 const MODEL_ROUTING_FILE = '.claude/model-routing.json';
 const CLASSES = ['low', 'medium', 'high'];
 const STATUSES = ['draft', 'approved'];
-const TOP_KEYS = ['policyVersion', 'contractVersion', 'status', 'profiles', 'classes', 'fallback', 'pending'];
+const TOP_KEYS = ['policyVersion', 'contractVersion', 'status', 'profiles', 'roles', 'classes', 'fallback', 'pending'];
 // runtime → provedor e chaves aceitas no perfil.
 const RUNTIMES = {
   'claude-code': { provider: 'anthropic', keys: ['provider', 'runtime', 'level'] },
@@ -83,6 +83,27 @@ function scanSecrets(node, trail, violations) {
 
 /** Um perfil Codex só está completo com model e effort; `null` é a escolha pendente do usuário. */
 const isIncomplete = (profile) => profile.runtime === 'codex' && (profile.model === null || profile.effort === null);
+
+/**
+ * `roles` liga cada papel de contexto limpo a um perfil Codex que só fixa o esforço: o modelo é o da sessão (decisão da
+ * pessoa, spec de paridade do Codex). Um papel sem esforço fixado deixaria a independência do revisor só no contexto.
+ */
+function validateRoles(policy, profiles, v) {
+  if (!('roles' in policy)) return;
+  if (!isObject(policy.roles)) {
+    v('roles: precisa ser um objeto (papel -> perfil)');
+    return;
+  }
+  for (const [role, id] of Object.entries(policy.roles)) {
+    const where = `roles.${role}`;
+    if (!PROFILE_NAME.test(role)) v(`${where}: nome de papel deve casar ${PROFILE_NAME}`);
+    const profile = isText(id) && profiles && Object.hasOwn(profiles, id) ? profiles[id] : null;
+    if (!isObject(profile)) v(`${where}: ${JSON.stringify(id)} não é um perfil existente`);
+    else if (profile.runtime !== 'codex') v(`${where}: o perfil '${id}' é do runtime ${profile.runtime}, não do codex`);
+    else if (typeof profile.effort !== 'string') v(`${where}: o perfil '${id}' precisa fixar o effort`);
+    else if (profile.model !== null) v(`${where}: o perfil '${id}' deve deixar o model null (o papel herda o da sessão)`);
+  }
+}
 
 /** Valida a política e devolve `{ violations, policy }`; `policy` só vem preenchida quando é um objeto. */
 function validate(root) {
@@ -156,6 +177,8 @@ function validate(root) {
       }
     }
   }
+
+  validateRoles(policy, profiles, v);
 
   const fallbackCfg = policy.fallback;
   if (!isObject(fallbackCfg)) v('fallback: precisa ser um objeto');

@@ -541,8 +541,11 @@ Limite: nada disso prova que um coordenador real reconcilia certo; só que o bun
   "status": "draft",
   "profiles": {
     "claude-orchestrator": { "provider": "anthropic", "runtime": "claude-code", "level": "fronteira" },
-    "codex-default": { "provider": "openai", "runtime": "codex", "model": null, "effort": null }
+    "codex-default": { "provider": "openai", "runtime": "codex", "model": null, "effort": null },
+    "codex-test-author": { "provider": "openai", "runtime": "codex", "model": null, "effort": "medium" },
+    "codex-acceptance-verifier": { "provider": "openai", "runtime": "codex", "model": null, "effort": "high" }
   },
+  "roles": { "test-author": "codex-test-author", "acceptance-verifier": "codex-acceptance-verifier" },
   "classes": {
     "low": { "primary": "claude-orchestrator", "fallback": [] },
     "medium": { "primary": "claude-orchestrator", "fallback": [] },
@@ -563,6 +566,10 @@ O arquivo real traz quatro entradas em `pending`.
   ou chave desconhecida sai 1. O nome de modelo é específico do provedor: um alias Claude (`fable`, `opus`, `sonnet`,
   `haiku`, palavra inteira) em perfil Codex, ou um valor que comece por `gpt-` num perfil Claude, sai 1.
 - O `effort` de um perfil Codex fora de `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`, `ultra` e `persistent` sai 1, nomeando o perfil; a lista segue o enum `ReasoningEffort` do Codex CLI (comentário em `scripts/harness/routing-policy.mjs`). O `model` é aceito como qualquer texto não vazio que não seja nome de modelo Claude, porque o Codex não publica uma lista fechada.
+- **Papéis (`roles`, opcional):** liga o nome de um papel de contexto limpo a um perfil. O perfil precisa existir, ser do
+  `runtime` `codex`, fixar o `effort` (texto, não `null`) e deixar o `model` `null`: o papel herda o modelo da sessão
+  e fixa só o esforço. Um `roles` que não é objeto ou uma entrada fora dessas regras sai 1, nomeando o papel
+  (`scripts/harness/routing-policy.mjs#validateRoles`). O `resolve` não lê `roles`.
 - **Classes:** exatamente `low`, `medium` e `high`; cada uma com `primary` (um perfil existente) e `fallback` (lista de
   perfis existentes, sem repetição e sem o `primary`). Um perfil de `fallback` de **outro provedor** que o do `primary`
   só é aceito com `fallback.crossProvider: true`; sem isso, a política é inválida.

@@ -96,7 +96,7 @@
     {
       "path": "harness/routing/policy.json",
       "kind": "file",
-      "sha256": "6d8c8f8f7a9802e20fca8c94436a2225bc797e7f307e76bf7b8cb5a86a20878d"
+      "sha256": "c441caef2ad18b0fe0975402919dec69566da0fdc7aa187b6b1b1c17f1cb3458"
     },
     {
       "path": "scripts/harness/harness-contract.mjs",
@@ -106,7 +106,7 @@
     {
       "path": "scripts/harness/routing-policy.mjs",
       "kind": "file",
-      "sha256": "83510af3ae92c24531c4879ba05f47cf37225864447aa4e792b7c92e1e00d970"
+      "sha256": "126365b751a197dac151034ccdd6051d509db62db5befe4e40b3ea731eb6b8ae"
     }
   ]
 }

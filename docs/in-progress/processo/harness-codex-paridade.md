@@ -5,6 +5,7 @@ codigo:
   - harness/adapters/codex.json
   - harness/routing/policy.json
   - scripts/harness/routing-policy.mjs
+  - scripts/harness/routing-policy-roles.test.mjs
   - scripts/hooks/guard-shell.mjs
   - .agents/skills/k0d3r-task/SKILL.md
   - AGENTS.md
@@ -272,4 +273,5 @@ conferidos numa sessão real (com a autorização da pessoa) ou marcados **não 
 ### Feito vs pendente
 
 - **Fatia A (2026-12-04):** `isManagedPath` aceita `.codex/hooks.json` e `.codex/agents/<nome>.toml` (nome sem ponto inicial, sem subpasta); testes em `scripts/k0d3r/k0d3r-codex-dir.test.mjs` (26; 3 vermelhos antes do código, as recusas passam de primeira por serem guardas de regressão contra abrir `.codex/` inteiro).
-- **Pendente:** B, C, D, E. O critério 13 de `harness-adapters.test.mjs` (evidência do Codex só em `AGENTS.md` ou `.agents/skills/`) é ampliado na fatia que citar `.codex/` no adapter.
+- **Fatia B (2026-12-04):** `roles` em `harness/routing/policy.json` (perfis `codex-test-author` `medium` e `codex-acceptance-verifier` `high`, `model` `null`) e `validateRoles` em `routing-policy.mjs`; testes em `scripts/harness/routing-policy-roles.test.mjs` (17). Edição num teste existente, dita na entrega: o `c9` de `routing-policy.test.mjs` exigia `effort` `null` em todo perfil Codex, o que contradiz o B1; agora só os perfis que nenhum papel usa seguem `null`. Caso de borda decidido na implementação, com teste meu provado vermelho contra o código mutado: perfil de papel com `model` fixo é recusado (o papel herda o modelo da sessão).
+- **Pendente:** C, D, E. O critério 13 de `harness-adapters.test.mjs` (evidência do Codex só em `AGENTS.md` ou `.agents/skills/`) é ampliado na fatia que citar `.codex/` no adapter.

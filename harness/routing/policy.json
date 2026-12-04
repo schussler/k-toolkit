@@ -13,7 +13,23 @@
       "runtime": "codex",
       "model": null,
       "effort": null
+    },
+    "codex-test-author": {
+      "provider": "openai",
+      "runtime": "codex",
+      "model": null,
+      "effort": "medium"
+    },
+    "codex-acceptance-verifier": {
+      "provider": "openai",
+      "runtime": "codex",
+      "model": null,
+      "effort": "high"
     }
+  },
+  "roles": {
+    "test-author": "codex-test-author",
+    "acceptance-verifier": "codex-acceptance-verifier"
   },
   "classes": {
     "low": { "primary": "claude-orchestrator", "fallback": [] },

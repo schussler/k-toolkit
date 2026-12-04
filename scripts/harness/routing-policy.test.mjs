@@ -553,9 +553,11 @@ test('c9: a política real é draft, tem perfis Codex com model e effort null e 
   assert.equal(p.fallback.crossProvider, false);
   const codex = Object.values(p.profiles).filter((x) => x.runtime === 'codex');
   assert.ok(codex.length >= 1, 'esperava ao menos um perfil Codex');
-  for (const c of codex) {
+  // A Fatia B da spec de paridade do Codex dá esforço aos perfis dos papéis (`roles`); os demais seguem sem.
+  const roleProfiles = new Set(Object.values(p.roles ?? {}).map((e) => (typeof e === 'string' ? e : Object.values(e).find((v) => v in p.profiles))));
+  for (const [name, c] of Object.entries(p.profiles).filter(([, x]) => x.runtime === 'codex')) {
     assert.equal(c.model, null);
-    assert.equal(c.effort, null);
+    if (!roleProfiles.has(name)) assert.equal(c.effort, null);
   }
 });
 
