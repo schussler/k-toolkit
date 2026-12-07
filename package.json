@@ -1,0 +1,41 @@
+{
+  "name": "k-toolkit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lifecycle docs-first de tarefa para Claude Code e OpenCode, com biblioteca local de skills curadas.",
+  "type": "module",
+  "bin": {
+    "k-toolkit": "scripts/install/k-toolkit.mjs"
+  },
+  "files": [
+    ".agents/skills/",
+    "toolkit/agents/",
+    "toolkit/lifecycle/",
+    "toolkit/rules/",
+    "toolkit/templates/",
+    "toolkit/stack/",
+    "toolkit/mcp.json",
+    "toolkit/catalog.json",
+    "scripts/install/",
+    "scripts/render/plan.mjs",
+    "scripts/docs-check/docs-check.mjs",
+    "scripts/hooks/guard-shell.mjs",
+    "scripts/hooks/docs-staleness.mjs",
+    "scripts/hooks/suggest-compact.js",
+    ".opencode/commands/k-task.md",
+    "docs/implemented/processo/feature-spec-template.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"scripts/**/*.test.mjs\" \"tests/**/*.test.mjs\"",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  },
+  "dependencies": {
+    "jsonc-parser": "3.3.1"
+  }
+}

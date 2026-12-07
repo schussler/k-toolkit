@@ -1,7 +1,7 @@
 # Mapa da documentação
 
 Este é um repositório **docs-first**: a spec lidera, e a **pasta de ciclo de vida** de cada spec declara a
-distância entre spec e código ([`../CLAUDE.md`](../CLAUDE.md), diretiva principal).
+distância entre spec e código ([`../AGENTS.md`](../AGENTS.md), diretiva principal).
 
 ## Organizado por ciclo de vida × área
 
@@ -33,7 +33,7 @@ descreve vai para uma das três pastas de estado.
 
 ## Ordem de leitura
 
-1. [`../CLAUDE.md`](../CLAUDE.md) — acordo de trabalho, stack, portões de verificação, workflow.
+1. [`../AGENTS.md`](../AGENTS.md) — acordo de trabalho, stack, portões de verificação, workflow.
 2. [`vision-and-scope.md`](vision-and-scope.md) — produto, usuários, princípios, escopo.
 3. A árvore `implemented/` · `in-progress/` · `planned/` — o que está feito e o que está por fazer.
 
@@ -47,13 +47,13 @@ descreve vai para uma das três pastas de estado.
 - **Decisão técnica** → a seção **Decisões** do doc de arquitetura ou de produto que ela afeta, no mesmo PR
   (o quê, por quê, alternativa rejeitada; 2 a 6 linhas). Sem ADRs, sem ledger, sem numeração.
 - **Processo, runbook, toolset `.claude/`** → `processo/`.
-- **Convenções e workflow** → [`../CLAUDE.md`](../CLAUDE.md).
+- **Convenções e workflow** → [`../AGENTS.md`](../AGENTS.md).
 
 > Quando o estado do código de uma feature muda, **mova a spec para a pasta correspondente** no mesmo PR. Uma
 > spec na pasta errada, ou um doc `implemented/` que afirma comportamento ainda não construído, é um defeito. O
-> processo completo é a [`feature-lifecycle.md`](../.claude/rules/common/feature-lifecycle.md).
+> processo completo é a [`feature-lifecycle.md`](../toolkit/rules/feature-lifecycle.md).
 
 ## Idioma
 
 <idioma dos docs> nos docs (fonte única, sem cópia paralela em outro idioma); a regra de idioma do código está
-em **Convenções** no [`../CLAUDE.md`](../CLAUDE.md).
+em **Convenções** no [`../AGENTS.md`](../AGENTS.md).

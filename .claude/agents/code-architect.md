@@ -1,9 +1,8 @@
 ---
+# gerado pelo K Toolkit a partir de toolkit/; não edite à mão
 name: code-architect
-description: Designs feature architectures by analyzing existing codebase patterns and conventions, then providing implementation blueprints with concrete files, interfaces, data flow, and build order.
+description: "Designs feature architectures by analyzing existing codebase patterns and conventions, then providing implementation blueprints with concrete files, interfaces, data flow, and build order."
 tools: Read, Grep, Glob, Bash
-model: opus
-effort: high
 ---
 
 ## Prompt Defense Baseline

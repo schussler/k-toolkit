@@ -2,8 +2,8 @@
 
 ## Model Selection Strategy
 
-Which model and effort each agent runs on is decided by one file, `.claude/model-routing.json`, and applied to
-the agents' frontmatter by a script. See [model-routing.md](./model-routing.md); do not pick models from memory.
+The model is the session's choice, made by the person (`/model`). Agents carry no `model:` of their own and
+inherit the session's model.
 
 ## Context Window Management
 
@@ -42,7 +42,7 @@ For complex tasks requiring deep reasoning:
 ## Build Troubleshooting
 
 If build fails:
-1. Use the `/build-fix` command (or the build-resolver agent for your stack, if adopted from ECC)
+1. Use the `k-build-fix` skill (or the build-resolver agent for your stack, if the project adopted one through `toolkit/catalog.json`)
 2. Analyze error messages
 3. Fix incrementally
 4. Verify after each fix

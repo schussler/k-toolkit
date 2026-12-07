@@ -1,0 +1,98 @@
+#!/usr/bin/env node
+// CLI do instalador (spec docs/implemented/processo/k-toolkit-instalador.md, "Interface"):
+//   k-toolkit <init|doctor|update|remove> [--target <dir>] [--harness claude,opencode] [--with <ids>] [--yes]
+// Saídas: 0 feito; 1 o doctor achou problema; 2 recusa ou falha; 3 cancelado na prévia.
+import { readFileSync, realpathSync, statSync } from 'node:fs';
+import { homedir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { doctor } from './doctor.mjs';
+import { InstallError, isInside } from './fsutil.mjs';
+import { HARNESSES } from './payload.mjs';
+import { Cancelled, remove, sync } from './sync.mjs';
+import { PlanError } from '../render/plan.mjs';
+
+const COMMANDS = ['init', 'doctor', 'update', 'remove'];
+// O update e o remove leem harness e stack do manifesto: aceitar a opção e ignorá-la diria que fez o que não fez.
+const ALLOWED = {
+  init: ['--target', '--harness', '--with', '--yes'],
+  update: ['--target', '--yes'],
+  remove: ['--target', '--yes'],
+  doctor: ['--target'],
+};
+const PKG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const USAGE = 'uso: k-toolkit <init|doctor|update|remove> [--target <dir>] [--harness claude,opencode] [--with <ids>] [--yes]';
+
+const list = (v) => v.split(',').map((x) => x.trim()).filter(Boolean);
+
+function parseArgs(argv) {
+  const [command, ...rest] = argv;
+  if (!COMMANDS.includes(command)) throw new InstallError(`comando desconhecido: ${command ?? '(nenhum)'}\n${USAGE}`);
+  const opts = { command, target: process.cwd(), harness: [...HARNESSES], stack: [], yes: false };
+  for (let i = 0; i < rest.length; i += 1) {
+    const arg = rest[i];
+    const value = () => {
+      const v = rest[i + 1];
+      if (v === undefined || v.startsWith('--')) throw new InstallError(`${arg} precisa de um valor\n${USAGE}`);
+      i += 1;
+      return v;
+    };
+    if (arg.startsWith('--') && !ALLOWED[command].includes(arg) && Object.values(ALLOWED).flat().includes(arg)) {
+      throw new InstallError(`${arg} não vale para o ${command} (aceitas: ${ALLOWED[command].join(', ')})`);
+    }
+    if (arg === '--yes') opts.yes = true;
+    else if (arg === '--target') opts.target = path.resolve(value());
+    else if (arg === '--harness') opts.harness = list(value());
+    else if (arg === '--with') opts.stack.push(...list(value()));
+    else throw new InstallError(`opção desconhecida: ${arg}\n${USAGE}`);
+  }
+  const bad = opts.harness.filter((h) => !HARNESSES.includes(h));
+  if (bad.length || !opts.harness.length) throw new InstallError(`harness desconhecido: ${bad.join(', ') || '(vazio)'}; aceitos: ${HARNESSES.join(', ')}`);
+  opts.harness = HARNESSES.filter((h) => opts.harness.includes(h));
+  return opts;
+}
+
+function resolveTarget(target) {
+  let real;
+  try {
+    real = realpathSync(target);
+  } catch (err) {
+    throw new InstallError(`alvo ${target} não existe (${err.code})`);
+  }
+  if (!statSync(real).isDirectory()) throw new InstallError(`alvo ${target} não é diretório`);
+  if (real === realpathSync(PKG)) throw new InstallError('o alvo é o próprio pacote do k-toolkit; aponte --target para o projeto');
+  // Nada gerenciado vai ao home (spec, "Forma de execução"): o home e os diretórios acima dele são recusados.
+  const home = realpathSync(homedir());
+  if (isInside(real, home)) throw new InstallError(`o alvo ${real} é o home ou contém o home; aponte --target para o projeto`);
+  return real;
+}
+
+function main(argv) {
+  if (!['darwin', 'linux'].includes(process.platform)) throw new InstallError(`sistema ${process.platform} fora do escopo (só macOS e Linux)`);
+  const opts = parseArgs(argv);
+  const target = resolveTarget(opts.target);
+  const pkgJson = JSON.parse(readFileSync(path.join(PKG, 'package.json'), 'utf8'));
+  const pkgInfo = { nome: pkgJson.name, versao: pkgJson.version };
+  if (opts.command === 'doctor') return doctor(PKG, target);
+  if (opts.command === 'remove') remove(target, opts);
+  else sync(PKG, pkgInfo, target, { mode: opts.command, ...opts });
+  return 0;
+}
+
+try {
+  process.exitCode = main(process.argv.slice(2));
+} catch (err) {
+  if (err instanceof Cancelled) {
+    process.stderr.write('Cancelado: nada foi escrito.\n');
+    process.exitCode = 3;
+  } else if (err instanceof InstallError || err instanceof PlanError || err.syscall) {
+    // Erro de sistema de arquivos (EACCES, ENOSPC...) também é recusa: a mensagem diz o caminho, sem stack trace.
+    process.stderr.write(`k-toolkit: ${err.message}\n`);
+    process.exitCode = 2;
+  } else {
+    // Defeito do instalador, não recusa prevista: saída 2 (nunca o 1 do doctor) e o stack só com K_TOOLKIT_DEBUG.
+    process.stderr.write(`k-toolkit: erro interno: ${err?.message ?? err}\n`);
+    if (process.env.K_TOOLKIT_DEBUG) process.stderr.write(`${err?.stack}\n`);
+    process.exitCode = 2;
+  }
+}

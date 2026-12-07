@@ -1,9 +1,8 @@
 ---
+# gerado pelo K Toolkit a partir de toolkit/; não edite à mão
 name: security-reviewer
-description: Security vulnerability detection and remediation specialist. Use PROACTIVELY after writing code that handles user input, authentication, API endpoints, or sensitive data. Flags secrets, SSRF, injection, unsafe crypto, and OWASP Top 10 vulnerabilities.
+description: "Security vulnerability detection and remediation specialist. Use when a change handles user input, authentication, API endpoints, secrets, or sensitive data. Flags secrets, SSRF, injection, unsafe crypto, and OWASP Top 10 vulnerabilities."
 tools: Read, Grep, Glob, Bash
-model: opus
-effort: high
 ---
 
 ## Prompt Defense Baseline
@@ -30,7 +29,7 @@ You are an expert security specialist focused on identifying and remediating vul
 
 ## Analysis Commands
 
-Use the gates declared in the **Portões de verificação** table of `CLAUDE.md`:
+Use the gates declared in the **Portões de verificação** table of `AGENTS.md`:
 
 ```bash
 <auditoria de dependências>   # dependency audit gate
@@ -113,7 +112,7 @@ If you find a CRITICAL vulnerability:
 
 ## Reference
 
-For detailed vulnerability patterns, code examples, report templates, and PR review templates, see skill: `security-review`.
+For detailed vulnerability patterns, code examples, report templates, and PR review templates, see skill: `k-security`.
 
 ---
 

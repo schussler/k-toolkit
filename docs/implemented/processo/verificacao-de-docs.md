@@ -1,17 +1,17 @@
 ---
 codigo:
   - scripts/docs-check/docs-check.mjs
-  - scripts/hooks/toolset-staleness.mjs
-  - .claude/commands/audit-docs.md
-  - .claude/rules/common/docs-writing.md
-conferido-em: 2026-11-13
+  - scripts/hooks/docs-staleness.mjs
+  - .agents/skills/k-audit-docs/SKILL.md
+  - toolkit/rules/docs-writing.md
+conferido-em: 2026-12-07
 ---
 
 # Verificação de docs
 
 Como o projeto mantém os docs de `docs/implemented/` ligados ao código que descrevem e acha os que
 ficaram para trás. As regras de quem escreve estão em
-[`docs-writing.md`](../../../.claude/rules/common/docs-writing.md).
+[`docs-writing.md`](../../../toolkit/rules/docs-writing.md).
 
 ## Frontmatter
 
@@ -45,14 +45,15 @@ comentário (`//`, `#`, `--`, `*`, `/* … */`) são ignoradas. O `stale` lê a 
 
 ## Onde cada peça age
 
-- **Gate:** `docs-check diff` e `docs-check links` estão na tabela de portões do `CLAUDE.md`. A sessão que
-  mexe no código resolve os docs ligados a ele no mesmo PR, e a `/k0d3r-task` exige os dois com exit 0.
-- **Hook de abertura:** `scripts/hooks/toolset-staleness.mjs` imprime, depois da linha do sync, uma linha
-  "docs: X com código alterado desde a última conferência, Y nunca conferidos (/audit-docs)" quando há o que
+- **Gate:** `docs-check diff` e `docs-check links` estão na tabela de portões do `AGENTS.md`. A sessão que
+  mexe no código resolve os docs ligados a ele no mesmo PR, e a `k-task` exige os dois com
+  exit 0.
+- **Hook de abertura:** `scripts/hooks/docs-staleness.mjs` imprime uma linha
+  "docs: X com código alterado desde a última conferência, Y nunca conferidos (k-audit-docs)" quando há o que
   dizer. Com erro, sem git ou acima de 2 s, fica calado; nunca bloqueia a sessão.
-- **`/audit-docs`:** a auditoria intencional. Escolhe os alvos pelo `stale`, confere cada doc com um
-  subagente, relê uma amostra, para para aprovação e só então corrige e atualiza o `conferido-em`
-  ([`audit-docs.md`](../../../.claude/commands/audit-docs.md)).
+- **`k-audit-docs`:** a auditoria intencional, uma skill dos dois harnesses. Escolhe os alvos pelo `stale`,
+  confere cada doc com um subagente, relê uma amostra, para para aprovação e só então corrige e atualiza o
+  `conferido-em` ([`SKILL.md`](../../../.agents/skills/k-audit-docs/SKILL.md)).
 
 ## O que garante × o que não garante
 
@@ -61,4 +62,4 @@ comentário (`//`, `#`, `--`, `*`, `/* … */`) são ignoradas. O `stale` lê a 
 | A sessão que mexe no código resolve os docs ligados a ele, no mesmo PR | Que a conferência foi bem feita |
 | Todo doc tem uma data de última conferência visível | Detectar doc que não cita o código e não tem `codigo:` |
 | O desatualizado aparece na abertura da sessão e entra na auditoria | Que alguém rode a auditoria |
-| | Mudanças de código feitas no mesmo dia da conferência de um doc não são detectadas, nem pelo `diff` nem pelo `stale`; a defesa é a busca de docs da `/k0d3r-task` e a tabela de docs do PR |
+| | Mudanças de código feitas no mesmo dia da conferência de um doc não são detectadas, nem pelo `diff` nem pelo `stale`; a defesa é a busca de docs da `k-task` e a tabela de docs do PR |

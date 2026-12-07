@@ -222,7 +222,7 @@ function readFileTail(filePath, tailBytes) {
 // ---------------------------------------------------------------------------
 
 /**
- * Transcript context-size helpers for the strategic-compact hook (#2155).
+ * Transcript context-size helpers for the k-compact hook (#2155).
  *
  * Reads the latest assistant `usage` record from a Claude Code session
  * transcript (JSONL) and derives a context-size signal:

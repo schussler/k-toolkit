@@ -1,46 +1,62 @@
 # `.claude/` — o toolset de IA do projeto
 
-Agents, skills, commands, rules e hooks que o Claude Code usa neste repositório. A maior parte vem do
-**ECC** (`affaan-m/ECC`); alguns itens são **adaptados** (`adapt`) e outros são **locais** (`local`, sem
-upstream). O que entrou e por quê está no manifest; o que o ECC oferece e ainda não foi adotado está no
-catálogo.
+Agents, skills, commands, rules e hooks que o Claude Code usa neste repositório. Boa parte veio do **ECC**
+(`affaan-m/ECC`), adaptada; outros itens são locais ou de outras fontes.
 
-- **Procedência:** [`ecc-sync/manifest.json`](ecc-sync/manifest.json) — origem, `policy` (`track` / `adapt` /
-  `local`), `lastSyncedRef` e, nos `adapt`, a nota `adaptation` com o que mudou.
-- **Catálogo do ECC:** [`ecc-sync/catalog.json`](ecc-sync/catalog.json) — todo item do ECC no ref do manifest,
-  com `description` e `adopted`. É o que o projeto sabe do ECC sem clonar nada.
-- **Processo:** [`../docs/implemented/processo/ecc-sync.md`](../docs/implemented/processo/ecc-sync.md).
+- **Procedência:** [`../toolkit/catalog.json`](../toolkit/catalog.json) — origem, ref, licença, atribuição e
+  adaptação de cada skill e agent, e os candidatos e rejeitados de cada fonte. Os candidatos novos vêm da
+  `k-retro`, que consulta o catálogo antes das fontes externas; nada entra sem aprovação.
 - **Comandos de verificação:** nenhum item repete comando de stack; todos apontam para a tabela **Portões de
-  verificação** do [`../CLAUDE.md`](../CLAUDE.md).
-- **Modelo e esforço:** [`model-routing.json`](model-routing.json) decide em qual modelo e com qual esforço cada
-  agent roda, e onde o Fable entra. As linhas `model:` e `effort:` dos agents são escritas pelo
-  `model-routing.mjs apply`; não as edite à mão ([`rules/common/model-routing.md`](rules/common/model-routing.md)).
+  verificação** do [`../AGENTS.md`](../AGENTS.md).
+- **Modelo e esforço:** escolha da sessão. Nenhum agent tem `model:` ou `effort:` no frontmatter; o
+  `advisorModel` do `settings.json` liga o conselheiro quando a conta tem o Fable.
 
 ## Skills
 
+A cópia física de cada skill do toolkit fica em `.agents/skills/k-*` (lida também pelo OpenCode); o Claude a vê por
+um link relativo em `.claude/skills/k-*`. Origem, licença e adaptação de cada uma estão em
+[`toolkit/catalog.json`](../toolkit/catalog.json), conferido pelo portão "Catálogo".
+
 | Skill | Origem | Quando usar |
 |---|---|---|
-| `search-first` | ECC (adapt) | Antes de escrever código ou adotar dependência: existe pronto? |
-| `documentation-lookup` | ECC (adapt) | API atual de biblioteca/framework via Context7, em vez de memória de treino. |
-| `tdd-workflow` | ECC (adapt) | Construir: teste falhando primeiro, verde mínimo, refatorar. |
-| `verification-loop` | ECC (adapt) | Verificar: build, tipos, lint, testes, segurança e diff, com os portões do CLAUDE.md sem pipe. |
-| `coding-standards` | ECC (adapt) | Convenções de qualidade e nomes, sem framework específico. |
-| `error-handling` | ECC | Tipos de erro, retries, circuit breakers, mensagens de falha. |
-| `security-review` | ECC | Auth, entrada de usuário, segredos, endpoints, pagamentos. |
-| `api-design` | ECC | Desenho e revisão de endpoints REST. |
-| `conventional-commit-review` | ECC (adapt) | Mensagem de commit no padrão Conventional Commits. |
-| `pr-body` | local (de `mattpocock/skills`, MIT) | Corpo de PR em pt-BR, só quando a pessoa pede o PR. |
-| `context-budget` | ECC (adapt) | Contexto ao vivo: aponta para o `/context` nativo; auditoria estática dos componentes só quando pedida. |
-| `strategic-compact` | ECC (adapt) | Sessões longas: `/compact` nas fronteiras de fase (com hook). |
+| `k-search` | ECC (adapt) | Antes de escrever código ou adotar dependência: existe pronto? |
+| `k-docs-lookup` | ECC (adapt) | API atual de biblioteca/framework via Context7, em vez de memória de treino. |
+| `k-tdd` | ECC (adapt) | Construir: teste falhando primeiro, verde mínimo, refatorar. |
+| `k-verify` | ECC (adapt) | Verificar: build, tipos, lint, testes, segurança e diff, com os portões do AGENTS.md sem pipe. |
+| `k-coding` | ECC (adapt) | Convenções de qualidade e nomes, sem framework específico. |
+| `k-errors` | ECC | Tipos de erro, retries, circuit breakers, mensagens de falha. |
+| `k-security` | ECC | Auth, entrada de usuário, segredos, endpoints, pagamentos. |
+| `k-api` | ECC | Desenho e revisão de endpoints REST. |
+| `k-commit` | ECC (adapt) | Mensagem de commit no padrão Conventional Commits. |
+| `k-pr` | local (de `mattpocock/skills`, MIT) | Corpo de PR em pt-BR, só quando a pessoa pede o PR. |
+| `k-context` | ECC (adapt) | Contexto ao vivo: aponta para o `/context` nativo; auditoria estática dos componentes só quando pedida. |
+| `k-compact` | ECC (adapt) | Sessões longas: `/compact` nas fronteiras de fase (com hook). |
+| `k-ui-design` | TLC (Impeccable, Apache-2.0) | Construir ou mudar interface dentro do design system existente. |
+| `k-ui-review` | toolkit + regras da Vercel (MIT) | Revisar código de UI com achados fundamentados. |
+| `k-e2e` | ECC (adapt) | Testes Playwright versionados; descoberta pelo MCP vira teste. |
+| `k-task` | local | O contrato de tarefa multi-harness (vias, parada de aprovação, papéis independentes, portões): o caminho padrão para qualquer mudança de código. |
+| `k-feature` | ECC (adapt, do `/feature-dev`) | Feature guiada fora da `k-task`: descoberta, exploração, arquitetura, implementação, revisão. |
+| `k-review` | ECC (adapt, do `/code-review`) | Revisão local (sem argumento) ou de PR (exige o `gh`). |
+| `k-build-fix` | ECC (adapt, do `/build-fix`) | Build ou typecheck quebrado. |
+| `k-coverage` | ECC (adapt, do `/test-coverage`) | Lacunas de cobertura. |
+| `k-refactor` | ECC (adapt, do `/refactor-clean`) | Remoção segura de código morto. |
+| `k-update-docs` | ECC (adapt, do `/update-docs`) | Docs gerados a partir das fontes de verdade. |
+| `k-scan` | ECC (adapt, do `/security-scan`) | Auditoria da configuração do Claude Code com AgentShield (`npx ecc-agentshield@1.6.0`). |
+| `k-retro` | local (do `/toolset-retro`) | Retro do toolset no fim da sessão: catálogo primeiro, depois as três fontes externas. |
+| `k-audit-docs` | local (da `/audit-docs`) | Auditoria dos docs desatualizados ou nunca conferidos: um subagente por doc, amostra relida, parada para aprovação, correção e `conferido-em`. |
 
 ## Agents
+
+Os 15 são gerados de `toolkit/agents/<agent>.md` (contrato neutro, com procedência em
+[`toolkit/catalog.json`](../toolkit/catalog.json)) por `node scripts/render/render.mjs`, que escreve também a versão do
+OpenCode em `.opencode/agents/`: mude o contrato e rode o render, nunca edite o gerado.
 
 | Agent | Origem | Quando usar |
 |---|---|---|
 | `planner` | ECC (adapt) | Especificar e planejar a build dentro da spec. |
 | `architect` | ECC (adapt) | Mudança na forma do sistema; decisões vão para a seção Decisões do doc. |
 | `code-architect` | ECC (adapt) | Blueprint de implementação a partir dos padrões do código existente. |
-| `tdd-guide` | ECC (adapt) | Conduzir o ciclo RED/GREEN/REFACTOR na própria sessão, fora da `/k0d3r-task`. |
+| `tdd-guide` | ECC (adapt) | Conduzir o ciclo RED/GREEN/REFACTOR na própria sessão, fora da `k-task`. |
 | `test-author` | local | Contexto limpo, antes do código (por fatia, quando há mais de uma, e a sessão espera por ele): escreve os testes que falham a partir só da spec aprovada. Não escreve implementação. |
 | `acceptance-verifier` | local | Contexto limpo, depois dos portões verdes, uma vez sobre a spec inteira: confere cada critério de aceite rodando, e lista o que o diff muda e a spec não cobre. Não edita. |
 | `code-reviewer` | ECC (adapt) | Revisar todo diff de código. |
@@ -57,21 +73,13 @@ Para explorar o código, use o subagent nativo `Explore` do Claude Code.
 
 ## Commands
 
-| Command | Origem | Quando usar |
-|---|---|---|
-| `/feature-dev` | ECC (adapt) | Feature guiada: descoberta, exploração, arquitetura, implementação, revisão. |
-| `/code-review` | ECC (adapt) | Revisão local (sem argumento) ou de PR (exige o `gh`). |
-| `/build-fix` | ECC (adapt) | Build ou typecheck quebrado. |
-| `/test-coverage` | ECC | Lacunas de cobertura. |
-| `/refactor-clean` | ECC | Remoção segura de código morto. |
-| `/update-docs` | ECC | Docs gerados a partir das fontes de verdade. |
-| `/security-scan` | ECC (adapt) | Auditoria do `.claude/` com AgentShield (`npx ecc-agentshield@1.6.0`). |
-| `/sync-ecc-tools` | local | Atualizar do ECC; `--adopt` para adotar itens da stack. |
-| `/toolset-retro` | local | Retro do toolset no fim da sessão. |
-| `/k0d3r-task` | local | O caminho padrão para qualquer mudança de código: investigação, entrevista (uma pergunta por vez), spec, uma parada para aprovação, testes pelo `test-author`, implementação até o fim, verificação (portões + `docs-check` + `acceptance-verifier`) e entrega. Antes, classifica a tarefa: sem spec, correção e ajuste pontual não escrevem spec nova. |
-| `/audit-docs` | local | Auditoria dos docs desatualizados ou nunca conferidos: um subagente por doc, amostra relida, parada para aprovação, correção e `conferido-em`. |
+Nenhum: os comandos viraram skills `k-*` da biblioteca, e o processo de tarefa é a skill `k-task`.
 
-## Rules (`rules/common/`)
+## Rules
+
+As regras comuns aos dois harnesses ficam em [`toolkit/rules/`](../toolkit/rules/): o Claude as recebe por
+`@toolkit/rules/<regra>.md` no `CLAUDE.md`. Ficam em `rules/common/` só as do Claude: `agents.md`, `hooks.md` e
+`performance.md`.
 
 | Rule | Origem | O que cobre |
 |---|---|---|
@@ -82,89 +90,34 @@ Para explorar o código, use o subagent nativo `Explore` do Claude Code.
 | `development-workflow.md` | ECC (adapt) | Pipeline de pesquisa, plano, TDD, revisão e commit. |
 | `agents.md` | ECC (adapt) | Quais agents existem, quando delegar vale o custo e como escrever o brief de um agent de contexto limpo. |
 | `code-review.md` | ECC (adapt) | Quando e como revisar. |
-| `model-routing.md` | local | Modelo e esforço dos agents e dos subagents nativos; os quatro papéis do Fable; o que vence o arquivo. |
-| `performance.md` | ECC (adapt) | Ponteiro para o roteamento de modelo, janela de contexto, esforço da sessão, troubleshooting de build. |
-| `testing.md` | ECC (adapt) | Tipos de teste, cobertura e teste antes do código quando há critério de aceite; quem escreve os testes na `/k0d3r-task`. |
+| `performance.md` | ECC (adapt) | Modelo como escolha da sessão, janela de contexto, esforço da sessão, troubleshooting de build. |
+| `testing.md` | ECC (adapt) | Tipos de teste, cobertura e teste antes do código quando há critério de aceite; quem escreve os testes na `k-task`. |
 | `coding-style.md`, `security.md`, `hooks.md`, `patterns.md` | ECC | Estilo, segurança, hooks e padrões genéricos. |
 
 ## Hooks (`scripts/hooks/`, registrados em `settings.json`)
 
 | Hook | Origem | O que faz |
 |---|---|---|
-| `guard-shell.mjs` | local | `PreToolUse` em `Bash`: bloqueia portão com pipe (inclusive o `model-routing`), operação destrutiva, `--no-verify` e push em `main`. Sem Node, bloqueia com mensagem. Ajuste `VERIFY_GATES` e `PROTECTED_BRANCHES` no topo. |
-| `routing-guard.mjs` | local | `PreToolUse` em `Agent`: confere o `model` e o `effort` da chamada de subagent contra o `model-routing.json` e bloqueia o nativo fora do nível e o agent com arquivo fora do nível ou da escalada. Sem Node, arquivo de roteamento ilegível ou payload ilegível, libera com aviso. |
-| `toolset-staleness.mjs` | local | `SessionStart`: uma linha quando o último sync com o ECC passou de `syncStaleDays` dias (campo do manifest), e outra quando há docs desatualizados ou nunca conferidos (`docs-check`). Em dia, sem manifest ou sem Node, não imprime nada; nunca bloqueia. |
+| `guard-shell.mjs` | local | `PreToolUse` em `Bash`: bloqueia portão com pipe, operação destrutiva, `--no-verify` e push em `main`. Sem Node, bloqueia com mensagem. Ajuste `VERIFY_GATES` e `PROTECTED_BRANCHES` no topo. |
+| `docs-staleness.mjs` | local | `SessionStart`: uma linha quando há docs desatualizados ou nunca conferidos (`docs-check`). Sem nada a dizer ou sem Node, não imprime nada; nunca bloqueia. |
 | `suggest-compact.js` | ECC (adapt) | `PreToolUse` em `Edit`/`Write`: sugere `/compact` pelo tamanho do contexto. Só avisa; sem Node, não faz nada. |
 
-## Scripts (`scripts/`, fora do manifest)
+## Scripts (`scripts/`)
 
 | Script | Origem | O que faz |
 |---|---|---|
 | `docs-check/docs-check.mjs` | local | `links`, `diff` e `stale`: liga docs ao código e aponta os que ficaram para trás ([`verificacao-de-docs.md`](../docs/implemented/processo/verificacao-de-docs.md)). |
-| `ecc-sync/report.mjs` | local | Relatório, catálogo, inventário e bootstrap do sync com o ECC. |
-| `model-routing/model-routing.mjs` | local | `check` (portão) e `apply`: derivam do `model-routing.json` o `model:` e o `effort:` de cada agent e o `advisorModel` do `settings.json` (removido com o conselheiro em `null`). |
+| `render/render.mjs` | local | Gera de `toolkit/` os 15 agents (Claude e OpenCode), o `.mcp.json`, o `.opencode/opencode.jsonc` e as negações do `settings.json`; `--check` é o portão "Adaptadores". |
 
 ## MCP
 
-`.mcp.json` declara só o **Context7** (`@upstash/context7-mcp@4.4.4`, plano gratuito, sem chave), usado por
-`documentation-lookup` e `docs-lookup`.
+`.mcp.json` declara o **Context7** (plano gratuito, sem chave), usado por `k-docs-lookup` e `docs-lookup`, e o
+**Playwright MCP** (`--isolated --headless`, `browser_run_code_unsafe` negado em `permissions.deny`), usado pela
+`k-e2e`. Versões e argumentos vêm de `toolkit/mcp.json`; o arquivo é gerado pelo render (abaixo).
 
 ## Pacotes de stack (adicione quando precisar)
 
-O caminho de costume é a própria `/k0d3r-task`: ela lê o `catalog.json`, propõe na spec os itens que ajudam na
-tarefa, com o motivo de cada um, e só copia o que você aprovar na parada. Fora de uma tarefa, rode
-**`/sync-ecc-tools --adopt`**, que faz a mesma lista e espera a sua confirmação. Depois disso, o `/sync-ecc-tools` normal mantém o pacote atualizado.
-
-A lista abaixo é uma seleção por família, gerada do `catalog.json` (ECC no ref `76aaa77d`), com a primeira frase
-da descrição de cada item. A lista completa, com as descrições inteiras, está no catálogo.
-
-**TS / web**
-
-- `typescript-reviewer` (agent) — Expert TypeScript/JavaScript code reviewer specializing in type safety, async correctness, Node/web security, and idi...
-- `react-reviewer` (agent) — Expert React/JSX code reviewer specializing in hook correctness, render performance, server/client component boundari...
-- `build-error-resolver` (agent) — Build and TypeScript error resolution specialist.
-- `e2e-runner` (agent) — End-to-end testing specialist using Vercel Agent Browser (preferred) with Playwright fallback.
-- `frontend-patterns` (skill) — Frontend development patterns for React, Next.js, state management, performance optimization, and UI best practices.
-- `react-patterns` (skill) — React 18/19 patterns including hooks discipline, server/client component boundaries, Suspense + error boundaries, for...
-- `e2e-testing` (skill) — Playwright E2E testing patterns, Page Object Model, configuration, CI/CD integration, artifact management, and flaky ...
-- rules `typescript/*` (5 arquivos: coding-style, hooks, patterns, security, testing)
-- rules `web/*` (7 arquivos: coding-style, design-quality, hooks, patterns, performance, security, testing)
-
-**Python**
-
-- `python-reviewer` (agent) — Expert Python code reviewer specializing in PEP 8 compliance, Pythonic idioms, type hints, security, and performance.
-- `python-patterns` (skill) — Pythonic idioms, PEP 8 standards, type hints, and best practices for building robust, efficient, and maintainable Pyt...
-- `python-testing` (skill) — Python testing strategies using pytest, TDD methodology, fixtures, mocking, parametrization, and coverage requirements.
-- rules `python/*` (6 arquivos: coding-style, fastapi, hooks, patterns, security, testing)
-
-**Go**
-
-- `go-reviewer` (agent) — Expert Go code reviewer specializing in idiomatic Go, concurrency patterns, error handling, and performance.
-- `go-build-resolver` (agent) — Go build, vet, and compilation error resolution specialist.
-- `golang-patterns` (skill) — Idiomatic Go patterns, best practices, and conventions for building robust, efficient, and maintainable Go applications.
-- `golang-testing` (skill) — Go testing patterns including table-driven tests, subtests, benchmarks, fuzzing, and test coverage.
-- rules `golang/*` (5 arquivos: coding-style, hooks, patterns, security, testing)
-
-**Rust**
-
-- `rust-reviewer` (agent) — Expert Rust code reviewer specializing in ownership, lifetimes, error handling, unsafe usage, and idiomatic patterns.
-- `rust-build-resolver` (agent) — Rust build, compilation, and dependency error resolution specialist.
-- `rust-patterns` (skill) — Idiomatic Rust patterns, ownership, error handling, traits, concurrency, and best practices for building safe, perfor...
-- rules `rust/*` (5 arquivos: coding-style, hooks, patterns, security, testing)
-
-**Java / Kotlin**
-
-- `java-reviewer` (agent) — Expert Java code reviewer for Spring Boot and Quarkus projects.
-- `kotlin-reviewer` (agent) — Kotlin and Android/KMP code reviewer.
-- `springboot-patterns` (skill) — Spring Boot architecture patterns, REST API design, layered services, data access, caching, async processing, and log...
-- rules `java/*` (5 arquivos: coding-style, hooks, patterns, security, testing)
-- rules `kotlin/*` (5 arquivos: coding-style, hooks, patterns, security, testing)
-
-**Outras (dados, infra, arquitetura)**
-
-- `database-reviewer` (agent) — PostgreSQL database specialist for query optimization, schema design, security, and performance.
-- `postgres-patterns` (skill) — PostgreSQL database patterns for query optimization, schema design, indexing, and security.
-- `docker-patterns` (skill) — Docker and Docker Compose patterns for local development, hardened CLI installer harnesses, container security, netwo...
-- `hexagonal-architecture` (skill) — Design, implement, and refactor Ports & Adapters systems with clear domain boundaries, dependency inversion, and test...
-
-Há também itens para angular, arkts, cpp, csharp, dart, fsharp, nuxt, perl, php, react-native, react, ruby, swift, vue e outros domínios: procure por `description` no `catalog.json`.
+As skills de stack do catálogo (`estado: "stack"` em `toolkit/catalog.json`, conteúdo em `toolkit/stack/`) entram
+num projeto pelo instalador: `k-toolkit init --with <id>`. Revisor ou skill de uma stack que o catálogo não tem
+chega pela `k-retro`: ela propõe candidatos das fontes externas, com licença e ref, e só adota com a sua
+aprovação.

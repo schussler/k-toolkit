@@ -16,8 +16,8 @@ import { fileURLToPath } from 'node:url';
 // Palavras que identificam um portão de verificação no comando antes do pipe, como token inteiro
 // (`test`, `test:unit`, `check`, `lint:fix`...) ou como nome de script sem a extensão
 // (`scripts/docs-check/docs-check.mjs` → `docs-check`). AJUSTE ao preencher a tabela "Portões de
-// verificação" do CLAUDE.md: acrescente os nomes dos seus portões (ex.: `pytest`, `clippy`, `vet`).
-const VERIFY_GATES = ['test', 'lint', 'typecheck', 'build', 'check', 'docs-check', 'model-routing'];
+// verificação" do AGENTS.md: acrescente os nomes dos seus portões (ex.: `pytest`, `clippy`, `vet`).
+const VERIFY_GATES = ['test', 'lint', 'typecheck', 'build', 'check', 'docs-check', 'catalog-check', 'render', 'e2e', 'audit'];
 
 // Comandos de leitura/busca: um `grep test x | head` procura o texto "test", não roda portão.
 const READ_ONLY_COMMANDS = new Set([
@@ -30,6 +30,8 @@ const PROTECTED_BRANCHES = ['main'];
 
 const COMMAND_SEPARATORS = /&&|\|\||;|\||\n/;
 const QUOTED_SPAN = /"(?:[^"\\]|\\.)*"|'[^']*'/g;
+// Texto entre aspas que é só um caminho: sem espaço nem separador de comando.
+const PATH_LIKE = /^[\w./@+-]+$/;
 // Opções globais do git entre `git` e o subcomando: `-C <dir>`, `-c k=v`, `--no-pager`, `-p`.
 const GIT_GLOBAL_OPTIONS = '(?:\\s+(?:-[Cc]\\s+\\S+|--(?:git-dir|work-tree|namespace)\\s+\\S+|--\\S+|-\\S+))*';
 // Delete de branch ou de ref, inclusive flag curta combinada: `-d`, `-D`, `-df`, `-vd`, `--delete`.
@@ -60,10 +62,11 @@ function segmentos(cmd) {
 
 /**
  * Verdadeiro quando algum comando simples (separado por `;`, `&&`, `||` ou quebra de linha) roda um portão
- * e manda a saída para um pipe. Olha só o texto fora de aspas, e só o trecho antes do primeiro `|`.
+ * e manda a saída para um pipe. Olha só o texto fora de aspas, e só o trecho antes do primeiro `|`; um caminho
+ * entre aspas (`node "scripts/x/render.mjs"`) conta como fora delas, porque é o programa que roda.
  */
 function portaoComPipe(cmd) {
-  const semAspas = stripQuoted(cmd);
+  const semAspas = cmd.replace(QUOTED_SPAN, (span) => (PATH_LIKE.test(span.slice(1, -1)) ? span.slice(1, -1) : '""'));
   return semAspas.split(/&&|\|\||;|\n/).some((comando) => {
     const pipe = comando.indexOf('|');
     if (pipe === -1) return false;

@@ -11,6 +11,9 @@
       "Bash(mkdir *)",
       "Bash(mv *)",
       "Bash(cp *)"
+    ],
+    "deny": [
+      "mcp__playwright__browser_run_code_unsafe"
     ]
   },
   "hooks": {
@@ -19,7 +22,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "command -v node >/dev/null 2>&1 || exit 0; node \"$CLAUDE_PROJECT_DIR/scripts/hooks/toolset-staleness.mjs\"",
+            "command": "command -v node >/dev/null 2>&1 || exit 0; node \"$CLAUDE_PROJECT_DIR/scripts/hooks/docs-staleness.mjs\"",
             "timeout": 10
           }
         ]
@@ -40,17 +43,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "command -v node >/dev/null 2>&1 || { echo '[strategic-compact] Node não encontrado no PATH; sugestão de /compact desativada' >&2; exit 0; }; node \"$CLAUDE_PROJECT_DIR/scripts/hooks/suggest-compact.js\"",
-            "timeout": 10
-          }
-        ]
-      },
-      {
-        "matcher": "Agent|Task",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "command -v node >/dev/null 2>&1 || { echo '[routing-guard] Node não encontrado no PATH; conferência do roteamento na chamada de subagent desativada' >&2; exit 0; }; node \"$CLAUDE_PROJECT_DIR/scripts/hooks/routing-guard.mjs\"",
+            "command": "command -v node >/dev/null 2>&1 || { echo '[k-compact] Node não encontrado no PATH; sugestão de /compact desativada' >&2; exit 0; }; node \"$CLAUDE_PROJECT_DIR/scripts/hooks/suggest-compact.js\"",
             "timeout": 10
           }
         ]

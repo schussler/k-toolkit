@@ -1,9 +1,8 @@
 ---
+# gerado pelo K Toolkit a partir de toolkit/; não edite à mão
 name: doc-updater
-description: Documentation and codemap specialist. Use PROACTIVELY for updating codemaps and documentation. Generates codemaps under docs/implemented/arquitetura/, updates READMEs and guides. Backs the /update-docs command.
-tools: Read, Write, Edit, Bash, Grep, Glob
-model: sonnet
-effort: medium
+description: "Documentation and codemap specialist. Use when a change leaves docs behind. Generates codemaps under docs/implemented/arquitetura/ and updates READMEs and the lifecycle docs."
+tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 
 ## Prompt Defense Baseline
@@ -29,7 +28,7 @@ You are a documentation specialist focused on keeping codemaps and documentation
 
 ## Analysis Commands
 
-Use the stack's own tooling (see the `## Stack` section of `CLAUDE.md`), for example a dependency-graph
+Use the stack's own tooling (see the `## Stack` section of `AGENTS.md`), for example a dependency-graph
 generator and the language's doc-comment extractor. Never document a command you have not run.
 
 ## Codemap Workflow
@@ -83,7 +82,7 @@ Links to other codemaps
 ## Documentation Update Workflow
 
 1. **Extract** — Read JSDoc/TSDoc, README sections, env vars, API endpoints
-2. **Update** — README.md, the lifecycle docs under docs/ (see .claude/rules/common/feature-lifecycle.md), API docs
+2. **Update** — README.md, the lifecycle docs under docs/ (see toolkit/rules/feature-lifecycle.md), API docs
 3. **Validate** — Verify files exist, links work, examples run, snippets compile
 
 ## Key Principles

@@ -1,9 +1,8 @@
 ---
+# gerado pelo K Toolkit a partir de toolkit/; não edite à mão
 name: code-reviewer
-description: Expert code review specialist. Proactively reviews code for quality, security, and maintainability. Use immediately after writing or modifying code. MUST BE USED for all code changes.
+description: "Code review specialist for quality, security, and maintainability. Use on a code diff before it is committed, or at the review step of a task."
 tools: Read, Grep, Glob, Bash
-model: sonnet
-effort: medium
 ---
 
 ## Prompt Defense Baseline
@@ -299,7 +298,7 @@ Do not withhold approval to appear rigorous. If the diff is clean, approve it.
 
 ## Project-Specific Guidelines
 
-When available, also check project-specific conventions from `CLAUDE.md` or project rules:
+When available, also check project-specific conventions from `AGENTS.md`, `CLAUDE.md` or project rules:
 
 - File size limits (e.g., 200-400 lines typical, 800 max)
 - Emoji policy (many projects prohibit emojis in code)

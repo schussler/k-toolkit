@@ -1,0 +1,61 @@
+---
+name: k-ui-design
+description: Builds or changes frontend interfaces (components, pages, screens) with care for hierarchy, spacing, type, color, motion and copy, inside the project's existing design system, tokens and brand. Use when asked to build or restyle UI. Not for reviewing finished UI (use k-ui-review).
+---
+
+# k-ui-design
+
+Adapted from `frontend-design` by Paul Bakaus (Impeccable, Apache-2.0), itself based on Anthropic's
+`frontend-design` skill (Apache-2.0), as distributed by Tech Leads Club (`tech-leads-club/agent-skills`, ref
+`dfcc75e`). License notice in [`LICENSE.upstream`](LICENSE.upstream). **Changed:** the upstream asks for a bold,
+distinctive aesthetic and forbids common fonts; this version starts from what the project already has and never
+imposes a style, font or palette. The craft guidance and the references are kept.
+
+## Start from what exists
+
+Before choosing anything visual, find out what the project already decided:
+
+1. **Design system and components.** A component library, a `ui/` folder, Storybook, a Figma file named in the
+   docs. Reuse its components and variants before writing new markup.
+2. **Tokens.** CSS custom properties, a Tailwind or theme config, design-token JSON. Use the tokens for color,
+   space, radius, type and motion; do not hard-code values that a token already names.
+3. **Brand.** Logo, brand colors, type families, tone of voice, in the docs or in existing screens.
+4. **Neighbouring screens.** The screen you build sits next to others: match their density, alignment and
+   interaction patterns.
+
+What exists wins over taste, including over the guidance below. If the existing system makes a choice the
+references call weak (a generic font, a pure-black text color), follow the system and mention the trade-off in
+one line; changing the system is the person's decision, not a side effect of a component.
+
+**Only when nothing exists** (a new project, a prototype with no brand), propose a direction in two or three
+lines (purpose, tone, type, palette) and ask before building on it. Prefer system fonts and a small palette
+until the person chooses otherwise.
+
+## Craft guidance
+
+These apply inside the system you found. Each links to a reference with the detail.
+
+- **Typography** ([reference](references/typography.md)): a modular scale with clear steps, weight and size
+  for hierarchy, comfortable line length and height. Use the project's families.
+- **Color and contrast** ([reference](references/color-and-contrast.md)): every color has a role; text meets
+  WCAG contrast; color is never the only carrier of meaning; dark mode is designed, not inverted.
+- **Layout and space** ([reference](references/spatial-design.md)): spacing from the scale, grouping by
+  proximity, rhythm instead of the same padding everywhere; containers only where they help.
+- **Motion** ([reference](references/motion-design.md)): motion explains a change of state; transform and
+  opacity rather than layout properties; respect `prefers-reduced-motion`.
+- **Interaction** ([reference](references/interaction-design.md)): every state designed (hover, focus,
+  active, disabled, loading, error, empty); visible focus; touch targets of at least 44×44 px; one primary action
+  per view.
+- **Responsive** ([reference](references/responsive-design.md)): mobile-first, container queries for
+  components, adapt the interface instead of shrinking or hiding it.
+- **UX writing** ([reference](references/ux-writing.md)): specific verb + object labels, errors that say what
+  happened and what to do, empty states that teach.
+
+## Before you hand it over
+
+- The screen uses the project's components and tokens; any new value is either a new token proposed to the
+  person or a one-off with a reason.
+- Keyboard and screen-reader paths work: focus order, labels, roles.
+- Loading, empty and error states exist.
+- It looks right at the project's breakpoints.
+- If the change is visible, say how it was checked (screenshot, story, browser) and what was not checked.

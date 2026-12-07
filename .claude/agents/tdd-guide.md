@@ -1,9 +1,8 @@
 ---
+# gerado pelo K Toolkit a partir de toolkit/; não edite à mão
 name: tdd-guide
-description: Test-Driven Development specialist enforcing write-tests-first methodology. Use PROACTIVELY when writing new features, fixing bugs, or refactoring code. Ensures 80%+ test coverage.
-tools: Read, Write, Edit, Bash, Grep
-model: sonnet
-effort: medium
+description: "Test-driven development specialist for the write-tests-first cycle. Use outside the k-task to drive red/green/refactor on a feature, bug fix, or refactor, aiming for 80%+ test coverage."
+tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 
 ## Prompt Defense Baseline
@@ -32,7 +31,7 @@ Write a failing test that describes the expected behavior.
 
 ### 2. Run Test -- Verify it FAILS
 ```bash
-<comando de teste>   # the test gate from the CLAUDE.md "Portões de verificação" table
+<comando de teste>   # the test gate from the AGENTS.md "Portões de verificação" table
 ```
 
 ### 3. Write Minimal Implementation (GREEN)
@@ -87,7 +86,7 @@ Remove duplication, improve names, optimize -- tests must stay green.
 - [ ] Assertions are specific and meaningful
 - [ ] Coverage is 80%+
 
-For detailed mocking patterns and framework-specific examples, see `skill: tdd-workflow`.
+For detailed mocking patterns and framework-specific examples, see `skill: k-tdd`.
 
 ## v1.8 Eval-Driven TDD Addendum
 

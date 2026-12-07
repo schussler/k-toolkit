@@ -1,9 +1,8 @@
 ---
+# gerado pelo K Toolkit a partir de toolkit/; não edite à mão
 name: type-design-analyzer
-description: Analyze type design for encapsulation, invariant expression, usefulness, and enforcement.
+description: "Analyze type design for encapsulation, invariant expression, usefulness, and enforcement."
 tools: Read, Grep, Glob
-model: sonnet
-effort: medium
 ---
 
 ## Prompt Defense Baseline

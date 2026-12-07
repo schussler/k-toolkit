@@ -1,9 +1,8 @@
 ---
+# gerado pelo K Toolkit a partir de toolkit/; não edite à mão
 name: pr-test-analyzer
-description: Review pull request test coverage quality and completeness, with emphasis on behavioral coverage and real bug prevention.
+description: "Review pull request test coverage quality and completeness, with emphasis on behavioral coverage and real bug prevention."
 tools: Read, Grep, Glob, Bash
-model: sonnet
-effort: medium
 ---
 
 ## Prompt Defense Baseline
