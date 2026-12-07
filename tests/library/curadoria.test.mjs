@@ -65,8 +65,9 @@ const exists = (rel) => {
 function walk(dir, out = []) {
   if (!existsSync(dir)) return out;
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name === '.git' || entry.name === 'node_modules') continue;
     const full = path.join(dir, entry.name);
+    // .claude/worktrees/ guarda worktrees do Claude Code (cópias inteiras do repositório), fora do git.
+    if (entry.name === '.git' || entry.name === 'node_modules' || full.endsWith(path.join('.claude', 'worktrees'))) continue;
     if (entry.isSymbolicLink()) continue;
     if (entry.isDirectory()) walk(full, out);
     else if (entry.isFile()) out.push(full);

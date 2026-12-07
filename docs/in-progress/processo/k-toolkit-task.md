@@ -1,7 +1,11 @@
+---
+conferido-em: 2026-12-06
+---
+
 # K Toolkit 3/5 — `/k-task`, contrato do lifecycle e adaptadores Claude e OpenCode
 
-> Spec 3 de 5 do K Toolkit ([roadmap](../../in-progress/k-toolkit-roadmap.md)). Decisões comuns em
-> [`k-toolkit-biblioteca.md` › Decisões](../../in-progress/processo/k-toolkit-biblioteca.md#decisões).
+> Spec 3 de 5 do K Toolkit ([roadmap](../k-toolkit-roadmap.md)). Decisões comuns em
+> [`k-toolkit-biblioteca.md` › Decisões](k-toolkit-biblioteca.md#decisões).
 
 ## Propósito
 
@@ -32,7 +36,7 @@ traduz só o que diverge (formato de agent, permissão, MCP, hook).
   o spike provar); o OpenCode, pelo campo `instructions` do `.opencode/opencode.jsonc`.
 - **Este repositório deixa de ser um template copiado** e passa a ser a fonte do K Toolkit. O texto de
   placeholder que hoje está no `CLAUDE.md` vira `toolkit/templates/AGENTS.md`, instalado pela
-  [spec 4](k-toolkit-instalador.md) em projeto sem `AGENTS.md`. O `AGENTS.md` da raiz descreve **este**
+  [spec 4](../../planned/processo/k-toolkit-instalador.md) em projeto sem `AGENTS.md`. O `AGENTS.md` da raiz descreve **este**
   repositório (**Proposta (agente)**):
   - Projeto em um parágrafo: "K Toolkit: instala e mantém, em projetos existentes, um lifecycle docs-first de
     tarefa (spec, aprovação, testes por contexto limpo, portões, verificação independente) para Claude Code e
@@ -62,8 +66,8 @@ traduz só o que diverge (formato de agent, permissão, MCP, hook).
   substitui `test-author` nem `acceptance-verifier`.
 - O OpenCode recebe `.opencode/commands/k-task.md`, comando fino que só carrega a skill. O Claude invoca a skill
   pelo link `.claude/skills/k-task`.
-- `/k0d3r-task` **continua** até `/k-task` passar em T1–T7 ([spec 4](k-toolkit-instalador.md)); sai na
-  [spec 5](k-toolkit-migracao.md).
+- `/k0d3r-task` **continua** até `/k-task` passar em T1–T7 ([spec 4](../../planned/processo/k-toolkit-instalador.md)); sai na
+  [spec 5](../../planned/processo/k-toolkit-migracao.md).
 
 ### `/k-audit-docs`
 
@@ -78,7 +82,7 @@ antes de corrigir; o subagente por doc é traduzido nas referências de harness 
   `.claude/agents/<papel>.md` (`tools:` derivado das capacidades) e `.opencode/agents/<papel>.md`
   (`mode: subagent`, permissões derivadas das capacidades). `scripts/render/render.mjs` faz a renderização; um
   teste falha quando o arquivo versionado difere do renderizado (portão "Adaptadores").
-- Nesta spec, só `test-author` e `acceptance-verifier` (os outros 13: [spec 5](k-toolkit-migracao.md)).
+- Nesta spec, só `test-author` e `acceptance-verifier` (os outros 13: [spec 5](../../planned/processo/k-toolkit-migracao.md)).
 
 ### MCP
 
@@ -134,7 +138,7 @@ Não se aplica (instrução da pessoa, 2026-12-06).
 8. O contrato (`toolkit/lifecycle/` e as referências da `k-task`) diz: sem aprovação explícita, nenhum código;
    com aprovação, teste vermelho do `test-author` antes da implementação, portões verdes antes da entrega e
    `acceptance-verifier` independente; resultado relatado por harness como `passou`, `falhou` ou `não testado`.
-   Conferido em ensaio real pelos T2, T3 e T5 da [spec 4](k-toolkit-instalador.md).
+   Conferido em ensaio real pelos T2, T3 e T5 da [spec 4](../../planned/processo/k-toolkit-instalador.md).
 9. O contrato diz que nenhum fluxo abre PR ou gradua spec sem pedido explícito, e que aprovar a spec não gradua.
 10. O contrato de entrega exige resolver cada doc do `docs-check diff`, procurar docs afetados que o script não
     alcança, `diff` e `links` com 0, e uma linha por doc ("atualizado" ou "conferido, sem mudança"); `stale` e
@@ -155,13 +159,13 @@ Portões verdes (com o novo "Adaptadores"); `k-task` e `/k0d3r-task` coexistindo
 
 ### Feito vs pendente
 
-Ver o [roadmap](../../in-progress/k-toolkit-roadmap.md).
+Ver o [roadmap](../k-toolkit-roadmap.md).
 
 ## Estratégia de testes e verificação
 
 `tests/adapters/render.test.mjs` (render determinístico, deriva, capacidades → `tools`/permissões, ausência de
 modelo), `tests/lifecycle/k-task.test.mjs` (estrutura da skill, referências existentes, nenhum caminho de
-harness no `SKILL.md`). Invocação real e papéis independentes: T1, T2 e T5 da [spec 4](k-toolkit-instalador.md).
+harness no `SKILL.md`). Invocação real e papéis independentes: T1, T2 e T5 da [spec 4](../../planned/processo/k-toolkit-instalador.md).
 
 ## Decisões
 

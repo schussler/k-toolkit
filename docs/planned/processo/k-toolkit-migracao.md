@@ -26,7 +26,7 @@ harnesses, a máquina de sincronização com o ECC sai, e `/k-task` vira a únic
 ### Agents
 
 Os 13 ganham contrato em `toolkit/agents/<papel>.md` e adaptadores Claude e OpenCode pelo render da
-[spec 3](k-toolkit-task.md), sem campo de modelo, com descrições que dizem **quando** usar (sem ordem de
+[spec 3](../../in-progress/processo/k-toolkit-task.md), sem campo de modelo, com descrições que dizem **quando** usar (sem ordem de
 delegar sempre). Nenhum papel novo. `compatibility.md` declara, por harness, quais papéis foram exercitados de
 fato; os não exercitados aparecem como `não testado`, não como suportados.
 

@@ -19,8 +19,9 @@ const HISTORIC_MARK = 'removido em 2026-12';
 function walk(dir, out = []) {
   if (!existsSync(dir)) return out;
   for (const name of readdirSync(dir)) {
-    if (name === '.git' || name === 'node_modules') continue;
     const full = path.join(dir, name);
+    // .claude/worktrees/ guarda worktrees do Claude Code (cópias inteiras do repositório), fora do git.
+    if (name === '.git' || name === 'node_modules' || full.endsWith(path.join('.claude', 'worktrees'))) continue;
     if (statSync(full).isDirectory()) walk(full, out);
     else out.push(full);
   }
