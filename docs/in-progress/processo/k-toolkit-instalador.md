@@ -303,6 +303,47 @@ do escopo aprovado.
   arquivo de configuração preexistente, a quebra de linha final que o bloco acrescenta, o `doctor` sem conferir
   placeholders do `AGENTS.md`.
 
+### Notas da implementação da 4b
+
+Desvios técnicos decididos na implementação dos ensaios reais:
+
+- **Executor próprio em `tests/multiharness/real/`.** O executor do spike (`tests/multiharness/spike/`) monta o
+  projeto com um protótipo à mão; o real monta um projeto descartável sem toolkit (`projeto.mjs#baseProject`),
+  instala pelo `k-toolkit init --yes` do pacote extraído do tarball do `npm pack` e commita. Os veredictos leem
+  o registro estruturado (`registro.mjs`), não a prosa do modelo. O executor do spike fica como está: as
+  linhas `spike` apontam para ele.
+- **`jsonc-parser` por link.** O pacote extraído recebe `node_modules/jsonc-parser` como link para o do
+  repositório, sem rede; o `npm pack` roda com cache próprio no diretório temporário.
+- **Aprovação dos MCPs do projeto no `settings.local.json`.** O Claude Code pede à pessoa, na primeira sessão,
+  que aprove os servidores do `.mcp.json`; o ensaio grava essa aprovação em `.claude/settings.local.json`
+  (`enabledMcpjsonServers`), por máquina e fora do git, nunca no `settings.json` que o instalador gerencia.
+- **OpenCode sem a configuração global**, como a proposta acima: `XDG_CONFIG_HOME` temporário e
+  `OPENCODE_DISABLE_CLAUDE_CODE=1`. O T5 do OpenCode roda com `--model opencode/deepseek-v4.1-flash-free`
+  (escolha da pessoa, 2026-12-06), como no spike.
+- **O T6 não chama modelo.** Prévia, idempotência, `update` com edição local, `remove` sem apagar alvo de link
+  são observáveis do instalador: o executor roda o `k-toolkit` do tarball e compara a árvore de arquivos por
+  hash (`projeto.mjs#tree`). Por isso o T6 é o mesmo nos dois harnesses, mudando só `--harness`. O `doctor`
+  dentro do T6 sai com 1 porque o ensaio edita de propósito um arquivo gerenciado; o resultado fica registrado,
+  não decide o veredito.
+- **Canário na referência do harness.** O T1 acrescenta, no fim de `references/claude.md` e
+  `references/opencode.md` da `k-task` instalada, uma linha com um canário aleatório; o controle tira a
+  `k-task` depois do `init`.
+- **Formas do registro do OpenCode 2.2.7 achadas nos ensaios** (capturadas antes de ajustar o leitor, regra 7
+  do `verification.md`, e cobertas por `tests/multiharness/registro.test.mjs`): sem a configuração global, o
+  OpenCode chama os MCPs por dentro da ferramenta `execute` (modo código), com as chamadas internas em
+  `metadata.metadata.toolCalls`; a ferramenta de subagent se chama `subagent`, com o agent em `input.agent`.
+  O primeiro T7 e o primeiro T2 do OpenCode foram decididos sem essas formas e repetidos depois do ajuste.
+- **Recusa do `browser_run_code_unsafe` observada, não presumida.** O OpenCode não lista as ferramentas da
+  sessão; o T4 dele só passa se o registro mostrar a recusa (chamada direta que falhou ou o erro "Unknown tool"
+  do modo código). Antes, a ausência de chamada contava como recusa.
+- **Tempo limite por execução configurável** (`--timeout-min`, padrão 15). Os modelos gratuitos do OpenCode
+  têm fila: no primeiro T2, o `test-author` levou 8,6 min e o verificador não respondeu até o limite; no
+  primeiro T3, a sessão de controle ficou 15 min sem resposta depois do primeiro passo. As repetições rodaram
+  com 40 min, valor registrado no resultado de cada ensaio.
+- **T6 confere o link depois do `init`.** Só o harness Claude recebe `.claude/skills/<id>`; no OpenCode, o "link
+  removido" passava sem nunca ter existido link. O T6 agora exige o link depois do `init` no Claude e a falta
+  dele no OpenCode, e foi repetido nos dois.
+
 ### Definição de pronto
 
 Portões verdes; T1–T7 registrados sem `spike`.

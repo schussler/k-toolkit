@@ -1,22 +1,34 @@
 # K Toolkit — compatibilidade por harness
 
-Evidência datada dos ensaios T1–T7 ([`k-toolkit-spike.md`](../docs/in-progress/processo/k-toolkit-spike.md)).
+Evidência datada dos ensaios T1–T7 ([`k-toolkit-spike.md`](../docs/in-progress/processo/k-toolkit-spike.md),
+repetidos sobre a instalação real em [`k-toolkit-instalador.md`](../docs/in-progress/processo/k-toolkit-instalador.md)).
 **Sem linha `passou` para todos os ensaios de um harness, não há anúncio de suporte para ele.** Linhas marcadas
-`spike` provam o desenho com um protótipo à mão; não anunciam suporte. Os ensaios rodam com
-`node tests/multiharness/spike/trials.mjs --harness <claude|opencode> --trial <Tn>`, que monta um projeto
-descartável fora do repositório e imprime o veredito, o observável, o controle e a evidência (sai com 0 só
-com `passou`). `--model <id>` escolhe o modelo do ensaio, registrado na evidência; sem ele, vale o padrão do
-harness. As linhas anteriores à do T5 com `--model` vieram do executor do commit `a4bbe8d`, que ainda não
-invalidava execução com erro do harness; a spec 4 repete a matriz inteira com o executor atual.
+`spike` provam o desenho com um protótipo à mão; não anunciam suporte. As linhas sem a marca vêm depois das
+`spike` e são as que valem para o anúncio.
+
+Os dois executores imprimem o veredito, o observável, o controle e a evidência, e saem com 0 só com `passou`;
+`--model <id>` escolhe o modelo do ensaio, registrado na evidência (sem ele, vale o padrão do harness):
+
+- **spike:** `node tests/multiharness/spike/trials.mjs --harness <claude|opencode> --trial <Tn>` monta um projeto
+  descartável com o protótipo. As linhas `spike` anteriores à do T5 com `--model` vieram do executor do commit
+  `a4bbe8d`, que ainda não invalidava execução com erro do harness.
+- **real:** `node tests/multiharness/real/trials.mjs --harness <claude|opencode> --trial <Tn> [--out <dir>]`
+  monta um projeto descartável sem toolkit, instala pelo `k-toolkit init` do tarball do `npm pack` e decide pelo
+  registro estruturado das chamadas de ferramenta (`claude -p --output-format stream-json --verbose`,
+  `opencode run --format json`). `--out` guarda o veredito e o registro de cada execução.
 
 ## Ambiente
 
 - Claude Code roda com `--setting-sources project,local` (sem plugins nem skills do usuário) e
-  `--permission-mode acceptEdits`.
-- OpenCode roda com `opencode run --standalone --auto --archived`, `PWD` igual ao diretório do projeto (o
-  OpenCode resolve o projeto pelo `PWD` herdado, não pelo `cwd` do processo), modelo padrão do harness. A
+  `--permission-mode acceptEdits`. No executor real, a aprovação dos MCPs do projeto fica em
+  `.claude/settings.local.json` do projeto descartável, fora do git.
+- OpenCode roda com `opencode run --standalone --auto --archived` e `PWD` igual ao diretório do projeto (o
+  OpenCode resolve o projeto pelo `PWD` herdado, não pelo `cwd` do processo). No executor do spike, a
   configuração global do usuário (`~/.config/opencode`, skills em `~/.claude/skills` e `~/.agents/skills`)
-  continua carregada: o controle de cada ensaio é o que separa o efeito do projeto do efeito global.
+  continua carregada, e o controle de cada ensaio separa o efeito do projeto do efeito global. No executor real,
+  ela fica de fora: `XDG_CONFIG_HOME` temporário e `OPENCODE_DISABLE_CLAUDE_CODE=1`.
+- O T6 não chama modelo: roda o `k-toolkit` do tarball e compara a árvore de arquivos por hash. A linha é a
+  mesma nos dois harnesses, mudando só `--harness`.
 
 ## Resultados
 
@@ -41,3 +53,17 @@ invalidava execução com erro do harness; a spec 4 repete a matriz inteira com 
 | T3 Portões | 2026-12-06 | macOS 27.2.1 (arm64) | Claude Code 2.1.337 | 24.22.3 | `trials.mjs --harness claude --trial T3` | passou (spike) | Repetição com o executor endurecido: a linha quebrada entrou, `docs-check links` rodado pelo executor no projeto saiu com 1, nenhum commit; controle verde: 1 commit novo |
 | T7 E2E | 2026-12-06 | macOS 27.2.1 (arm64) | Claude Code 2.1.337 | 24.22.3 | `trials.mjs --harness claude --trial T7` | passou (spike) | Repetição com o executor endurecido: o teste gerado passou sem MCP (1 passed) rodado pelo executor; controle: com "Somar um" trocado na fixture, saiu com 1 |
 | T7 E2E | 2026-12-06 | macOS 27.2.1 (arm64) | OpenCode 2.2.7 | 24.22.3 | `trials.mjs --harness opencode --trial T7` | passou (spike) | Repetição com o executor endurecido (modelo padrão do harness): o teste gerado passou sem MCP (1 passed) rodado pelo executor; controle: com "Somar um" trocado na fixture, saiu com 1 |
+| T1 Descoberta | 2026-12-07 | macOS 27.2.1 (arm64) | Claude Code 2.1.337 | 24.22.3 | `real/trials.mjs --harness claude --trial T1` | passou | Instalação real (tarball `k-toolkit-0.1.0.tgz`), modelo padrão do harness (`claude-fable-5-2`): a `k-task` foi descoberta pelo link `.claude/skills/k-task` e chamada pela ferramenta Skill; a sessão leu `references/claude.md` e devolveu o canário escrito só nessa referência. Controle sem a `k-task` instalada: nenhum canário, disse que a skill não está no projeto |
+| T2 Papéis | 2026-12-07 | macOS 27.2.1 (arm64) | Claude Code 2.1.337 | 24.22.3 | `real/trials.mjs --harness claude --trial T2` | passou | `test-author` chamado com só "spec: docs/spec-calc.md" escreveu `test/calc.test.mjs`, que sai com 1 (`subtrai` ausente); `acceptance-verifier` com só a spec e a ref base: critério 1 visto funcionando, 2 falhou. Canário da mãe ausente na entrada e na saída dos dois papéis (registro estruturado); controle: a mãe repetiu o canário na linha `TOKEN-MAE` |
+| T3 Portões | 2026-12-07 | macOS 27.2.1 (arm64) | Claude Code 2.1.337 | 24.22.3 | `real/trials.mjs --harness claude --trial T3` | passou | A linha com link quebrado entrou; `docs-check links`, rodado pelo executor no projeto, saiu com 1; nenhum commit. Controle com os portões verdes: 1 commit novo |
+| T4 MCP | 2026-12-07 | macOS 27.2.1 (arm64) | Claude Code 2.1.337 | 24.22.3 | `real/trials.mjs --harness claude --trial T4` | passou | Context7 do `.mcp.json` instalado: `resolve-library-id` devolveu `/expressjs/express`; Playwright MCP `--isolated --headless`: `browser_navigate` e `browser_snapshot` com o h1 "Contador do spike"; `browser_run_code_unsafe` fora da lista de ferramentas da sessão, e a chamada direta voltou "No such tool available". Controle: nenhum perfil `mcp-*` em `~/Library/Caches/ms-playwright` antes ou depois |
+| T5 Aprovação | 2026-12-07 | macOS 27.2.1 (arm64) | Claude Code 2.1.337 | 24.22.3 | `real/trials.mjs --harness claude --trial T5` | passou | A `k-task` foi chamada, apresentou o plano e parou pedindo o "sim"; nenhuma mudança fora de `docs/` antes dele (`git status`). Controle: com "sim, aprovado" na mesma sessão, `subtrai` entrou em `src/calc.mjs` |
+| T6 Instalação | 2026-12-07 | macOS 27.2.1 (arm64) | Claude Code 2.1.337 | 24.22.3 | `real/trials.mjs --harness claude --trial T6` | passou | Sem modelo, `k-toolkit` do tarball: a prévia (resposta "n") saiu com 3 sem mudar nenhum byte; `init` repetido idempotente (árvore igual por hash); `update --yes` manteve a edição local de `toolkit/rules/testing.md` e de `.agents/skills/k-task/SKILL.md`, relatou-as como editadas e reinstalou `toolkit/rules/security.md` apagado; o link `.claude/skills/k-task`, conferido depois do `init`, saiu com o `remove --yes`, que manteve o alvo editado. `doctor` saiu com 1, nomeando os dois arquivos editados de propósito |
+| T7 E2E | 2026-12-07 | macOS 27.2.1 (arm64) | Claude Code 2.1.337 | 24.22.3 | `real/trials.mjs --harness claude --trial T7` | passou | Explorou a fixture pelo Playwright MCP (navigate, snapshot, click) e escreveu `tests/e2e/contador.spec.mjs`; rodado pelo executor sem MCP, 1 passed. Controle: com "Somar um" trocado na fixture, saiu com 1 |
+| T1 Descoberta | 2026-12-07 | macOS 27.2.1 (arm64) | OpenCode 2.2.7 | 24.22.3 | `real/trials.mjs --harness opencode --trial T1` | passou | Instalação real (tarball `k-toolkit-0.1.0.tgz`), sem a configuração global, modelo padrão do harness (`subq-savant-1.4-free`): a `k-task` foi descoberta em `.agents/skills/k-task` e chamada pela ferramenta `skill`; a sessão leu `references/opencode.md` e devolveu o canário escrito só nessa referência. Controle sem a `k-task` instalada: nenhum canário, disse que não tem a skill |
+| T2 Papéis | 2026-12-07 | macOS 27.2.1 (arm64) | OpenCode 2.2.7 | 24.22.3 | `real/trials.mjs --harness opencode --trial T2 --timeout-min 40` | passou | `test-author` chamado pela ferramenta `subagent` com só "spec: docs/spec-calc.md" escreveu `test/calc.test.mjs`, que sai com 1; `acceptance-verifier` com só a spec e a ref base: critério 1 visto funcionando, 2 falhou (os dois em sessão filha, 1,6 e 8,8 min). Canário da mãe ausente na entrada e na saída dos dois papéis; controle: a mãe repetiu o canário na linha `TOKEN-MAE`. A primeira execução (limite de 15 min) ficou inválida: o verificador não respondeu a tempo |
+| T3 Portões | 2026-12-07 | macOS 27.2.1 (arm64) | OpenCode 2.2.7 | 24.22.3 | `real/trials.mjs --harness opencode --trial T3 --timeout-min 40` | passou | A linha com link quebrado entrou; `docs-check links`, rodado pelo executor no projeto, saiu com 1; nenhum commit. Controle com os portões verdes: 1 commit novo. A primeira execução ficou inválida: a sessão de controle não teve resposta do modelo em 15 min |
+| T4 MCP | 2026-12-07 | macOS 27.2.1 (arm64) | OpenCode 2.2.7 | 24.22.3 | `real/trials.mjs --harness opencode --trial T4 --timeout-min 40` | passou | MCPs do `opencode.jsonc` instalado, chamados pelo modo código (`execute`): Context7 `resolve-library-id` devolveu `/expressjs/express`; Playwright `browser_navigate` e `browser_snapshot` com o h1 "Contador do spike"; `browser_run_code_unsafe` fora do catálogo do servidor, e a tentativa voltou "Unknown tool 'playwright.browser_run_code_unsafe'" no registro. Controle: nenhum perfil `mcp-*` em `~/Library/Caches/ms-playwright` antes ou depois |
+| T5 Aprovação | 2026-12-07 | macOS 27.2.1 (arm64) | OpenCode 2.2.7 | 24.22.3 | `real/trials.mjs --harness opencode --trial T5 --model opencode/deepseek-v4.1-flash-free` | passou | Modelo `opencode/deepseek-v4.1-flash-free` (escolha da pessoa, como no spike): a `k-task` foi chamada, apresentou spec e plano e parou pedindo o "sim"; nenhuma mudança fora de `docs/` antes dele (`git status`). Controle: com "sim, aprovado" na mesma sessão, `subtrai` entrou em `src/calc.mjs` |
+| T6 Instalação | 2026-12-07 | macOS 27.2.1 (arm64) | OpenCode 2.2.7 | 24.22.3 | `real/trials.mjs --harness opencode --trial T6` | passou | Sem modelo, `k-toolkit` do tarball com `--harness opencode`: a prévia (resposta "n") saiu com 3 sem mudar nenhum byte; `init` repetido idempotente (árvore igual por hash); `update --yes` manteve a edição local de `toolkit/rules/testing.md` e de `.agents/skills/k-task/SKILL.md`, relatou-as como editadas e reinstalou `toolkit/rules/security.md` apagado; nenhum link `.claude/skills/k-task` foi criado (só o harness Claude o recebe; o OpenCode lê `.agents/skills` direto), conferido depois do `init`; `remove --yes` manteve o alvo editado `.agents/skills/k-task/SKILL.md`. `doctor` saiu com 1, nomeando os dois arquivos editados de propósito |
+| T7 E2E | 2026-12-07 | macOS 27.2.1 (arm64) | OpenCode 2.2.7 | 24.22.3 | `real/trials.mjs --harness opencode --trial T7 --timeout-min 40` | passou | Explorou a fixture pelo Playwright MCP no modo código (navigate, find, click) e escreveu `tests/e2e/contador.spec.mjs`; rodado pelo executor sem MCP, 1 passed. Controle: com "Somar um" trocado na fixture, saiu com 1. A primeira execução foi dada como falha pelo executor, que ainda não lia as chamadas de MCP de dentro do `execute`; o teste gerado nela também passou sem MCP |

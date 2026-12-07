@@ -17,6 +17,14 @@ O modelo e o esforço são escolha da sessão (`/model`, `/effort`): nenhum agen
 `.claude/settings.json` liga o conselheiro (`advisorModel`) quando a sessão é Claude Code e a conta tem o Fable;
 sem isso, a sessão roda sem conselheiro e sem erro.
 
+## Harnesses suportados
+
+O K Toolkit instalado pelo `k-toolkit` é suportado no Claude Code 2.1.337 e no OpenCode 2.2.7, em macOS: os
+ensaios T1–T7 sobre a instalação real saíram `passou` nos dois em 2026-12-07, com data, versões e evidência em
+[`toolkit/compatibility.md`](toolkit/compatibility.md). No OpenCode, a parada de aprovação (T5) foi ensaiada com
+o modelo `opencode/deepseek-v4.1-flash-free`; o modelo gratuito padrão do harness furou essa parada no spike.
+Linux e outras versões dos harnesses ainda não foram ensaiados.
+
 ## Pré-requisitos
 
 Estes são pré-requisitos **da máquina de quem usa o Claude Code**, não do projeto:
