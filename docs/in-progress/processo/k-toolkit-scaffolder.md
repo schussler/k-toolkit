@@ -123,6 +123,35 @@ já tem o toolkit instalado.
 **Proposta (agente).** Nenhum item novo: o catálogo não tem item de scaffolding nem de pnpm, e os revisores e
 skills já adotados bastam. Onde procurei: `toolkit/catalog.json` (todos os itens `padrao` e `stack`).
 
+## Plano de build — seções de plano
+
+### Escopo e fatias — Proposta (agente)
+
+| Fatia | Entrega | Critérios |
+| --- | --- | --- |
+| A — pnpm no repositório e nos MCPs | `packageManager` + `pnpm-lock.yaml` no lugar do `package-lock.json`; portões, ensaios e docs em pnpm; `pnpm dlx` nos três harnesses e no `doctor`, com migração de `npx` no `update` | 5, 6 |
+| B — scaffolder e `init` | posicional `<destino>`, criar pasta + `git init`, guardas, prévia com a criação, `--target` como alias, não interativo | 1, 2, 3, 7 |
+| C — atualização pelo checkout | `git fetch`, comparação, pergunta, `pull --ff-only`, `pnpm install --frozen-lockfile` quando o lock muda, reexecução, `--no-update` e controles | 4 |
+| D — verificação | T6 nos três harnesses e T4/T7 (MCP mudou) nos três; portões completos; `acceptance-verifier` | 1–7 |
+
+Ordem: A primeiro (os ensaios e portões passam a rodar em pnpm), depois B, C e D. O `test-author`
+recebe só a spec e o nome da fatia antes do código que ela cobre.
+
+### Definição de pronto
+
+Portões do `AGENTS.md` verdes em pnpm, testes por fatia (RED → GREEN), T4/T6/T7 repetidos nos três harnesses
+depois da mudança de MCP, `docs-check diff` e `links` em 0, verificação independente sem **falhou**, `update` de
+uma instalação antiga migrando `npx` → `pnpm dlx` sem perder configuração alheia.
+
+### Feito vs pendente
+
+- [x] Aprovar a spec e iniciar (2026-12-07).
+- [ ] Fatia A.
+- [ ] Fatia B.
+- [ ] Fatia C.
+- [ ] Fatia D, portões e verificação independente.
+- [ ] Pedir aprovação de graduação.
+
 ## Fora de escopo / questões em aberto
 
 - Publicação no npm, Windows, auto-update sem pergunta, `git push`, criação de `package.json`/stack e suporte a
