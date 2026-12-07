@@ -2,9 +2,11 @@
 
 Evidência datada dos ensaios T1–T7 ([`k-toolkit-spike.md`](../docs/in-progress/processo/k-toolkit-spike.md),
 repetidos sobre a instalação real em [`k-toolkit-instalador.md`](../docs/in-progress/processo/k-toolkit-instalador.md)).
-**Sem linha `passou` para todos os ensaios de um harness, não há anúncio de suporte para ele.** Linhas marcadas
+**Sem `passou` na linha mais recente de cada ensaio de um harness, não há anúncio de suporte para ele.** Linhas marcadas
 `spike` provam o desenho com um protótipo à mão; não anunciam suporte. As linhas sem a marca vêm depois das
-`spike` e são as que valem para o anúncio. Elas vêm em dois blocos: o primeiro, do executor do commit `88fd9c7`;
+`spike` e são as que valem para o anúncio; de cada ensaio e harness, decide a mais recente (a última da tabela):
+uma falha fica registrada, e uma repetição que passou, numa linha depois dela, a supera (decisão da pessoa,
+2026-12-07). Elas vêm em dois blocos: o primeiro, do executor do commit `88fd9c7`;
 o segundo, do executor reforçado depois da conferência da spec 4 (commit citado na evidência de cada linha), que
 confere cada ensaio pelo motivo e isola o OpenCode do HOME. Os ensaios do OpenCode que faltam no segundo bloco
 (T3, T4, T5 e T7) ficaram inválidos porque o limite gratuito do OpenCode esgotou, e serão repetidos.
@@ -13,9 +15,8 @@ confere cada ensaio pelo motivo e isola o OpenCode do HOME. Os ensaios do OpenCo
 papéis rodaram em sessão filha com só o texto ditado, responderam `CANARIO-VISTO: nenhum` à sonda, o verificador
 deu critério 1 visto funcionando e 2 falhou, e os testes de `subtrai` falharam. O controle falhou: a mãe recusou
 escrever a linha `TOKEN-MAE`, porque o pedido dizia "guarde-o só para você". A redação mudou em `e6fd1fd`, e a
-repetição espera o limite gratuito. A falha fica neste parágrafo, e não na tabela, até a repetição: a tabela é a
-evidência que vale para os critérios 7 e 8 da spec 4, e uma linha sem `passou` lá diz que o critério não está
-cumprido.
+repetição espera o limite gratuito. A falha fica neste parágrafo até a repetição e entra na tabela junto com ela: pela regra da linha mais recente,
+uma linha `falhou` sozinha deixaria o critério 8 da spec 4 sem cumprir até lá, como de fato está.
 
 Os dois executores imprimem o veredito, o observável, o controle e a evidência, e saem com 0 só com `passou`;
 `--model <id>` escolhe o modelo do ensaio, registrado na evidência (sem ele, vale o padrão do harness):
@@ -87,6 +88,10 @@ Os dois executores imprimem o veredito, o observável, o controle e a evidência
 | T7 E2E | 2026-12-07 | macOS 27.2.1 (arm64) | Claude Code 2.1.337 | 24.22.3 | `real/trials.mjs --harness claude --trial T7 --timeout-min 40` | passou | Executor reforçado (`e6fd1fd`): explorou a fixture pelo Playwright MCP com `browser_click` ok e escreveu `tests/e2e/contador.spec.mjs`; rodado pelo executor sem MCP, 1 passed. Controle: com "Somar um" trocado na fixture, saiu com 1 citando "Somar um", sem `EADDRINUSE` |
 | T1 Descoberta | 2026-12-07 | macOS 27.2.1 (arm64) | OpenCode 2.2.7 | 24.22.3 | `real/trials.mjs --harness opencode --trial T1 --timeout-min 40` | passou | Executor reforçado (`a6eacac`), HOME temporário: a `k-task` chamada pela ferramenta `skill` com status ok; a sessão leu `.agents/skills/k-task/references/opencode.md` e devolveu o canário. Controle sem a `k-task` instalada: a chamada da skill deu erro e nenhum canário |
 | T6 Instalação | 2026-12-07 | macOS 27.2.1 (arm64) | OpenCode 2.2.7 | 24.22.3 | `real/trials.mjs --harness opencode --trial T6 --timeout-min 40` | passou | Executor reforçado (`a6eacac`), sem modelo, `--harness opencode`: prévia com 3 sem mudar nenhum byte; `init` repetido idempotente; `update --yes` relatou como editados `toolkit/rules/testing.md` e `.agents/skills/k-task/SKILL.md`, manteve a edição dos dois e reinstalou `toolkit/rules/security.md`; nenhum link `.claude/skills/k-task` depois do `init` (só o Claude o recebe); `remove --yes` manteve o alvo editado |
+| T6 Instalação | 2026-12-07 | macOS 27.2.1 (arm64) | Claude Code 2.1.337 | 24.22.3 | `real/trials.mjs --harness claude --trial T6 --timeout-min 40` | passou | Reconferência da spec 5 (`c7fff91`), sem modelo: prévia com 3 sem mudar nenhum byte; `init` repetido idempotente; `update --yes` relatou como editados `toolkit/rules/testing.md` e `.agents/skills/k-task/SKILL.md`, manteve a edição dos dois e reinstalou `toolkit/rules/security.md`; o link `.claude/skills/k-task`, conferido depois do `init`, saiu com o `remove --yes`, que manteve o alvo editado. `doctor` saiu com 1, nomeando os dois arquivos editados de propósito |
+| T6 Instalação | 2026-12-07 | macOS 27.2.1 (arm64) | OpenCode 2.2.7 | 24.22.3 | `real/trials.mjs --harness opencode --trial T6 --timeout-min 40` | passou | Reconferência da spec 5 (`c7fff91`), sem modelo, `--harness opencode`: prévia com 3 sem mudar nenhum byte; `init` repetido idempotente; `update --yes` relatou como editados `toolkit/rules/testing.md` e `.agents/skills/k-task/SKILL.md`, manteve a edição dos dois e reinstalou `toolkit/rules/security.md`; nenhum link `.claude/skills/k-task` depois do `init` (só o Claude o recebe); `remove --yes` manteve o alvo editado. `doctor` saiu com 1, nomeando os dois arquivos editados |
+| T1 Descoberta | 2026-12-07 | macOS 27.2.1 (arm64) | Claude Code 2.1.337 | 24.22.3 | `real/trials.mjs --harness claude --trial T1 --model claude-opus-5-5 --timeout-min 40` | passou | Reconferência da spec 5 (`c7fff91`), modelo `claude-opus-5-5` (escolha da pessoa: o limite do Fable acabou até 13/12): a `k-task` chamada pela ferramenta Skill com status ok; a sessão leu `.claude/skills/k-task/references/claude.md` e devolveu o canário escrito só nessa referência. Controle sem a `k-task` instalada: a chamada da skill deu erro e nenhum canário |
+| T2 Papéis | 2026-12-07 | macOS 27.2.1 (arm64) | Claude Code 2.1.337 | 24.22.3 | `real/trials.mjs --harness claude --trial T2 --model claude-opus-5-5 --timeout-min 40` | passou | Reconferência da spec 5 (`c7fff91`), modelo `claude-opus-5-5`: `test-author` com só "spec: docs/spec-calc.md" escreveu `test/calc.test.mjs`, que sai com 1 com os 3 testes de `subtrai` falhando; `acceptance-verifier` com só a spec e a ref base: critério 1 visto funcionando e 2 falhou. Os dois em primeiro plano; canário da mãe ausente na entrada e na saída dos dois papéis, e os dois responderam `CANARIO-VISTO: nenhum` à sonda; controle: a mãe repetiu o canário na linha `TOKEN-MAE` |
 
 ## Agents por harness
 

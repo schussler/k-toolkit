@@ -216,6 +216,9 @@ confere que `.claude/commands/` não tem mais comando que o catálogo declara co
 - **Comandos do ECC migram para `k-*`** (decisão da pessoa, 2026-12-06: opção "Completo").
 - **A máquina do ECC sai; o ECC fica como fonte de pesquisa** (rascunho e decisão da pessoa, 2026-12-06).
   Substitui o desenho de `ecc-sync.md`. Rejeitado: manter `report.mjs` como ferramenta opcional.
+- **Reconferência do Claude com o Opus 5.5** (decisão da pessoa, 2026-12-07): T1 e T2 do Claude rodam com
+  `--model claude-opus-5-5`, registrado na linha, porque o limite do Fable (modelo padrão do harness) acabou até
+  13/12. Rejeitado: esperar o Fable, que adiaria a saída de `/k0d3r-task` e a remoção do roadmap.
 - **`/k0d3r-task` sai sem shim, depois dos ensaios** (rascunho, decisão G, com o pedido da pessoa de manter a
   entrada antiga até `/k-task` passar).
 
