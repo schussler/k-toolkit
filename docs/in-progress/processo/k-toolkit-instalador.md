@@ -2,6 +2,14 @@
 codigo:
   - scripts/render/plan.mjs
   - package.json
+  - scripts/install/k-toolkit.mjs
+  - scripts/install/sync.mjs
+  - scripts/install/doctor.mjs
+  - scripts/install/payload.mjs
+  - scripts/install/artifacts.mjs
+  - scripts/install/config.mjs
+  - scripts/install/state.mjs
+  - scripts/install/fsutil.mjs
 conferido-em: 2026-12-07
 ---
 
@@ -221,6 +229,29 @@ Decisões do agente sobre o que a spec deixava aberto, dentro do escopo aprovado
 - **Pacote real nos testes.** Um teste da 4a roda `npm pack` (cache do npm em diretório temporário), extrai o
   tarball e roda o `init` a partir da cópia extraída: o `files` do `package.json` e a falta dos links no
   tarball (o `npm pack` não leva os links de `.claude/skills/`) ficam cobertos antes dos ensaios da 4b.
+
+### Notas da implementação da 4a
+
+Desvios técnicos decididos durante a implementação, dentro do escopo aprovado.
+
+- **Módulos.** `scripts/install/k-toolkit.mjs` (CLI e códigos de saída), `sync.mjs` (`init`, `update`,
+  `remove`: classificação, prévia, execução), `doctor.mjs`, `payload.mjs` (artefatos desejados, na ordem
+  fixa de escrita), `artifacts.mjs` (os quatro tipos de posse), `config.mjs` (JSONC e blocos), `state.mjs`
+  (manifesto e diário) e `fsutil.mjs` (contenção, escrita atômica, leitura de linha).
+- **Esqueleto de `docs/` genérico.** Os READMEs de `docs/` deste repositório linkam arquivos que só existem
+  aqui; o alvo recebe `toolkit/templates/docs/**` (mapa, os três estados, as nove áreas e o `backlog.md`),
+  com caminhos em crase e sem link markdown, porque `toolkit/templates/` também é instalado e o `docs-check
+  links` o lê no alvo. O template de spec vem de `docs/implemented/processo/feature-spec-template.md`.
+- **Regras que linkavam fora do payload.** `docs-writing.md` e `feature-lifecycle.md` linkavam
+  `docs/implemented/processo/verificacao-de-docs.md`, e `code-review.md` linkava `.claude/rules/common/agents.md`;
+  nenhum dos dois vai para o alvo. Os links passam a apontar para `docs-writing.md` ou viram texto, e o
+  `docs-check links` sai com 0 no projeto recém-instalado (critério 10).
+- **Chave que o projeto já tem igual.** Um valor ou uma entrada que o projeto já declara com o mesmo conteúdo
+  é do projeto: o instalador não o escreve, não o registra e o `remove` não o tira.
+- **Recusas a mais.** `update` sem manifesto e alvo igual ao próprio pacote saem com 2; `remove` sem manifesto
+  diz que nada está instalado e sai com 0. Um `remove` com itens editados deixa o manifesto só com eles.
+- **Prévia.** O que é escrito sai agrupado (a skill, a pasta de primeiro ou segundo nível, a chave com o
+  número de entradas); reinstalação, remoção, edição local e conflito saem item a item.
 
 ### Definição de pronto
 

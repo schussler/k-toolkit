@@ -122,7 +122,7 @@ Até lá a spec fica em `in-progress/`. Então:
 
 1. `git mv` da spec para `docs/implemented/<área>/<nome>.md`; a parte não construída sai como spec em
    `docs/planned/<área>/`. **Graduar exige o frontmatter preenchido**: `codigo:` (opcional) e `conferido-em` na
-   data da graduação ([`verificacao-de-docs.md`](../../docs/implemented/processo/verificacao-de-docs.md)).
+   data da graduação ([`docs-writing.md`](./docs-writing.md)).
 2. **Apare as seções de plano** (escopo, fatias, definição de pronto, checklist, log de decisões), deixando a spec
    durável.
 3. **Reescreva os docs que a mudança tocou**, no mesmo PR (`doc-updater`, `/update-docs`): os docs transversais
@@ -144,7 +144,7 @@ substantiva, `/toolset-retro`: ele avisa quando o último sync com o ECC está v
 
 O hook de abertura avisa quantos docs de `implemented/` têm código alterado desde a última conferência e quantos
 nunca foram conferidos. A `k-audit-docs` confere esses docs contra o código, para para aprovação e só então os
-corrige ([`verificacao-de-docs.md`](../../docs/implemented/processo/verificacao-de-docs.md)).
+corrige ([`docs-writing.md`](./docs-writing.md) diz o que conta como conferência).
 
 ## Mudando uma feature já entregue {#spec-ou-delta}
 

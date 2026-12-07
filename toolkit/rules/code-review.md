@@ -118,4 +118,4 @@ This rule works with:
 - [testing.md](testing.md) - Test coverage requirements
 - [security.md](security.md) - Security checklist
 - [git-workflow.md](git-workflow.md) - Commit standards
-- [agents.md](../../.claude/rules/common/agents.md) - Agent delegation
+- the harness's agent rules (`.claude/rules/common/agents.md` in Claude Code) - Agent delegation

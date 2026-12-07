@@ -113,9 +113,14 @@ test('criterio 2: o settings.json mantém advisorModel fable', () => {
   assert.equal(settings[T_ADVISOR], 'fable');
 });
 
-test('criterio 2: nenhum script lê nem escreve a chave do conselheiro', () => {
+test('criterio 2: nenhum script lê nem escreve a chave do conselheiro, salvo a cópia do valor pelo instalador', () => {
+  // Exceção do próprio critério 2: o instalador da spec 4 só copia a chave como valor do adaptador Claude, numa
+  // linha só; qualquer outra menção (ler, decidir, outro valor) continua proibida.
+  const COPY = { file: path.join('scripts', 'install', 'payload.mjs'), text: `key(settings, ['${T_ADVISOR}'], 'fable')` };
   const hits = linesWith(walk(at('scripts')), [T_ADVISOR], SELF);
-  assert.deepEqual(hits.map((h) => `${h.file}:${h.line}`), []);
+  const copies = hits.filter((h) => h.file === COPY.file && h.text.includes(COPY.text));
+  assert.ok(copies.length <= 1, `o instalador menciona a chave mais de uma vez: ${copies.map((h) => h.line)}`);
+  assert.deepEqual(hits.filter((h) => !copies.includes(h)).map((h) => `${h.file}:${h.line}`), []);
 });
 
 test('criterio 7: package.json da raiz declara o projeto e o comando de teste', () => {

@@ -4,7 +4,7 @@ codigo:
   - scripts/hooks/toolset-staleness.mjs
   - .agents/skills/k-audit-docs/SKILL.md
   - toolkit/rules/docs-writing.md
-conferido-em: 2026-12-06
+conferido-em: 2026-12-07
 ---
 
 # Verificação de docs
