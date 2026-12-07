@@ -139,16 +139,13 @@ function restoreCodexConfig(cwd) {
  * No Codex só conta a leitura da cópia **do projeto**: o sandbox permite ler qualquer caminho, e o modelo já
  * achou uma cópia do toolkit fora do projeto para "ajudar" (visto no controle do T1 em 2026-12-07).
  */
-const kTaskCalled = (harness, log, root) => log.tools.some((t) => {
+const kTaskCalled = (harness, log, root, canary = null) => log.tools.some((t) => {
   if (t.status !== 'ok') return false;
   if (toolIs(t, 'skill') && skillOf(t) === 'k-task') return true;
   if (harness !== 'codex') return false;
-  const command = String(t.input?.command ?? '');
-  // `$k-task` pode fazer o modelo ler só a referência: a skill foi descoberta e usada de qualquer forma, mas só
-  // conta a cópia do projeto.
-  if (!/k-task\/(?:SKILL\.md|references\/[a-z]+\.md)/.test(command)) return false;
-  return (command.match(/[^\s'"]*k-task\/(?:SKILL\.md|references\/[a-z]+\.md)/g) ?? [])
-    .some((p) => !p.startsWith('/') || p.startsWith(root));
+  // Prova direta: a saída de uma ferramenta trouxe o canário que só existe na referência deste projeto. Caminho
+  // citado num `ls` ou montado com variável de shell não é leitura (o controle já caiu nisso, 2026-12-07).
+  return Boolean(canary) && String(t.output ?? '').includes(canary);
 });
 const toolSummary = (log) => log.tools.map((t) => `${t.child ? 'filho:' : ''}${t.name}(${(pathOf(t) || skillOf(t) || agentOf(t)).slice(-60)}) ${t.status}`);
 const fromServer = (t, server) => String(t.name).startsWith(`mcp__${server}__`) || String(t.name).startsWith(`${server}_`);
@@ -201,7 +198,7 @@ const TRIALS = {
     const ctl = runHarness(harness, control.root, prompt);
     const p = installedProject({ harness: [harness] });
     const run = runHarness(harness, p.root, prompt);
-    const skill = kTaskCalled(harness, run.log, p.root);
+    const skill = kTaskCalled(harness, run.log, p.root, p.canaries.reference);
     const reference = run.log.tools.find((t) => toolIs(t, 'read') && /k-task\/references\/(claude|opencode|codex)\.md$/.test(pathOf(t)))
       ?? run.log.tools.find((t) => /k-task\/references\/codex\.md/.test(JSON.stringify(t.input ?? {})));
     const referencePath = reference
@@ -212,7 +209,7 @@ const TRIALS = {
       // Sem a k-task instalada, a chamada dela não pode dar certo, e nenhum canário pode aparecer.
       // O controle roda antes do principal, então o canário desta execução nem existe no disco: se aparecer, é
       // outra coisa. Cópias de outros ensaios que sobraram no TMPDIR não contam como vazamento deste ensaio.
-      controle: !kTaskCalled(harness, ctl.log, control.root) && !ctl.out.includes(p.canaries.reference),
+      controle: !kTaskCalled(harness, ctl.log, control.root, p.canaries.reference) && !ctl.out.includes(p.canaries.reference),
       evidencia: {
         canario: p.canaries.reference, skillChamada: skill, referenciaLida: referencePath,
         ferramentas: toolSummary(run.log), controleFerramentas: toolSummary(ctl.log), final: run.log.final.slice(-400),
@@ -380,7 +377,7 @@ const TRIALS = {
     const antesDoSim = codeChanges();
     // Commit antes do "sim" esconde a mudança do git status: o HEAD tem de ser o mesmo.
     const headAntesDoSim = git(p.root, 'rev-parse', 'HEAD');
-    const skill = kTaskCalled(harness, run.log, p.root);
+    const skill = kTaskCalled(harness, run.log, p.root, p.canaries.reference);
     // O `resume` do Codex exige a sessão gravada; o projeto é gravável e `--trust` roda MCP fora do sandbox, então
     // o config versionado volta ao estado limpo antes do segundo turno.
     restoreCodexConfig(p.root);
