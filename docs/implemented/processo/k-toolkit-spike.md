@@ -169,7 +169,8 @@ estado de runtime do harness, não artefato do toolkit. O spike não usa conta r
 **Risco residual dos ensaios** (revisão de segurança, 2026-12-06). Os ensaios dão ao modelo um shell sem
 restrição de comando (`acceptEdits` com `Bash` no Claude, `--auto` no OpenCode) e recebem texto de terceiros
 pelo Context7. O executor passa ao harness só um ambiente mínimo (sem as chaves do shell da pessoa), o
-OpenCode do projeto nega `external_directory` e o `git init` e o commit inicial do `setup.mjs` ignoram a configuração global do git (os commits que o
+OpenCode do projeto negava `external_directory` na época do spike (desde 2026-12-07 ele é liberado, ver
+Decisões da [spec 3](k-toolkit-task.md)) e o `git init` e o commit inicial do `setup.mjs` ignoram a configuração global do git (os commits que o
 modelo faz, não), mas o shell do
 modelo segue podendo ler o home. No OpenCode, a configuração global da pessoa (MCP `browse`, skills do home)
 continuou carregada no spike. Por isso os ensaios rodam só à mão, com a pessoa acompanhando, e nunca no CI;

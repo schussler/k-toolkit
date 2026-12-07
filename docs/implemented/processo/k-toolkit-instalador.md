@@ -159,7 +159,7 @@ Decisões do agente sobre o que a spec deixava aberto, dentro do escopo aprovado
 - **Sondas de 2026-12-07 (antes dos testes).** Os adaptadores da spec 3 carregam nos dois harnesses: no OpenCode
   2.2.7, `opencode debug agents` (config isolada em `XDG_*` temporário) lista `test-author` e
   `acceptance-verifier` com descrição, corpo e as permissões traduzidas (`edit`, `shell`, `webfetch`,
-  `websearch`, a negação do Playwright e `external_directory`); no Claude Code, `claude -p --setting-sources
+  `websearch`, a permissão do Playwright e `external_directory`); no Claude Code, `claude -p --setting-sources
   project,local` lista os dois. Controle: com o frontmatter de `test-author` quebrado, ele some nos dois. O
   OpenCode 2.2.7 converte o formato V1 que o render escreve (`permission`, `bash`) para o V2 (`permissions`,
   `shell`); o instalador escreve o mesmo V1.

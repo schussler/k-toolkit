@@ -222,7 +222,8 @@ apontar para `k-task` como o contrato multi-harness.
 - **Formato do OpenCode**: o do spike, que o OpenCode 2.2.7 aceitou: `mcp.<nome> = { type: "local", command:
   ["npx", "-y", "<pacote>@<versão>", ...args] }` e o mapa `permission` com `playwright_browser_run_code_unsafe:
   "deny"` e `external_directory: "deny"`. No agent, frontmatter `description`, `mode: subagent` e `permission`
-  com `edit`, `bash` e `webfetch` em `allow` ou `deny`.
+  com `edit`, `bash` e `webfetch` em `allow` ou `deny`. Desde 2026-12-07 vale a política da seção Decisões:
+  a ferramenta perigosa pede aprovação e o diretório externo é liberado.
 - **Capacidades → ferramentas**: no Claude, `ler` → `Read, Grep, Glob`; `editar` → `Write, Edit`; `shell` →
   `Bash`; `web` → `WebFetch, WebSearch`, nessa ordem. No OpenCode, `editar` → `edit`, `shell` → `bash`, `web` →
   `webfetch` (`ler` é sempre permitido).
@@ -296,6 +297,12 @@ harness no `SKILL.md`). Invocação real e papéis independentes: T1, T2 e T5 da
 - **Regras em `toolkit/rules/`** (proposta do agente): o OpenCode não lê `.claude/rules/`.
 - **`e2e-runner` e `a11y-architect` não viram agents agora** (rascunho, decisão B): papel novo exige trabalho
   distinto, contexto limpo que muda o resultado e equivalente verificável nos dois harnesses.
+- **Ferramenta perigosa pede aprovação no OpenCode; diretório externo liberado** (decisão da pessoa,
+  2026-12-07): `playwright_browser_run_code_unsafe: "ask"` e `external_directory: "allow"` no
+  `.opencode/opencode.jsonc` gerado. O `deny` global de diretório externo barrava sondas e ensaios em diretório
+  descartável, que é onde a política de privacidade manda executá-los. No Claude Code a ferramenta continua em
+  `permissions.deny`, o mecanismo daquele harness. Rejeitadas: negar a ferramenta nos dois e manter o bloqueio
+  de diretório externo.
 
 ## Fora de escopo / questões em aberto
 

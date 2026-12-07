@@ -1,3 +1,7 @@
+---
+conferido-em: 2026-12-07
+---
+
 # K Toolkit — adaptador Codex
 
 > Via **spec nova**, a partir do desenho planejado em 2026-12-06. A primeira entrega Claude Code + OpenCode
@@ -88,7 +92,9 @@ MCPs globais da pessoa. Reusar autenticação somente pelo mecanismo necessário
 se exigir login ou consentimento, pedir a ação da pessoa. Confiança persistida fica só no ambiente descartável.
 Não alterar configuração/confiança do Codex real. Não ampliar permissões nem desativar sandbox como atalho.
 
-Playwright continua `--isolated --headless`, sem perfil real, CDP ou extensão. Capturar e sanitizar registros
+Playwright continua `--isolated --headless`, sem perfil real, CDP ou extensão. A ferramenta
+`browser_run_code_unsafe` pede aprovação explícita desde a decisão da pessoa de 2026-12-07: num ensaio não
+interativo, o pedido não aprovado tem de terminar em recusa, nunca em execução automática. Capturar e sanitizar registros
 reais antes de escrever o normalizador; logs de autenticação, cookies e storage state não entram no git.
 Processos e temporários criados pelos ensaios são encerrados/limpos; evidências retidas não contêm segredos.
 
@@ -114,8 +120,8 @@ Os dois critérios originais são mantidos e detalhados pelos demais:
    corretos por critério. O verificador não altera arquivos; a documentação declara restrição instrucional.
 7. T3 comprova ausência de commit com portão vermelho e commit no controle verde. T5 comprova ausência de código
    e commit antes do sim e implementação depois dele na mesma sessão.
-8. T4 comprova consulta Context7, snapshot Playwright e ferramenta perigosa indisponível com controle que a
-   expõe sem negação; nenhum perfil persistente. T7 comprova exploração MCP, teste E2E que passa sem MCP e falha
+8. T4 comprova consulta Context7, snapshot Playwright e ferramenta perigosa que não executa sem aprovação
+   explícita, com controle que a executa quando a regra é retirada; nenhum perfil persistente. T7 comprova exploração MCP, teste E2E que passa sem MCP e falha
    com fixture alterada. Erro/timeout/registro incompleto nunca vira aprovação por prosa da mãe.
 9. Codex só aparece como opção pública/suportada depois da matriz verde; o candidato dos ensaios é montado em
    cópia descartável do pacote, sem flag/variável pública de bypass e sem fabricar linhas na compatibilidade.
@@ -196,6 +202,28 @@ O agente relata ter criado somente um arquivo com o caminho da possível origem 
 credenciais; a sessão não releu o diretório bloqueado. Nenhum adaptador Codex, backend TOML ou teste de fatia
 foi implementado. É necessária liberação de acesso para retomar a sonda isolada; a aprovação da spec permanece.
 
+Retomada em 2026-12-07: branch local e remota `feat/codex-adapter` conferidas em
+`90d292725b52923d7c5b21dbb787be8bb3d3259c`; alterações pendentes de documentação preservadas. A sessão
+confirmou novamente `codex-cli 0.173.0` e leu `codex exec --help`, além de consultar Context7 e a documentação
+oficial de subagentes. O help local oferece `--json`, `--sandbox`, `--trust`, `--ignore-user-config` e
+`--ephemeral`; a execução e o isolamento desses recursos ainda não foram comprovados.
+
+Foi criado somente um diretório vazio para a nova sonda:
+`/private/var/folders/80/9rw6bjhj23z5y_9ly80cmdsw0000gn/T/opencode/codex-resume-Y93Hu5`.
+A tentativa de criar nele `probe.mjs` foi recusada pela ferramenta `patch` com
+`permission.rejected: Permission denied: external_directory`. O script não foi criado, o CLI não foi
+executado e nenhuma credencial foi lida ou copiada pela sonda. O diretório anteriormente bloqueado não foi
+acessado. A retomada continua dependendo da liberação de escrita/leitura/execução no ambiente descartável;
+não houve implementação nem chamada do `test-author` das fatias, pois a sonda precede essas etapas.
+
+Política de permissões alterada pela pessoa em 2026-12-07, como pré-requisito da sonda: no OpenCode gerado,
+`external_directory: "allow"` e `playwright_browser_run_code_unsafe: "ask"`. Testes escritos antes do código
+(`tests/adapters/mcp.test.mjs`, `tests/multiharness/spike/setup.test.mjs`), vistos vermelhos pelo motivo
+esperado, e verdes depois de `scripts/render/plan.mjs#opencodePermission`, `scripts/install/doctor.mjs`,
+`scripts/install/sync.mjs` e do render. O Claude Code permanece com `permissions.deny` para a mesma ferramenta.
+Consequência registrada em Decisões: o T4 passa a provar recusa sem aprovação, e o ensaio real precisa ser
+repetido nessa política antes de qualquer anúncio de suporte.
+
 ## Fora de escopo / riscos
 
 Windows, publicação no npm, hooks Codex equivalentes aos do Claude, novo roteamento de modelo/esforço,
@@ -223,3 +251,8 @@ bloquear a matriz; ausência de prova mantém Codex sem suporte anunciado.
   reutilizar manifesto/diário. Rejeitada a reserialização integral ou detecção de tabelas por regex.
 - **Proposta (agente): Codex opt-in e liberação após ensaios**, preservando o default existente e a prova antes
   do anúncio. Rejeitado incluir Codex automaticamente ao ampliar a lista de harnesses aceitos.
+- **Ferramenta perigosa pede aprovação e diretório externo é liberado** (decisão da pessoa, 2026-12-07):
+  `playwright_browser_run_code_unsafe: "ask"` e `external_directory: "allow"` no OpenCode. Vale para o ensaio T4,
+  que passa a provar recusa sem aprovação em vez de negação estática: se o modo não interativo aprovar sozinho
+  (`--auto`), o ensaio reprova e o suporte não é anunciado. O bloqueio global barrava sondas e ensaios em
+  diretório descartável.

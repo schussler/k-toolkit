@@ -206,11 +206,14 @@ export const claudeMcpServers = (servers) =>
 export const opencodeMcpServers = (servers) =>
   Object.fromEntries(servers.map((s) => [s.name, { type: 'local', command: ['npx', ...s.argv] }]));
 
-/** `permission` do `opencode.jsonc`: as negações dos MCPs e o bloqueio de diretório externo. */
+/**
+ * `permission` do `opencode.jsonc`: as ferramentas de MCP que pedem aprovação e o diretório externo liberado.
+ * O OpenCode lê e edita fora do projeto sem perguntar; `allow` diz isso no arquivo gerado em vez de depender do
+ * padrão. No Claude Code a mesma ferramenta continua negada (`permissions.deny`), onde não há pedido de aprovação.
+ */
 export function opencodePermission(servers) {
-  const permission = Object.fromEntries(servers.flatMap((s) => s.deny.map((tool) => [`${s.name}_${tool}`, 'deny'])));
-  // O OpenCode lê e edita fora do projeto sem perguntar, salvo esta regra.
-  return { ...permission, external_directory: 'deny' };
+  const permission = Object.fromEntries(servers.flatMap((s) => s.deny.map((tool) => [`${s.name}_${tool}`, 'ask'])));
+  return { ...permission, external_directory: 'allow' };
 }
 
 /** Entradas de `permissions.deny` do `.claude/settings.json`. */

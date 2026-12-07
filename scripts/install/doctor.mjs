@@ -132,7 +132,7 @@ function checkMcp(pkg, target, harness, problems) {
       if (!oc) break;
       checkPinned(getAt(oc, ['mcp', s.name, 'command']), s.argv[1], s.name, problems, 'opencode');
       for (const tool of s.deny) {
-        if (getAt(oc, ['permission', `${s.name}_${tool}`]) !== 'deny') problems.push({ harness: 'opencode', msg: `.opencode/opencode.jsonc sem permission.${s.name}_${tool}: deny` });
+        if (getAt(oc, ['permission', `${s.name}_${tool}`]) !== 'ask') problems.push({ harness: 'opencode', msg: `.opencode/opencode.jsonc sem permission.${s.name}_${tool}: ask` });
       }
     }
   }

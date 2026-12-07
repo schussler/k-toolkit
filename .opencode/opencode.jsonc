@@ -34,7 +34,7 @@
     }
   },
   "permission": {
-    "playwright_browser_run_code_unsafe": "deny",
-    "external_directory": "deny"
+    "playwright_browser_run_code_unsafe": "ask",
+    "external_directory": "allow"
   }
 }

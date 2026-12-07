@@ -129,8 +129,8 @@ function opencodeConfig() {
       context7: { type: 'local', command: ['npx', ...CONTEXT7_ARGS] },
       playwright: { type: 'local', command: ['npx', ...PLAYWRIGHT_ARGS] },
     },
-    // external_directory: o OpenCode 2 lê e edita fora do projeto sem perguntar, salvo regra contrária.
-    permission: { [`playwright_${UNSAFE_TOOL}`]: 'deny', external_directory: 'deny' },
+    // A ferramenta perigosa pede aprovação; o diretório externo é liberado no formato V1 que o OpenCode converte.
+    permission: { [`playwright_${UNSAFE_TOOL}`]: 'ask', external_directory: 'allow' },
   };
 }
 

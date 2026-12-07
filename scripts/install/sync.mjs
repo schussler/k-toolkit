@@ -167,7 +167,7 @@ function printContext(desired, harness) {
   const mcps = desired.servers.map((s) => `${s.name} ${s.argv.slice(1).join(' ')}`).join('; ');
   out(`MCPs (versão exata): ${mcps}`);
   const deny = desired.servers.flatMap((s) => s.deny.map((t) => `${s.name}/${t}`));
-  if (deny.length) out(`Ferramentas negadas nos harnesses (${harness.join(', ')}): ${deny.join(', ')}; no OpenCode, também external_directory`);
+  if (deny.length) out(`Ferramentas que pedem aprovação no OpenCode e são negadas no Claude (${harness.join(', ')}): ${deny.join(', ')}; no OpenCode, o diretório externo é liberado`);
   out('Requisitos: Node >= 22 no PATH; para o E2E, Playwright e navegadores no projeto (npm i -D @playwright/test && npx playwright install chromium).');
 }
 

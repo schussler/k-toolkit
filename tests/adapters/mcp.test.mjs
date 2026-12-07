@@ -103,6 +103,9 @@ test('criterio 4: .opencode/opencode.jsonc traz Context7 e Playwright locais, ve
   assert.ok(playwright.command.includes('--headless'), 'playwright sem --headless');
 });
 
-test('criterio 4: .opencode/opencode.jsonc nega playwright_browser_run_code_unsafe', () => {
-  assert.equal(opencodeConfig().permission?.[`playwright_${UNSAFE_TOOL}`], 'deny');
+test('criterio 4: .opencode/opencode.jsonc pede aprovação para playwright_browser_run_code_unsafe e libera diretório externo', () => {
+  const permission = opencodeConfig().permission;
+  assert.equal(permission?.[`playwright_${UNSAFE_TOOL}`], 'ask');
+  // O deny global de diretório externo barrava sondas em diretório descartável; o padrão do OpenCode é liberar.
+  assert.equal(permission?.external_directory, 'allow');
 });
