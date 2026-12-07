@@ -15,6 +15,7 @@ const NODE_VERSION = /^\d+(\.\d+){0,2}$/;
 const NAME = /^[a-z0-9][a-z0-9_-]*$/;
 const MCP_TOP_KEYS = ['node', 'servers'];
 const MCP_SERVER_KEYS = ['package', 'version', 'args', 'deny'];
+const ROLE_KEYS = ['name', 'description', 'capacidades', 'mcp'];
 export const GENERATED = 'gerado pelo K Toolkit a partir de toolkit/; não edite à mão';
 export const OPENCODE_SCHEMA = 'https://opencode.ai/config.json';
 
@@ -84,10 +85,26 @@ function parseContract(text, rel) {
   return { data, body: m[2] };
 }
 
-function validateRole(role, { data, body }, rel) {
+/**
+ * Campo opcional `mcp` (spec docs/in-progress/processo/k-toolkit-migracao.md, "Desvios técnicos decididos antes dos
+ * testes da 5a"): servidores de toolkit/mcp.json separados por vírgula, devolvidos em ordem alfabética.
+ */
+function roleMcp(value, serverNames, rel) {
+  if (value === undefined) return [];
+  if (typeof value !== 'string') throw new PlanError(`${rel}: mcp não é texto (servidores separados por vírgula)`);
+  const names = value.split(',').map((s) => s.trim());
+  if (names.some((n) => !n)) throw new PlanError(`${rel}: mcp com servidor vazio`);
+  const repeated = names.filter((n, i) => names.indexOf(n) !== i);
+  if (repeated.length) throw new PlanError(`${rel}: mcp com servidor repetido: ${repeated.join(', ')}`);
+  const unknown = names.filter((n) => !serverNames.includes(n));
+  if (unknown.length) throw new PlanError(`${rel}: mcp com servidor fora de toolkit/mcp.json: ${unknown.join(', ')}`);
+  return [...names].sort();
+}
+
+function validateRole(role, { data, body }, rel, serverNames) {
   for (const key of Object.keys(data)) {
-    if (!['name', 'description', 'capacidades'].includes(key)) {
-      throw new PlanError(`${rel}: campo ${key} fora do contrato (só name, description e capacidades)`);
+    if (!ROLE_KEYS.includes(key)) {
+      throw new PlanError(`${rel}: campo ${key} fora do contrato (só ${ROLE_KEYS.join(', ')})`);
     }
   }
   if (data.name !== role) throw new PlanError(`${rel}: name "${data.name}" difere do nome do arquivo`);
@@ -99,17 +116,18 @@ function validateRole(role, { data, body }, rel) {
     if (typeof on !== 'boolean') throw new PlanError(`${rel}: capacidades.${cap} não é true nem false`);
   }
   if (!body.trim()) throw new PlanError(`${rel}: sem corpo de instruções`);
-  return { role, description: data.description, caps: new Set(CAPABILITIES.filter((c) => caps[c] === true)), body };
+  const mcp = roleMcp(data.mcp, serverNames, rel);
+  return { role, description: data.description, caps: new Set(CAPABILITIES.filter((c) => caps[c] === true)), mcp, body };
 }
 
-function loadRoles(root) {
+function loadRoles(root, serverNames) {
   const dir = path.join(root, 'toolkit', 'agents');
   if (!existsSync(dir)) throw new PlanError('toolkit/agents/ não existe');
   const roles = sortedNames(dir)
     .filter((f) => f.endsWith('.md') && f !== 'README.md')
     .map((f) => {
       const rel = `toolkit/agents/${f}`;
-      return validateRole(f.slice(0, -3), parseContract(readSource(root, rel), rel), rel);
+      return validateRole(f.slice(0, -3), parseContract(readSource(root, rel), rel), rel, serverNames);
     });
   if (!roles.length) throw new PlanError('toolkit/agents/ não tem nenhum papel');
   return roles;
@@ -118,9 +136,11 @@ function loadRoles(root) {
 // Sempre entre aspas duplas: texto JSON é YAML válido, e nenhum indicador do YAML muda o sentido dele.
 const yamlText = (s) => JSON.stringify(s);
 
-export function claudeAgent({ role, description, caps, body }) {
-  const tools = CAPABILITIES.filter((c) => caps.has(c)).flatMap((c) => CLAUDE_TOOLS[c]);
-  if (!tools.length) throw new PlanError(`toolkit/agents/${role}.md: nenhuma capacidade ligada`);
+export function claudeAgent({ role, description, caps, mcp = [], body }) {
+  const fromCaps = CAPABILITIES.filter((c) => caps.has(c)).flatMap((c) => CLAUDE_TOOLS[c]);
+  if (!fromCaps.length) throw new PlanError(`toolkit/agents/${role}.md: nenhuma capacidade ligada`);
+  // O OpenCode alcança os MCPs pelo `execute` sem permissão por agent: só o Claude ganha ferramenta a mais.
+  const tools = [...fromCaps, ...mcp.map((s) => `mcp__${s}__*`)];
   return `---\n# ${GENERATED}\nname: ${role}\ndescription: ${yamlText(description)}\ntools: ${tools.join(', ')}\n---\n${body}`;
 }
 
@@ -198,5 +218,6 @@ export const claudeDeny = (servers) => servers.flatMap((s) => s.deny.map((tool) 
 
 /** Contrato lido e validado de `root`: papéis, servidores MCP e regras. Lança `PlanError` com fonte inválida. */
 export function loadPlan(root) {
-  return { roles: loadRoles(root), servers: loadMcp(root), rules: loadRules(root) };
+  const servers = loadMcp(root);
+  return { roles: loadRoles(root, servers.map((s) => s.name)), servers, rules: loadRules(root) };
 }

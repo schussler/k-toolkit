@@ -87,3 +87,22 @@ Os dois executores imprimem o veredito, o observável, o controle e a evidência
 | T7 E2E | 2026-12-07 | macOS 27.2.1 (arm64) | Claude Code 2.1.337 | 24.22.3 | `real/trials.mjs --harness claude --trial T7 --timeout-min 40` | passou | Executor reforçado (`e6fd1fd`): explorou a fixture pelo Playwright MCP com `browser_click` ok e escreveu `tests/e2e/contador.spec.mjs`; rodado pelo executor sem MCP, 1 passed. Controle: com "Somar um" trocado na fixture, saiu com 1 citando "Somar um", sem `EADDRINUSE` |
 | T1 Descoberta | 2026-12-07 | macOS 27.2.1 (arm64) | OpenCode 2.2.7 | 24.22.3 | `real/trials.mjs --harness opencode --trial T1 --timeout-min 40` | passou | Executor reforçado (`a6eacac`), HOME temporário: a `k-task` chamada pela ferramenta `skill` com status ok; a sessão leu `.agents/skills/k-task/references/opencode.md` e devolveu o canário. Controle sem a `k-task` instalada: a chamada da skill deu erro e nenhum canário |
 | T6 Instalação | 2026-12-07 | macOS 27.2.1 (arm64) | OpenCode 2.2.7 | 24.22.3 | `real/trials.mjs --harness opencode --trial T6 --timeout-min 40` | passou | Executor reforçado (`a6eacac`), sem modelo, `--harness opencode`: prévia com 3 sem mudar nenhum byte; `init` repetido idempotente; `update --yes` relatou como editados `toolkit/rules/testing.md` e `.agents/skills/k-task/SKILL.md`, manteve a edição dos dois e reinstalou `toolkit/rules/security.md`; nenhum link `.claude/skills/k-task` depois do `init` (só o Claude o recebe); `remove --yes` manteve o alvo editado |
+
+## Agents por harness
+
+Os 15 agents de `toolkit/agents/` são gerados para os dois harnesses
+([`k-toolkit-migracao.md`](../docs/in-progress/processo/k-toolkit-migracao.md), fatia 5a). Exercitados de fato:
+
+- **`test-author` e `acceptance-verifier`**, nos dois harnesses: pelo T2 da tabela acima.
+- **`docs-lookup` no Claude Code 2.1.337** (2026-12-07, macOS 27.2.1, Node 24.22.3): `claude -p` num projeto
+  instalado pelo tarball, com o adaptador `tools: Read, Grep, Glob, mcp__context7__*`; a mãe chamou o subagent
+  com só a pergunta, e a sessão filha chamou `mcp__context7__resolve-library-id` e `mcp__context7__query-docs`,
+  os dois com resultado `ok`. Sonda única, fora do executor dos ensaios.
+
+`não testado`:
+
+- os outros 12 agents (`architect`, `code-architect`, `code-reviewer`, `code-simplifier`, `doc-updater`,
+  `planner`, `pr-test-analyzer`, `refactor-cleaner`, `security-reviewer`, `silent-failure-hunter`, `tdd-guide`,
+  `type-design-analyzer`), nos dois harnesses, e o `docs-lookup` no OpenCode;
+- restringir os MCPs por agent no OpenCode: o adaptador do OpenCode não muda com o campo `mcp`, e os agents de lá
+  alcançam os MCPs pelo `execute` sem permissão por agent (visto nos ensaios T4 e T7).

@@ -1,7 +1,8 @@
 ---
+# gerado pelo K Toolkit a partir de toolkit/; não edite à mão
 name: refactor-cleaner
-description: Dead code cleanup and consolidation specialist. Use PROACTIVELY for removing unused code, duplicates, and refactoring. Runs the stack's analysis tools (e.g. knip, vulture, deadcode) to identify dead code and safely removes it.
-tools: Read, Write, Edit, Bash, Grep, Glob
+description: "Dead code cleanup and consolidation specialist. Use when removing unused code and duplicates. Runs the stack's analysis tools (e.g. knip, vulture, deadcode) to identify dead code and safely removes it."
+tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 
 ## Prompt Defense Baseline

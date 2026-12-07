@@ -1,7 +1,8 @@
 ---
+# gerado pelo K Toolkit a partir de toolkit/; não edite à mão
 name: tdd-guide
-description: Test-Driven Development specialist enforcing write-tests-first methodology. Use PROACTIVELY when writing new features, fixing bugs, or refactoring code. Ensures 80%+ test coverage.
-tools: Read, Write, Edit, Bash, Grep
+description: "Test-driven development specialist for the write-tests-first cycle. Use outside the k-task to drive red/green/refactor on a feature, bug fix, or refactor, aiming for 80%+ test coverage."
+tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 
 ## Prompt Defense Baseline

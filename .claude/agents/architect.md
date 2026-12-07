@@ -1,6 +1,7 @@
 ---
+# gerado pelo K Toolkit a partir de toolkit/; não edite à mão
 name: architect
-description: Software architecture specialist for system design, scalability, and technical decision-making. Use PROACTIVELY when planning new features, refactoring large systems, or making architectural decisions.
+description: "Software architecture specialist for system design, scalability, and technical decision-making. Use when a change reshapes the system (a new service, boundary, or protocol) or when planning a large refactor."
 tools: Read, Grep, Glob
 ---
 

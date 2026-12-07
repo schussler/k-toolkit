@@ -184,11 +184,13 @@ test('criterio 2: os quatro adaptadores apagados da cópia voltam do render igua
   }
 });
 
-test('criterio 2: toolkit/agents/ traz só os dois papéis, cada um com name, description e capacidades', () => {
+// A spec 5 (k-toolkit-migracao.md) leva toolkit/agents/ a 15 papéis; o conjunto exato é conferido em
+// agents.test.mjs, e aqui ficam só os dois papéis do lifecycle.
+test('criterio 2: toolkit/agents/ traz os dois papéis, cada um com name, description e capacidades', () => {
   const dir = at('toolkit', 'agents');
   assert.ok(existsSync(dir), 'toolkit/agents/ não existe');
   const roles = readdirSync(dir).filter((f) => f.endsWith('.md') && f !== 'README.md').map((f) => f.replace(/\.md$/, ''));
-  assert.deepEqual([...roles].sort(), [...ROLES].sort());
+  for (const role of ROLES) assert.ok(roles.includes(role), `toolkit/agents/ sem ${role}`);
   for (const role of ROLES) {
     const { data, body } = contractOf(role);
     assert.equal(data.name, role);

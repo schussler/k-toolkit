@@ -207,7 +207,8 @@ Não se aplica (instrução da pessoa, 2026-12-06).
   mandado seguir o arquivo do papel; papel indisponível pelo nome é bloqueio declarado, porque a imitação não tem
   as restrições de ferramenta do papel.
 - **Revisores no OpenCode**: nesta versão só os dois papéis existem como subagentes do OpenCode; a entrega diz
-  que as revisões de qualidade, segurança e erros engolidos não aconteceram ali.
+  que as revisões de qualidade, segurança e erros engolidos não aconteceram ali. A fatia 5a da
+  [spec 5](k-toolkit-migracao.md) gera os 13 agents restantes também para o OpenCode.
 - **Risco registrado**: no macOS (sistema de arquivos sem diferença de caixa), o Claude Code carregou
   `references/claude.md` de uma skill como se fosse um `CLAUDE.md` aninhado ao ler arquivos daquela pasta. O
   conteúdo é o do próprio Claude, então o efeito é de contexto, não de comportamento errado; o nome fica porque o
@@ -241,7 +242,9 @@ Não se aplica (instrução da pessoa, 2026-12-06).
   (ferramentas negadas, sem prefixo), mais `node` (versão mínima). O render recusa versão que não é exata.
 - **Contrato dos papéis**: frontmatter só com `name`, `description` e `capacidades` (mapa de booleanos); o render
   recusa campo a mais (um `model:` inclusive), capacidade desconhecida e valor não booleano, sem escrever nada.
-  A `description` passou a dizer "Usado pela k-task" em vez de "/k0d3r-task".
+  A `description` passou a dizer "Usado pela k-task" em vez de "/k0d3r-task". A [spec 5](k-toolkit-migracao.md)
+  acrescenta o campo opcional `mcp` (servidores de `toolkit/mcp.json`, separados por vírgula), que no Claude vira
+  `mcp__<servidor>__*` nas `tools` e no OpenCode não muda o adaptador.
 - **`permissions.deny` é somado, não substituído**: o render acrescenta as negações do toolkit que faltam e
   mantém as que a pessoa pôs. Tirar uma negação que o toolkit deixou de pedir fica para o instalador (spec 4),
   que sabe pelo manifesto o que é dele. Rejeitado: reescrever a lista, que apagaria negações da pessoa.

@@ -347,6 +347,244 @@
     ]
   },
   {
+    "id": "acceptance-verifier",
+    "tipo": "agent",
+    "estado": "padrao",
+    "caminho": "toolkit/agents/acceptance-verifier.md",
+    "origem": {
+      "fonte": "k0d3r-template (local)",
+      "ref": "fd49959",
+      "nomeOriginal": "acceptance-verifier"
+    },
+    "licenca": "própria do k0d3r-template (o repositório não tem arquivo LICENSE)",
+    "atribuicao": "k0d3r-template (local)",
+    "adaptacao": "Papel independente do lifecycle (toolkit/lifecycle/papeis.md), escrito no k0d3r-template.",
+    "dependencias": []
+  },
+  {
+    "id": "architect",
+    "tipo": "agent",
+    "estado": "padrao",
+    "caminho": "toolkit/agents/architect.md",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "agents/architect.md",
+      "nomeOriginal": "architect"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Sem `model:`/`effort:` no frontmatter: herda da sessão. Seção \"Architecture Decision Records (ADRs)\" trocada por \"Recording decisions\": decisão inline na seção Decisões do doc afetado, sem ADR nem ledger; decisão sem aprovação humana é proposta. Contrato neutro em toolkit/agents/ com capacidades em vez de tools; adaptadores Claude e OpenCode gerados pelo render. Descrição reescrita para dizer quando usar, sem ordem de delegar sempre.",
+    "dependencias": []
+  },
+  {
+    "id": "code-architect",
+    "tipo": "agent",
+    "estado": "padrao",
+    "caminho": "toolkit/agents/code-architect.md",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "agents/code-architect.md",
+      "nomeOriginal": "code-architect"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Sem `model:`/`effort:` no frontmatter: herda da sessão. Contrato neutro em toolkit/agents/ com capacidades em vez de tools; adaptadores Claude e OpenCode gerados pelo render.",
+    "dependencias": []
+  },
+  {
+    "id": "code-reviewer",
+    "tipo": "agent",
+    "estado": "padrao",
+    "caminho": "toolkit/agents/code-reviewer.md",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "agents/code-reviewer.md",
+      "nomeOriginal": "code-reviewer"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Sem `model:`/`effort:` no frontmatter: herda da sessão. Contrato neutro em toolkit/agents/ com capacidades em vez de tools; adaptadores Claude e OpenCode gerados pelo render. Descrição reescrita para dizer quando usar, sem ordem de delegar sempre.",
+    "dependencias": []
+  },
+  {
+    "id": "code-simplifier",
+    "tipo": "agent",
+    "estado": "padrao",
+    "caminho": "toolkit/agents/code-simplifier.md",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "agents/code-simplifier.md",
+      "nomeOriginal": "code-simplifier"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Sem `model:`/`effort:` no frontmatter: herda da sessão. Contrato neutro em toolkit/agents/ com capacidades em vez de tools; adaptadores Claude e OpenCode gerados pelo render.",
+    "dependencias": []
+  },
+  {
+    "id": "doc-updater",
+    "tipo": "agent",
+    "estado": "padrao",
+    "caminho": "toolkit/agents/doc-updater.md",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "agents/doc-updater.md",
+      "nomeOriginal": "doc-updater"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Sem `model:`/`effort:` no frontmatter: herda da sessão. Descrição sem `/update-codemaps` (ausente); comandos `npx tsx`/`madge`/`jsdoc2md` viraram \"ferramentas da stack\"; codemaps vão para `docs/implemented/arquitetura/codemaps/` em vez de `docs/CODEMAPS/`; \"docs/GUIDES\" virou os docs do ciclo de vida. Contrato neutro em toolkit/agents/ com capacidades em vez de tools; adaptadores Claude e OpenCode gerados pelo render. Descrição reescrita para dizer quando usar, sem ordem de delegar sempre.",
+    "dependencias": []
+  },
+  {
+    "id": "docs-lookup",
+    "tipo": "agent",
+    "estado": "padrao",
+    "caminho": "toolkit/agents/docs-lookup.md",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "agents/docs-lookup.md",
+      "nomeOriginal": "docs-lookup"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Sem `model:`/`effort:` no frontmatter: herda da sessão. Contrato neutro em toolkit/agents/ com capacidades em vez de tools; adaptadores Claude e OpenCode gerados pelo render. Context7 pelo campo mcp do contrato (mcp__context7__* no Claude) em vez das duas ferramentas nomeadas. Ganha Glob pela capacidade ler.",
+    "dependencias": []
+  },
+  {
+    "id": "planner",
+    "tipo": "agent",
+    "estado": "padrao",
+    "caminho": "toolkit/agents/planner.md",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "agents/planner.md",
+      "nomeOriginal": "planner"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Sem `model:`/`effort:` no frontmatter: herda da sessão. Contrato neutro em toolkit/agents/ com capacidades em vez de tools; adaptadores Claude e OpenCode gerados pelo render. Descrição reescrita para dizer quando usar, sem ordem de delegar sempre.",
+    "dependencias": []
+  },
+  {
+    "id": "pr-test-analyzer",
+    "tipo": "agent",
+    "estado": "padrao",
+    "caminho": "toolkit/agents/pr-test-analyzer.md",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "agents/pr-test-analyzer.md",
+      "nomeOriginal": "pr-test-analyzer"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Sem `model:`/`effort:` no frontmatter: herda da sessão. Contrato neutro em toolkit/agents/ com capacidades em vez de tools; adaptadores Claude e OpenCode gerados pelo render.",
+    "dependencias": []
+  },
+  {
+    "id": "refactor-cleaner",
+    "tipo": "agent",
+    "estado": "padrao",
+    "caminho": "toolkit/agents/refactor-cleaner.md",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "agents/refactor-cleaner.md",
+      "nomeOriginal": "refactor-cleaner"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Sem `model:`/`effort:` no frontmatter: herda da sessão. Descrição e bloco de detecção sem `npx knip/depcheck/ts-prune` fixos: tabela de exemplos por stack (JS/TS, Python, Go, Rust). Contrato neutro em toolkit/agents/ com capacidades em vez de tools; adaptadores Claude e OpenCode gerados pelo render. Descrição reescrita para dizer quando usar, sem ordem de delegar sempre.",
+    "dependencias": []
+  },
+  {
+    "id": "security-reviewer",
+    "tipo": "agent",
+    "estado": "padrao",
+    "caminho": "toolkit/agents/security-reviewer.md",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "agents/security-reviewer.md",
+      "nomeOriginal": "security-reviewer"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Sem `model:`/`effort:` no frontmatter: herda da sessão. `npm audit`/`npx eslint --plugin security` viraram `<auditoria de dependências>` e o linter de segurança da stack (tabela do CLAUDE.md). Contrato neutro em toolkit/agents/ com capacidades em vez de tools; adaptadores Claude e OpenCode gerados pelo render. Descrição reescrita para dizer quando usar, sem ordem de delegar sempre.",
+    "dependencias": []
+  },
+  {
+    "id": "silent-failure-hunter",
+    "tipo": "agent",
+    "estado": "padrao",
+    "caminho": "toolkit/agents/silent-failure-hunter.md",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "agents/silent-failure-hunter.md",
+      "nomeOriginal": "silent-failure-hunter"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Sem `model:`/`effort:` no frontmatter: herda da sessão. Contrato neutro em toolkit/agents/ com capacidades em vez de tools; adaptadores Claude e OpenCode gerados pelo render.",
+    "dependencias": []
+  },
+  {
+    "id": "tdd-guide",
+    "tipo": "agent",
+    "estado": "padrao",
+    "caminho": "toolkit/agents/tdd-guide.md",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "agents/tdd-guide.md",
+      "nomeOriginal": "tdd-guide"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Sem `model:`/`effort:` no frontmatter: herda da sessão. `npm test`/`npm run test:coverage` viraram `<comando de teste>` e a variante de cobertura. Contrato neutro em toolkit/agents/ com capacidades em vez de tools; adaptadores Claude e OpenCode gerados pelo render. Descrição reescrita para dizer quando usar, sem ordem de delegar sempre. Ganha Glob pela capacidade ler.",
+    "dependencias": []
+  },
+  {
+    "id": "test-author",
+    "tipo": "agent",
+    "estado": "padrao",
+    "caminho": "toolkit/agents/test-author.md",
+    "origem": {
+      "fonte": "k0d3r-template (local)",
+      "ref": "fd49959",
+      "nomeOriginal": "test-author"
+    },
+    "licenca": "própria do k0d3r-template (o repositório não tem arquivo LICENSE)",
+    "atribuicao": "k0d3r-template (local)",
+    "adaptacao": "Papel independente do lifecycle (toolkit/lifecycle/papeis.md), escrito no k0d3r-template.",
+    "dependencias": []
+  },
+  {
+    "id": "type-design-analyzer",
+    "tipo": "agent",
+    "estado": "padrao",
+    "caminho": "toolkit/agents/type-design-analyzer.md",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "agents/type-design-analyzer.md",
+      "nomeOriginal": "type-design-analyzer"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Sem `model:`/`effort:` no frontmatter: herda da sessão. Contrato neutro em toolkit/agents/ com capacidades em vez de tools; adaptadores Claude e OpenCode gerados pelo render.",
+    "dependencias": []
+  },
+  {
     "id": "browser-qa",
     "tipo": "skill",
     "estado": "candidato",

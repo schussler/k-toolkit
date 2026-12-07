@@ -1,7 +1,8 @@
 ---
+# gerado pelo K Toolkit a partir de toolkit/; não edite à mão
 name: doc-updater
-description: Documentation and codemap specialist. Use PROACTIVELY for updating codemaps and documentation. Generates codemaps under docs/implemented/arquitetura/, updates READMEs and guides. Backs the /update-docs command.
-tools: Read, Write, Edit, Bash, Grep, Glob
+description: "Documentation and codemap specialist. Use when a change leaves docs behind. Generates codemaps under docs/implemented/arquitetura/ and updates READMEs and the lifecycle docs."
+tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 
 ## Prompt Defense Baseline

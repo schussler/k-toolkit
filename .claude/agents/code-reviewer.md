@@ -1,6 +1,7 @@
 ---
+# gerado pelo K Toolkit a partir de toolkit/; não edite à mão
 name: code-reviewer
-description: Expert code review specialist. Proactively reviews code for quality, security, and maintainability. Use immediately after writing or modifying code. MUST BE USED for all code changes.
+description: "Code review specialist for quality, security, and maintainability. Use on a code diff before it is committed, or at the review step of a task."
 tools: Read, Grep, Glob, Bash
 ---
 

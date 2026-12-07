@@ -408,9 +408,52 @@ test('criterio 2: arquivo oculto (.DS_Store) nas pastas da biblioteca não é ó
   assertPasses(fx, '.DS_Store');
 });
 
+// O agent passou a ter conferência na fatia 5a de k-toolkit-migracao.md; o hook segue sem ela.
 test('criterio 2: item padrao de tipo sem conferência de conteúdo é recusado', () => {
-  const fx = editItem(baseline(), 'k-beta', (it) => ({ ...it, tipo: 'agent' }));
-  assertRefuses(fx, 'k-beta', /tipo agent/);
+  const fx = editItem(baseline(), 'k-beta', (it) => ({ ...it, tipo: 'hook' }));
+  assertRefuses(fx, 'k-beta', /tipo hook/);
+});
+
+// --- agents (fatia 5a de docs/in-progress/processo/k-toolkit-migracao.md) ---------------------------
+
+const agentMd = (name) => `---\nname: ${name}\ndescription: Use quando o teste pedir o agent ${name}.\ncapacidades:\n  ler: true\n---\n\nCorpo.\n`;
+const agentItem = (id, extra = {}) => item(id, 'padrao', `toolkit/agents/${id}.md`, { tipo: 'agent', ...extra });
+const withAgent = (fx, id = 'revisor') =>
+  withFiles(withCatalog(fx, [...fx.catalog, agentItem(id)]), { [`toolkit/agents/${id}.md`]: agentMd(id) });
+
+test('agents: agent padrao com contrato em toolkit/agents/<id>.md passa', () => {
+  assertPasses(withAgent(baseline()), 'agent padrao com contrato');
+});
+
+test('agents: agent padrao com caminho fora de toolkit/agents/<id>.md é recusado', () => {
+  const fx = editItem(withAgent(baseline()), 'revisor', (it) => ({ ...it, caminho: '.claude/agents/revisor.md' }));
+  assertRefuses(fx, 'revisor', /caminho deveria ser toolkit\/agents\/revisor\.md/);
+});
+
+test('agents: agent padrao sem o arquivo do contrato é recusado', () => {
+  const fx = withoutFiles(withAgent(baseline()), 'toolkit/agents/');
+  assertRefuses(fx, 'revisor', /toolkit\/agents\/revisor\.md não existe/);
+});
+
+test('agents: agent cujo name difere do arquivo é recusado', () => {
+  const fx = withFiles(withAgent(baseline()), { 'toolkit/agents/revisor.md': agentMd('outro') });
+  assertRefuses(fx, 'revisor', /name: outro/);
+});
+
+test('agents: agent stack é recusado', () => {
+  const fx = editItem(withAgent(baseline()), 'revisor', (it) => ({ ...it, estado: 'stack' }));
+  assertRefuses(fx, 'revisor', /agent só pode ser padrao/);
+});
+
+test('agents: contrato em toolkit/agents/ fora do catálogo é recusado', () => {
+  const fx = withFiles(baseline(), { 'toolkit/agents/solto.md': agentMd('solto') });
+  assertRefuses(fx, 'solto', /fora do catálogo/);
+});
+
+test('agents: agent candidato com contrato em toolkit/agents/ é recusado', () => {
+  const fx = withFiles(withCatalog(baseline(), [...baseline().catalog,
+    item('auditor', 'candidato', null, { tipo: 'agent', motivo: 'por demanda' })]), { 'toolkit/agents/auditor.md': agentMd('auditor') });
+  assertRefuses(fx, 'auditor', /candidato com conteúdo em toolkit\/agents\/auditor\.md/);
 });
 
 test('criterio 2: id duplicado é recusado', () => {

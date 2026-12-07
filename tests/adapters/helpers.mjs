@@ -16,6 +16,12 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 export const at = (...p) => path.join(ROOT, ...p);
 
 export const ROLES = ['test-author', 'acceptance-verifier'];
+/** Os 15 agents de docs/in-progress/processo/k-toolkit-migracao.md (fatia 5a): os dois papéis e os 13 migrados. */
+export const AGENTS = [
+  'acceptance-verifier', 'architect', 'code-architect', 'code-reviewer', 'code-simplifier', 'doc-updater',
+  'docs-lookup', 'planner', 'pr-test-analyzer', 'refactor-cleaner', 'security-reviewer', 'silent-failure-hunter',
+  'tdd-guide', 'test-author', 'type-design-analyzer',
+];
 export const RENDER_REL = path.join('scripts', 'render', 'render.mjs');
 export const UNSAFE_TOOL = 'browser_run_code_unsafe';
 

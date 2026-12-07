@@ -86,7 +86,8 @@ test('criterio 1: o catálogo tem os 12 IDs novos como skill padrao em .agents/s
 });
 
 test('criterio 1: cada item padrao tem cópia física em .agents/skills e link relativo em .claude/skills com realpath nela', () => {
-  const padrao = catalogItems().filter((x) => x.estado === 'padrao');
+  // Só skill: os agents padrao (fatia 5a de k-toolkit-migracao.md) vivem em toolkit/agents/, sem SKILL.md.
+  const padrao = catalogItems().filter((x) => x.estado === 'padrao' && x.tipo === 'skill');
   assert.ok(padrao.length >= NEW_IDS.length, 'catálogo sem os itens padrao');
   const problems = [];
   for (const { id } of padrao) {
@@ -117,7 +118,8 @@ test('criterio 1: cada item padrao tem cópia física em .agents/skills e link r
 });
 
 test('criterio 1: nenhuma outra SKILL.md no repositório tem o name: de um item padrao', () => {
-  const padrao = catalogItems().filter((x) => x.estado === 'padrao').map((x) => x.id);
+  // Só skill: os agents padrao (fatia 5a de k-toolkit-migracao.md) vivem em toolkit/agents/, sem SKILL.md.
+  const padrao = catalogItems().filter((x) => x.estado === 'padrao' && x.tipo === 'skill').map((x) => x.id);
   assert.ok(padrao.length >= NEW_IDS.length, 'catálogo sem os itens padrao');
   const byName = new Map();
   for (const f of walk(ROOT).filter((f) => path.basename(f) === 'SKILL.md')) {

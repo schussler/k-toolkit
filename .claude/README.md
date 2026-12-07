@@ -43,6 +43,10 @@ um link relativo em `.claude/skills/k-*`. Origem, licença e adaptação de cada
 
 ## Agents
 
+Os 15 são gerados de `toolkit/agents/<agent>.md` (contrato neutro, com procedência em
+[`toolkit/catalog.json`](../toolkit/catalog.json)) por `node scripts/render/render.mjs`, que escreve também a versão do
+OpenCode em `.opencode/agents/`: mude o contrato e rode o render, nunca edite o gerado.
+
 | Agent | Origem | Quando usar |
 |---|---|---|
 | `planner` | ECC (adapt) | Especificar e planejar a build dentro da spec. |
@@ -111,7 +115,7 @@ As regras comuns aos dois harnesses ficam em [`toolkit/rules/`](../toolkit/rules
 |---|---|---|
 | `docs-check/docs-check.mjs` | local | `links`, `diff` e `stale`: liga docs ao código e aponta os que ficaram para trás ([`verificacao-de-docs.md`](../docs/implemented/processo/verificacao-de-docs.md)). |
 | `ecc-sync/report.mjs` | local | Relatório, catálogo, inventário e bootstrap do sync com o ECC. |
-| `render/render.mjs` | local | Gera de `toolkit/` os agents `test-author` e `acceptance-verifier` (Claude e OpenCode), o `.mcp.json`, o `.opencode/opencode.jsonc` e as negações do `settings.json`; `--check` é o portão "Adaptadores". |
+| `render/render.mjs` | local | Gera de `toolkit/` os 15 agents (Claude e OpenCode), o `.mcp.json`, o `.opencode/opencode.jsonc` e as negações do `settings.json`; `--check` é o portão "Adaptadores". |
 
 ## MCP
 

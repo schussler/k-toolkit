@@ -1,6 +1,7 @@
 ---
+# gerado pelo K Toolkit a partir de toolkit/; não edite à mão
 name: silent-failure-hunter
-description: Review code for silent failures, swallowed errors, bad fallbacks, and missing error propagation.
+description: "Review code for silent failures, swallowed errors, bad fallbacks, and missing error propagation."
 tools: Read, Grep, Glob, Bash
 ---
 

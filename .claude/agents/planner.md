@@ -1,6 +1,7 @@
 ---
+# gerado pelo K Toolkit a partir de toolkit/; não edite à mão
 name: planner
-description: Expert planning specialist for complex features and refactoring. Use PROACTIVELY when users request feature implementation, architectural changes, or complex refactoring. Automatically activated for planning tasks.
+description: "Planning specialist for complex features and refactoring. Use when a feature, an architectural change, or a complex refactor needs an implementation plan before any code is written."
 tools: Read, Grep, Glob
 ---
 

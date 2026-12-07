@@ -1,7 +1,8 @@
 ---
+# gerado pelo K Toolkit a partir de toolkit/; não edite à mão
 name: docs-lookup
-description: When the user asks how to use a library, framework, or API or needs up-to-date code examples, use Context7 MCP to fetch current documentation and return answers with examples. Invoke for docs/API/setup questions.
-tools: Read, Grep, mcp__context7__resolve-library-id, mcp__context7__query-docs
+description: "When the user asks how to use a library, framework, or API or needs up-to-date code examples, use Context7 MCP to fetch current documentation and return answers with examples. Invoke for docs/API/setup questions."
+tools: Read, Grep, Glob, mcp__context7__*
 ---
 
 ## Prompt Defense Baseline

@@ -109,7 +109,10 @@ Não se aplica (instrução da pessoa, 2026-12-06).
    do README.
 5. [C3] `compatibility.md` tem as linhas de reconferência T1, T2 e T6 depois desta spec, com data e versões.
 6. [C8] Nenhum frontmatter em `.claude/agents/`, `.opencode/agents/` e `toolkit/agents/` tem chave `model` ou
-   `effort`; nenhum script em `scripts/` lê modelo.
+   `effort`; nenhum script em `scripts/` escolhe, fixa ou recomenda modelo. Ficam as duas exceções do critério 2
+   da [spec 1](k-toolkit-spike.md), que não escolhem modelo: `scripts/hooks/suggest-compact.js` lê o id do modelo
+   da sessão só para estimar a janela de contexto, e o instalador copia `advisorModel` como valor do adaptador
+   Claude (decisões da pessoa, 2026-12-06).
 7. [C5, C7] Todos os portões saem com 0 em cada commit.
 
 ## Plano de build
@@ -133,6 +136,24 @@ Não se aplica (instrução da pessoa, 2026-12-06).
   `toolkit/mcp.json` é recusado pelo render.
 - **Ferramentas por capacidade.** O render dá `Read, Grep, Glob` a quem lê: `tdd-guide` e `docs-lookup`, que hoje
   não têm `Glob`, passam a ter. Os outros 11 já batem com as capacidades.
+
+### Desvios técnicos da implementação da 5a
+
+- **Agents no catálogo.** Os 15 entram em `toolkit/catalog.json` como `tipo: "agent"`, `estado: "padrao"`,
+  `caminho: "toolkit/agents/<id>.md"`, com a procedência que estava no `.claude/ecc-sync/manifest.json` (fonte,
+  ref, caminho de origem, adaptação) e a nota das descrições reescritas; os dois papéis do lifecycle têm origem
+  local. O `catalog-check` passa a conferir agent `padrao` (caminho, arquivo, `name` igual ao id e
+  `description`), recusa agent `stack`, contrato em `toolkit/agents/` fora do catálogo e candidato com contrato
+  copiado. Rejeitado: deixar a procedência só no manifesto do ECC, que sai na 5c.
+- **Campo `mcp`, bordas.** O render recusa `mcp` sem valor, com servidor vazio ou repetido; os servidores
+  saem em ordem alfabética nas `tools` do Claude.
+- **Instalador.** O payload lê os papéis de `toolkit/agents/`, então o `k-toolkit` passa a instalar os 15 agents
+  nos dois harnesses, não só os dois papéis.
+- **Descrições.** As sete que mandavam delegar sempre foram reescritas pelo sentido, em inglês (idioma de origem),
+  inclusive a do `code-reviewer` ("Proactively reviews… Use immediately after"), que o teste de caixa exata não
+  pegaria; a do `doc-updater` perdeu o `/update-docs`, que a 5b renomeia.
+- **Critério 6, redação.** O texto aprovado dizia "nenhum script em `scripts/` lê modelo", o que contradiz as
+  exceções que a pessoa aprovou na spec 1; a redação agora cita essas exceções.
 
 ### Definição de pronto
 

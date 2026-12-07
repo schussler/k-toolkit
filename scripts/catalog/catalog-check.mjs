@@ -14,6 +14,7 @@ const CATALOG = 'toolkit/catalog.json';
 const LIBRARY = '.agents/skills';
 const STACK = 'toolkit/stack';
 const CLAUDE_LINKS = '.claude/skills';
+const AGENTS = 'toolkit/agents';
 // Onde uma cópia de skill de candidato ou rejeitado apareceria (critério 3: sem licença confirmada, sem conteúdo).
 const SKILL_DIRS = [LIBRARY, STACK, CLAUDE_LINKS, '.opencode/skills'];
 const ESTADOS = new Set(['padrao', 'stack', 'candidato', 'rejeitado']);
@@ -183,17 +184,33 @@ function checkItem(item, byId, problems) {
 
   if (!WITH_CONTENT.has(item?.estado)) {
     // Candidato e rejeitado não têm conteúdo copiado (licença não confirmada, ou fora do toolkit).
-    const copies = [item?.caminho, ...(isText(item?.id) ? SKILL_DIRS.map((d) => `${d}/${item.id}`) : [])];
+    const copies = [item?.caminho, ...(isText(item?.id) ? [...SKILL_DIRS.map((d) => `${d}/${item.id}`), `${AGENTS}/${item.id}.md`] : [])];
     for (const copy of new Set(copies.filter(isText))) {
       if (existsSync(abs(copy))) say(`${item.estado} com conteúdo em ${copy}`);
     }
     return;
   }
   if (!isText(item.origem?.ref)) say('sem `origem.ref`');
-  if (item.tipo !== 'skill') return say(`tipo ${item.tipo} ainda sem conferência de conteúdo; só skill pode ser ${item.estado}`);
+  if (item.tipo === 'agent') return checkAgentContent(item, say);
+  if (item.tipo !== 'skill') return say(`tipo ${item.tipo} ainda sem conferência de conteúdo; só skill e agent podem ser ${item.estado}`);
   const base = item.estado === 'padrao' ? LIBRARY : STACK;
   if (item.caminho !== `${base}/${item.id}`) return say(`caminho deveria ser ${base}/${item.id}, não ${item.caminho}`);
   checkSkillContent(item, byId, problems);
+}
+
+/**
+ * Agent com conteúdo é um contrato neutro em toolkit/agents/ (spec docs/in-progress/processo/k-toolkit-migracao.md,
+ * fatia 5a); o render dá os adaptadores de cada harness, e não há agent de stack.
+ */
+function checkAgentContent(item, say) {
+  if (item.estado !== 'padrao') return say(`agent só pode ser padrao, não ${item.estado}`);
+  const expected = `${AGENTS}/${item.id}.md`;
+  if (item.caminho !== expected) return say(`caminho deveria ser ${expected}, não ${item.caminho}`);
+  if (!existsSync(abs(expected))) return say(`${expected} não existe`);
+  const fm = frontmatter(readFileSync(abs(expected), 'utf8'));
+  if (!fm?.name) say(`${expected} sem \`name:\` no frontmatter`);
+  else if (fm.name !== item.id) say(`\`name: ${fm.name}\` diferente do arquivo ${expected}`);
+  if (!fm?.description) say(`${expected} sem \`description:\``);
 }
 
 function checkClaudeLinks(items, problems) {
@@ -223,6 +240,10 @@ function checkOrphans(items, problems) {
     for (const name of readdirSync(abs(base)).filter((n) => !n.startsWith('.'))) {
       if (!cataloged.has(`${base}/${name}`)) problems.push(`${name}: ${base}/${name} está fora do catálogo`);
     }
+  }
+  if (!isDir(abs(AGENTS))) return;
+  for (const name of readdirSync(abs(AGENTS)).filter((n) => n.endsWith('.md') && n !== 'README.md')) {
+    if (!cataloged.has(`${AGENTS}/${name}`)) problems.push(`${name.slice(0, -3)}: ${AGENTS}/${name} está fora do catálogo`);
   }
 }
 

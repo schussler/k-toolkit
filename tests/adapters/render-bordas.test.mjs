@@ -102,7 +102,9 @@ test('--check acusa agent gerado cujo papel saiu de toolkit/agents/, e o render 
   writeFileSync(path.join(root, 'toolkit', 'agents', 'test-writer.md'),
     readFileSync(contract, 'utf8').replace('name: test-author', 'name: test-writer'));
   rmSync(contract);
-  const handMade = path.join(root, '.claude', 'agents', 'code-reviewer.md');
+  // O agent feito à mão é criado aqui: a spec 5 (k-toolkit-migracao.md) passa os agents versionados a gerados.
+  const handMade = path.join(root, '.claude', 'agents', 'agent-do-projeto.md');
+  writeFileSync(handMade, '---\nname: agent-do-projeto\ndescription: feito à mão no projeto\n---\nCorpo do projeto.\n');
   const handMadeBefore = readFileSync(handMade, 'utf8');
 
   const check = runRender(root, ['--check']);
@@ -110,7 +112,7 @@ test('--check acusa agent gerado cujo papel saiu de toolkit/agents/, e o render 
   for (const rel of ['.claude/agents/test-author.md', '.opencode/agents/test-author.md']) {
     assert.ok(check.out.includes(rel), `órfão ${rel} não acusado:\n${check.out}`);
   }
-  assert.ok(!check.out.includes('code-reviewer'), `acusou agent feito à mão:\n${check.out}`);
+  assert.ok(!check.out.includes('agent-do-projeto'), `acusou agent feito à mão:\n${check.out}`);
 
   const r = runRender(root);
   assert.equal(r.status, 0, r.out);
@@ -132,3 +134,18 @@ test('description com indicador de YAML sai entre aspas e volta igual', () => {
     assert.equal(JSON.parse(line), desc, `${rel}: description não está entre aspas duplas`);
   }
 });
+
+// Bordas do campo `mcp` decididas na implementação da 5a (docs/in-progress/processo/k-toolkit-migracao.md):
+// escritas depois do código e provadas por mutação.
+for (const [label, value, pattern] of [
+  ['vazio (vira mapa)', '', /mcp não é texto/],
+  ['com servidor vazio', 'context7,', /mcp com servidor vazio/],
+  ['com servidor repetido', 'context7, context7', /mcp com servidor repetido: context7/],
+]) {
+  test(`render recusa mcp ${label} no contrato, sem escrever`, () => {
+    const root = copyRepo();
+    const file = path.join(root, 'toolkit', 'agents', 'test-author.md');
+    writeFileSync(file, readFileSync(file, 'utf8').replace('\ncapacidades:', `\nmcp:${value ? ` ${value}` : ''}\ncapacidades:`));
+    assertRefusedWithoutWriting(root, pattern);
+  });
+}
