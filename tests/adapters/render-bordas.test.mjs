@@ -3,7 +3,7 @@
 // sem escrever nada. Escritos depois do código e provados por mutação.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { changedPaths, cleanupTemp, copyRepo, runRender, snapshot } from './helpers.mjs';
 
@@ -57,4 +57,78 @@ test('render recusa capacidade desconhecida no contrato, sem escrever', () => {
   const file = path.join(root, 'toolkit', 'agents', 'acceptance-verifier.md');
   writeFileSync(file, readFileSync(file, 'utf8').replace('  web: false', '  web: false\n  rede: true'));
   assertRefusedWithoutWriting(root, /capacidade rede fora de/);
+});
+
+// --- achados da revisão da spec 3 -------------------------------------------------------------------
+
+function editFile(root, rel, edit) {
+  const file = path.join(root, rel);
+  writeFileSync(file, edit(readFileSync(file, 'utf8')));
+}
+
+test('render recusa chave desconhecida num servidor de toolkit/mcp.json (um "argz" não apaga o --headless)', () => {
+  const root = copyRepo();
+  editFile(root, 'toolkit/mcp.json', (t) => t.replace('"args": ["--isolated", "--headless"]', '"argz": ["--isolated", "--headless"]'));
+  assertRefusedWithoutWriting(root, /chave argz fora de/);
+});
+
+test('render recusa negação com o prefixo mcp__ em toolkit/mcp.json', () => {
+  const root = copyRepo();
+  editFile(root, 'toolkit/mcp.json', (t) => t.replace('"browser_run_code_unsafe"', '"mcp__playwright__browser_run_code_unsafe"'));
+  assertRefusedWithoutWriting(root, /sem prefixo mcp__/);
+});
+
+test('render recusa permissions do settings.json que não é objeto, sem escrever', () => {
+  const root = copyRepo();
+  editFile(root, '.claude/settings.json', (t) => JSON.stringify({ ...JSON.parse(t), permissions: 'abc' }, null, 2));
+  assertRefusedWithoutWriting(root, /permissions não é um objeto/);
+});
+
+test('render recusa chave repetida no contrato do papel', () => {
+  const root = copyRepo();
+  editFile(root, 'toolkit/agents/acceptance-verifier.md', (t) => t.replace('  editar: false', '  editar: true\n  editar: false'));
+  assertRefusedWithoutWriting(root, /chave editar repetida/);
+});
+
+test('erro de disco sai com 2, sem stack trace e sem escrever', () => {
+  const root = copyRepo();
+  mkdirSync(path.join(root, 'toolkit', 'agents', 'pasta.md'));
+  assertRefusedWithoutWriting(root, /EISDIR/);
+});
+
+test('--check acusa agent gerado cujo papel saiu de toolkit/agents/, e o render o remove sem tocar agent feito à mão', () => {
+  const root = copyRepo();
+  const contract = path.join(root, 'toolkit', 'agents', 'test-author.md');
+  writeFileSync(path.join(root, 'toolkit', 'agents', 'test-writer.md'),
+    readFileSync(contract, 'utf8').replace('name: test-author', 'name: test-writer'));
+  rmSync(contract);
+  const handMade = path.join(root, '.claude', 'agents', 'code-reviewer.md');
+  const handMadeBefore = readFileSync(handMade, 'utf8');
+
+  const check = runRender(root, ['--check']);
+  assert.equal(check.status, 1, check.out);
+  for (const rel of ['.claude/agents/test-author.md', '.opencode/agents/test-author.md']) {
+    assert.ok(check.out.includes(rel), `órfão ${rel} não acusado:\n${check.out}`);
+  }
+  assert.ok(!check.out.includes('code-reviewer'), `acusou agent feito à mão:\n${check.out}`);
+
+  const r = runRender(root);
+  assert.equal(r.status, 0, r.out);
+  assert.ok(!existsSync(path.join(root, '.claude', 'agents', 'test-author.md')), 'órfão do Claude ficou');
+  assert.ok(!existsSync(path.join(root, '.opencode', 'agents', 'test-author.md')), 'órfão do OpenCode ficou');
+  assert.ok(existsSync(path.join(root, '.claude', 'agents', 'test-writer.md')));
+  assert.equal(readFileSync(handMade, 'utf8'), handMadeBefore, 'agent feito à mão mudou');
+  assert.equal(runRender(root, ['--check']).status, 0);
+});
+
+test('description com indicador de YAML sai entre aspas e volta igual', () => {
+  const root = copyRepo();
+  const desc = '? papel: escreve testes #1 a partir da spec:';
+  editFile(root, 'toolkit/agents/test-author.md', (t) => t.replace(/^description: .*$/m, `description: ${JSON.stringify(desc)}`));
+  const r = runRender(root);
+  assert.equal(r.status, 0, r.out);
+  for (const rel of ['.claude/agents/test-author.md', '.opencode/agents/test-author.md']) {
+    const line = readFileSync(path.join(root, rel), 'utf8').match(/^description: (.*)$/m)[1];
+    assert.equal(JSON.parse(line), desc, `${rel}: description não está entre aspas duplas`);
+  }
 });

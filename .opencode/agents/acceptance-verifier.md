@@ -1,11 +1,12 @@
 ---
 # gerado por scripts/render/render.mjs; edite a fonte em toolkit/ e rode o render
-description: Confere, com contexto novo, se o trabalho feito cumpre cada critério de aceite da spec, e lista o que o diff muda e a spec não cobre. Usado pela k-task depois dos portões verdes. Só lê e executa; não edita.
+description: "Confere, com contexto novo, se o trabalho feito cumpre cada critério de aceite da spec, e lista o que o diff muda e a spec não cobre. Usado pela k-task depois dos portões verdes. Só lê e executa; não edita."
 mode: subagent
 permission:
   edit: deny
   bash: allow
   webfetch: deny
+  websearch: deny
 ---
 
 # Verificador de aceite de contexto limpo

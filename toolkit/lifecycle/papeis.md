@@ -9,7 +9,7 @@ implementa. Valem o que custam só se forem independentes.
 | Papel | Quando | Recebe | Devolve |
 | --- | --- | --- | --- |
 | `test-author` | Nas vias editar a spec, delta e spec nova, depois da aprovação e **antes** do código que os testes cobrem; com mais de uma fatia, no começo de cada fatia que tem critério ligado | O caminho da spec aprovada; com mais de uma fatia, também o nome da fatia como está no plano | Testes que falham, a lista critério → teste, o que não virou teste e as lacunas da spec |
-| `acceptance-verifier` | Em toda via, depois dos portões verdes, uma vez sobre a spec inteira (e de novo, novo, depois de cada correção) | Com spec: o caminho da spec e a ref base do diff. Sem spec: a ref base e "sem efeito de comportamento". Correção: a ref base e "devolve o que `<doc> › <seção>` descreve". Ajuste pontual: a ref base e a seção editada da spec de `docs/implemented/` | Por critério, **visto funcionando**, **falhou** ou **não conferido**, e o que o diff muda e a spec não cobre |
+| `acceptance-verifier` | Em toda via, depois dos portões verdes, uma vez sobre a spec inteira (e de novo, um novo, depois de cada correção) | Com spec: o caminho da spec e a ref base do diff. Sem spec: a ref base e "sem efeito de comportamento". Correção: a ref base e "devolve o que `<doc> › <seção>` descreve". Ajuste pontual: a ref base e a seção editada da spec de `docs/implemented/` | Por critério, **visto funcionando**, **falhou** ou **não conferido**, e o que o diff muda e a spec não cobre |
 
 ## Regras
 

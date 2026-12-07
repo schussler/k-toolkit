@@ -10,7 +10,7 @@ codigo:
   - .claude/settings.json
   - .claude/commands/toolset-retro.md
   - .agents/skills/k-search/SKILL.md
-conferido-em: 2026-12-06
+conferido-em: 2026-12-07
 ---
 
 # Mantendo o toolset `.claude/` em sincronia com o ECC

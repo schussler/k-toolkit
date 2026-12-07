@@ -9,6 +9,10 @@ test('does not treat quoted text (commit messages, echo) as a piped command', ()
 
 test('still blocks a piped gate when quotes appear elsewhere in the command', () => {
   assert.equal(evaluate('npm test "$TMPDIR/x" | tail -5')?.id, 'verification-pipe');
+  // Caminho do portão entre aspas ainda é o programa que roda.
+  assert.equal(evaluate('node "scripts/render/render.mjs" --check | tail')?.id, 'verification-pipe');
+  assert.equal(evaluate("node 'scripts/docs-check/docs-check.mjs' diff 2>&1 | head -5")?.id, 'verification-pipe');
+  assert.equal(evaluate('node scripts/x.mjs "please test it" | tail'), null);
 });
 
 test('still blocks destructive commands even when wrapped in quotes', () => {

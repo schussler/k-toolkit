@@ -372,8 +372,8 @@ test('criterio 10: toolkit/catalog.json lista k-audit-docs como skill padrao de 
   assert.equal(it.origem?.nomeOriginal, 'audit-docs');
 });
 
-// Só o link para o comando que sai: o doc cita a linha do hook toolset-staleness, que ainda diz "(/audit-docs)"
-// e que a spec não manda mudar (ver lacunas no relatório do test-author).
+// Só o link para o comando que sai: o doc pode citar a linha do hook toolset-staleness, que hoje diz
+// "(k-audit-docs)".
 test('criterio 10: verificacao-de-docs.md cita k-audit-docs e não aponta para o comando audit-docs', () => {
   const text = readText(at('docs', 'implemented', 'processo', 'verificacao-de-docs.md'));
   assert.match(text, /k-audit-docs/);

@@ -9,7 +9,7 @@
 // slash command, with approval - see docs/implemented/processo/ecc-sync.md.
 //
 // Usage:
-//   node scripts/ecc-sync/report.mjs report    --ecc <path> [--to <ref>] [--manifest <p>] [--claude-md <p>] [--json <p>]
+//   node scripts/ecc-sync/report.mjs report    --ecc <path> [--to <ref>] [--manifest <p>] [--stack-file <p>] [--json <p>]
 //   node scripts/ecc-sync/report.mjs catalog   --ecc <path> [--to <ref>] [--manifest <p>] [--out <p>]
 //   node scripts/ecc-sync/report.mjs inventory --ecc <path> [--to <ref>] [--manifest <p>] [--out <p>]
 //   node scripts/ecc-sync/report.mjs bootstrap --ecc <path> [--to <ref>] [--out <manifest>]
@@ -239,6 +239,16 @@ export function describe(text) {
  * lines left with only a label, and the `Label:` prefix of each line.
  * Returns '' when the section is missing or holds only placeholders.
  */
+/**
+ * Texto da `## Stack` do arquivo de instruções (`--stack-file`, antes `--claude-md`; padrão `AGENTS.md`).
+ * Arquivo ausente é erro, não stack vazia: o relatório sem filtro esconderia o caminho errado.
+ */
+export function readStack(opts) {
+  const file = opts['stack-file'] || opts['claude-md'] || DEFAULT_STACK_FILE;
+  if (!fs.existsSync(file)) throw new Error(`arquivo da stack não existe: ${file} (passe --stack-file <caminho do AGENTS.md>)`);
+  return extractStackSection(fs.readFileSync(file, 'utf8'));
+}
+
 export function extractStackSection(claudeMd) {
   if (typeof claudeMd !== 'string') return '';
   const src = claudeMd.replace(/\r\n/g, '\n').replace(/<!--[\s\S]*?-->/g, '');
@@ -677,8 +687,12 @@ function report(opts) {
   const newUpstream = withDescriptions(ecc, target, findNewUpstream(sources, upstreamInventory(ecc, target)))
     .map(({ kind, source, name, description, citesOtherTools: terms }) => ({ kind, source, name, description, citesOtherTools: terms }));
   const changelog = (gitOrNull(ecc, ['log', '--oneline', `${manifest.baselineRef}..${target}`, '--', ...allSources]) || '').trim();
-  const claudeMdPath = opts['claude-md'] || DEFAULT_STACK_FILE;
-  const stackText = fs.existsSync(claudeMdPath) ? extractStackSection(fs.readFileSync(claudeMdPath, 'utf8')) : '';
+  let stackText;
+  try {
+    stackText = readStack(opts);
+  } catch (err) {
+    fail(err.message);
+  }
 
   const result = {
     eccRepo: manifest.eccRepo,
@@ -925,7 +939,7 @@ function main() {
   if (cmd === 'report') return report(opts);
   if (cmd === 'catalog') return catalog(opts);
   if (cmd === 'inventory') return inventory(opts);
-  fail('Usage: report.mjs <report|catalog|inventory|bootstrap> --ecc <path> [--to <ref>] [--manifest <p>] [--claude-md <p>] [--json <p>] [--out <p>]');
+  fail('Usage: report.mjs <report|catalog|inventory|bootstrap> --ecc <path> [--to <ref>] [--manifest <p>] [--stack-file <p>] [--json <p>] [--out <p>]');
 }
 
 // Os dois lados passam pelo caminho real: chamado por um caminho com link simbólico (um worktree, `/tmp` no

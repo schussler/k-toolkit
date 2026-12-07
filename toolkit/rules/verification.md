@@ -106,7 +106,9 @@ linhas de tabela e reescrever decisões datadas.
 disponível pelo nome depois que o Claude Code o recarrega. Até lá, quem o chama por um `general-purpose` mandado
 "seguir `.claude/agents/<nome>.md`" ganha o prompt, mas não o `tools:` nem o `model:` dele: um verificador que
 "não edita" pode editar. Depois de cada chamada imitada, confira `git status` antes de confiar no relatório, e
-diga na entrega que o agent foi imitado.
+diga na entrega que o agent foi imitado. Os papéis independentes da `k-task` (`test-author` e
+`acceptance-verifier`) são a exceção: eles nunca são imitados, e o papel indisponível é bloqueio
+([`toolkit/lifecycle/papeis.md`](../lifecycle/papeis.md)).
 
 ## 10. Ferramenta que escreve em ambiente real: teste a escotilha primeiro
 

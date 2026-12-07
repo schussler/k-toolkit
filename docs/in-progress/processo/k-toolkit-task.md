@@ -15,7 +15,7 @@ codigo:
   - toolkit/agents/acceptance-verifier.md
   - toolkit/mcp.json
   - scripts/render/render.mjs
-conferido-em: 2026-12-06
+conferido-em: 2026-12-07
 ---
 
 # K Toolkit 3/5 — `/k-task`, contrato do lifecycle e adaptadores Claude e OpenCode
@@ -94,9 +94,9 @@ antes de corrigir; o subagente por doc é traduzido nas referências de harness 
 
 - `toolkit/agents/<papel>.md` é o contrato legível do papel: frontmatter neutro (`name`, `description`,
   `capacidades: { ler, editar, shell, web }`) e o corpo das instruções. **Sem campo de modelo.**
-- `toolkit/adapters/claude/` e `toolkit/adapters/opencode/` renderizam o contrato no formato nativo:
+- `scripts/render/render.mjs` renderiza o contrato no formato nativo de cada harness:
   `.claude/agents/<papel>.md` (`tools:` derivado das capacidades) e `.opencode/agents/<papel>.md`
-  (`mode: subagent`, permissões derivadas das capacidades). `scripts/render/render.mjs` faz a renderização; um
+  (`mode: subagent`, permissões derivadas das capacidades). Um
   teste falha quando o arquivo versionado difere do renderizado (portão "Adaptadores").
 - Nesta spec, só `test-author` e `acceptance-verifier` (os outros 13: [spec 5](../../planned/processo/k-toolkit-migracao.md)).
 
@@ -167,7 +167,7 @@ Não se aplica (instrução da pessoa, 2026-12-06).
 | Fatia | Entrega | Critérios |
 | --- | --- | --- |
 | 3a — instruções e `k-task` | `AGENTS.md`, `CLAUDE.md` mínimo, `toolkit/rules/`, `toolkit/templates/AGENTS.md`, `toolkit/lifecycle/`, `k-task` com referências, `.opencode/commands/k-task.md`, `k-audit-docs`, template de spec, docs de `implemented/` | 1, 5, 6, 7, 8, 9, 10 |
-| 3b — papéis e MCP | `toolkit/agents/` dos dois papéis, `toolkit/adapters/`, `scripts/render/render.mjs` e portão "Adaptadores", `toolkit/mcp.json`, `.mcp.json`, `.opencode/opencode.jsonc`, `.opencode/agents/`, negações | 2, 3, 4, 7 |
+| 3b — papéis e MCP | `toolkit/agents/` dos dois papéis, `scripts/render/render.mjs` e portão "Adaptadores", `toolkit/mcp.json`, `.mcp.json`, `.opencode/opencode.jsonc`, `.opencode/agents/`, negações | 2, 3, 4, 7 |
 
 ### Desvios técnicos decididos antes dos testes da 3a
 
@@ -248,8 +248,36 @@ Não se aplica (instrução da pessoa, 2026-12-06).
   ordem do `readdir`. Os gerados levam um comentário `gerado por scripts/render/render.mjs` (no frontmatter dos
   agents e na primeira linha do `.jsonc`); o `.mcp.json` não, porque JSON não tem comentário.
 - **Saída do render**: 0 sem deriva; 1 com deriva (`--check`), listando cada arquivo e o motivo; 2 com fonte
-  inválida, com a mensagem e sem stack trace. Testes dos casos de borda em
+  inválida ou erro de disco, com a mensagem e sem stack trace. Na escrita, cada arquivo vai por temporário e
+  rename; se um falha, a mensagem diz o que já tinha sido escrito. Testes dos casos de borda em
   `tests/adapters/render-bordas.test.mjs`, escritos depois do código e provados por mutação.
+- **Sem `toolkit/adapters/`**: a tradução por harness (capacidades → `tools:` e permissões, formato do
+  frontmatter, formato do MCP) fica dentro de `scripts/render/render.mjs`. São duas tabelas e duas funções
+  pequenas; uma pasta por harness separaria o que só tem sentido junto. Rejeitado: `toolkit/adapters/<harness>/`
+  como o rascunho dizia.
+
+#### Correções da revisão da spec 3 (2026-12-07)
+
+- **`toolkit/mcp.json` estrito**: chave fora de `node`/`servers` no topo ou de `package`/`version`/`args`/`deny`
+  num servidor é recusada (um `argz` apagaria `--isolated --headless` em silêncio); `node` tem de ser versão;
+  item de `deny` com prefixo `mcp__` é recusado.
+- **Órfão**: agent em `.claude/agents/` ou `.opencode/agents/` com a linha `# gerado por
+  scripts/render/render.mjs` e sem papel em `toolkit/agents/` é deriva no `--check` e é removido pelo render.
+  Agent sem a linha (feito à mão) nunca é tocado. `toolkit/agents/` sem papel e `toolkit/rules/` sem regra são
+  recusados.
+- **Contrato**: chave repetida, aspas simples sem fechar e comentário no fim de valor sem aspas são recusados.
+  A `description` sai sempre entre aspas duplas nos adaptadores, para nenhum indicador do YAML mudar o sentido.
+- **`settings.json`**: `permissions` que não é objeto é recusado, sem escrever.
+- **`guard-shell`**: caminho de portão entre aspas (`node "scripts/render/render.mjs" --check | tail`) também é
+  barrado; texto entre aspas com espaço continua fora da busca.
+- **`report.mjs`**: a opção vira `--stack-file` (o `--claude-md` segue como sinônimo) e arquivo de stack ausente
+  é erro com o caminho, não "Stack vazia" com o catálogo inteiro.
+- **`web` no OpenCode** passa a negar `webfetch` **e** `websearch`: as duas são ações de permissão do OpenCode
+  (documentação do OpenCode via Context7, 2026-12-07), e no Claude `web` já cobria `WebFetch` e `WebSearch`.
+- **Risco anotado para a spec 4**: o render escreve o formato V1 do OpenCode (`permission`, `bash`), o que o
+  2.2.7 aceitou no spike; a documentação atual descreve o V2 (`permissions` em regras, `shell`, `subagent`) e
+  uma migração do V1. A linha de comentário no frontmatter dos agents também não foi vista num harness: os T1 e
+  T2 da spec 4 rodam sobre estes adaptadores e confirmam as duas coisas.
 
 ### Definição de pronto
 

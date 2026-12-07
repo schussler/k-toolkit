@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Render dos adaptadores por harness (spec docs/in-progress/processo/k-toolkit-task.md, fatia 3b): lê o
 // contrato neutro (toolkit/agents/, toolkit/mcp.json, toolkit/rules/) e escreve o que cada harness lê.
-// `--check` não escreve: lista o que difere e sai com 1. Só módulos node:*, para rodar antes de qualquer
-// `npm install`. A saída não depende de fuso, locale nem ordem do readdir: tudo é ordenado explicitamente.
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+// `--check` não escreve: lista o que difere e sai com 1; fonte inválida ou erro de disco sai com 2. Só módulos
+// node:*, para rodar antes de qualquer `npm install`. A saída não depende de fuso, locale nem ordem do readdir: tudo é ordenado explicitamente.
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -13,14 +13,20 @@ const CAPABILITIES = ['ler', 'editar', 'shell', 'web'];
 // Ordem decidida na spec, seção "Desvios técnicos decididos antes dos testes da 3b".
 const CLAUDE_TOOLS = { ler: ['Read', 'Grep', 'Glob'], editar: ['Write', 'Edit'], shell: ['Bash'], web: ['WebFetch', 'WebSearch'] };
 // `ler` não tem permissão no OpenCode: ler é sempre permitido lá.
-const OPENCODE_PERMISSIONS = { editar: 'edit', shell: 'bash', web: 'webfetch' };
+const OPENCODE_PERMISSIONS = { editar: ['edit'], shell: ['bash'], web: ['webfetch', 'websearch'] };
 const EXACT_VERSION = /^\d+\.\d+\.\d+$/;
+const NODE_VERSION = /^\d+(\.\d+){0,2}$/;
+const NAME = /^[a-z0-9][a-z0-9_-]*$/;
+const MCP_TOP_KEYS = ['node', 'servers'];
+const MCP_SERVER_KEYS = ['package', 'version', 'args', 'deny'];
 const GENERATED = 'gerado por scripts/render/render.mjs; edite a fonte em toolkit/ e rode o render';
 const SETTINGS_REL = '.claude/settings.json';
+const AGENT_DIRS = ['.claude/agents', '.opencode/agents'];
 
 class RenderError extends Error {}
 
 const sortedNames = (dir) => readdirSync(dir).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 function readSource(rel) {
   const file = path.join(ROOT, rel);
@@ -49,6 +55,12 @@ function scalar(raw, where) {
       throw new RenderError(`${where}: texto entre aspas inválido (${err.message})`);
     }
   }
+  if (v.startsWith("'")) {
+    if (v.length < 2 || !v.endsWith("'")) throw new RenderError(`${where}: aspas simples sem fechar`);
+    return v.slice(1, -1).replace(/''/g, "'");
+  }
+  // Sem aspas, ` #` começa comentário em YAML: o render não adivinha se era parte do texto.
+  if (/\s#/.test(v)) throw new RenderError(`${where}: comentário no fim da linha; ponha o texto entre aspas`);
   return v;
 }
 
@@ -63,8 +75,10 @@ function parseContract(text, rel) {
     const kv = line.match(/^(\s*)([A-Za-z_-]+):\s*(.*)$/);
     if (!kv) throw new RenderError(`${rel}: linha de frontmatter não reconhecida: ${line}`);
     const [, indent, key, rest] = kv;
-    if (indent && map) map[key] = scalar(rest, `${rel} › ${key}`);
-    else if (indent) throw new RenderError(`${rel}: ${key} indentado fora de um mapa`);
+    const target = indent ? map : data;
+    if (!target) throw new RenderError(`${rel}: ${key} indentado fora de um mapa`);
+    if (Object.hasOwn(target, key)) throw new RenderError(`${rel}: chave ${key} repetida`);
+    if (indent) map[key] = scalar(rest, `${rel} › ${key}`);
     else if (rest === '') map = data[key] = {};
     else {
       map = null;
@@ -95,16 +109,18 @@ function validateRole(role, { data, body }, rel) {
 function loadRoles() {
   const dir = path.join(ROOT, 'toolkit', 'agents');
   if (!existsSync(dir)) throw new RenderError('toolkit/agents/ não existe');
-  return sortedNames(dir)
+  const roles = sortedNames(dir)
     .filter((f) => f.endsWith('.md') && f !== 'README.md')
     .map((f) => {
       const rel = `toolkit/agents/${f}`;
       return validateRole(f.slice(0, -3), parseContract(readSource(rel), rel), rel);
     });
+  if (!roles.length) throw new RenderError('toolkit/agents/ não tem nenhum papel');
+  return roles;
 }
 
-/** Texto YAML de uma linha: aspas só quando o texto puro seria lido de outro jeito. */
-const yamlText = (s) => (/^[\s"'#&*!|>%@`{[-]|: | #|\s$/.test(s) ? JSON.stringify(s) : s);
+// Sempre entre aspas duplas: texto JSON é YAML válido, e nenhum indicador do YAML muda o sentido dele.
+const yamlText = (s) => JSON.stringify(s);
 
 function claudeAgent({ role, description, caps, body }) {
   const tools = CAPABILITIES.filter((c) => caps.has(c)).flatMap((c) => CLAUDE_TOOLS[c]);
@@ -114,7 +130,7 @@ function claudeAgent({ role, description, caps, body }) {
 
 function opencodeAgent({ description, caps, body }) {
   const perms = Object.entries(OPENCODE_PERMISSIONS)
-    .map(([cap, perm]) => `  ${perm}: ${caps.has(cap) ? 'allow' : 'deny'}`)
+    .flatMap(([cap, names]) => names.map((perm) => `  ${perm}: ${caps.has(cap) ? 'allow' : 'deny'}`))
     .join('\n');
   return `---\n# ${GENERATED}\ndescription: ${yamlText(description)}\nmode: subagent\npermission:\n${perms}\n---\n${body}`;
 }
@@ -124,12 +140,18 @@ function opencodeAgent({ description, caps, body }) {
 function loadMcp() {
   const rel = 'toolkit/mcp.json';
   const mcp = parseJson(readSource(rel), rel);
-  const servers = mcp?.servers;
-  if (!servers || typeof servers !== 'object' || Array.isArray(servers)) throw new RenderError(`${rel}: sem o mapa servers`);
+  if (!isPlainObject(mcp)) throw new RenderError(`${rel}: não é um objeto`);
+  refuseUnknownKeys(mcp, MCP_TOP_KEYS, rel);
+  if (!NODE_VERSION.test(String(mcp.node))) throw new RenderError(`${rel}: node "${mcp.node}" não é versão (ex.: 22)`);
+  const servers = mcp.servers;
+  if (!isPlainObject(servers) || !Object.keys(servers).length) throw new RenderError(`${rel}: sem servidores em servers`);
   return Object.keys(servers).sort().map((name) => {
     const s = servers[name];
     const where = `${rel} › servers.${name}`;
-    if (typeof s?.package !== 'string' || !s.package) throw new RenderError(`${where}: sem package`);
+    if (!NAME.test(name)) throw new RenderError(`${where}: nome fora de [a-z0-9_-]`);
+    if (!isPlainObject(s)) throw new RenderError(`${where}: não é um objeto`);
+    refuseUnknownKeys(s, MCP_SERVER_KEYS, where);
+    if (typeof s.package !== 'string' || !s.package) throw new RenderError(`${where}: sem package`);
     if (!EXACT_VERSION.test(String(s.version))) {
       throw new RenderError(`${where}: versão "${s.version}" não é exata (x.y.z, sem latest nem faixa)`);
     }
@@ -138,14 +160,24 @@ function loadMcp() {
         throw new RenderError(`${where}: ${key} não é lista de textos`);
       }
     }
+    for (const tool of s.deny ?? []) {
+      if (!NAME.test(tool) || tool.startsWith(`mcp__`)) throw new RenderError(`${where}: deny "${tool}" não é nome de ferramenta (sem prefixo mcp__)`);
+    }
     return { name, argv: ['-y', `${s.package}@${s.version}`, ...(s.args ?? [])], deny: s.deny ?? [] };
   });
+}
+
+function refuseUnknownKeys(obj, allowed, where) {
+  const unknown = Object.keys(obj).filter((k) => !allowed.includes(k));
+  if (unknown.length) throw new RenderError(`${where}: chave ${unknown.join(', ')} fora de ${allowed.join(', ')}`);
 }
 
 function loadRules() {
   const dir = path.join(ROOT, 'toolkit', 'rules');
   if (!existsSync(dir)) throw new RenderError('toolkit/rules/ não existe');
-  return sortedNames(dir).filter((f) => f.endsWith('.md')).map((f) => `toolkit/rules/${f}`);
+  const rules = sortedNames(dir).filter((f) => f.endsWith('.md')).map((f) => `toolkit/rules/${f}`);
+  if (!rules.length) throw new RenderError('toolkit/rules/ não tem nenhuma regra .md no primeiro nível');
+  return rules;
 }
 
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
@@ -177,8 +209,9 @@ const claudeDeny = (servers) => servers.flatMap((s) => s.deny.map((tool) => `mcp
 function settingsPlan(required) {
   const file = path.join(ROOT, SETTINGS_REL);
   const settings = existsSync(file) ? parseJson(readFileSync(file, 'utf8'), SETTINGS_REL) : {};
-  if (!settings || typeof settings !== 'object' || Array.isArray(settings)) throw new RenderError(`${SETTINGS_REL} não é um objeto`);
+  if (!isPlainObject(settings)) throw new RenderError(`${SETTINGS_REL} não é um objeto`);
   const permissions = settings.permissions ?? {};
+  if (!isPlainObject(permissions)) throw new RenderError(`${SETTINGS_REL}: permissions não é um objeto`);
   const deny = permissions.deny ?? [];
   if (!Array.isArray(deny)) throw new RenderError(`${SETTINGS_REL}: permissions.deny não é lista`);
   const missing = required.filter((d) => !deny.includes(d));
@@ -198,33 +231,64 @@ function renderAll() {
   }
   files.set('.mcp.json', claudeMcp(servers));
   files.set('.opencode/opencode.jsonc', opencodeConfig(servers, loadRules()));
-  return { files, settings: settingsPlan(claudeDeny(servers)) };
+  return { files, orphans: orphansOf(files), settings: settingsPlan(claudeDeny(servers)) };
 }
 
-function drift({ files, settings }) {
+/**
+ * Agent gerado antes cujo papel saiu de toolkit/agents/. Só conta o arquivo com a linha `# gerado por ...`:
+ * agents mantidos à mão convivem na mesma pasta e nunca são tocados.
+ */
+function orphansOf(files) {
+  return AGENT_DIRS.flatMap((dir) => {
+    const full = path.join(ROOT, dir);
+    if (!existsSync(full)) return [];
+    return sortedNames(full)
+      .filter((f) => f.endsWith('.md'))
+      .map((f) => `${dir}/${f}`)
+      .filter((rel) => !files.has(rel) && readFileSync(path.join(ROOT, rel), 'utf8').includes(`# ${GENERATED}\n`));
+  });
+}
+
+function drift(plan) {
+  const { files, settings } = plan;
   const out = [];
   for (const [rel, content] of files) {
     const file = path.join(ROOT, rel);
     if (!existsSync(file)) out.push(`${rel} (ausente)`);
     else if (readFileSync(file, 'utf8') !== content) out.push(`${rel} (difere do render)`);
   }
+  for (const rel of plan.orphans) out.push(`${rel} (gerado sem papel em toolkit/agents/)`);
   if (settings !== null) out.push(`${SETTINGS_REL} (falta negação em permissions.deny)`);
   return out;
 }
 
-function write({ files, settings }) {
-  const written = [];
+/** Escreve o que mudou, cada arquivo por temporário e rename; numa falha, diz o que já tinha sido escrito. */
+function write({ files, orphans, settings }) {
+  const done = [];
   const put = (rel, content) => {
     const file = path.join(ROOT, rel);
     if (existsSync(file) && readFileSync(file, 'utf8') === content) return;
     mkdirSync(path.dirname(file), { recursive: true });
-    writeFileSync(file, content);
-    written.push(rel);
+    const tmp = `${file}.render-${process.pid}.tmp`;
+    writeFileSync(tmp, content);
+    renameSync(tmp, file);
+    done.push(`escrito ${rel}`);
   };
-  for (const [rel, content] of files) put(rel, content);
-  if (settings !== null) put(SETTINGS_REL, settings);
-  return written;
+  try {
+    for (const [rel, content] of files) put(rel, content);
+    if (settings !== null) put(SETTINGS_REL, settings);
+    for (const rel of orphans) {
+      unlinkSync(path.join(ROOT, rel));
+      done.push(`removido ${rel} (gerado sem papel)`);
+    }
+  } catch (err) {
+    const partial = done.length ? `; antes da falha: ${done.join(', ')}` : '; nada foi escrito';
+    throw new RenderError(`${diskError(err)}${partial}`);
+  }
+  return done;
 }
+
+const diskError = (err) => (err.syscall ? `${err.code} em ${path.relative(ROOT, err.path ?? '') || err.path}` : err.message);
 
 function main(argv) {
   const unknown = argv.filter((a) => a !== '--check');
@@ -238,14 +302,15 @@ function main(argv) {
     process.exitCode = 1;
     return;
   }
-  const written = write(plan);
-  console.log(written.length ? `render: escrito ${written.join(', ')}` : 'render: nada a escrever.');
+  const done = write(plan);
+  console.log(done.length ? `render: ${done.join(', ')}` : 'render: nada a escrever.');
 }
 
 try {
   main(process.argv.slice(2));
 } catch (err) {
-  if (!(err instanceof RenderError)) throw err;
-  console.error(`render: ${err.message}`);
+  // Erro de disco (EISDIR, EACCES...) também sai com 2: o 1 é só "há deriva, rode o render".
+  if (!(err instanceof RenderError) && !err.syscall) throw err;
+  console.error(`render: ${err instanceof RenderError ? err.message : diskError(err)}`);
   process.exitCode = 2;
 }

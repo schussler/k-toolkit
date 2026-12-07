@@ -1,11 +1,12 @@
 ---
 # gerado por scripts/render/render.mjs; edite a fonte em toolkit/ e rode o render
-description: Escreve, a partir só da spec aprovada, os testes que falham antes de o código existir. Usado pela k-task depois da aprovação da spec e antes da implementação. Não escreve código de implementação.
+description: "Escreve, a partir só da spec aprovada, os testes que falham antes de o código existir. Usado pela k-task depois da aprovação da spec e antes da implementação. Não escreve código de implementação."
 mode: subagent
 permission:
   edit: allow
   bash: allow
   webfetch: deny
+  websearch: deny
 ---
 
 # Autor de testes de contexto limpo

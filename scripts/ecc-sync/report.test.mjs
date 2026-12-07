@@ -23,6 +23,7 @@ import {
   stackKeywords,
   splitCandidatesByStack,
   renderCandidates,
+  readStack,
   buildCatalog,
   policyExclusion,
   partitionByPolicy,
@@ -446,4 +447,14 @@ test('report.mjs só importado, com a linha de comando apontando para um caminho
 test('a ## Stack é lida do AGENTS.md da raiz, onde ela mora desde a spec 3 do K Toolkit', () => {
   assert.equal(path.basename(DEFAULT_STACK_FILE), 'AGENTS.md');
   assert.notEqual(extractStackSection(readFileSync(DEFAULT_STACK_FILE, 'utf8')), '');
+});
+
+test('readStack: arquivo de stack ausente é erro que nomeia o caminho, não stack vazia', () => {
+  assert.throws(() => readStack({ 'stack-file': '/nao/existe/AGENTS.md' }), /não existe: \/nao\/existe\/AGENTS\.md/);
+  assert.throws(() => readStack({ 'claude-md': '/nao/existe/CLAUDE.md' }), /não existe: \/nao\/existe\/CLAUDE\.md/);
+});
+
+test('readStack: sem opção, lê a ## Stack do AGENTS.md da raiz', () => {
+  assert.equal(readStack({}), extractStackSection(readFileSync(DEFAULT_STACK_FILE, 'utf8')));
+  assert.notEqual(readStack({}), '');
 });
