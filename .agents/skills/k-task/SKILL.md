@@ -20,6 +20,7 @@ Leia a referência do harness em que você está rodando e siga-a sempre que est
 
 - Claude Code: [references/claude.md](references/claude.md)
 - OpenCode: [references/opencode.md](references/opencode.md)
+- Codex: [references/codex.md](references/codex.md)
 
 Se o harness não consegue chamar um papel independente, a tarefa declara bloqueio naquela fase: o autor da
 implementação nunca substitui o `test-author` nem o `acceptance-verifier` (`toolkit/lifecycle/papeis.md`).

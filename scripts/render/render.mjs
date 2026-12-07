@@ -6,13 +6,13 @@ import { existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileS
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  GENERATED, OPENCODE_SCHEMA, PlanError, claudeAgent, claudeDeny, claudeMcpServers, isPlainObject, json, loadPlan,
-  opencodeAgent, opencodeMcpServers, opencodePermission, parseJson, sortedNames,
+  GENERATED, OPENCODE_SCHEMA, PlanError, claudeAgent, claudeDeny, claudeMcpServers, codexAgent, codexConfigToml, isPlainObject,
+  json, loadPlan, opencodeAgent, opencodeMcpServers, opencodePermission, parseJson, sortedNames,
 } from './plan.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SETTINGS_REL = '.claude/settings.json';
-const AGENT_DIRS = ['.claude/agents', '.opencode/agents'];
+const AGENT_DIRS = ['.claude/agents', '.opencode/agents', '.codex/agents'];
 
 function opencodeConfig(servers, rules) {
   const config = {
@@ -51,9 +51,11 @@ function renderAll() {
   for (const r of roles) {
     files.set(`.claude/agents/${r.role}.md`, claudeAgent(r));
     files.set(`.opencode/agents/${r.role}.md`, opencodeAgent(r));
+    files.set(`.codex/agents/${r.role}.toml`, codexAgent(r));
   }
   files.set('.mcp.json', json({ mcpServers: claudeMcpServers(servers) }));
   files.set('.opencode/opencode.jsonc', opencodeConfig(servers, rules));
+  files.set('.codex/config.toml', codexConfigToml(servers));
   return { files, orphans: orphansOf(files), settings: settingsPlan(claudeDeny(servers)) };
 }
 
@@ -66,7 +68,7 @@ function orphansOf(files) {
     const full = path.join(ROOT, dir);
     if (!existsSync(full)) return [];
     return sortedNames(full)
-      .filter((f) => f.endsWith('.md'))
+      .filter((f) => f.endsWith('.md') || (dir === '.codex/agents' && f.endsWith('.toml')))
       .map((f) => `${dir}/${f}`)
       .filter((rel) => !files.has(rel) && readFileSync(path.join(ROOT, rel), 'utf8').includes(`# ${GENERATED}\n`));
   });

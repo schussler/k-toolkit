@@ -4,13 +4,15 @@
 import { existsSync, lstatSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import {
-  OPENCODE_SCHEMA, claudeAgent, claudeDeny, claudeMcpServers, loadPlan, opencodeAgent, opencodeMcpServers,
-  opencodePermission,
+  OPENCODE_SCHEMA, claudeAgent, claudeDeny, claudeMcpServers, codexAgent, codexMcpServers, loadPlan, opencodeAgent,
+  opencodeMcpServers, opencodePermission,
 } from '../render/plan.mjs';
 import { MARK_BEGIN, MARK_END } from './config.mjs';
 import { InstallError } from './fsutil.mjs';
 
-export const HARNESSES = ['claude', 'opencode'];
+/** Harnesses que o instalador conhece; `DEFAULT_HARNESSES` é o que o init instala sem `--harness`. */
+export const HARNESSES = ['claude', 'opencode', 'codex'];
+export const DEFAULT_HARNESSES = ['claude', 'opencode'];
 
 const TOOLKIT_DIRS = ['toolkit/lifecycle', 'toolkit/agents', 'toolkit/rules', 'toolkit/templates'];
 const TOOLKIT_FILES = ['toolkit/mcp.json', 'toolkit/catalog.json'];
@@ -142,6 +144,14 @@ function opencodeArtifacts(pkg, plan) {
   return out;
 }
 
+// O Codex lê `.agents/skills` direto (visto na sonda de 2026-12-07): sem cópia em `.codex/skills`.
+function codexArtifacts(plan) {
+  const out = plan.roles.map((r) => ({ tipo: 'arquivo', caminho: `.codex/agents/${r.role}.toml`, conteudo: Buffer.from(codexAgent(r)) }));
+  const config = '.codex/config.toml';
+  for (const [name, server] of Object.entries(codexMcpServers(plan.servers))) out.push(key(config, ['mcp_servers', name], server));
+  return out;
+}
+
 const block = (lines) => [MARK_BEGIN, ...lines, MARK_END].join('\n');
 
 function blockArtifacts(pkg, plan, harness) {
@@ -151,6 +161,9 @@ function blockArtifacts(pkg, plan, harness) {
     'Regras comuns em `toolkit/rules/`: o Claude Code as importa pelo `CLAUDE.md`; o OpenCode, pelo `instructions`',
     'do `.opencode/opencode.jsonc`. O processo de tarefa é a skill `k-task`. Instalado e mantido pelo `k-toolkit`',
     '(manifesto em `toolkit/manifest.json`): este bloco é regravado pelo `update`; escreva fora dele.',
+    ...(harness.includes('codex')
+      ? ['', 'O Codex não importa as regras: leia em `toolkit/rules/` a regra citada quando ela valer para o trabalho.']
+      : []),
   ]);
   const out = [{ tipo: 'bloco', arquivo: 'AGENTS.md', conteudo: agents, base: read(pkg, 'toolkit/templates/AGENTS.md').toString('utf8') }];
   if (harness.includes('claude')) {
@@ -172,6 +185,7 @@ export function desiredArtifacts(pkg, { harness, stack }) {
   ];
   if (harness.includes('claude')) out.push(...claudeArtifacts(pkg, plan));
   if (harness.includes('opencode')) out.push(...opencodeArtifacts(pkg, plan));
+  if (harness.includes('codex')) out.push(...codexArtifacts(plan));
   out.push(...blockArtifacts(pkg, plan, harness));
   return { artifacts: out, stack: skills.stack, servers: plan.servers };
 }

@@ -192,6 +192,9 @@ sessão; sem PR não solicitado. Graduação pede aprovação separada.
       recusa localizada de TOML inválido, CRLF/Unicode/multilinha preservados, inline table recusada e
       idempotência; cada teste visto vermelho numa mutação da implementação.
 - [ ] Fatia 2.
+- [x] Fatia 2 — adaptadores e lifecycle: `.codex/agents/*.toml` e `.codex/config.toml` no render e no payload,
+      manifesto/doctor com `codex`, referência `references/codex.md`, `papeis.md` e bloco do `AGENTS.md` com a
+      leitura explícita de `toolkit/rules/`; 21 testes do `test-author` verdes, default ainda Claude + OpenCode.
 - [ ] Fatia 3.
 - [ ] Fatia 4, portões e verificação independente.
 - [ ] Solicitar aprovação de graduação.
@@ -259,6 +262,19 @@ de credencial foi lido, impresso ou versionado.
   conta autenticada. O prompt chegou ao modelo (a skill foi lida e um `spawn_agent` chegou a ser tentado), então
   autenticação e isolamento funcionam; falta cota. Nada foi relaxado nem simulado. T1–T7 continuam sem prova e
   Codex segue sem suporte anunciado.
+
+### Verificação funcional da fatia 2, sem modelo (2026-12-07)
+
+- **MCP declarado**: `codex mcp list`, num projeto descartável com o `.codex/config.toml` gerado, listou
+  `context7` e `playwright` com `-y @upstash/context7-mcp@4.9.6` e `-y @playwright/mcp@0.0.86 --isolated
+  --headless`, ambos `enabled`.
+- **Papéis descobertos**: com a confiança do projeto registrada no `CODEX_HOME` temporário,
+  `codex debug prompt-input` listou os 15 papéis gerados em `spawn_agent.agent_type` (mais os três nativos
+  `default`, `explorer` e `worker`).
+- **Controle de TOML de config**: `.codex/config.toml` inválido em projeto confiável faz o CLI sair com 1 e
+  apontar arquivo, linha e coluna ("unclosed table"); em projeto não confiável o arquivo nem é lido. Já um TOML
+  de **agente** inválido é ignorado em silêncio mesmo no projeto confiável — por isso o `doctor` confere os
+  artefatos por conta própria.
 
 ## Fora de escopo / riscos
 

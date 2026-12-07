@@ -62,10 +62,16 @@ function checkCli(harness, problems) {
     else if (!(major(v.version) >= MIN_OPENCODE)) problems.push({ harness: 'opencode', msg: `opencode ${v.version}; precisa de OpenCode >= ${MIN_OPENCODE}.0` });
     else out(`ok: opencode ${v.version}`);
   }
+  if (harness.includes('codex')) {
+    const v = cliVersion('codex');
+    if (v.error) problems.push({ harness: 'codex', msg: v.error });
+    else out(`ok: codex ${v.version}`);
+  }
 }
 
 const harnessOf = (rel) => (rel.startsWith('.claude/') || rel === '.mcp.json' || rel === 'CLAUDE.md' ? 'claude'
-  : rel.startsWith('.opencode/') ? 'opencode' : null);
+  : rel.startsWith('.opencode/') ? 'opencode'
+    : rel.startsWith('.codex/') ? 'codex' : null);
 
 /** Uma conferência que não deu para fazer (JSONC inválido, marcador quebrado) é problema, e o resto segue. */
 function inspectSafe(target, a, where, problems) {
@@ -136,6 +142,19 @@ function checkMcp(pkg, target, harness, problems) {
       }
     }
   }
+  if (harness.includes('codex')) {
+    const cf = readConfigSafe(target, '.codex/config.toml', problems, 'codex');
+    for (const s of servers) {
+      if (!cf) break;
+      checkPinned(getAt(cf, ['mcp_servers', s.name, 'args']), s.argv[1], s.name, problems, 'codex');
+      for (const tool of s.deny) {
+        const disabled = getAt(cf, ['mcp_servers', s.name, 'disabled_tools']);
+        if (!Array.isArray(disabled) || !disabled.includes(tool)) {
+          problems.push({ harness: 'codex', msg: `.codex/config.toml sem mcp_servers.${s.name}.disabled_tools com ${tool}` });
+        }
+      }
+    }
+  }
 }
 
 function checkAgentsMd(target, problems) {
@@ -201,6 +220,9 @@ export function doctor(pkg, target) {
   checkPlaywright(target, warnings);
 
   out('MCPs: só a declaração foi conferida, nenhum servidor foi iniciado; o E2E se confere com o portão E2E do AGENTS.md.');
+  if (manifest.harness.includes('codex')) {
+    out('codex: a proibição de editar por papel é instrucional; o harness não impõe sandbox por papel.');
+  }
   for (const p of problems) out(`problema: ${p.msg}`);
   for (const w of warnings) out(`aviso: ${w}`);
   for (const h of manifest.harness) {

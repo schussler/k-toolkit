@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { doctor } from './doctor.mjs';
 import { InstallError, isInside } from './fsutil.mjs';
-import { HARNESSES } from './payload.mjs';
+import { HARNESSES, DEFAULT_HARNESSES } from './payload.mjs';
 import { Cancelled, remove, sync } from './sync.mjs';
 import { PlanError } from '../render/plan.mjs';
 
@@ -21,14 +21,14 @@ const ALLOWED = {
   doctor: ['--target'],
 };
 const PKG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const USAGE = 'uso: k-toolkit <init|doctor|update|remove> [--target <dir>] [--harness claude,opencode] [--with <ids>] [--yes]';
+const USAGE = 'uso: k-toolkit <init|doctor|update|remove> [--target <dir>] [--harness claude,opencode,codex] [--with <ids>] [--yes]';
 
 const list = (v) => v.split(',').map((x) => x.trim()).filter(Boolean);
 
 function parseArgs(argv) {
   const [command, ...rest] = argv;
   if (!COMMANDS.includes(command)) throw new InstallError(`comando desconhecido: ${command ?? '(nenhum)'}\n${USAGE}`);
-  const opts = { command, target: process.cwd(), harness: [...HARNESSES], stack: [], yes: false };
+  const opts = { command, target: process.cwd(), harness: [...DEFAULT_HARNESSES], stack: [], yes: false };
   for (let i = 0; i < rest.length; i += 1) {
     const arg = rest[i];
     const value = () => {

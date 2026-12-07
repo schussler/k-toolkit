@@ -151,6 +151,25 @@ export function opencodeAgent({ description, caps, body }) {
   return `---\n# ${GENERATED}\ndescription: ${yamlText(description)}\nmode: subagent\npermission:\n${perms}\n---\n${body}`;
 }
 
+// `ler` não vira ferramenta: no Codex o shell e o leitor de arquivos do harness são do próprio modelo. Só a
+// recusa a editar, que o harness não impõe por papel, precisa de instrução explícita.
+const CODEX_NO_EDIT = 'Não edite arquivos: você não tem permissão de edição neste papel e a proibição é instrucional.';
+
+/** Texto básico de TOML: os escapes do JSON são válidos em TOML e mantêm o corpo byte a byte. */
+const tomlString = (s) => JSON.stringify(s);
+
+/** `.codex/agents/<papel>.toml` (spec do adaptador Codex, fatia 2): name, description e developer_instructions. */
+export function codexAgent({ role, description, caps, body }) {
+  const instructions = caps.has('editar') ? body : `${body.trimEnd()}\n\n${CODEX_NO_EDIT}\n`;
+  return [
+    `# ${GENERATED}`,
+    `name = ${tomlString(role)}`,
+    `description = ${tomlString(description)}`,
+    `developer_instructions = ${tomlString(instructions)}`,
+    '',
+  ].join('\n');
+}
+
 // --- MCP e regras ----------------------------------------------------------------------------------
 
 function loadMcp(root) {
@@ -205,6 +224,31 @@ export const claudeMcpServers = (servers) =>
 /** `mcp.<nome>` do `opencode.jsonc`. */
 export const opencodeMcpServers = (servers) =>
   Object.fromEntries(servers.map((s) => [s.name, { type: 'local', command: ['npx', ...s.argv] }]));
+
+/**
+ * `mcp_servers.<nome>` do `.codex/config.toml` (docs oficiais do Codex, 2026-12-07): `command`/`args` do servidor
+ * stdio e `disabled_tools` para a ferramenta negada. `startup_timeout_sec = 30` porque o primeiro `npx` baixa o
+ * pacote. Sem `model`: o contrato não fixa modelo nem esforço.
+ */
+export const codexMcpServers = (servers) =>
+  Object.fromEntries(servers.map((s) => [s.name, {
+    command: 'npx',
+    args: [...s.argv],
+    ...(s.deny.length ? { disabled_tools: [...s.deny] } : {}),
+    startup_timeout_sec: 30,
+  }]));
+
+/** `.codex/config.toml` inteiro, na ordem dos servidores do contrato. */
+export function codexConfigToml(servers) {
+  const lines = [`# ${GENERATED}`];
+  for (const [name, value] of Object.entries(codexMcpServers(servers))) {
+    lines.push('', `[mcp_servers.${name}]`, `command = ${tomlString(value.command)}`);
+    lines.push(`args = [${value.args.map(tomlString).join(', ')}]`);
+    if (value.disabled_tools) lines.push(`disabled_tools = [${value.disabled_tools.map(tomlString).join(', ')}]`);
+    lines.push(`startup_timeout_sec = ${value.startup_timeout_sec}`);
+  }
+  return `${lines.join('\n')}\n`;
+}
 
 /**
  * `permission` do `opencode.jsonc`: as ferramentas de MCP que pedem aprovação e o diretório externo liberado.

@@ -100,7 +100,7 @@ test('criterio 1: --with com id que não é stack do catálogo é recusado com 2
 });
 
 test('criterio 1: comando ou harness desconhecido é recusado com 2, sem escrever', () => {
-  for (const args of [['instalar'], ['init', '--harness', 'codex', '--yes']]) {
+  for (const args of [['instalar'], ['init', '--harness', 'gemini', '--yes']]) {
     const target = makeProject();
     const before = snapshot(target);
     const r = run(pkg, [...args, '--target', target], { env: env.env });

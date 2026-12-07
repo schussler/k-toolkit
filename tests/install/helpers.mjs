@@ -94,7 +94,7 @@ function stub(bin, name, body) {
  * escreve), XDG_* e cache do npm dentro dele, e stubs no começo do PATH. `node` sem versão passa tudo ao Node
  * real; com versão, responde só ao `--version`.
  */
-export function makeEnv({ node, claude = '2.1.3 (Claude Code)', opencode = '2.2.7' } = {}) {
+export function makeEnv({ node, claude = '2.1.3 (Claude Code)', opencode = '2.2.7', codex } = {}) {
   const home = mkTemp('k-home-');
   writeRel(home, '.claude/settings.json', `${JSON.stringify({
     permissions: { deny: ['Bash(curl *)'] },
@@ -113,6 +113,8 @@ export function makeEnv({ node, claude = '2.1.3 (Claude Code)', opencode = '2.2.
   // O opencode real grava um log no diretório de dados XDG a cada chamada, até no `--version` (visto no 2.2.7
   // em 2026-12-07); o stub faz o mesmo, para o teste de contenção ver essa escrita.
   stub(bin, 'opencode', `d="\${XDG_DATA_HOME:-$HOME/.local/share}/opencode/log"; mkdir -p "$d" && echo chamada >> "$d/opencode.log"\necho "${opencode}"`);
+  // Só existe com a opção: as suítes anteriores não ganham um Codex de mentira no PATH sem pedir.
+  if (codex !== undefined) stub(bin, 'codex', `echo "${codex}"`);
   stub(bin, 'node', node
     ? `if [ "$1" = "--version" ] || [ "$1" = "-v" ]; then echo "${node}"; exit 0; fi\nexec "${process.execPath}" "$@"`
     : `exec "${process.execPath}" "$@"`);
