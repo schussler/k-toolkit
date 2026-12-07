@@ -55,7 +55,8 @@ dele, na raiz do projeto alvo:
 ```sh
 pnpm pack                                  # gera k-toolkit-0.1.0.tgz
 cd <projeto>
-node <caminho>/scripts/install/k-toolkit.mjs init   # a instalação global chega na spec do scaffolder
+pnpm add -g ./k-toolkit-0.1.0.tgz          # instala o k-toolkit na máquina
+k-toolkit init ~/projetos/novo             # cria a pasta, git init e o toolkit
 ```
 
 Uso: `k-toolkit <init|doctor|update|remove> [--target <dir>] [--harness claude,opencode,codex] [--with <ids>] [--yes]`.

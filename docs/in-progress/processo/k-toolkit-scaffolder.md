@@ -45,7 +45,7 @@ Conferência em 2026-12-07, antes da implementação:
 
 | Comando | O que faz |
 | --- | --- |
-| `pnpm link --global` (no clone) | instala o CLI `k-toolkit` apontando para o checkout, para desenvolvimento |
+| `pnpm add -g .` (no clone) | instala o CLI `k-toolkit` a partir do checkout (o `pnpm link --global` do pnpm 9 não existe no 11; a rota é `add -g`) |
 | `pnpm add -g ./k-toolkit-<versão>.tgz` | instala uma versão fixa, sem vínculo com o checkout |
 | `k-toolkit init [<destino>]` | sem destino: diretório atual; caminho inexistente: cria a pasta, roda `git init` e instala; caminho existente: aplica o toolkit como hoje |
 | `k-toolkit init --target <dir>` | forma atual, mantida como alias |
@@ -157,7 +157,8 @@ uma instalação antiga migrando `npx` → `pnpm dlx` sem perder configuração 
 - [x] Aprovar a spec e iniciar (2026-12-07).
 - [x] Fatia A — pnpm no repositório e nos MCPs: `packageManager`/`pnpm-lock.yaml`, portões em pnpm, `pnpm dlx`
       nos três harnesses, `doctor` conferindo pnpm/dlx e migração de `npx` no `update`; 545 testes verdes.
-- [ ] Fatia B.
+- [x] Fatia B — scaffolder e `init`: destino posicional, criação de pasta com `git init`, guardas, prévia
+e      `--target` alias; 16 testes do `test-author` verdes, incluindo a instalação global por `pnpm add -g`.
 - [ ] Fatia C.
 - [ ] Fatia D, portões e verificação independente.
 - [ ] Pedir aprovação de graduação.

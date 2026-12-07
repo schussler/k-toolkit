@@ -2,7 +2,8 @@
 // contra o manifesto, o diário e o disco, mostram a prévia, pedem confirmação e só então escrevem. Toda leitura
 // e conferência de caminho acontece antes da primeira escrita; a escrita segue a ordem do payload, e cada
 // artefato é conferido de novo logo antes de ser escrito.
-import { lstatSync, readdirSync, rmdirSync, unlinkSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { lstatSync, mkdirSync, readdirSync, rmdirSync, unlinkSync } from 'node:fs';
 import path from 'node:path';
 import {
   desiredMark, editTexts, identity, inspect, itemPath, label, readText, recordedMark, removeItem, toItem, writeArtifact,
@@ -219,6 +220,20 @@ function failAfter() {
   return n;
 }
 
+/** Cria a pasta do projeto novo e o repositório git; falha é recusa explícita, não continuação silenciosa. */
+function createTarget(target) {
+  try {
+    mkdirSync(target, { recursive: true });
+  } catch (err) {
+    throw new InstallError(`não deu para criar ${target} (${err.code ?? 'erro'}): ${err.message}`);
+  }
+  const r = spawnSync('git', ['init', '-q'], { cwd: target, encoding: 'utf8' });
+  if (r.error?.code === 'ENOENT') {
+    throw new InstallError(`git não encontrado no PATH: ${target} foi criada, mas o repositório não; instale git e rode o init de novo`);
+  }
+  if (r.status !== 0) throw new InstallError(`git init falhou em ${target}: ${(r.stderr ?? '').trim() || `saída ${r.status}`}`);
+}
+
 /** O artefato continua como estava na prévia; senão, para antes de escrever (a pessoa confirmou outra coisa). */
 function recheck(target, x) {
   const now = seenOf(inspect(target, x.a));
@@ -257,7 +272,7 @@ const union = (all, ...lists) => all.filter((x) => lists.some((l) => l.includes(
 const unionIds = (...lists) => [...new Set(lists.flat())].sort();
 
 /** init e update. No init sobre instalação existente, harness e stack somam aos do manifesto: nunca encolhem. */
-export function sync(pkg, pkgInfo, target, { mode, harness: argHarness, stack: argStack, yes }) {
+export function sync(pkg, pkgInfo, target, { mode, harness: argHarness, stack: argStack, yes, create = false }) {
   const manifest = readManifest(target);
   const journal = readJournal(target);
   if (mode === 'update' && !manifest) throw new InstallError(`${MANIFEST_REL} não existe no alvo: nada instalado para atualizar (rode o init)`);
@@ -289,6 +304,10 @@ export function sync(pkg, pkgInfo, target, { mode, harness: argHarness, stack: a
   const asks = mode === 'update' && actions.some((x) => x.kind === 'editado');
 
   out(`k-toolkit ${mode} em ${target} (pacote ${pkgInfo.nome} ${pkgInfo.versao}; harness: ${harness.join(', ')})`);
+  if (create) {
+    out(`Criar pasta: ${target}`);
+    out(`git init: ${target}`);
+  }
   printActions(actions, mode);
   printHeaderChange(manifest, header);
   if (!work && !manifestChanged && !asks) {
@@ -303,6 +322,7 @@ export function sync(pkg, pkgInfo, target, { mode, harness: argHarness, stack: a
   if ((work || manifestChanged) && !yes && !confirm('Aplicar?')) throw new Cancelled();
   if (mode === 'update') actions = decideEdited(target, actions, yes);
 
+  if (create) createTarget(target);
   execute(target, actions, ctx, owned);
   const itens = actions.filter((x) => KEEP_ITEM.has(x.kind) && x.item).map((x) => x.item);
   writeJson(target, MANIFEST_REL, manifestText({ ...header, itens, diretoriosCriados: [...ctx.createdDirs] }), ctx.createdDirs);

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // CLI do instalador (spec docs/implemented/processo/k-toolkit-instalador.md, "Interface"):
-//   k-toolkit <init|doctor|update|remove> [--target <dir>] [--harness claude,opencode,codex] [--with <ids>] [--yes]
+//   k-toolkit init [<destino>] | doctor | update | remove  [--target <dir>] [--harness claude,opencode,codex]
+//   [--with <ids>] [--yes]  (o init cria a pasta e roda git init quando o destino não existe)
 // Saídas: 0 feito; 1 o doctor achou problema; 2 recusa ou falha; 3 cancelado na prévia.
 import { readFileSync, realpathSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -21,7 +22,7 @@ const ALLOWED = {
   doctor: ['--target'],
 };
 const PKG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const USAGE = 'uso: k-toolkit <init|doctor|update|remove> [--target <dir>] [--harness claude,opencode,codex] [--with <ids>] [--yes]';
+const USAGE = 'uso: k-toolkit <init [<destino>]|doctor|update|remove> [--target <dir>] [--harness claude,opencode,codex] [--with <ids>] [--yes]';
 
 const list = (v) => v.split(',').map((x) => x.trim()).filter(Boolean);
 
@@ -29,53 +30,75 @@ function parseArgs(argv) {
   const [command, ...rest] = argv;
   if (!COMMANDS.includes(command)) throw new InstallError(`comando desconhecido: ${command ?? '(nenhum)'}\n${USAGE}`);
   const opts = { command, target: process.cwd(), harness: [...DEFAULT_HARNESSES], stack: [], yes: false };
+  let destino = null;
+  let targetFlag = false;
   for (let i = 0; i < rest.length; i += 1) {
     const arg = rest[i];
+    if (arg.startsWith('--') && !ALLOWED[command].includes(arg) && Object.values(ALLOWED).flat().includes(arg)) {
+      throw new InstallError(`${arg} não vale para o ${command} (aceitas: ${ALLOWED[command].join(', ')})`);
+    }
     const value = () => {
       const v = rest[i + 1];
       if (v === undefined || v.startsWith('--')) throw new InstallError(`${arg} precisa de um valor\n${USAGE}`);
       i += 1;
       return v;
     };
-    if (arg.startsWith('--') && !ALLOWED[command].includes(arg) && Object.values(ALLOWED).flat().includes(arg)) {
-      throw new InstallError(`${arg} não vale para o ${command} (aceitas: ${ALLOWED[command].join(', ')})`);
-    }
     if (arg === '--yes') opts.yes = true;
-    else if (arg === '--target') opts.target = path.resolve(value());
-    else if (arg === '--harness') opts.harness = list(value());
+    else if (arg === '--target') {
+      if (destino !== null) throw new InstallError('init aceita o destino posicional ou --target, não os dois');
+      targetFlag = true;
+      opts.target = path.resolve(value());
+    } else if (arg === '--harness') opts.harness = list(value());
     else if (arg === '--with') opts.stack.push(...list(value()));
-    else throw new InstallError(`opção desconhecida: ${arg}\n${USAGE}`);
+    else if (!arg.startsWith('-')) {
+      // Destino posicional do `init <pasta>`: só o init cria projeto; nos outros comandos continua sendo opção errada.
+      if (command !== 'init') throw new InstallError(`opção desconhecida: ${arg}\n${USAGE}`);
+      if (targetFlag || destino !== null) throw new InstallError('init aceita um destino só (posicional ou --target)');
+      destino = arg;
+    } else throw new InstallError(`opção desconhecida: ${arg}\n${USAGE}`);
   }
+  if (destino !== null) opts.target = path.resolve(destino);
   const bad = opts.harness.filter((h) => !HARNESSES.includes(h));
   if (bad.length || !opts.harness.length) throw new InstallError(`harness desconhecido: ${bad.join(', ') || '(vazio)'}; aceitos: ${HARNESSES.join(', ')}`);
   opts.harness = HARNESSES.filter((h) => opts.harness.includes(h));
   return opts;
 }
 
-function resolveTarget(target) {
-  let real;
+/**
+ * O alvo existe (realpath, recusando home, o pacote e arquivo) ou, no `init`, ainda vai ser criado. Caminho
+ * inexistente fora do `init` continua sendo recusa: update/remove/doctor precisam do projeto.
+ */
+function resolveTarget(target, { create = false } = {}) {
+  let real = null;
   try {
     real = realpathSync(target);
   } catch (err) {
-    throw new InstallError(`alvo ${target} não existe (${err.code})`);
+    if (err.code !== 'ENOENT') throw new InstallError(`alvo ${target} inacessível (${err.code})`);
   }
-  if (!statSync(real).isDirectory()) throw new InstallError(`alvo ${target} não é diretório`);
-  if (real === realpathSync(PKG)) throw new InstallError('o alvo é o próprio pacote do k-toolkit; aponte --target para o projeto');
-  // Nada gerenciado vai ao home (spec, "Forma de execução"): o home e os diretórios acima dele são recusados.
+  if (real !== null) {
+    if (!statSync(real).isDirectory()) throw new InstallError(`alvo ${target} não é diretório`);
+    if (real === realpathSync(PKG)) throw new InstallError('o alvo é o próprio pacote do k-toolkit; aponte --target para o projeto');
+    const home = realpathSync(homedir());
+    if (isInside(real, home)) throw new InstallError(`o alvo ${real} é o home ou contém o home; aponte --target para o projeto`);
+    return { target: real, create: false };
+  }
+  if (!create) throw new InstallError(`alvo ${target} não existe (ENOENT)`);
+  const abs = path.resolve(target);
   const home = realpathSync(homedir());
-  if (isInside(real, home)) throw new InstallError(`o alvo ${real} é o home ou contém o home; aponte --target para o projeto`);
-  return real;
+  if (abs === realpathSync(PKG)) throw new InstallError('o alvo é o próprio pacote do k-toolkit; aponte o init para o projeto');
+  if (abs === home || isInside(abs, home)) throw new InstallError(`o alvo ${abs} é o home ou contém o home; aponte o init para o projeto`);
+  return { target: abs, create: true };
 }
 
 function main(argv) {
   if (!['darwin', 'linux'].includes(process.platform)) throw new InstallError(`sistema ${process.platform} fora do escopo (só macOS e Linux)`);
   const opts = parseArgs(argv);
-  const target = resolveTarget(opts.target);
+  const { target, create } = resolveTarget(opts.target, { create: opts.command === 'init' });
   const pkgJson = JSON.parse(readFileSync(path.join(PKG, 'package.json'), 'utf8'));
   const pkgInfo = { nome: pkgJson.name, versao: pkgJson.version };
   if (opts.command === 'doctor') return doctor(PKG, target);
   if (opts.command === 'remove') remove(target, opts);
-  else sync(PKG, pkgInfo, target, { mode: opts.command, ...opts });
+  else sync(PKG, pkgInfo, target, { mode: opts.command, ...opts, create });
   return 0;
 }
 

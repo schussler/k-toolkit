@@ -37,11 +37,12 @@ instalado. Depois, repetir T1–T7 sobre um projeto instalado de verdade e só e
 ### Forma de execução
 
 - CLI Node/ESM em `scripts/install/k-toolkit.mjs`, `bin` do `package.json` (`"private": true`). Roda por
-  `node <caminho>/scripts/install/k-toolkit.mjs <comando>` (ou o `k-toolkit` instalado globalmente), sempre com
-  `--target <dir>` (padrão: diretório atual). Nada é instalado globalmente; nada gerenciado vai ao home; nenhuma
-  configuração global de harness é lida para decidir ou escrita.
-- Comandos: `init [--harness claude,opencode,codex] [--with k-go,…] [--yes]`, `doctor`, `update [--yes]`,
-  `remove [--yes]`. Sem `--yes`, todo comando que escreve mostra a **prévia** (caminhos, dependências, MCPs com
+  `node <caminho>/scripts/install/k-toolkit.mjs <comando>` ou pelo `k-toolkit` instalado globalmente com
+  `pnpm add -g ./k-toolkit-<versão>.tgz` (ou `pnpm add -g .` no clone); nada gerenciado vai ao home. O alvo é o
+  destino posicional do `init` ou `--target <dir>` (padrão: diretório atual).
+- Comandos: `init [<destino>] [--harness claude,opencode,codex] [--with k-go,…] [--yes]`, `doctor`,
+  `update [--yes]`, `remove [--yes]`. No `init`, destino inexistente é criado com os pais e ganha `git init`;
+  destino existente não ganha repositório. Sem `--yes`, todo comando que escreve mostra a **prévia** (caminhos, dependências, MCPs com
   versão, requisitos e permissões, conflitos) e pergunta; responder "não" ou fechar a entrada não escreve nada.
 - macOS e Linux. Em outro SO, ou num sistema de arquivos sem symlink, falha com mensagem explícita, sem cópia.
 - O payload vem do próprio pacote e é o mínimo para `/k-task` rodar no alvo:
@@ -385,7 +386,8 @@ Tudo em diretório temporário, com `HOME` falso. T1–T7 rodam à mão e viram 
 
 ## Decisões
 
-- **CLI Node, sem instalação global, nada no home** (rascunho, decisão E).
+- **CLI Node, nada gerenciado no home** (rascunho, decisão E; a instalação global por pnpm chegou na
+  [`k-toolkit-scaffolder.md`](../../in-progress/processo/k-toolkit-scaffolder.md), que substitui o "sem instalação global").
 - **Manifesto por hash** (rascunho, decisão F), **estendido para chave e bloco** (proposta do agente): o hash do
   arquivo inteiro não prova posse de `.mcp.json`, `settings.json`, `opencode.jsonc`, `AGENTS.md` e `CLAUDE.md`,
   que o projeto também edita.
