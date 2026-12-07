@@ -181,5 +181,256 @@
     "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
     "adaptacao": "Configuração do hook (scripts/hooks/suggest-compact.js, só no Claude Code) em references/claude.md; tabela de trigger com os IDs k-*. Renomeada para o ID k-*; caminhos e ferramentas de um harness só movidos para references/<harness>.md.",
     "dependencias": []
+  },
+  {
+    "id": "k-ui-design",
+    "tipo": "skill",
+    "estado": "padrao",
+    "caminho": ".agents/skills/k-ui-design",
+    "origem": {
+      "fonte": "tech-leads-club/agent-skills",
+      "caminho": "packages/skills-catalog/skills/(design)/frontend-design",
+      "ref": "dfcc75e",
+      "nomeOriginal": "frontend-design"
+    },
+    "licenca": "Apache-2.0",
+    "atribuicao": "Paul Bakaus (Impeccable, pbakaus/impeccable, Apache-2.0), a partir do frontend-design da Anthropic (anthropics/skills, Apache-2.0 no LICENSE.txt da skill); distribuída pelo Tech Leads Club; aviso em LICENSE.upstream",
+    "adaptacao": "SKILL.md reescrita: parte do design system, dos tokens e da marca existentes e não impõe estética, fonte nem paleta (o upstream pede direção ousada e proíbe fontes comuns); só sem nada existente propõe uma direção e pergunta. Referências mantidas, com uma nota em references/typography.md: a escolha de fontes vale só para projeto sem sistema de tipos.",
+    "dependencias": [
+      "k-ui-review"
+    ]
+  },
+  {
+    "id": "k-ui-review",
+    "tipo": "skill",
+    "estado": "padrao",
+    "caminho": ".agents/skills/k-ui-review",
+    "origem": {
+      "fonte": "tech-leads-club/agent-skills",
+      "caminho": "packages/skills-catalog/skills/(design)/web-design-guidelines",
+      "ref": "dfcc75e",
+      "nomeOriginal": "web-design-guidelines",
+      "regras": "vercel-labs/web-interface-guidelines (command.md, MIT; conferido em 434b7f913646)"
+    },
+    "licenca": "MIT",
+    "atribuicao": "Vercel Labs (vercel-labs/web-interface-guidelines, MIT) nas regras de references/guideline.md, na cópia do Tech Leads Club; aviso em LICENSE.upstream",
+    "adaptacao": "Só as regras (references/guideline.md) foram copiadas; o SKILL.md da Vercel (vercel-labs/agent-skills, sem licença) não foi copiado, e o SKILL.md é texto do toolkit: achado fundamentado (arquivo:linha, regra citada, motivo, correção), severidade em vez de veredito, \"não conferido\" para o que o código não mostra.",
+    "dependencias": []
+  },
+  {
+    "id": "k-e2e",
+    "tipo": "skill",
+    "estado": "padrao",
+    "caminho": ".agents/skills/k-e2e",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "nomeOriginal": "e2e-testing",
+      "copia": "k0d3r/CRM-v0 db9cd27, idêntica ao ECC no ref"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Seção nova: exploração pelo Playwright MCP é descoberta, não evidência de aceite; toda descoberta vira teste @playwright/test versionado que roda sem MCP e é visto falhando uma vez. Descrição reescrita; sem metadata.origin.",
+    "dependencias": []
+  },
+  {
+    "id": "k-go",
+    "tipo": "skill",
+    "estado": "stack",
+    "caminho": "toolkit/stack/k-go",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "nomeOriginal": "golang-patterns",
+      "copia": "k0d3r/CRM-v0 db9cd27, idêntica ao ECC no ref"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Renomeada para o ID k-*; conteúdo sem mudança.",
+    "dependencias": []
+  },
+  {
+    "id": "k-go-test",
+    "tipo": "skill",
+    "estado": "stack",
+    "caminho": "toolkit/stack/k-go-test",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "nomeOriginal": "golang-testing",
+      "copia": "k0d3r/CRM-v0 db9cd27, idêntica ao ECC no ref"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Renomeada para o ID k-*; conteúdo sem mudança.",
+    "dependencias": []
+  },
+  {
+    "id": "k-vue",
+    "tipo": "skill",
+    "estado": "stack",
+    "caminho": "toolkit/stack/k-vue",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "nomeOriginal": "vue-patterns",
+      "copia": "k0d3r/CRM-v0 db9cd27"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Renomeada para o ID k-*. Do CRM-v0: saiu a referência à skill frontend-patterns (não adotada) da seção Related.",
+    "dependencias": []
+  },
+  {
+    "id": "k-react",
+    "tipo": "skill",
+    "estado": "stack",
+    "caminho": "toolkit/stack/k-react",
+    "origem": {
+      "fonte": "MN-Clinic refactor-ui (.claude/skills/react-patterns, cópia do ECC sem git utilizável)",
+      "ref": "sha256:ce1e23fe5719867e50b8aec5d793ec321cd5ba6b53de9c1f83eed8d5716b737f",
+      "nomeOriginal": "react-patterns",
+      "referencias": {
+        "references/performance.md": "react-performance da MN-Clinic, sha256:0cbc65334159981598ac695d8e0fc384c1fa0b808b2de94ee448ce971badbe31; adapta vercel-labs/agent-skills react-best-practices (license: MIT no frontmatter do upstream)"
+      }
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (MIT), via MN-Clinic; references/performance.md adapta Vercel Labs react-best-practices (MIT)",
+    "adaptacao": "Renomeada para o ID k-*; react-performance entra como references/performance.md, sem frontmatter de skill, para não haver duas skills de performance React; links para skills ausentes saíram.",
+    "dependencias": []
+  },
+  {
+    "id": "k-react-test",
+    "tipo": "skill",
+    "estado": "stack",
+    "caminho": "toolkit/stack/k-react-test",
+    "origem": {
+      "fonte": "MN-Clinic refactor-ui (.claude/skills/react-testing, cópia do ECC sem git utilizável)",
+      "ref": "sha256:b3da1926c4cccaccb4784e0d154351bb817a2f83d0288859929decea07c5bc7a",
+      "nomeOriginal": "react-testing"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (MIT), via MN-Clinic",
+    "adaptacao": "Renomeada para o ID k-*.",
+    "dependencias": []
+  },
+  {
+    "id": "browser-qa",
+    "tipo": "skill",
+    "estado": "candidato",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "skills/browser-qa",
+      "nomeOriginal": "browser-qa"
+    },
+    "motivo": "Por demanda: QA pós-deploy num navegador real. Não instalado em todo projeto; adotar exige conferir conteúdo, caminhos e licença."
+  },
+  {
+    "id": "design-system",
+    "tipo": "skill",
+    "estado": "candidato",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "skills/design-system",
+      "nomeOriginal": "design-system"
+    },
+    "motivo": "Por demanda: Criar ou auditar um sistema visual. Não instalado em todo projeto; adotar exige conferir conteúdo, caminhos e licença."
+  },
+  {
+    "id": "accessibility",
+    "tipo": "skill",
+    "estado": "candidato",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "skills/accessibility",
+      "nomeOriginal": "accessibility"
+    },
+    "motivo": "Por demanda: Auditoria de acessibilidade além da k-ui-review. Não instalado em todo projeto; adotar exige conferir conteúdo, caminhos e licença."
+  },
+  {
+    "id": "make-interfaces-feel-better",
+    "tipo": "skill",
+    "estado": "candidato",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "skills/make-interfaces-feel-better",
+      "nomeOriginal": "make-interfaces-feel-better"
+    },
+    "motivo": "Por demanda: Polimento de interação e microinterações. Não instalado em todo projeto; adotar exige conferir conteúdo, caminhos e licença."
+  },
+  {
+    "id": "a11y-architect",
+    "tipo": "agent",
+    "estado": "candidato",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "agents/a11y-architect.md",
+      "nomeOriginal": "a11y-architect"
+    },
+    "motivo": "Só com um critério de aceite que exija auditoria especializada de acessibilidade; a k-ui-review e o acceptance-verifier cobrem os critérios declarados."
+  },
+  {
+    "id": "security-threat-model",
+    "tipo": "skill",
+    "estado": "candidato",
+    "origem": {
+      "fonte": "tech-leads-club/agent-skills",
+      "caminho": "packages/skills-catalog/skills/(security)/security-threat-model",
+      "ref": "dfcc75e",
+      "nomeOriginal": "security-threat-model"
+    },
+    "motivo": "Por demanda: Modelagem de ameaças, complemento da k-security. Licença efetiva por skill ainda não conferida."
+  },
+  {
+    "id": "harness-eval",
+    "tipo": "skill",
+    "estado": "candidato",
+    "origem": {
+      "fonte": "tech-leads-club/agent-skills",
+      "caminho": "packages/skills-catalog/skills/(development)/harness-eval",
+      "ref": "dfcc75e",
+      "nomeOriginal": "harness-eval"
+    },
+    "motivo": "Por demanda: Auditoria opt-in do próprio toolkit. Licença efetiva por skill ainda não conferida."
+  },
+  {
+    "id": "playwright-skill",
+    "tipo": "skill",
+    "estado": "candidato",
+    "origem": {
+      "fonte": "tech-leads-club/agent-skills",
+      "caminho": "packages/skills-catalog/skills/(web-automation)/playwright-skill",
+      "ref": "dfcc75e",
+      "nomeOriginal": "playwright-skill"
+    },
+    "motivo": "Por demanda: Automação avulsa de navegador; não substitui a k-e2e. Licença efetiva por skill ainda não conferida."
+  },
+  {
+    "id": "e2e-runner",
+    "tipo": "agent",
+    "estado": "rejeitado",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "agents/e2e-runner.md",
+      "nomeOriginal": "e2e-runner"
+    },
+    "motivo": "Agente só do Claude que prefere Agent Browser e traz instalação global nos exemplos; a k-e2e cobre a autoria dos testes e o Playwright MCP, a exploração."
+  },
+  {
+    "id": "ux-checklist",
+    "tipo": "skill",
+    "estado": "rejeitado",
+    "origem": {
+      "fonte": "MN-Clinic refactor-ui (.claude/skills/ux-checklist)",
+      "ref": "sem ref (cópia local sem git utilizável)",
+      "nomeOriginal": "ux-checklist"
+    },
+    "motivo": "Cita componentes, hooks e regras próprios da MN-Clinic; não serve como requisito genérico."
   }
 ]

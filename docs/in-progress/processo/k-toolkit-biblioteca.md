@@ -5,6 +5,10 @@ codigo:
   - .agents/skills/k-search/SKILL.md
   - .agents/skills/k-docs-lookup/SKILL.md
   - .agents/skills/k-compact/SKILL.md
+  - .agents/skills/k-ui-design/SKILL.md
+  - .agents/skills/k-ui-review/SKILL.md
+  - .agents/skills/k-e2e/SKILL.md
+  - toolkit/stack/k-react/SKILL.md
 conferido-em: 2026-12-06
 ---
 
@@ -111,6 +115,17 @@ adaptado. O catálogo substitui o ECC como inventário e é o que o dia zero e a
 - **Origem das skills do ECC** (desvio técnico da fatia 2a): o item guarda `origem.fonte`, `origem.ref` e
   `origem.nomeOriginal`, sem `origem.caminho`, que no ECC é sempre `skills/<nomeOriginal>`; assim o nome antigo
   aparece no catálogo só em `nomeOriginal` (critério 4). O catálogo é uma lista JSON no topo.
+- **Licenças da fatia 2b** (conferidas no GitHub em 2026-12-06; desvio técnico, sem mudar comportamento):
+  - `k-ui-design`: o `frontend-design` do TLC é de Paul Bakaus (`pbakaus/impeccable`, Apache-2.0), baseado no
+    da Anthropic (Apache-2.0 no `LICENSE.txt` da skill); o CC-BY-4.0 do TLC cobre só o que os mantenedores
+    escreveram. Licença `Apache-2.0`, com `LICENSE.upstream`.
+  - `k-ui-review`: o `SKILL.md` da Vercel (`vercel-labs/agent-skills`) não tem licença e **não foi copiado**; as
+    regras de `references/guideline.md` vêm de `vercel-labs/web-interface-guidelines` (MIT), e o `SKILL.md` é
+    texto do toolkit. Por isso o item ficou `padrao`, não `candidato`.
+  - `react-performance` adapta o `react-best-practices` da Vercel, que declara `license: MIT` no próprio arquivo.
+  - As cópias React da MN-Clinic tinham linhas próprias do projeto (SPA em Vite, camada de dados, roteador,
+    `CLAUDE.md`): viraram texto genérico; links para skills ausentes viraram o ID do toolkit em texto.
+- **Candidatos e rejeitados** têm o nome de origem como `id` (sem `k-`): não são distribuídos.
 - O portão "Catálogo" (`node scripts/catalog/catalog-check.mjs`, "na iteração") entra na tabela do `CLAUDE.md`,
   e `catalog-check` entra no `VERIFY_GATES` do `guard-shell`.
 
