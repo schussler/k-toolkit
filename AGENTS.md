@@ -45,6 +45,7 @@ Mudar uma regra exige uma decisão registrada na seção **Decisões** do doc af
 - Frameworks: nenhum
 - Banco de dados: nenhum
 - Infraestrutura: Claude Code, OpenCode e Codex como harnesses alvo; MCPs Context7 e Playwright, com versão fixada
+- Gerenciador de pacotes: pnpm ≥ 9 (`pnpm-lock.yaml`; os MCPs gerados rodam `pnpm dlx`)
 - Testes: `node:test` (unidade e integração); Playwright (E2E)
 
 ## Portões de verificação
@@ -56,10 +57,10 @@ comandos. `n/a` marca o portão que a stack não tem.
 | --- | --- | --- | --- |
 | Lint | n/a | | este repositório não tem linter |
 | Typecheck | n/a | | JavaScript sem checagem de tipos |
-| Teste | `npm test` | na iteração | `node --test` sobre `scripts/**/*.test.mjs` e `tests/**/*.test.mjs` |
+| Teste | `pnpm test` | na iteração | `node --test` sobre `scripts/**/*.test.mjs` e `tests/**/*.test.mjs` |
 | Build | n/a | | sem etapa de build |
-| E2E | `npm run e2e` | antes do commit | `playwright test`, headless, sem MCP |
-| Auditoria de dependências | `npm audit --audit-level=high` | antes do commit | |
+| E2E | `pnpm run e2e` | antes do commit | `playwright test`, headless, sem MCP |
+| Auditoria de dependências | `pnpm audit --audit-level=high` | antes do commit | |
 | Docs ligados ao código alterado | `node scripts/docs-check/docs-check.mjs diff` | na iteração | todo doc listado resolvido ([`docs-writing.md`](toolkit/rules/docs-writing.md)) |
 | Links e âncoras dos docs | `node scripts/docs-check/docs-check.mjs links` | na iteração | |
 | Catálogo | `node scripts/catalog/catalog-check.mjs` | na iteração | `toolkit/catalog.json` e as skills `k-*` dizem a mesma coisa ([`k-toolkit-biblioteca.md`](docs/implemented/processo/k-toolkit-biblioteca.md)) |

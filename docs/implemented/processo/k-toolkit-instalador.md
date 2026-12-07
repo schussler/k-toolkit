@@ -37,7 +37,7 @@ instalado. Depois, repetir T1–T7 sobre um projeto instalado de verdade e só e
 ### Forma de execução
 
 - CLI Node/ESM em `scripts/install/k-toolkit.mjs`, `bin` do `package.json` (`"private": true`). Roda por
-  `npx <tarball do npm pack> <comando>` ou `node <caminho>/scripts/install/k-toolkit.mjs <comando>`, sempre com
+  `node <caminho>/scripts/install/k-toolkit.mjs <comando>` (ou o `k-toolkit` instalado globalmente), sempre com
   `--target <dir>` (padrão: diretório atual). Nada é instalado globalmente; nada gerenciado vai ao home; nenhuma
   configuração global de harness é lida para decidir ou escrita.
 - Comandos: `init [--harness claude,opencode,codex] [--with k-go,…] [--yes]`, `doctor`, `update [--yes]`,
@@ -146,7 +146,7 @@ tirarem dessas pastas um arquivo ou uma chave cujo conteúdo o atacante conhece;
    ensaio é `passou`. (Redação de 2026-12-07; antes, "com todas as linhas `passou`": ver Decisões.)
 8. [C2] Nas linhas T1 e T2: os dois harnesses descobrem `/k-task` e carregam um arquivo de referência;
    `test-author` e `acceptance-verifier` rodam com contexto limpo (canário ausente nos filhos).
-9. [C5] `npm test` cobre o instalador e os adaptadores e sai com 0.
+9. [C5] `pnpm test` cobre o instalador e os adaptadores e sai com 0.
 10. Num projeto recém-instalado, `node scripts/docs-check/docs-check.mjs links` sai com 0 e `/k-task` acha o
     template de spec, o backlog e as pastas de estado que cita.
 
@@ -230,9 +230,9 @@ Decisões do agente sobre o que a spec deixava aberto, dentro do escopo aprovado
   rede): confere a declaração, e diz que o E2E se confere com o portão E2E. Playwright ou navegadores ausentes
   no projeto são **aviso** (estado `limited`, com o comando de preparação), não problema; a saída é 1 só
   com problema.
-- **Pacote real nos testes.** Um teste da 4a roda `npm pack` (cache do npm em diretório temporário), extrai o
+- **Pacote real nos testes.** Um teste da 4a roda `pnpm pack` (cache do pnpm em diretório temporário), extrai o
   tarball e roda o `init` a partir da cópia extraída: o `files` do `package.json` e a falta dos links no
-  tarball (o `npm pack` não leva os links de `.claude/skills/`) ficam cobertos antes dos ensaios da 4b.
+  tarball (o `pnpm pack` não leva os links de `.claude/skills/`) ficam cobertos antes dos ensaios da 4b.
 
 ### Notas da implementação da 4a
 
@@ -306,11 +306,11 @@ Desvios técnicos decididos na implementação dos ensaios reais:
 
 - **Executor próprio em `tests/multiharness/real/`.** O executor do spike (`tests/multiharness/spike/`) monta o
   projeto com um protótipo à mão; o real monta um projeto descartável sem toolkit (`projeto.mjs#baseProject`),
-  instala pelo `k-toolkit init --yes` do pacote extraído do tarball do `npm pack` e commita. Os veredictos leem
+  instala pelo `k-toolkit init --yes` do pacote extraído do tarball do `pnpm pack` e commita. Os veredictos leem
   o registro estruturado (`registro.mjs`), não a prosa do modelo. O executor do spike fica como está: as
   linhas `spike` apontam para ele.
 - **`jsonc-parser` por link.** O pacote extraído recebe `node_modules/jsonc-parser` como link para o do
-  repositório, sem rede; o `npm pack` roda com cache próprio no diretório temporário.
+  repositório, sem rede; o `pnpm pack` roda com cache próprio no diretório temporário.
 - **Aprovação dos MCPs do projeto no `settings.local.json`.** O Claude Code pede à pessoa, na primeira sessão,
   que aprove os servidores do `.mcp.json`; o ensaio grava essa aprovação em `.claude/settings.local.json`
   (`enabledMcpjsonServers`), por máquina e fora do git, nunca no `settings.json` que o instalador gerencia.

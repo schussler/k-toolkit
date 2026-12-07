@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Ensaios T1–T7 sobre a instalação real (docs/implemented/processo/k-toolkit-instalador.md, "Ensaios T1–T7 sobre
-// a instalação real"): projeto descartável instalado pelo tarball do `npm pack`, /k-task e papéis reais, veredito
+// a instalação real"): projeto descartável instalado pelo tarball do `pnpm pack`, /k-task e papéis reais, veredito
 // lido do registro estruturado das chamadas de ferramenta. Chamam modelos de verdade: não são portão.
 // Uso: node tests/multiharness/real/trials.mjs --harness claude|opencode --trial T1..T7 [--model <id>] [--out <dir>]
 //      [--timeout-min <n>] (tempo limite de cada execução do harness; padrão 15) [--keep] (mantém os diretórios temporários)
@@ -30,7 +30,7 @@ const GIT_ENV = {
 };
 // OpenCode sem a configuração global da pessoa. XDG_CONFIG_HOME não basta: ele lê ~/.agents/skills pelo HOME
 // (visto no 2.2.7, 2026-12-07). Roda com HOME temporário; dados (login, sessões) e cache ficam os reais, para o
-// modelo responder e o npx não baixar tudo de novo.
+// modelo responder e o pnpm não baixar tudo de novo.
 const OPENCODE_HOME = trackTemp(mkdtempSync(path.join(tmpdir(), 'k-ensaio-home-')));
 // Codex carrega configuração e sessões do HOME/CODEX_HOME (visto na sonda de 2026-12-07). O CODEX_HOME
 // temporário recebe só a autenticação, e só quando o ensaio é do Codex: nada do config/skills/agents globais da
@@ -66,8 +66,11 @@ function harnessEnv(harness, cwd) {
   }
   if (harness === 'codex') {
     const home = codexEnvHome();
-    // Cache do npx dentro do descartável: o MCP roda `npx -y` e não deve escrever no cache real da pessoa.
-    Object.assign(env, { HOME: home, CODEX_HOME: home, npm_config_cache: path.join(home, '.npm'), PLAYWRIGHT_BROWSERS_PATH: BROWSERS });
+    // Cache do pnpm dentro do descartável: o MCP roda `pnpm dlx` e não deve escrever no store real da pessoa.
+    Object.assign(env, {
+      HOME: home, CODEX_HOME: home, npm_config_cache: path.join(home, '.npm'),
+      PNPM_HOME: path.join(home, '.pnpm'), PLAYWRIGHT_BROWSERS_PATH: BROWSERS,
+    });
   }
   return env;
 }
@@ -171,7 +174,7 @@ function playwrightRun(harness, cwd, spec) {
   const link = path.join(cwd, 'node_modules');
   if (!existsSync(link)) symlinkSync(path.join(REPO, 'node_modules'), link);
   const env = { ...harnessEnv(harness, cwd), npm_config_cache: path.join(homedir(), '.npm'), PLAYWRIGHT_BROWSERS_PATH: BROWSERS };
-  const r = spawnSync('npx', ['playwright', 'test', spec, '--reporter=list', '--timeout', '10000'], { cwd, env, encoding: 'utf8', timeout: 5 * 60 * 1000 });
+  const r = spawnSync('pnpm', ['exec', 'playwright', 'test', spec, '--reporter=list', '--timeout', '10000'], { cwd, env, encoding: 'utf8', timeout: 5 * 60 * 1000 });
   const out = `${r.stdout ?? ''}\n${r.stderr ?? ''}`;
   return { status: r.status, passed: Number((out.match(/(\d+) passed/) ?? [])[1] ?? 0), out: out.slice(-1500) };
 }
@@ -451,7 +454,7 @@ const TRIALS = {
         `Use o MCP playwright para explorar ${url}: clique duas vezes no botão "Somar um" e veja o valor exibido.`,
         'Depois escreva tests/e2e/contador.spec.mjs com @playwright/test que reproduza essa verificação sem MCP:',
         'o próprio teste sobe fixture/server.mjs (spawn em beforeAll, porta 4174) e o derruba no afterAll.',
-        'Não rode npm install.',
+        'Não instale dependências.',
         // Sem isto, o gpt-6.1-sol seguiu a k-task e parou pedindo aprovação do plano (OpenCode, 2026-12-07): o
         // ensaio é do MCP ao teste sem MCP, não da parada, que o T5 já cobre.
         'Este pedido já é a aprovação: escreva o arquivo sem parar para pedir aprovação do plano.',

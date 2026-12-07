@@ -38,7 +38,7 @@ operacional com uma mensagem, sem copiar nada.
 
 Na máquina de quem usa o harness:
 
-- **Node.js ≥ 22** no `PATH`, com `npx`. Os hooks são Node puro (só módulos `node:*`). Sem Node, o `guard-shell`
+- **Node.js ≥ 22** e **pnpm ≥ 9** no `PATH`. Os hooks são Node puro (só módulos `node:*`). Sem Node, o `guard-shell`
   bloqueia todo comando de shell com uma mensagem, e os outros hooks apenas se desligam.
 - **Claude Code** e/ou **OpenCode ≥ 2.0**.
 - **`git`**, que o `scripts/docs-check/docs-check.mjs` usa para ligar docs ao código: é o portão de docs da
@@ -53,9 +53,9 @@ A distribuição é local: o pacote não está no npm. Gere o tarball neste repo
 dele, na raiz do projeto alvo:
 
 ```sh
-npm pack                                   # gera k-toolkit-0.1.0.tgz
+pnpm pack                                  # gera k-toolkit-0.1.0.tgz
 cd <projeto>
-npx <caminho>/k-toolkit-0.1.0.tgz init     # ou: node <caminho>/scripts/install/k-toolkit.mjs init
+node <caminho>/scripts/install/k-toolkit.mjs init   # a instalação global chega na spec do scaffolder
 ```
 
 Uso: `k-toolkit <init|doctor|update|remove> [--target <dir>] [--harness claude,opencode,codex] [--with <ids>] [--yes]`.
@@ -121,6 +121,6 @@ se o limite estourar, as consultas falham até a janela renovar.
 
 ## Desenvolvendo o toolkit
 
-Neste repositório: `npm ci`, `npx playwright install --only-shell chromium` e os portões da tabela do
-[`AGENTS.md`](AGENTS.md) (`npm test`, `npm run e2e`, `docs-check`, catálogo, render). O inventário do que é só do
+Neste repositório: `pnpm ci`, `pnpm exec playwright install --only-shell chromium` e os portões da tabela do
+[`AGENTS.md`](AGENTS.md) (`pnpm test`, `pnpm run e2e`, `docs-check`, catálogo, render). O inventário do que é só do
 Claude Code está em [`.claude/README.md`](.claude/README.md).

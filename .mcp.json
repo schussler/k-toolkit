@@ -1,16 +1,16 @@
 {
   "mcpServers": {
     "context7": {
-      "command": "npx",
+      "command": "pnpm",
       "args": [
-        "-y",
+        "dlx",
         "@upstash/context7-mcp@4.9.6"
       ]
     },
     "playwright": {
-      "command": "npx",
+      "command": "pnpm",
       "args": [
-        "-y",
+        "dlx",
         "@playwright/mcp@0.0.86",
         "--isolated",
         "--headless"

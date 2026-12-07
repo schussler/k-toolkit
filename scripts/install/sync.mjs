@@ -165,11 +165,11 @@ function printBlocks(actions) {
 }
 
 function printContext(desired, harness) {
-  const mcps = desired.servers.map((s) => `${s.name} ${s.argv.slice(1).join(' ')}`).join('; ');
-  out(`MCPs (versão exata): ${mcps}`);
+  const mcps = desired.servers.map((s) => `${s.name} pnpm dlx ${s.argv.slice(1).join(' ')}`).join('; ');
+  out(`MCPs (versão exata, pnpm dlx): ${mcps}`);
   const deny = desired.servers.flatMap((s) => s.deny.map((t) => `${s.name}/${t}`));
   if (deny.length) out(`Ferramentas que pedem aprovação no OpenCode e são negadas no Claude (${harness.join(', ')}): ${deny.join(', ')}; no OpenCode, o diretório externo é liberado`);
-  out('Requisitos: Node >= 22 no PATH; para o E2E, Playwright e navegadores no projeto (npm i -D @playwright/test && npx playwright install chromium).');
+  out('Requisitos: Node >= 22 e pnpm >= 9 no PATH (os MCPs rodam pnpm dlx); para o E2E, @playwright/test no projeto (pnpm add -D @playwright/test) e navegadores (pnpm exec playwright install chromium).');
 }
 
 function printHeaderChange(manifest, header) {

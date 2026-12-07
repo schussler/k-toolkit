@@ -1,12 +1,12 @@
 # gerado pelo K Toolkit a partir de toolkit/; não edite à mão
 
 [mcp_servers.context7]
-command = "npx"
-args = ["-y", "@upstash/context7-mcp@4.9.6"]
+command = "pnpm"
+args = ["dlx", "@upstash/context7-mcp@4.9.6"]
 startup_timeout_sec = 30
 
 [mcp_servers.playwright]
-command = "npx"
-args = ["-y", "@playwright/mcp@0.0.86", "--isolated", "--headless"]
+command = "pnpm"
+args = ["dlx", "@playwright/mcp@0.0.86", "--isolated", "--headless"]
 disabled_tools = ["browser_run_code_unsafe"]
 startup_timeout_sec = 30

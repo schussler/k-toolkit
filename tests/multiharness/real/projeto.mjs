@@ -1,5 +1,5 @@
 // Projeto descartável dos ensaios T1–T7 sobre a instalação real (docs/implemented/processo/k-toolkit-instalador.md,
-// "Ensaios T1–T7 sobre a instalação real"): o pacote vem do tarball do `npm pack`, e o projeto recebe o toolkit
+// "Ensaios T1–T7 sobre a instalação real"): o pacote vem do tarball do `pnpm pack`, e o projeto recebe o toolkit
 // pelo `k-toolkit init` do pacote extraído. Escreve só em diretórios novos de os.tmpdir().
 import { spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
@@ -39,13 +39,13 @@ function write(root, rel, content) {
 let packed;
 
 /**
- * Pacote extraído do tarball, uma vez por processo. O `npm pack` roda com cache próprio; a única dependência
+ * Pacote extraído do tarball, uma vez por processo. O `pnpm pack` roda com cache próprio; a única dependência
  * de execução (`jsonc-parser`) vem do node_modules do repositório por link, sem rede.
  */
 export function packedPackage() {
   if (packed) return packed;
   const dir = tmp('k-pack-');
-  const file = sh('npm', ['pack', '--silent', '--pack-destination', dir, REPO], {
+  const file = sh('pnpm', ['pack', '--silent', '--pack-destination', dir, REPO], {
     cwd: REPO, env: { ...process.env, npm_config_cache: path.join(dir, '.npm') },
   }).split('\n').at(-1);
   sh('tar', ['-xzf', path.join(dir, file), '-C', dir]);

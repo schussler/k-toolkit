@@ -14,6 +14,7 @@ import { MANIFEST_REL, PENDING_REL, readManifest } from './state.mjs';
 
 const MIN_NODE = 22;
 const MIN_OPENCODE = 2;
+const MIN_PNPM = 9;
 const EXACT = /^\d+\.\d+\.\d+$/;
 
 const out = (line = '') => process.stdout.write(`${line}\n`);
@@ -64,6 +65,11 @@ function checkCli(harness, problems) {
     else if (!(major(v.version) >= MIN_OPENCODE)) problems.push({ harness: 'opencode', msg: `opencode ${v.version}; precisa de OpenCode >= ${MIN_OPENCODE}.0` });
     else out(`ok: opencode ${v.version}`);
   }
+  // Os MCPs gerados rodam `pnpm dlx`: sem pnpm no PATH, eles não sobem.
+  const pnpm = cliVersion('pnpm');
+  if (pnpm.error) problems.push({ all: true, msg: `${pnpm.error} (os MCPs gerados rodam pnpm dlx; precisa de pnpm >= ${MIN_PNPM})` });
+  else if (!(major(pnpm.version) >= MIN_PNPM)) problems.push({ all: true, msg: `pnpm ${pnpm.version} no PATH; precisa de pnpm >= ${MIN_PNPM}` });
+  else out(`ok: pnpm ${pnpm.version}`);
   if (harness.includes('codex')) {
     const v = cliVersion('codex');
     if (v.error) problems.push({ harness: 'codex', msg: v.error });
@@ -120,13 +126,31 @@ function checkPinned(argv, spec, name, problems, harness) {
   if (!exact) problems.push({ harness, msg: `MCP ${name}: ${pkg} sem versão exata (${show(found.join(', ')) || 'ausente'})` });
 }
 
+const commandOf = (server) => (Array.isArray(server?.command) ? server.command[0] : server?.command);
+const argsOf = (server) => (Array.isArray(server?.command) ? server.command.slice(1) : server?.args ?? []);
+
+/** `pnpm dlx <pacote>@<versão>`; a forma antiga com `npx` é deriva, não "sem versão". */
+function checkDlx(rel, name, server, problems, harness) {
+  const command = commandOf(server);
+  const args = argsOf(server);
+  if (command === 'npx' || args.includes('-y')) {
+    problems.push({ harness, msg: `${rel} ${name}: instalação antiga com npx; o toolkit usa pnpm dlx (deriva)` });
+    return;
+  }
+  if (command !== 'pnpm' || args[0] !== 'dlx') {
+    problems.push({ harness, msg: `${rel} ${name}: sem pnpm dlx (${show(command)} ${show(args[0] ?? '')})` });
+  }
+}
+
 function checkMcp(pkg, target, harness, problems) {
   const { servers } = loadPlan(pkg);
   if (harness.includes('claude')) {
     const mcp = readConfigSafe(target, '.mcp.json', problems, 'claude');
     const settings = readConfigSafe(target, '.claude/settings.json', problems, 'claude');
     for (const s of servers) {
-      if (mcp) checkPinned(getAt(mcp, ['mcpServers', s.name, 'args']), s.argv[1], s.name, problems, 'claude');
+      const server = mcp ? getAt(mcp, ['mcpServers', s.name]) : undefined;
+      if (mcp) checkDlx('.mcp.json', s.name, server, problems, 'claude');
+      if (mcp) checkPinned(argsOf(server), s.argv[1], s.name, problems, 'claude');
       const rawDeny = settings ? getAt(settings, ['permissions', 'deny']) : undefined;
       const deny = Array.isArray(rawDeny) ? rawDeny : [];
       for (const tool of s.deny) {
@@ -137,8 +161,9 @@ function checkMcp(pkg, target, harness, problems) {
   if (harness.includes('opencode')) {
     const oc = readConfigSafe(target, '.opencode/opencode.jsonc', problems, 'opencode');
     for (const s of servers) {
-      if (!oc) break;
-      checkPinned(getAt(oc, ['mcp', s.name, 'command']), s.argv[1], s.name, problems, 'opencode');
+      const server = oc ? getAt(oc, ['mcp', s.name]) : undefined;
+      if (oc) checkDlx('.opencode/opencode.jsonc', s.name, server, problems, 'opencode');
+      if (oc) checkPinned(argsOf(server), s.argv[1], s.name, problems, 'opencode');
       for (const tool of s.deny) {
         if (getAt(oc, ['permission', `${s.name}_${tool}`]) !== 'ask') problems.push({ harness: 'opencode', msg: `.opencode/opencode.jsonc sem permission.${s.name}_${tool}: ask` });
       }
@@ -147,8 +172,9 @@ function checkMcp(pkg, target, harness, problems) {
   if (harness.includes('codex')) {
     const cf = readConfigSafe(target, '.codex/config.toml', problems, 'codex');
     for (const s of servers) {
-      if (!cf) break;
-      checkPinned(getAt(cf, ['mcp_servers', s.name, 'args']), s.argv[1], s.name, problems, 'codex');
+      const server = cf ? getAt(cf, ['mcp_servers', s.name]) : undefined;
+      if (cf) checkDlx('.codex/config.toml', s.name, server, problems, 'codex');
+      if (cf) checkPinned(argsOf(server), s.argv[1], s.name, problems, 'codex');
       for (const tool of s.deny) {
         const disabled = getAt(cf, ['mcp_servers', s.name, 'disabled_tools']);
         if (!Array.isArray(disabled) || !disabled.includes(tool)) {
@@ -190,7 +216,7 @@ function checkPayload(pkg, target, manifest, problems, warnings) {
 /** Playwright e um navegador no projeto: sem eles o E2E não roda, o que limita, mas não bloqueia. */
 function checkPlaywright(target, warnings) {
   if (!existsSync(path.join(target, 'node_modules', '@playwright', 'test'))) {
-    warnings.push('playwright: @playwright/test não está no node_modules do projeto; o E2E não roda (npm i -D @playwright/test)');
+    warnings.push('playwright: @playwright/test não está no node_modules do projeto; o E2E não roda (pnpm add -D @playwright/test)');
     return;
   }
   // PLAYWRIGHT_BROWSERS_PATH=0 guarda os navegadores dentro do próprio pacote, no node_modules do projeto.
@@ -199,7 +225,7 @@ function checkPlaywright(target, warnings) {
     : env || (process.platform === 'darwin' ? path.join(homedir(), 'Library', 'Caches', 'ms-playwright') : path.join(homedir(), '.cache', 'ms-playwright'));
   const hasChromium = existsSync(cache) && statSync(cache).isDirectory()
     && readdirSync(cache).some((n) => n.startsWith('chromium'));
-  if (!hasChromium) warnings.push(`playwright: nenhum chromium em ${cache}; o E2E não roda (npx playwright install chromium)`);
+  if (!hasChromium) warnings.push(`playwright: nenhum chromium em ${cache}; o E2E não roda (pnpm exec playwright install chromium)`);
 }
 
 /** Saída 0 sem problema, 1 com algum. */

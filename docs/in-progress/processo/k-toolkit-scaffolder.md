@@ -1,3 +1,12 @@
+---
+codigo:
+  - scripts/render/plan.mjs
+  - scripts/install/doctor.mjs
+  - scripts/install/sync.mjs
+  - package.json
+conferido-em: 2026-12-07
+---
+
 # K Toolkit — scaffolder, instalação global e atualização
 
 > Via **spec nova** (2026-12-07). Muda uma decisão da spec do instalador ("CLI Node, **sem instalação global**")
@@ -146,7 +155,8 @@ uma instalação antiga migrando `npx` → `pnpm dlx` sem perder configuração 
 ### Feito vs pendente
 
 - [x] Aprovar a spec e iniciar (2026-12-07).
-- [ ] Fatia A.
+- [x] Fatia A — pnpm no repositório e nos MCPs: `packageManager`/`pnpm-lock.yaml`, portões em pnpm, `pnpm dlx`
+      nos três harnesses, `doctor` conferindo pnpm/dlx e migração de `npx` no `update`; 545 testes verdes.
 - [ ] Fatia B.
 - [ ] Fatia C.
 - [ ] Fatia D, portões e verificação independente.
@@ -157,8 +167,8 @@ uma instalação antiga migrando `npx` → `pnpm dlx` sem perder configuração 
 - Publicação no npm, Windows, auto-update sem pergunta, `git push`, criação de `package.json`/stack e suporte a
   monorepo.
 - **Proposta (agente):** `init` só reexecuta depois de atualizar; nenhum outro comando checa atualização.
-- **Em aberto:** versão mínima exata do pnpm (proposta: 9) e se o `pnpm dlx` precisa de `--` antes das flags dos
-  servidores; a sonda de implementação decide e a spec registra.
+- **Resolvido na sonda (2026-12-07):** pnpm mínimo **9**, e `pnpm dlx <pacote>@<versão> --flag` passa as flags
+  direto ao pacote — sem `--`. Prova: `pnpm dlx cowsay@1.6.0 --help` exibiu a ajuda do pacote.
 
 ## Decisões
 

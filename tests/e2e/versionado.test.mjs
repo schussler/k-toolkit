@@ -22,9 +22,9 @@ test('@playwright/test é devDependency em versão exata', () => {
   assert.match(v ?? '', /^\d+\.\d+\.\d+$/);
 });
 
-test('npm run e2e roda testes de fato e passa', { timeout: 240000 }, () => {
+test('pnpm run e2e roda testes de fato e passa', { timeout: 240000 }, () => {
   assert.ok(specs().length >= 1, 'nenhum *.spec.* em tests/e2e');
-  const r = spawnSync('npm', ['run', 'e2e'], { cwd: ROOT, encoding: 'utf8', timeout: 220000 });
+  const r = spawnSync('pnpm', ['run', 'e2e'], { cwd: ROOT, encoding: 'utf8', timeout: 220000 });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.ok(passedCount(r.stdout) >= 1, 'nenhum teste passou:\n' + r.stdout);
 });
@@ -40,7 +40,7 @@ test('o teste passa num diretório temporário sem .mcp.json nem .opencode, só 
   assert.ok(!existsSync(path.join(dir, '.mcp.json')) && !existsSync(path.join(dir, '.opencode')));
   const env = { ...process.env };
   for (const k of Object.keys(env)) if (/^(CLAUDE|OPENCODE|MCP)/i.test(k)) delete env[k];
-  const r = spawnSync('npx', ['playwright', 'test'], { cwd: dir, encoding: 'utf8', env, timeout: 220000 });
+  const r = spawnSync('pnpm', ['exec', 'playwright', 'test'], { cwd: dir, encoding: 'utf8', env, timeout: 220000 });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.ok(passedCount(r.stdout) >= 1, 'nenhum teste passou:\n' + r.stdout);
 });
@@ -57,7 +57,7 @@ test('controle: o teste falha quando a fixture muda o texto conferido', { timeou
   const original = readFileSync(fixture, 'utf8');
   assert.ok(original.includes('Somar um'), 'a fixture não tem o texto que o controle muda');
   writeFileSync(fixture, original.replace('Somar um', 'Somar 1'));
-  const r = spawnSync('npx', ['playwright', 'test', '--timeout', '5000'], { cwd: dir, encoding: 'utf8', timeout: 220000 });
+  const r = spawnSync('pnpm', ['exec', 'playwright', 'test', '--timeout', '5000'], { cwd: dir, encoding: 'utf8', timeout: 220000 });
   assert.notEqual(r.status, 0, 'o teste passou com a fixture mudada:\n' + r.stdout);
   assert.match(r.stdout, /1 failed/);
 });

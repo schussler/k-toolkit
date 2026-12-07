@@ -142,11 +142,11 @@ test('criterio 7: a tabela de portões do AGENTS.md tem Teste, E2E e Auditoria c
   assert.ok(existsSync(at('AGENTS.md')), 'AGENTS.md não existe');
   const rows = read('AGENTS.md').split('\n').filter((l) => l.startsWith('|'));
   const row = (name) => rows.find((l) => l.split('|')[1].trim() === name);
-  assert.match(row('Teste') ?? '', /`npm test`/);
+  assert.match(row('Teste') ?? '', /`pnpm test`/);
   assert.match(row('Teste') ?? '', /na iteração/);
-  assert.match(row('E2E') ?? '', /`npm run e2e`/);
+  assert.match(row('E2E') ?? '', /`pnpm run e2e`/);
   assert.match(row('E2E') ?? '', /antes do commit/);
-  assert.match(row('Auditoria de dependências') ?? '', /`npm audit --audit-level=high`/);
+  assert.match(row('Auditoria de dependências') ?? '', /`pnpm audit --audit-level=high`/);
   assert.match(row('Auditoria de dependências') ?? '', /antes do commit/);
   for (const name of ['Lint', 'Typecheck', 'Build']) {
     assert.match(row(name) ?? '', /n\/a/, `${name} deveria ser n/a`);

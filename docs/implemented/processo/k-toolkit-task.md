@@ -220,7 +220,7 @@ apontar para `k-task` como o contrato multi-harness.
   regras de `toolkit/rules/`, com caminho relativo à raiz do projeto. Prova: num projeto descartável,
   `opencode run` sem ferramentas citou as palavras-canário de duas regras listadas assim; sem a lista, nenhuma.
 - **Formato do OpenCode**: o do spike, que o OpenCode 2.2.7 aceitou: `mcp.<nome> = { type: "local", command:
-  ["npx", "-y", "<pacote>@<versão>", ...args] }` e o mapa `permission` com `playwright_browser_run_code_unsafe:
+  ["pnpm", "dlx", "<pacote>@<versão>", ...args] }` e o mapa `permission` com `playwright_browser_run_code_unsafe:
   "deny"` e `external_directory: "deny"`. No agent, frontmatter `description`, `mode: subagent` e `permission`
   com `edit`, `bash` e `webfetch` em `allow` ou `deny`. Desde 2026-12-07 vale a política da seção Decisões:
   a ferramenta perigosa pede aprovação e o diretório externo é liberado.

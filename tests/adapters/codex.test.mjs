@@ -188,10 +188,11 @@ test('criterio 4: o .codex/config.toml traz os MCPs de toolkit/mcp.json com vers
       problems.push(`mcp_servers.${name} ausente`);
       continue;
     }
-    if (server.command !== 'npx') problems.push(`mcp_servers.${name}: command ${JSON.stringify(server.command)} ≠ npx`);
+    if (server.command !== 'pnpm') problems.push(`mcp_servers.${name}: command ${JSON.stringify(server.command)} ≠ pnpm`);
     const args = Array.isArray(server.args) ? server.args : [];
     const pin = `${source.package}@${source.version}`;
-    if (!args.includes('-y')) problems.push(`mcp_servers.${name}: args sem -y`);
+    if (args[0] !== 'dlx') problems.push(`mcp_servers.${name}: args sem dlx`);
+    if (args.includes('-y')) problems.push(`mcp_servers.${name}: args ainda têm -y`);
     if (!args.includes(pin)) problems.push(`mcp_servers.${name}: args sem a versão exata ${pin}`);
     if (source.args.includes('--isolated') && !args.includes('--isolated')) problems.push(`mcp_servers.${name}: args sem --isolated`);
     if (source.args.includes('--headless') && !args.includes('--headless')) problems.push(`mcp_servers.${name}: args sem --headless`);

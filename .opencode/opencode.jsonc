@@ -17,16 +17,16 @@
     "context7": {
       "type": "local",
       "command": [
-        "npx",
-        "-y",
+        "pnpm",
+        "dlx",
         "@upstash/context7-mcp@4.9.6"
       ]
     },
     "playwright": {
       "type": "local",
       "command": [
-        "npx",
-        "-y",
+        "pnpm",
+        "dlx",
         "@playwright/mcp@0.0.86",
         "--isolated",
         "--headless"

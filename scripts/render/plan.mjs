@@ -220,13 +220,16 @@ function loadRules(root) {
 
 export const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
+/** Argumentos do `pnpm dlx`: o pacote com a versão exata seguido dos args do servidor; o `-y` do npx sai. */
+const dlxArgs = (s) => (s.argv[0] === '-y' ? s.argv.slice(1) : s.argv);
+
 /** `mcpServers.<nome>` do `.mcp.json`. */
 export const claudeMcpServers = (servers) =>
-  Object.fromEntries(servers.map((s) => [s.name, { command: 'npx', args: s.argv }]));
+  Object.fromEntries(servers.map((s) => [s.name, { command: 'pnpm', args: ['dlx', ...dlxArgs(s)] }]));
 
 /** `mcp.<nome>` do `opencode.jsonc`. */
 export const opencodeMcpServers = (servers) =>
-  Object.fromEntries(servers.map((s) => [s.name, { type: 'local', command: ['npx', ...s.argv] }]));
+  Object.fromEntries(servers.map((s) => [s.name, { type: 'local', command: ['pnpm', 'dlx', ...dlxArgs(s)] }]));
 
 /**
  * `mcp_servers.<nome>` do `.codex/config.toml` (docs oficiais do Codex, 2026-12-07): `command`/`args` do servidor
@@ -235,8 +238,8 @@ export const opencodeMcpServers = (servers) =>
  */
 export const codexMcpServers = (servers) =>
   Object.fromEntries(servers.map((s) => [s.name, {
-    command: 'npx',
-    args: [...s.argv],
+    command: 'pnpm',
+    args: ['dlx', ...dlxArgs(s)],
     ...(s.deny.length ? { disabled_tools: [...s.deny] } : {}),
     startup_timeout_sec: 30,
   }]));

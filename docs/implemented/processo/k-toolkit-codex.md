@@ -66,8 +66,8 @@ produzir diagnóstico explícito, sem simular execução nem promover suporte.
 
 ```toml
 [mcp_servers.playwright]
-command = "npx"
-args = ["-y", "@playwright/mcp@<versão exata>", "--isolated", "--headless"]
+command = "pnpm"
+args = ["dlx", "@playwright/mcp@<versão exata>", "--isolated", "--headless"]
 disabled_tools = ["browser_run_code_unsafe"]
 startup_timeout_sec = 30
 ```

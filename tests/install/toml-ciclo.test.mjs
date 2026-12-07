@@ -38,7 +38,7 @@ test('criterio 3: servidor preexistente diferente é conflito: não é escrito n
   const data = toml(after);
   assert.equal(data.mcp_servers.playwright.command, 'meu-playwright');
   // O outro servidor do contrato pode entrar: o conflito é da chave, não do arquivo.
-  assert.equal(data.mcp_servers.context7.command, 'npx');
+  assert.equal(data.mcp_servers.context7.command, 'pnpm');
   const listed = readManifest(target).itens.map((i) => `${i.arquivo} ${(i.chave ?? []).join('.')}`);
   assert.ok(!listed.includes(`${CONFIG} mcp_servers.playwright`), 'o init registrou a chave que não escreveu');
 
@@ -79,7 +79,7 @@ test('criterio 3: init interrompido no meio é retomado sem conflito, com o conf
   assert.ok(!existsSync(path.join(target, PENDING_REL)), 'o diário ficou depois da retomada');
 
   const data = toml(readFileSync(path.join(target, CONFIG), 'utf8'));
-  assert.equal(data.mcp_servers.playwright.command, 'npx');
+  assert.equal(data.mcp_servers.playwright.command, 'pnpm');
   assertItemsConfirmed(target, readManifest(target).itens, 'manifesto depois da retomada');
   const bytes = readRel(target, CONFIG);
   assert.equal(k('init', target, ['--harness', 'codex', '--yes']).status, 0, 'init repetido');
