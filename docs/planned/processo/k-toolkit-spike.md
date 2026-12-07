@@ -53,10 +53,12 @@ spike decide se o desenho das specs 2 a 4 continua de pé.
   `model`/`effort` do `general-purpose` delegado), `sync-ecc-tools.md` (o nível do agent adotado), `README.md`,
   `.claude/README.md` e as notas `adaptation` do `manifest.json` que citam o arquivo.
 - `docs/implemented/processo/roteamento-de-modelos.md` sai do repositório; a troca de contrato fica registrada
-  nas **Decisões** desta spec e de [`tarefa-autonoma.md`](../../implemented/processo/tarefa-autonoma.md), e os
-  outros docs de `implemented/` deixam de citar o arquivo.
-- Ao fim da fatia, uma busca por `model-routing`, `routing-guard`, `orquestrador` e `nativos` no repositório
-  inteiro só acha texto histórico em seções **Decisões** e nesta spec.
+  nas **Decisões** desta spec e de [`tarefa-autonoma.md`](../../implemented/processo/tarefa-autonoma.md).
+- Docs de `implemented/` que citam o roteamento: [`tarefa-autonoma.md`](../../implemented/processo/tarefa-autonoma.md),
+  [`ecc-sync.md`](../../implemented/processo/ecc-sync.md) e
+  [`guarda-de-entrada-dos-scripts.md`](../../implemented/processo/guarda-de-entrada-dos-scripts.md). O texto que
+  descreve comportamento atual deixa de citar o arquivo; linha de tabela e critério histórico ficam (regra
+  "não apague linhas de tabela" do `docs-writing.md`), com a nota "removido em 2026-12 (`k-toolkit-spike.md`)".
 
 ### Fatia 1b — spike T1–T7
 
@@ -128,19 +130,40 @@ Os números entre colchetes são os critérios da pessoa (C1–C8) que a spec en
 1. [C8] Não existem `.claude/model-routing.json`, `.claude/rules/common/model-routing.md`,
    `scripts/model-routing/` nem `scripts/hooks/routing-guard.mjs`; nenhum hook está registrado para
    `Agent|Task`; nenhum arquivo de `.claude/agents/` tem `model:` ou `effort:`; a tabela de portões e
-   `VERIFY_GATES` não citam `model-routing`. Uma busca por `model-routing` e `routing-guard` fora de seções
-   **Decisões** e desta spec não acha nada.
-2. [C8] `.claude/settings.json` mantém `"advisorModel": "fable"` e nenhum script do repositório o lê ou escreve.
+   `VERIFY_GATES` não citam `model-routing`. Uma busca por `model-routing`, `routing-guard` e `nativos` em
+   `.claude/`, `scripts/`, `tests/`, `CLAUDE.md` e `README.md` não acha nada; em `docs/implemented/`, só nas
+   linhas históricas marcadas "removido em 2026-12".
+2. [C8] `.claude/settings.json` mantém `"advisorModel": "fable"`; nenhum script decide comportamento a partir de
+   modelo (o instalador da [spec 4](k-toolkit-instalador.md) só copia a chave como valor do adaptador Claude,
+   se a parada aprovar).
 3. [C3] `toolkit/compatibility.md` existe, com o cabeçalho descrito acima e uma linha por ensaio T1–T5 e T7
    por harness (Claude Code e OpenCode), marcadas `spike`, com data, SO, versões e resultado. T6 aparece como
    `não testado` com o motivo.
-4. [C4] `tests/e2e/` tem um teste Playwright originado da exploração do T7 e ele passa com o portão E2E sem
-   nenhum MCP configurado.
+4. [C4] `tests/e2e/` tem um teste Playwright originado da exploração do T7; ele passa com `npm run e2e` e
+   também num diretório temporário sem nenhuma configuração de MCP (`.mcp.json`, `.opencode/`) e sem sessão de
+   harness, só com `@playwright/test`.
 5. [C2] As linhas T1 e T2 de cada harness registram o canário e o controle (presente na mãe, ausente no filho).
 6. [C6] Nenhum arquivo versionado contém token, cookie, storage state ou diretório de perfil; `.gitignore`
    cobre `test-results/`, `playwright-report/` e `.auth/`.
-7. [C7] Todos os portões saem com 0 em cada commit da spec, e `/k0d3r-task` segue presente e sem referência
-   quebrada.
+7. [C7] Todos os portões saem com 0 em cada commit da spec, e (até a fase 5c) `/k0d3r-task` segue presente e
+   sem referência quebrada.
+
+## Plano de build
+
+### Escopo e fatias
+
+| Fatia | Entrega | Critérios |
+| --- | --- | --- |
+| 1a — sem roteamento | Remoções, frontmatter dos agents, `package.json`, portões Teste/E2E/Auditoria, docs | 1, 2, 7 |
+| 1b — spike | `tests/multiharness/spike/`, ensaios T1–T5 e T7, `toolkit/compatibility.md`, `tests/e2e/`, `.gitignore` | 3, 4, 5, 6, 7 |
+
+### Definição de pronto
+
+Portões verdes; linhas do spike no `compatibility.md`; regra de saída aplicada.
+
+### Feito vs pendente
+
+Ver o [roadmap](k-toolkit-roadmap.md).
 
 ## Estratégia de testes e verificação
 

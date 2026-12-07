@@ -37,6 +37,11 @@ da `k-task` (spec 3) e nos T2/T5; 8 nas specs 2 (`k-docs-lookup`) e 4 (nada no h
 - **Desvio da regra de iniciativas (proposta do agente):** como tudo vai num PR e cada fase deixa os docs de
   `implemented/` verdadeiros no próprio commit, os docs afetados são atualizados no lugar, fase a fase (passo 3
   da regra), sem o `git mv` prévio de todos para `in-progress/` (passo 2).
+- **Verificação por spec:** ao fim da última fatia de cada spec, com os portões verdes, um `acceptance-verifier`
+  (brief: o caminho da spec e a ref base, o commit anterior à primeira fatia daquela spec) e os revisores
+  (`code-reviewer`, `silent-failure-hunter`, e `security-reviewer` nas specs 1, 3 e 4, que tocam MCP, permissões
+  e escrita de arquivos). Nenhum **falhou** passa para a spec seguinte. Critérios marcados "até a fase 5c" são
+  transitórios e deixam de valer quando a fase 5c remove `/k0d3r-task`.
 - As specs ficam em `in-progress/` até a pessoa aprovar a graduação na sessão; aprovar a implementação não
   gradua nada.
 - **Paradas previstas:** a regra de saída do spike ([spec 1](k-toolkit-spike.md#regra-de-saída-do-spike)) e a

@@ -89,6 +89,20 @@ antes de corrigir; o subagente por doc é traduzido nas referências de harness 
 - Playwright MCP com versão exata (não `@latest`), `--isolated --headless`. Perfil persistente, `--extension`,
   CDP e estado autenticado nunca são padrão.
 - A versão do Context7 é a que o T4 da spec 1 exercitou (a atual `4.4.4` ou a mais nova testada); nunca `@latest`.
+- Versões observadas no rascunho em 2026-12-06 (revalidar no spike): `@playwright/mcp` `0.0.86` (Node ≥ 20),
+  `@upstash/context7-mcp` `4.9.6` (Node ≥ 20.18.1); piso comum do toolkit: Node 22.
+- O Context7 depende de rede e do plano gratuito (limite de requisições); `k-docs-lookup` relata indisponível
+  como indisponível. Nenhuma configuração MCP vai ao home como fallback.
+
+### Template de spec
+
+A seção "Ferramentas do ECC para esta tarefa" do
+[`feature-spec-template.md`](../../implemented/processo/feature-spec-template.md) vira "Ferramentas do catálogo
+para esta tarefa": itens `candidato` ou `stack` de `toolkit/catalog.json` que ajudariam, como proposta, e
+fontes externas só quando há lacuna. Os docs de `implemented/` que citam `/audit-docs`
+([`verificacao-de-docs.md`](../../implemented/processo/verificacao-de-docs.md)) e o processo da tarefa
+([`tarefa-autonoma.md`](../../implemented/processo/tarefa-autonoma.md)) passam a citar `k-audit-docs` e
+apontar para `k-task` como o contrato multi-harness.
 
 ## Privacidade e segurança
 
@@ -103,7 +117,7 @@ Não se aplica (instrução da pessoa, 2026-12-06).
 1. [C2] `.agents/skills/k-task/` existe com `SKILL.md` e referências; `.claude/skills/k-task` é link relativo para
    ela; `.opencode/commands/k-task.md` só carrega a skill. Não há segundo corpo do fluxo fora de
    `.agents/skills/k-task/` e `toolkit/lifecycle/` (a `.claude/commands/k0d3r-task.md` é a única exceção, até a
-   spec 5).
+   fase 5c).
 2. [C2] `.claude/agents/{test-author,acceptance-verifier}.md` e `.opencode/agents/{test-author,acceptance-verifier}.md`
    são iguais à saída do render a partir de `toolkit/agents/`; nenhum tem campo de modelo; o
    `acceptance-verifier` não tem capacidade de edição em nenhum dos dois.
@@ -113,8 +127,35 @@ Não se aplica (instrução da pessoa, 2026-12-06).
    Playwright com `--isolated` e `--headless`; os dois harnesses negam `browser_run_code_unsafe`.
 5. `AGENTS.md` traz stack, portões e convenções; `CLAUDE.md` importa `@AGENTS.md` e não repete regra dele;
    `toolkit/templates/AGENTS.md` guarda os placeholders para projetos novos.
-6. `k-task` não cita `model-routing` nem recomenda modelo; cita `toolkit/catalog.json` em vez do catálogo do ECC.
-7. [C7] `/k0d3r-task` segue funcionando (presente, sem referência quebrada); todos os portões saem com 0.
+6. `k-task` não recomenda modelo nem cita arquivo de roteamento; cita `toolkit/catalog.json` em vez do catálogo
+   do ECC; o template de spec tem "Ferramentas do catálogo para esta tarefa".
+7. [C7] (até a fase 5c) `/k0d3r-task` segue funcionando (presente, sem referência quebrada); todos os portões
+   saem com 0.
+8. O contrato (`toolkit/lifecycle/` e as referências da `k-task`) diz: sem aprovação explícita, nenhum código;
+   com aprovação, teste vermelho do `test-author` antes da implementação, portões verdes antes da entrega e
+   `acceptance-verifier` independente; resultado relatado por harness como `passou`, `falhou` ou `não testado`.
+   Conferido em ensaio real pelos T2, T3 e T5 da [spec 4](k-toolkit-instalador.md).
+9. O contrato diz que nenhum fluxo abre PR ou gradua spec sem pedido explícito, e que aprovar a spec não gradua.
+10. O contrato de entrega exige resolver cada doc do `docs-check diff`, procurar docs afetados que o script não
+    alcança, `diff` e `links` com 0, e uma linha por doc ("atualizado" ou "conferido, sem mudança"); `stale` e
+    `k-audit-docs` seguem disponíveis fora da tarefa.
+
+## Plano de build
+
+### Escopo e fatias
+
+| Fatia | Entrega | Critérios |
+| --- | --- | --- |
+| 3a — instruções e `k-task` | `AGENTS.md`, `CLAUDE.md` mínimo, `toolkit/rules/`, `toolkit/templates/AGENTS.md`, `toolkit/lifecycle/`, `k-task` com referências, `k-audit-docs`, template de spec, docs de `implemented/` | 1, 5, 6, 7, 8, 9, 10 |
+| 3b — papéis e MCP | `toolkit/agents/` dos dois papéis, `toolkit/adapters/`, `scripts/render/render.mjs` e portão "Adaptadores", `toolkit/mcp.json`, `.mcp.json`, `.opencode/opencode.jsonc`, `.opencode/agents/`, `.opencode/commands/k-task.md`, negações | 2, 3, 4, 7 |
+
+### Definição de pronto
+
+Portões verdes (com o novo "Adaptadores"); `k-task` e `/k0d3r-task` coexistindo.
+
+### Feito vs pendente
+
+Ver o [roadmap](k-toolkit-roadmap.md).
 
 ## Estratégia de testes e verificação
 

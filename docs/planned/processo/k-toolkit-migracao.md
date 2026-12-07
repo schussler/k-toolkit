@@ -41,7 +41,7 @@ fato; os não exercitados aparecem como `não testado`, não como suportados.
 | `/refactor-clean` | `k-refactor` |
 | `/update-docs` | `k-update-docs` |
 | `/security-scan` | `k-scan` (AgentShield com versão exata; o que ele audita é a configuração do Claude, e a skill diz isso) |
-| `/toolset-retro` | `k-retro`: parte da fricção observada, consulta `toolkit/catalog.json` primeiro e só então propõe candidatos das três fontes externas (TLC, Matt Pocock, ECC) com licença, ref e conflito; não adota sem aprovação |
+| `/toolset-retro` | `k-retro`: parte da fricção observada, consulta `toolkit/catalog.json` primeiro e só então propõe candidatos das três fontes externas ([Tech Leads Club](https://github.com/tech-leads-club/agent-skills), [Matt Pocock](https://github.com/mattpocock/skills/tree/main), [ECC](https://github.com/affaan-m/ECC)) com licença e ref por item, atribuição e conflito; não adota sem aprovação e não sobrescreve personalização |
 
 Todas entram como `padrao` no catálogo, na biblioteca `.agents/skills/` e no instalador. Os nomes propostos são
 **Proposta (agente)**, na convenção `k-<capacidade>` aprovada.
@@ -54,6 +54,13 @@ hook de abertura, que passa a se chamar `scripts/hooks/docs-staleness.mjs` e só
 `docs/implemented/processo/ecc-sync.md` sai, com a troca de contrato nas **Decisões** desta spec; o
 [`toolset-backlog.md`](toolset-backlog.md) deixa de mandar consultar o catálogo do ECC. O ECC continua como
 **fonte de pesquisa** da `k-retro`, não como dependência.
+
+Docs de `implemented/` que esta spec atualiza: [`README.md` da área](../../implemented/processo/README.md)
+(ponto de entrada do sync), [`testes-isolados.md`](../../implemented/processo/testes-isolados.md) (nota do
+manifest), [`guarda-de-entrada-dos-scripts.md`](../../implemented/processo/guarda-de-entrada-dos-scripts.md)
+(`report.mjs`), [`verificacao-de-docs.md`](../../implemented/processo/verificacao-de-docs.md) (hook renomeado,
+sem linha de sync) e [`tarefa-autonoma.md`](../../implemented/processo/tarefa-autonoma.md) (`/k-task`). Linhas
+históricas de tabela ficam, com a nota "removido em 2026-12 (`k-toolkit-migracao.md`)".
 
 ### Saída de `/k0d3r-task`
 
@@ -84,14 +91,33 @@ Não se aplica (instrução da pessoa, 2026-12-06).
 2. Os 8 comandos da tabela existem como skills `k-*` na biblioteca e no catálogo, com link do Claude, e não
    existem mais em `.claude/commands/`.
 3. Não existem `/sync-ecc-tools`, `scripts/ecc-sync/`, `.claude/ecc-sync/` nem `ecc-sync.md`; uma busca por
-   `ecc-sync`, `sync-ecc-tools` e `catalog.json` do ECC fora de seções **Decisões** e do catálogo
-   (`origem.fonte`) não acha nada.
+   `ecc-sync` e `sync-ecc-tools` em `.claude/`, `.agents/`, `scripts/`, `tests/`, `toolkit/`, `AGENTS.md`,
+   `CLAUDE.md` e `README.md` não acha nada; em `docs/implemented/`, só nas linhas históricas marcadas.
 4. [C7] `/k0d3r-task` sai só no commit em que `compatibility.md` já tem T1–T7 `passou` para `/k-task` nos dois
-   harnesses; depois dele, nenhuma referência a `k0d3r-task` fora de **Decisões** e do changelog do README.
+   harnesses; depois dele, uma busca por `k0d3r-task` nos mesmos caminhos do critério 3 só acha a nota de troca
+   do README.
 5. [C3] `compatibility.md` tem as linhas de reconferência T1, T2 e T6 depois desta spec, com data e versões.
-6. [C8] Uma busca por `model:` e `effort:` em `.claude/agents/`, `.opencode/agents/` e `toolkit/agents/` não
-   acha nada; nenhum script lê modelo.
+6. [C8] Nenhum frontmatter em `.claude/agents/`, `.opencode/agents/` e `toolkit/agents/` tem chave `model` ou
+   `effort`; nenhum script em `scripts/` lê modelo.
 7. [C5, C7] Todos os portões saem com 0 em cada commit.
+
+## Plano de build
+
+### Escopo e fatias
+
+| Fatia | Entrega | Critérios |
+| --- | --- | --- |
+| 5a — agents | Contratos e adaptadores dos 13 agents, descrições sem "delegar sempre", catálogo | 1, 6, 7 |
+| 5b — comandos | 8 comandos viram skills `k-*` (com `k-retro`), catálogo, instalador | 2, 7 |
+| 5c — saídas e README | Saída do ECC; saída de `/k0d3r-task` (só com T1–T7 `passou`); README; docs de `implemented/`; reconferência T1/T2/T6; remoção do roadmap | 3, 4, 5, 7 |
+
+### Definição de pronto
+
+Portões verdes; `/k-task` única entrada; roadmap removido.
+
+### Feito vs pendente
+
+Ver o [roadmap](k-toolkit-roadmap.md).
 
 ## Estratégia de testes e verificação
 

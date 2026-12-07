@@ -27,9 +27,18 @@ instalado. Depois, repetir T1–T7 sobre um projeto instalado de verdade e só e
   `remove [--yes]`. Sem `--yes`, todo comando que escreve mostra a **prévia** (caminhos, dependências, MCPs com
   versão, requisitos e permissões, conflitos) e pergunta; responder "não" ou fechar a entrada não escreve nada.
 - macOS e Linux. Em outro SO, ou num sistema de arquivos sem symlink, falha com mensagem explícita, sem cópia.
-- O payload vem do próprio pacote: os itens `padrao` (e os `stack` escolhidos) do `toolkit/catalog.json`, o
-  `toolkit/` necessário em runtime (lifecycle, agents, rules, templates, mcp.json, catalog.json), os scripts
-  dos portões (`scripts/docs-check/`, `scripts/catalog/`) e os adaptadores renderizados dos harnesses escolhidos.
+- O payload vem do próprio pacote e é o mínimo para `/k-task` rodar no alvo:
+  - os itens `padrao` (e os `stack` escolhidos) do `toolkit/catalog.json`;
+  - o `toolkit/` de runtime (lifecycle, agents, rules, templates, mcp.json, catalog.json);
+  - os scripts dos portões (`scripts/docs-check/`, `scripts/catalog/`);
+  - os adaptadores renderizados dos harnesses escolhidos;
+  - no Claude, os hooks (`scripts/hooks/guard-shell.mjs`, o hook de docs desatualizados e `suggest-compact.js`)
+    e o registro deles no `.claude/settings.json`;
+  - o esqueleto `docs/` (os `README.md` das três pastas de estado e das três áreas, `docs/README.md`,
+    `feature-spec-template.md`, `docs/planned/backlog.md`), criado só onde não existe: o que já existe no alvo
+    é do projeto.
+- `"advisorModel": "fable"` no `.claude/settings.json` do alvo: **decisão pendente na parada** (ver Fora de
+  escopo / questões em aberto).
 
 ### Posse: o que o instalador comprova gerenciar
 
@@ -108,6 +117,25 @@ Não se aplica (instrução da pessoa, 2026-12-06).
 8. [C2] Nas linhas T1 e T2: os dois harnesses descobrem `/k-task` e carregam um arquivo de referência;
    `test-author` e `acceptance-verifier` rodam com contexto limpo (canário ausente nos filhos).
 9. [C5] `npm test` cobre o instalador e os adaptadores e sai com 0.
+10. Num projeto recém-instalado, `node scripts/docs-check/docs-check.mjs links` sai com 0 e `/k-task` acha o
+    template de spec, o backlog e as pastas de estado que cita.
+
+## Plano de build
+
+### Escopo e fatias
+
+| Fatia | Entrega | Critérios |
+| --- | --- | --- |
+| 4a — instalador | `scripts/install/`, manifesto, posse por arquivo/link/chave/bloco, init/doctor/update/remove, `jsonc-parser`, testes de escotilha primeiro | 1, 2, 3, 4, 5, 6, 9, 10 |
+| 4b — ensaios reais | `npm pack`, projeto descartável instalado, T1–T7 nos dois harnesses, `compatibility.md`, README com suporte | 7, 8 |
+
+### Definição de pronto
+
+Portões verdes; T1–T7 registrados sem `spike`.
+
+### Feito vs pendente
+
+Ver o [roadmap](k-toolkit-roadmap.md).
 
 ## Estratégia de testes e verificação
 
@@ -131,3 +159,7 @@ Tudo em diretório temporário, com `HOME` falso. T1–T7 rodam à mão e viram 
 ## Fora de escopo / questões em aberto
 
 Publicação no npm; Windows; Codex.
+
+**Pendente na parada:** o instalador escreve `"advisorModel": "fable"` no `.claude/settings.json` do alvo
+(chave gerenciada)? Recomendação do agente: **sim**, porque a pessoa quer o conselheiro ligado quando a sessão é
+Claude e tem o Fable, e sem o Fable a sessão roda sem ele e sem erro; nenhum script decide nada pela chave.

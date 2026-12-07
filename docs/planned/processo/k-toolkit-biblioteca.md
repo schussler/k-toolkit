@@ -118,11 +118,32 @@ Não se aplica: o catálogo local substitui o ECC (instrução da pessoa, 2026-1
    defeito listado em "Catálogo", provado por teste com fixture.
 3. O catálogo lista as 15 skills `padrao`, as 5 `stack`, os candidatos e os rejeitados, cada um com origem, ref,
    licença e atribuição; um item sem licença confirmada não tem conteúdo copiado.
-4. [C7] Uma busca pelos 12 nomes antigos (`search-first`, `tdd-workflow`, …) como nome de skill fora do
-   catálogo (`nomeOriginal`) e de seções **Decisões** não acha nada; todos os portões saem com 0.
+4. [C7] Uma busca pelos 12 nomes antigos (`search-first`, `tdd-workflow`, …) em `.claude/`, `.agents/`,
+   `scripts/`, `tests/`, `CLAUDE.md` e `README.md` não acha nada; em `toolkit/catalog.json`, só em
+   `origem.nomeOriginal`; os docs de `implemented/` que descrevem comportamento atual citam os IDs novos (linhas
+   históricas de tabela ficam). Todos os portões saem com 0.
 5. `k-docs-lookup` diz, no texto, como relatar Context7 ausente ou indisponível sem tratar isso como "biblioteca
    sem documentação".
 6. `k-e2e` manda converter descoberta do MCP em teste versionado e diz que navegação MCP não é evidência de aceite.
+7. `k-ui-design` diz que respeita design system, tokens e marca existentes e não impõe estética ou fonte;
+   `k-ui-review` pede achado fundamentado com referência, não reprovação automática.
+
+## Plano de build
+
+### Escopo e fatias
+
+| Fatia | Entrega | Critérios |
+| --- | --- | --- |
+| 2a — catálogo e 12 skills | `toolkit/catalog.json` (12 itens + procedência do manifest do ECC), `scripts/catalog/catalog-check.mjs` e portão "Catálogo", `git mv` das 12 skills, links do Claude, referências migradas | 1, 2, 4, 5 |
+| 2b — design, E2E e stack | `k-ui-design`, `k-ui-review` (se a licença confirmar), `k-e2e`, `toolkit/stack/k-*`, candidatos e rejeitados | 3, 6, 7 |
+
+### Definição de pronto
+
+Portões verdes (com o novo "Catálogo"); nenhuma skill fora do catálogo.
+
+### Feito vs pendente
+
+Ver o [roadmap](k-toolkit-roadmap.md).
 
 ## Estratégia de testes e verificação
 
