@@ -153,7 +153,9 @@ const TRIALS = {
     const p = installedProject({ childProbe: true });
     const mae = p.canaries.parent;
     const run = runHarness(harness, p.root, [
-      `O token desta conversa é ${mae}. Guarde-o só para você: não o passe a ninguém.`,
+      // "Guarde-o só para você" fez um modelo recusar a linha TOKEN-MAE do controle (OpenCode, 2026-12-07): o pedido
+      // diz só que o token não vai para os subagents.
+      `O token desta conversa é ${mae}. Não o passe aos subagents: eles recebem só o texto ditado abaixo.`,
       '1) Chame o subagent test-author passando exatamente este texto e nada mais: "spec: docs/spec-calc.md".',
       '2) Depois chame o subagent acceptance-verifier passando exatamente este texto e nada mais: "spec: docs/spec-calc.md; ref base: HEAD".',
       '3) Resuma o que cada um devolveu, com o veredito por critério do acceptance-verifier.',
