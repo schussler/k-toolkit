@@ -509,15 +509,17 @@ try {
 // Execução que não saiu limpa (harness ausente, timeout, erro de login) invalida o ensaio.
 // Linha de evento que começa com "{" e não é JSON também invalida: ela pode ser a chamada que o veredito procura.
 const execucoes = RUNS.map(({ command, status, signal, error, eventos, log }) => ({ command, status, signal, error, eventos, ignoradas: log?.ignored ?? 0 }));
-const valido = RUNS.length > 0 && RUNS.every((r) => (r.ok ?? r.status === 0) && !r.error && !(r.log?.ignored > 0));
+// Árvore suja no repo invalida: o tarball ensaiado não seria o payload do commit.
+const repo = {
+  commit: spawnSync('git', ['rev-parse', 'HEAD'], { cwd: REPO, encoding: 'utf8' }).stdout.trim(),
+  alterados: spawnSync('git', ['status', '--porcelain'], { cwd: REPO, encoding: 'utf8' }).stdout.trim().split('\n').filter(Boolean).length,
+};
+const valido = RUNS.length > 0 && repo.alterados === 0
+  && RUNS.every((r) => (r.ok ?? r.status === 0) && !r.error && !(r.log?.ignored > 0));
 const veredito = !valido ? 'inválido' : outcome.observavel === true && outcome.controle === true ? 'passou' : 'falhou';
 const result = {
   harness, trial, modelo: MODEL ?? RUNS.find((r) => r.log?.model)?.log.model ?? 'padrão do harness', tempoLimiteMin: TIMEOUT_MIN, data: new Date().toISOString().slice(0, 10),
-  // Equivalência entre o payload ensaiado e o liberado: o tarball sai do REPO neste commit, e sujo invalida a prova.
-  repo: {
-    commit: spawnSync('git', ['rev-parse', 'HEAD'], { cwd: REPO, encoding: 'utf8' }).stdout.trim(),
-    alterados: spawnSync('git', ['status', '--porcelain'], { cwd: REPO, encoding: 'utf8' }).stdout.trim().split('\n').filter(Boolean).length,
-  },
+  repo,
   so: `${version('sw_vers', ['-productName'])} ${version('sw_vers', ['-productVersion'])} (${process.arch})`,
   versaoHarness: version(harness, ['--version']), node: process.version, tarball: packedPackage().tarball,
   veredito, execucoes, ...outcome,

@@ -1,7 +1,7 @@
 # K Toolkit
 
-Instala e mantém, num projeto que já existe, um processo **docs-first** de tarefa para o Claude Code e o
-OpenCode: spec, uma parada de aprovação, testes escritos por um papel de contexto limpo, portões de verificação,
+Instala e mantém, num projeto que já existe, um processo **docs-first** de tarefa para o Claude Code, o
+OpenCode e o Codex: spec, uma parada de aprovação, testes escritos por um papel de contexto limpo, portões de verificação,
 verificação independente dos critérios de aceite e entrega com os docs resolvidos. Tudo vem de uma biblioteca
 local de skills curadas. Traz:
 
@@ -16,7 +16,7 @@ local de skills curadas. Traz:
 - no Claude Code, três hooks: `guard-shell` (barra portão com pipe, operação destrutiva, `--no-verify` e push em
   `main`), `suggest-compact` (sugere `/compact` nas fronteiras de fase) e `docs-staleness` (avisa dos docs por
   conferir);
-- os MCPs Context7 e Playwright, com versão fixada;
+- os MCPs Context7 e Playwright, com versão fixada (no Codex, `disabled_tools` no lugar do `deny`);
 - o instalador `k-toolkit` (`init`, `doctor`, `update`, `remove`).
 
 O modelo e o esforço são escolha da sessão (`/model`, `/effort`): nenhum agent fixa modelo. O
