@@ -28,6 +28,8 @@ function cliVersion(bin) {
   const env = {
     ...process.env, HOME: scratch, USERPROFILE: scratch, XDG_CONFIG_HOME: path.join(scratch, 'config'),
     XDG_DATA_HOME: path.join(scratch, 'data'), XDG_STATE_HOME: path.join(scratch, 'state'), XDG_CACHE_HOME: path.join(scratch, 'cache'),
+    // Sem isto, um CODEX_HOME da pessoa seria herdado pelo `codex --version` e o doctor sairia do scratch.
+    CODEX_HOME: path.join(scratch, 'codex'),
   };
   let r;
   try {

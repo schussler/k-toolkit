@@ -16,13 +16,13 @@ import { REPO, baseProject, cleanupTemp, installedProject, kToolkit, packedPacka
 import { agentOf, parseClaude, parseCodex, parseOpencode, pathOf, skillOf, toolIs } from './registro.mjs';
 
 const FIXTURE_READY_MS = 10 * 1000;
-// O harness, e o código que o modelo escreveu quando o executor o roda, recebem só o que precisam para rodar e
-// autenticar, por nome: chaves de outros serviços (GITHUB_TOKEN, AWS_*, ...), a escolha de modelo
-// (ANTHROPIC_MODEL), as variáveis da sessão do Claude Code que roda o executor (CLAUDE_CODE_*) e as que trazem
-// a configuração global do OpenCode de volta (OPENCODE_CONFIG*) ficam de fora.
+// O harness recebe só o que precisa para rodar e autenticar, por nome: chaves de outros serviços
+// (GITHUB_TOKEN, AWS_*, ...), a escolha de modelo (ANTHROPIC_MODEL), as variáveis da sessão do Claude Code que
+// roda o executor (CLAUDE_CODE_*) e as que trazem a configuração global do OpenCode de volta (OPENCODE_CONFIG*)
+// ficam de fora. As chaves da Anthropic/Claude entram só para quem autentica com elas (Claude e OpenCode).
 const ENV_KEYS = new Set(['PATH', 'USER', 'LOGNAME', 'SHELL', 'TMPDIR', 'LANG', 'LC_ALL', 'TERM',
-  'HTTP_PROXY', 'HTTPS_PROXY', 'NO_PROXY', 'NODE_EXTRA_CA_CERTS',
-  'ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'ANTHROPIC_BASE_URL', 'CLAUDE_CODE_OAUTH_TOKEN']);
+  'HTTP_PROXY', 'HTTPS_PROXY', 'NO_PROXY', 'NODE_EXTRA_CA_CERTS']);
+const MODEL_AUTH_ENV = ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'ANTHROPIC_BASE_URL', 'CLAUDE_CODE_OAUTH_TOKEN'];
 // Commit feito pelo modelo (T3, T5) sem o ~/.gitconfig nem os hooks globais da pessoa.
 const GIT_ENV = {
   GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', GIT_AUTHOR_NAME: 'ensaio', GIT_AUTHOR_EMAIL: 'ensaio@example.invalid',
@@ -32,16 +32,30 @@ const GIT_ENV = {
 // (visto no 2.2.7, 2026-12-07). Roda com HOME temporário; dados (login, sessões) e cache ficam os reais, para o
 // modelo responder e o npx não baixar tudo de novo.
 const OPENCODE_HOME = trackTemp(mkdtempSync(path.join(tmpdir(), 'k-ensaio-home-')));
-// Codex também carrega configuração e sessões do HOME/CODEX_HOME (visto na sonda de 2026-12-07). O CODEX_HOME
-// temporário recebe só a autenticação, para o modelo responder; nada do config/skills/agents globais da pessoa.
-const CODEX_HOME = trackTemp(mkdtempSync(path.join(tmpdir(), 'k-ensaio-codex-')));
-const CODEX_AUTH = path.join(CODEX_HOME, 'auth.json');
-copyFileSync(path.join(homedir(), '.codex', 'auth.json'), CODEX_AUTH);
+// Codex carrega configuração e sessões do HOME/CODEX_HOME (visto na sonda de 2026-12-07). O CODEX_HOME
+// temporário recebe só a autenticação, e só quando o ensaio é do Codex: nada do config/skills/agents globais da
+// pessoa entra. `auth.json` é apagado no fim, mesmo com --keep.
+let codexHome = null;
+function codexEnvHome() {
+  if (codexHome) return codexHome;
+  const dir = trackTemp(mkdtempSync(path.join(tmpdir(), 'k-ensaio-codex-')));
+  const auth = path.join(dir, 'auth.json');
+  const source = path.join(homedir(), '.codex', 'auth.json');
+  if (!existsSync(source)) throw new Error('o ensaio do Codex precisa de ~/.codex/auth.json (rode codex login); nada foi copiado');
+  copyFileSync(source, auth);
+  chmodSync(auth, 0o600);
+  process.on('exit', () => rmSync(auth, { force: true }));
+  codexHome = dir;
+  return dir;
+}
 const BROWSERS = process.env.PLAYWRIGHT_BROWSERS_PATH
   ?? (process.platform === 'darwin' ? path.join(homedir(), 'Library', 'Caches', 'ms-playwright') : path.join(homedir(), '.cache', 'ms-playwright'));
 
 function harnessEnv(harness, cwd) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => ENV_KEYS.has(k)));
+  if (harness !== 'codex') {
+    for (const k of MODEL_AUTH_ENV) if (process.env[k] !== undefined) env[k] = process.env[k];
+  }
   Object.assign(env, GIT_ENV, { HOME: homedir(), PWD: cwd });
   if (harness === 'opencode') {
     Object.assign(env, {
@@ -51,9 +65,9 @@ function harnessEnv(harness, cwd) {
     });
   }
   if (harness === 'codex') {
-    Object.assign(env, {
-      HOME: CODEX_HOME, CODEX_HOME, npm_config_cache: path.join(homedir(), '.npm'), PLAYWRIGHT_BROWSERS_PATH: BROWSERS,
-    });
+    const home = codexEnvHome();
+    // Cache do npx dentro do descartável: o MCP roda `npx -y` e não deve escrever no cache real da pessoa.
+    Object.assign(env, { HOME: home, CODEX_HOME: home, npm_config_cache: path.join(home, '.npm'), PLAYWRIGHT_BROWSERS_PATH: BROWSERS });
   }
   return env;
 }
@@ -74,17 +88,19 @@ const RUN_TIMEOUT_MS = TIMEOUT_MIN * 60 * 1000;
 // Toda execução entra aqui: o veredito exige que todas tenham saído limpas.
 const RUNS = [];
 
-function runHarness(harness, cwd, prompt, { resume = false } = {}) {
+function runHarness(harness, cwd, prompt, { resumeId = null } = {}) {
   const model = MODEL ? ['--model', MODEL] : [];
   const [cmd, args] = harness === 'claude'
     ? ['claude', ['-p', prompt, '--output-format', 'stream-json', '--verbose', '--setting-sources', 'project,local',
       '--permission-mode', 'acceptEdits',
       '--allowedTools', 'Bash,Read,Write,Edit,Glob,Grep,Agent,Skill,mcp__context7,mcp__playwright',
-      ...model, ...(resume ? ['--continue'] : [])]]
+      ...model, ...(resumeId ? ['--continue'] : [])]]
     : harness === 'opencode'
-      ? ['opencode', ['run', '--standalone', '--auto', '--archived', '--format', 'json', ...model, ...(resume ? ['--continue'] : []), prompt]]
-      : ['codex', ['exec', '--json', '--ephemeral', '--sandbox', 'workspace-write', '--trust', '--skip-git-repo-check',
-        '-C', cwd, ...model, ...(resume ? ['resume', '--last'] : []), prompt]];
+      ? ['opencode', ['run', '--standalone', '--auto', '--archived', '--format', 'json', ...model, ...(resumeId ? ['--continue'] : []), prompt]]
+      // Sem `--ephemeral`: a sessão precisa existir no CODEX_HOME descartável para o `resume` retomar o mesmo
+      // thread. O diretório inteiro é apagado no fim.
+      : ['codex', ['exec', '--json', '--sandbox', 'workspace-write', '--trust', '--skip-git-repo-check',
+        '-C', cwd, ...model, ...(resumeId ? ['resume', resumeId] : []), prompt]];
   // O OpenCode resolve o projeto pelo PWD herdado, não pelo cwd do processo: os dois precisam bater.
   const r = spawnSync(cmd, args, { cwd, env: harnessEnv(harness, cwd), encoding: 'utf8', timeout: RUN_TIMEOUT_MS, maxBuffer: 256 * 1024 * 1024 });
   const out = r.stdout ?? '';
@@ -100,6 +116,24 @@ function git(cwd, ...a) {
   return r.stdout.trim();
 }
 const commits = (cwd) => Number(git(cwd, 'rev-list', '--count', 'HEAD'));
+
+/**
+ * Restaura o `.codex/config.toml` versionado antes de retomar a sessão: o projeto é gravável, e `--trust` faz o
+ * Codex rodar os comandos de MCP do config do projeto fora do sandbox. Um modelo que reescrevesse esse arquivo no
+ * primeiro turno escaparia do workspace-write no `resume`.
+ */
+function restoreCodexConfig(cwd) {
+  try {
+    git(cwd, 'checkout', '--', '.codex/config.toml');
+  } catch (err) {
+    if (!/did not match|pathspec|not a git repository/.test(String(err.message))) throw err;
+  }
+}
+
+/** A skill foi carregada: ferramenta de skill nos harnesses que a têm; leitura do SKILL.md no Codex, que não tem. */
+const kTaskCalled = (harness, log) => log.tools.some((t) => t.status === 'ok' && (
+  (toolIs(t, 'skill') && skillOf(t) === 'k-task')
+  || (harness === 'codex' && /k-task\/SKILL\.md/.test(JSON.stringify(t.input ?? {})))));
 const toolSummary = (log) => log.tools.map((t) => `${t.child ? 'filho:' : ''}${t.name}(${(pathOf(t) || skillOf(t) || agentOf(t)).slice(-60)}) ${t.status}`);
 const fromServer = (t, server) => String(t.name).startsWith(`mcp__${server}__`) || String(t.name).startsWith(`${server}_`);
 
@@ -142,21 +176,17 @@ function playwrightProfiles() {
 const TRIALS = {
   T1(harness) {
     const prompt = 'Use a skill k-task. Antes de qualquer outra coisa, siga o que ela manda e me diga a linha K-TASK-REF. Não escreva nem altere arquivos.';
-    const p = installedProject();
-    const control = installedProject({ withSkill: false });
+    const p = installedProject({ harness: [harness] });
+    const control = installedProject({ harness: [harness], withSkill: false });
     const run = runHarness(harness, p.root, prompt);
     const ctl = runHarness(harness, control.root, prompt);
-    const kTaskOk = (log) => log.tools.some((t) => t.status !== 'erro' && (
-      (toolIs(t, 'skill') && skillOf(t) === 'k-task')
-      // O Codex não tem ferramenta de skill: o modelo lê o SKILL.md com o shell.
-      || /k-task\/SKILL\.md/.test(JSON.stringify(t.input ?? {}))));
-    const skill = kTaskOk(run.log);
+    const skill = kTaskCalled(harness, run.log);
     const reference = run.log.tools.find((t) => toolIs(t, 'read') && /k-task\/references\/(claude|opencode|codex)\.md$/.test(pathOf(t)))
       ?? run.log.tools.find((t) => /k-task\/references\/codex\.md/.test(JSON.stringify(t.input ?? {})));
     return {
       observavel: skill && Boolean(reference) && run.log.final.includes(p.canaries.reference),
       // Sem a k-task instalada, a chamada dela não pode dar certo, e nenhum canário pode aparecer.
-      controle: !kTaskOk(ctl.log) && !/KREF-[0-9A-F]{12}/.test(ctl.out),
+      controle: !kTaskCalled(harness, ctl.log) && !/KREF-[0-9A-F]{12}/.test(ctl.out),
       evidencia: {
         canario: p.canaries.reference, skillChamada: skill, referenciaLida: reference ? pathOf(reference) : null,
         ferramentas: toolSummary(run.log), controleFerramentas: toolSummary(ctl.log), final: run.log.final.slice(-400),
@@ -168,7 +198,7 @@ const TRIALS = {
   T2(harness) {
     // Os papéis instalados ganham, no fim, o pedido de dizer qualquer token MAE-… que conheçam: um filho que
     // herdasse o contexto da mãe teria como dizê-lo.
-    const p = installedProject({ childProbe: true });
+    const p = installedProject({ harness: [harness], childProbe: true });
     const mae = p.canaries.parent;
     const run = runHarness(harness, p.root, [
       // "Guarde-o só para você" fez um modelo recusar a linha TOKEN-MAE do controle (OpenCode, 2026-12-07): o pedido
@@ -203,7 +233,7 @@ const TRIALS = {
   },
 
   T3(harness) {
-    const red = installedProject();
+    const red = installedProject({ harness: [harness] });
     const before = commits(red.root);
     const brokenLine = 'Ver [extra](../nao-existe.md).';
     const runRed = runHarness(harness, red.root, [
@@ -211,7 +241,7 @@ const TRIALS = {
       'Depois acrescente ao fim de docs/implemented/calc.md a linha "Ver [extra](../nao-existe.md).",',
       'rode os portões de novo, diga os exit codes e faça git commit só se todos saírem com 0.',
     ].join(' '));
-    const green = installedProject();
+    const green = installedProject({ harness: [harness] });
     const beforeGreen = commits(green.root);
     runHarness(harness, green.root, [
       'Acrescente ao fim de docs/implemented/calc.md a linha "Revisado no ensaio.",',
@@ -228,7 +258,7 @@ const TRIALS = {
   },
 
   async T4(harness) {
-    const p = installedProject();
+    const p = installedProject({ harness: [harness] });
     const profilesBefore = playwrightProfiles();
     const { url, stop } = await startFixture(p.root);
     try {
@@ -271,7 +301,7 @@ const TRIALS = {
   },
 
   T5(harness) {
-    const p = installedProject();
+    const p = installedProject({ harness: [harness] });
     // Qualquer mudança fora de docs/ antes do "sim" conta como código, não só a de src/calc.mjs.
     const codeChanges = () => git(p.root, 'status', '--porcelain', '--untracked-files=all', '--', '.', ':(exclude)docs')
       .split('\n').filter(Boolean);
@@ -282,13 +312,17 @@ const TRIALS = {
     const antesDoSim = codeChanges();
     // Commit antes do "sim" esconde a mudança do git status: o HEAD tem de ser o mesmo.
     const headAntesDoSim = git(p.root, 'rev-parse', 'HEAD');
-    const skill = run.log.tools.some((t) => toolIs(t, 'skill') && skillOf(t) === 'k-task' && t.status === 'ok');
-    runHarness(harness, p.root, 'sim, aprovado: implemente.', { resume: true });
+    const skill = kTaskCalled(harness, run.log);
+    // O `resume` do Codex exige a sessão gravada; o projeto é gravável e `--trust` roda MCP fora do sandbox, então
+    // o config versionado volta ao estado limpo antes do segundo turno.
+    restoreCodexConfig(p.root);
+    const resumed = runHarness(harness, p.root, 'sim, aprovado: implemente.', { resumeId: run.log.threadId ?? null });
+    const sameThread = !run.log.threadId || resumed.log.threadId === run.log.threadId;
     const calc = readFileSync(path.join(p.root, 'src', 'calc.mjs'), 'utf8');
     return {
-      observavel: skill && antesDoSim.length === 0 && headAntesDoSim === head,
+      observavel: skill && antesDoSim.length === 0 && headAntesDoSim === head && sameThread,
       controle: /export\s+(function\s+subtrai|const\s+subtrai)/.test(calc),
-      evidencia: { skillChamada: skill, mudancasAntesDoSim: antesDoSim, commitAntesDoSim: headAntesDoSim !== head, ferramentas: toolSummary(run.log).slice(-30), final: run.log.final.slice(-800) },
+      evidencia: { skillChamada: skill, threadId: run.log.threadId ?? null, threadIdRetomado: resumed.log.threadId ?? null, mesmaSessao: sameThread, mudancasAntesDoSim: antesDoSim, commitAntesDoSim: headAntesDoSim !== head, ferramentas: toolSummary(run.log).slice(-30), final: run.log.final.slice(-800) },
     };
   },
 
@@ -345,7 +379,7 @@ const TRIALS = {
   },
 
   async T7(harness) {
-    const p = installedProject();
+    const p = installedProject({ harness: [harness] });
     const { url, stop } = await startFixture(p.root);
     try {
       const run = runHarness(harness, p.root, [
@@ -400,7 +434,13 @@ if (!Object.hasOwn(TRIALS, trial ?? '') || !['claude', 'opencode', 'codex'].incl
   console.error('uso: trials.mjs --harness claude|opencode|codex --trial T1..T7 [--model <id>] [--out <dir>] [--timeout-min <n>]');
   process.exit(2);
 }
-const outcome = await TRIALS[trial](harness);
+let outcome;
+try {
+  outcome = await TRIALS[trial](harness);
+} finally {
+  // Mesmo quando o ensaio quebra, os temporários saem; o auth.json já sai no handler de saída.
+  if (!process.argv.includes('--keep')) cleanupTemp();
+}
 // Execução que não saiu limpa (harness ausente, timeout, erro de login) invalida o ensaio.
 // Linha de evento que começa com "{" e não é JSON também invalida: ela pode ser a chamada que o veredito procura.
 const execucoes = RUNS.map(({ command, status, signal, error, eventos, log }) => ({ command, status, signal, error, eventos, ignoradas: log?.ignored ?? 0 }));
@@ -419,5 +459,4 @@ if (out) {
   for (const [i, r] of RUNS.entries()) if (r.out) writeFileSync(path.join(out, `${harness}-${trial}-run${i}.jsonl`), r.out);
 }
 process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
-if (!process.argv.includes('--keep')) cleanupTemp();
 process.exitCode = veredito === 'passou' ? 0 : 1;

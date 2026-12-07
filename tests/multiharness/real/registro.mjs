@@ -94,8 +94,10 @@ export function parseCodex(out) {
   const tools = [];
   const childText = [];
   let final = '';
+  let threadId = null;
   const text = (v) => (typeof v === 'string' ? v : '');
   for (const e of events) {
+    if (e.type === 'thread.started' && e.thread_id) threadId = e.thread_id;
     const item = e.item;
     if (!item) continue;
     const completed = e.type === 'item.completed';
@@ -124,7 +126,7 @@ export function parseCodex(out) {
       if (completed && item.prompt) childText.push(text(item.prompt));
     }
   }
-  return { tools, final, childText, available: null, events: events.length, ignored: events.ignored };
+  return { tools, final, childText, available: null, threadId, events: events.length, ignored: events.ignored };
 }
 
 /**

@@ -11,6 +11,7 @@ import { configIsEmpty, parseConfig, pathIsFree } from './config.mjs';
 import { lineDiff } from './diff.mjs';
 import { InstallError, confirm, lexists, readLine, safePath, show } from './fsutil.mjs';
 import { HARNESSES, desiredArtifacts } from './payload.mjs';
+import { GENERATED } from '../render/plan.mjs';
 import {
   MANIFEST_REL, PENDING_REL, manifestText, readJournal, readManifest, removeFile, writeJournal, writeJson,
 } from './state.mjs';
@@ -312,12 +313,18 @@ export function sync(pkg, pkgInfo, target, { mode, harness: argHarness, stack: a
 // --- remove ----------------------------------------------------------------------------------------
 
 /** Arquivo de configuração ou de bloco criado pelo instalador e que ficou vazio sai junto. */
+/**
+ * Arquivo criado pelo toolkit só é apagado se ficou sem nada além do que o toolkit escreveu. Em TOML, um
+ * comentário da pessoa não muda o parse, mas é conteúdo dela: o arquivo fica.
+ */
 function deleteEmptyCreated(target, items) {
   const files = new Set(items.filter((i) => i.criouArquivo).map((i) => i.arquivo));
   for (const rel of files) {
     const text = readText(target, rel);
     if (text === null) continue;
-    const empty = rel.endsWith('.md') ? text.trim() === '' : configIsEmpty(text, rel);
+    const empty = rel.endsWith('.md') ? text.trim() === ''
+      : rel.endsWith('.toml') ? configIsEmpty(text, rel) && text.split('\n').every((l) => !l.trim() || l.trim() === `# ${GENERATED}`)
+        : configIsEmpty(text, rel);
     if (empty) unlinkSync(safePath(target, rel));
   }
 }

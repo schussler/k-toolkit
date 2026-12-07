@@ -94,7 +94,13 @@ Não alterar configuração/confiança do Codex real. Não ampliar permissões n
 
 Playwright continua `--isolated --headless`, sem perfil real, CDP ou extensão. A ferramenta
 `browser_run_code_unsafe` pede aprovação explícita desde a decisão da pessoa de 2026-12-07: num ensaio não
-interativo, o pedido não aprovado tem de terminar em recusa, nunca em execução automática. Capturar e sanitizar registros
+interativo, o pedido não aprovado tem de terminar em recusa, nunca em execução automática. **Risco residual
+declarado:** o sandbox `workspace-write` do Codex limita escrita, não leitura, e o modelo roda como a pessoa —
+ele consegue ler `$HOME`. Por isso o executor só entrega ao processo as variáveis que o Codex precisa, copia a
+autenticação para o `CODEX_HOME` descartável e apaga `auth.json` no fim, mesmo com `--keep`; os ensaios são
+manuais e acompanhados, e o `--out` guarda o stdout cru apenas para sanitização antes de virar evidência.
+Antes de retomar uma sessão, o `.codex/config.toml` volta ao estado versionado: com `--trust` o Codex roda os
+comandos de MCP do projeto fora do sandbox, e o projeto é gravável pelo modelo. Capturar e sanitizar registros
 reais antes de escrever o normalizador; logs de autenticação, cookies e storage state não entram no git.
 Processos e temporários criados pelos ensaios são encerrados/limpos; evidências retidas não contêm segredos.
 
@@ -186,12 +192,10 @@ sessão; sem PR não solicitado. Graduação pede aprovação separada.
       chamada de modelo ficou bloqueada pelo limite de uso da conta).
 - [ ] Chamada de modelo real (T1–T7 dependem dela).
 - [ ] Conferir a API versionada do parser TOML.
-- [ ] Fatia 1.
 - [x] Fatia 1 — backend TOML preservador (`scripts/install/toml-config.mjs`, ligado a
       `config.mjs#parseConfig/setKey/removeKey` e a `artifacts.mjs`): 11 testes do `test-author` verdes, com
       recusa localizada de TOML inválido, CRLF/Unicode/multilinha preservados, inline table recusada e
       idempotência; cada teste visto vermelho numa mutação da implementação.
-- [ ] Fatia 2.
 - [x] Fatia 2 — adaptadores e lifecycle: `.codex/agents/*.toml` e `.codex/config.toml` no render e no payload,
       manifesto/doctor com `codex`, referência `references/codex.md`, `papeis.md` e bloco do `AGENTS.md` com a
       leitura explícita de `toolkit/rules/`; 21 testes do `test-author` verdes, default ainda Claude + OpenCode.

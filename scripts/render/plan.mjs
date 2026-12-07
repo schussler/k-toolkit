@@ -153,10 +153,13 @@ export function opencodeAgent({ description, caps, body }) {
 
 // `ler` não vira ferramenta: no Codex o shell e o leitor de arquivos do harness são do próprio modelo. Só a
 // recusa a editar, que o harness não impõe por papel, precisa de instrução explícita.
-const CODEX_NO_EDIT = 'Não edite arquivos: você não tem permissão de edição neste papel e a proibição é instrucional.';
+const CODEX_NO_EDIT = 'Não edite arquivos neste papel: o harness não bloqueia a edição, então esta proibição é instrucional.';
 
-/** Texto básico de TOML: os escapes do JSON são válidos em TOML e mantêm o corpo byte a byte. */
-const tomlString = (s) => JSON.stringify(s);
+/** Texto básico de TOML: os escapes do JSON são válidos em TOML; U+007F o TOML proíbe e o JSON não escapa. */
+const tomlString = (s) => JSON.stringify(s).replace(/\u007f/g, '\\u007f');
+
+const TOML_BARE = /^[A-Za-z0-9_-]+$/;
+const tomlKey = (k) => (TOML_BARE.test(k) ? k : tomlString(k));
 
 /** `.codex/agents/<papel>.toml` (spec do adaptador Codex, fatia 2): name, description e developer_instructions. */
 export function codexAgent({ role, description, caps, body }) {
@@ -242,7 +245,7 @@ export const codexMcpServers = (servers) =>
 export function codexConfigToml(servers) {
   const lines = [`# ${GENERATED}`];
   for (const [name, value] of Object.entries(codexMcpServers(servers))) {
-    lines.push('', `[mcp_servers.${name}]`, `command = ${tomlString(value.command)}`);
+    lines.push('', `[mcp_servers.${tomlKey(name)}]`, `command = ${tomlString(value.command)}`);
     lines.push(`args = [${value.args.map(tomlString).join(', ')}]`);
     if (value.disabled_tools) lines.push(`disabled_tools = [${value.disabled_tools.map(tomlString).join(', ')}]`);
     lines.push(`startup_timeout_sec = ${value.startup_timeout_sec}`);
