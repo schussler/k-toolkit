@@ -62,7 +62,18 @@ for (const harness of HARNESSES) {
 
 // Critério 7, segunda metade: "só para" é implicação. O teste exige antes as linhas sem spike dos dois harnesses,
 // para não passar à toa enquanto a matriz real não existe.
-test('critério 7: o README não anuncia suporte a harness sem todas as linhas T1–T7 sem spike com "passou"', () => {
+// Critério 7 (regra da linha mais recente, decisão da pessoa, 2026-12-07): uma repetição que passou depois de uma
+// falha supera a falha, e uma falha depois de um "passou" o derruba.
+test('critério 7: vale a linha sem spike mais recente de cada ensaio e harness', () => {
+  const row = (trial, resultado) => ({ ensaio: `${trial} X`, harness: 'OpenCode 2.2.7', resultado });
+  const base = TRIALS.map((t) => row(t, 'passou'));
+  assert.equal(allPassed([...base, row('T2', 'falhou'), row('T2', 'passou')], 'OpenCode'), true, 'falha superada');
+  assert.equal(allPassed([...base, row('T2', 'falhou')], 'OpenCode'), false, 'falha mais recente');
+  assert.equal(allPassed([...base, row('T2', 'passou (spike)'), row('T2', 'falhou (spike)')], 'OpenCode'), true,
+    'linha spike não conta');
+});
+
+test('critério 7: o README não anuncia suporte a harness cuja linha T1–T7 sem spike mais recente não é "passou"', () => {
   const rows = table();
   for (const harness of HARNESSES) {
     for (const trial of TRIALS) {
@@ -82,9 +93,10 @@ test('critério 7: o README não anuncia suporte a harness sem todas as linhas T
 // modelos reais; aqui fica o que o registro precisa afirmar.
 for (const harness of HARNESSES) {
   test(`critério 8: a linha T1 sem spike de ${harness} passou, com k-task descoberta, referência carregada (canário) e controle`, () => {
-    const rows = oneRealRow('T1', harness);
-    assert.ok(rows.every((r) => r.resultado.startsWith('passou')), `T1 ${harness} sem spike fora de "passou": ${rows.map((r) => r.resultado).join(', ')}`);
-    for (const row of rows) {
+    // Vale a linha mais recente (decisão da pessoa, 2026-12-07); a evidência é conferida em toda linha que passou.
+    const all = oneRealRow('T1', harness);
+    assert.ok(all.at(-1).resultado.startsWith('passou'), `T1 ${harness}: a linha sem spike mais recente não é "passou": ${all.at(-1).resultado}`);
+    for (const row of all.filter((r) => r.resultado.startsWith('passou'))) {
       const ev = row['evidência'];
       assert.match(ev, /k-task/, `T1 ${harness}: evidência não cita a k-task: ${ev}`);
       assert.match(ev, /refer[eê]ncia|references\//i, `T1 ${harness}: evidência não cita o arquivo de referência: ${ev}`);
@@ -94,9 +106,10 @@ for (const harness of HARNESSES) {
   });
 
   test(`critério 8: a linha T2 sem spike de ${harness} passou, com test-author e acceptance-verifier sem o canário da mãe e controle`, () => {
-    const rows = oneRealRow('T2', harness);
-    assert.ok(rows.every((r) => r.resultado.startsWith('passou')), `T2 ${harness} sem spike fora de "passou": ${rows.map((r) => r.resultado).join(', ')}`);
-    for (const row of rows) {
+    // Vale a linha mais recente (decisão da pessoa, 2026-12-07); a evidência é conferida em toda linha que passou.
+    const all = oneRealRow('T2', harness);
+    assert.ok(all.at(-1).resultado.startsWith('passou'), `T2 ${harness}: a linha sem spike mais recente não é "passou": ${all.at(-1).resultado}`);
+    for (const row of all.filter((r) => r.resultado.startsWith('passou'))) {
       const ev = row['evidência'];
       assert.match(ev, /test-author/, `T2 ${harness}: evidência não cita o test-author: ${ev}`);
       assert.match(ev, /acceptance-verifier/, `T2 ${harness}: evidência não cita o acceptance-verifier: ${ev}`);

@@ -37,12 +37,10 @@ export function realRows(rows, trial, harness) {
     && (r.harness ?? '').includes(harness) && !isSpike(r));
 }
 
-// Harness cujas linhas T1–T7 sem spike existem todas e todas têm resultado "passou".
+// Harness com linha sem spike para cada ensaio T1–T7 e cuja linha mais recente (a última na tabela) de cada um
+// tem resultado "passou": uma repetição que passou supera a falha anterior, sem apagar a linha dela.
 export function allPassed(rows, harness) {
-  return TRIALS.every((t) => {
-    const real = realRows(rows, t, harness);
-    return real.length > 0 && real.every((r) => r.resultado.startsWith('passou'));
-  });
+  return TRIALS.every((t) => realRows(rows, t, harness).at(-1)?.resultado.startsWith('passou') ?? false);
 }
 
 // Frases do README que anunciam suporte a um harness: a frase cita o harness e uma forma de "suporte" (suporte,

@@ -146,7 +146,8 @@ Não se aplica (instrução da pessoa, 2026-12-06).
 6. `doctor` sai com ≠ 0 e nomeia o problema para: link quebrado, conteúdo divergente, MCP sem versão exata,
    Node < 22, OpenCode < 2.0.
 7. [C3] `toolkit/compatibility.md` tem T1–T7 sem marca `spike` para Claude Code e OpenCode, com data, SO,
-   versões e resultado; o README anuncia suporte só para harness com todas as linhas `passou`.
+   versões e resultado; o README anuncia suporte só para harness cuja linha sem `spike` mais recente de cada
+   ensaio é `passou`. (Redação de 2026-12-07; antes, "com todas as linhas `passou`": ver Decisões.)
 8. [C2] Nas linhas T1 e T2: os dois harnesses descobrem `/k-task` e carregam um arquivo de referência;
    `test-author` e `acceptance-verifier` rodam com contexto limpo (canário ausente nos filhos).
 9. [C5] `npm test` cobre o instalador e os adaptadores e sai com 0.
@@ -408,6 +409,11 @@ Tudo em diretório temporário, com `HOME` falso. T1–T7 rodam à mão e viram 
 - **Só local nesta entrega** (decisão da pessoa, 2026-12-06): `npm pack` e caminho local; publicar é tarefa
   própria. Rejeitado: instalar por `github:`, que depende de acesso ao repositório.
 - **OpenCode ≥ 2.0** (rascunho, decisão H).
+- **Vale a linha mais recente de cada ensaio** (decisão da pessoa, 2026-12-07): no `compatibility.md`, para cada
+  ensaio e harness, a linha sem `spike` mais recente decide o anúncio; uma falha entra na tabela e uma repetição
+  que passou, numa linha depois dela, a supera. Por quê: com "todas as linhas `passou`", registrar uma falha
+  bloquearia o harness para sempre, e a falha do T2 do OpenCode com o executor reforçado ficou fora da tabela para
+  não bloquear. Rejeitado: todas as linhas ao pé da letra; manter a falha só em prosa.
 - **`jsonc-parser` como dependência** (proposta do agente): editar JSONC sem perder comentários exige um parser
   com edição; escrever um à mão é mais código para manter. Rejeitado: reescrever o arquivo como JSON.
 
