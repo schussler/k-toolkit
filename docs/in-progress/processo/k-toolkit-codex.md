@@ -187,6 +187,10 @@ sessão; sem PR não solicitado. Graduação pede aprovação separada.
 - [ ] Chamada de modelo real (T1–T7 dependem dela).
 - [ ] Conferir a API versionada do parser TOML.
 - [ ] Fatia 1.
+- [x] Fatia 1 — backend TOML preservador (`scripts/install/toml-config.mjs`, ligado a
+      `config.mjs#parseConfig/setKey/removeKey` e a `artifacts.mjs`): 11 testes do `test-author` verdes, com
+      recusa localizada de TOML inválido, CRLF/Unicode/multilinha preservados, inline table recusada e
+      idempotência; cada teste visto vermelho numa mutação da implementação.
 - [ ] Fatia 2.
 - [ ] Fatia 3.
 - [ ] Fatia 4, portões e verificação independente.

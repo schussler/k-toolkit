@@ -4,6 +4,7 @@
 import { parse, printParseErrorCode } from 'jsonc-parser';
 import { InstallError, canonical, isPlainObject } from './fsutil.mjs';
 import { appendValue, removeValue, setValue } from './jsonc-edit.mjs';
+import { isToml, parseTomlValue, removeTomlKey, setTomlKey } from './toml-config.mjs';
 
 export const MARK_BEGIN = '<!-- k-toolkit:begin -->';
 export const MARK_END = '<!-- k-toolkit:end -->';
@@ -16,6 +17,7 @@ function lineCol(text, offset) {
 
 /** Objeto do arquivo de configuração, ou recusa dizendo arquivo, linha e coluna do primeiro erro. */
 export function parseConfig(text, rel) {
+  if (isToml(rel)) return parseTomlValue(text, rel);
   const errors = [];
   const data = parse(text, errors, { allowTrailingComma: true, disallowComments: false });
   if (errors.length) {
@@ -48,8 +50,11 @@ export function pathIsFree(data, keys, { list = false } = {}) {
   return last === undefined || Array.isArray(last);
 }
 
-export const setKey = (text, keys, value) => setValue(text, keys, value);
-export const removeKey = (text, keys) => removeValue(text, keys);
+export const setKey = (text, keys, value, rel) => (isToml(rel) ? setTomlKey(text, keys, value, rel) : setValue(text, keys, value));
+export const removeKey = (text, keys, rel) => (isToml(rel) ? removeTomlKey(text, keys, rel) : removeValue(text, keys));
+
+/** Semente de um arquivo de configuração novo: TOML vazio é válido; JSON precisa do objeto vazio. */
+export const emptyConfig = (rel) => (isToml(rel) ? '' : EMPTY_CONFIG);
 
 /**
  * Identidade de um elemento de lista gerenciado. Um registro de hook é reconhecido pelos comandos que roda: a

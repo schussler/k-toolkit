@@ -3,8 +3,9 @@
 // pastas de estado que cita. O `init` roda também a partir do tarball do `npm pack` extraído ("Pacote real nos
 // testes"): o `files` do package.json e a falta dos links no tarball ficam cobertos.
 //
-// O tarball extraído não traz dependências; o jsonc-parser entra por um node_modules ao lado, ligado ao real, no
-// lugar do que o `npx <tarball>` instalaria da rede.
+// O tarball extraído não traz dependências; cada dependência de runtime entra por um node_modules ao lado,
+// ligada ao real, no lugar do que o `npx <tarball>` instalaria da rede. A lista vem do package.json: dependência
+// nova (como o parser TOML) não pode deixar o pacote real sem teste.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -51,7 +52,14 @@ function packAndExtract() {
   const x = spawnSync('tar', ['-xzf', path.join(dest, tarball), '-C', dest], { encoding: 'utf8' });
   assert.equal(x.status, 0, `tar falhou: ${x.stderr}`);
   mkdirSync(path.join(dest, 'node_modules'));
-  symlinkSync(path.join(ROOT, 'node_modules', 'jsonc-parser'), path.join(dest, 'node_modules', 'jsonc-parser'));
+  const deps = Object.keys(JSON.parse(readRel(pkg, 'package.json')).dependencies ?? {});
+  assert.ok(deps.length > 0, 'fixture: o pacote não declara dependências de runtime');
+  for (const dep of deps) {
+    const to = path.join(dest, 'node_modules', dep);
+    mkdirSync(path.dirname(to), { recursive: true });
+    assert.ok(existsSync(path.join(ROOT, 'node_modules', dep)), `fixture: ${dep} não está instalado no repositório (rode npm ci)`);
+    symlinkSync(path.join(ROOT, 'node_modules', dep), to);
+  }
   return path.join(dest, 'package');
 }
 
