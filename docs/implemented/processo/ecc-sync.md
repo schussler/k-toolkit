@@ -44,7 +44,7 @@ Claude aplica e registra. Adotar é sempre decisão humana.
   Ficam de fora só os itens da lista de exclusão por política (`POLICY_EXCLUSIONS` no `report.mjs`: hoje, os de
   saúde, healthcare/HIPAA); a mesma lista manda esses itens para a seção "Excluídos por política" do relatório. É o que o projeto sabe do ECC **sem clone**: o
   `/sync-ecc-tools --adopt` e o `/toolset-retro` consultam o catálogo. A `k-search` (antes `search-first`) passou a
-  consultar o `toolkit/catalog.json` em 2026-12 ([`k-toolkit-biblioteca.md`](../../in-progress/processo/k-toolkit-biblioteca.md)). Desde então, os 12 itens de skill do manifest têm `downstream` em `.agents/skills/k-*` (a cópia canônica da biblioteca) e `source` com o nome do ECC; o `bootstrap` não foi refeito depois da migração e não deve ser rodado até a máquina sair, na [spec 5](../../planned/processo/k-toolkit-migracao.md), porque enumera `.claude/skills/k-*` como itens novos. O catálogo é determinístico
+  consultar o `toolkit/catalog.json` em 2026-12 ([`k-toolkit-biblioteca.md`](../../in-progress/processo/k-toolkit-biblioteca.md)). Desde então, os 12 itens de skill do manifest têm `downstream` em `.agents/skills/k-*` (a cópia canônica da biblioteca) e `source` com o nome do ECC; o `bootstrap` não foi refeito depois da migração e não deve ser rodado até a máquina sair, na [spec 5](../../in-progress/processo/k-toolkit-migracao.md), porque enumera `.claude/skills/k-*` como itens novos. O catálogo é determinístico
   (ordenado, sem timestamp) e é regenerado sempre que o `targetRef` avança.
 
 - **Helper:** [`scripts/ecc-sync/report.mjs`](../../../scripts/ecc-sync/report.mjs), Node sem dependências, com

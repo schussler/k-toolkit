@@ -84,7 +84,7 @@ traduz só o que diverge (formato de agent, permissão, MCP, hook).
 - O OpenCode recebe `.opencode/commands/k-task.md`, comando fino que só carrega a skill. O Claude invoca a skill
   pelo link `.claude/skills/k-task`.
 - `/k0d3r-task` **continua** até `/k-task` passar em T1–T7 ([spec 4](k-toolkit-instalador.md)); sai na
-  [spec 5](../../planned/processo/k-toolkit-migracao.md).
+  [spec 5](k-toolkit-migracao.md).
 
 ### `/k-audit-docs`
 
@@ -99,7 +99,7 @@ antes de corrigir; o subagente por doc é traduzido nas referências de harness 
   `.claude/agents/<papel>.md` (`tools:` derivado das capacidades) e `.opencode/agents/<papel>.md`
   (`mode: subagent`, permissões derivadas das capacidades). Um
   teste falha quando o arquivo versionado difere do renderizado (portão "Adaptadores").
-- Nesta spec, só `test-author` e `acceptance-verifier` (os outros 13: [spec 5](../../planned/processo/k-toolkit-migracao.md)).
+- Nesta spec, só `test-author` e `acceptance-verifier` (os outros 13: [spec 5](k-toolkit-migracao.md)).
 
 ### MCP
 

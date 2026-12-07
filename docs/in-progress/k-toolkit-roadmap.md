@@ -49,7 +49,7 @@ da `k-task` (spec 3) e nos T2/T5; 8 nas specs 2 (`k-docs-lookup`) e 4 (nada no h
 - As specs ficam em `in-progress/` até a pessoa aprovar a graduação na sessão; aprovar a implementação não
   gradua nada.
 - **Paradas previstas:** a regra de saída do spike ([spec 1](processo/k-toolkit-spike.md#regra-de-saída-do-spike)) e a
-  remoção de `/k0d3r-task` sem T1–T7 `passou` ([spec 5](../planned/processo/k-toolkit-migracao.md#saída-de-k0d3r-task)).
+  remoção de `/k0d3r-task` sem T1–T7 `passou` ([spec 5](processo/k-toolkit-migracao.md#saída-de-k0d3r-task)).
 - `/compact` à mão depois do commit de cada fase.
 
 ## Fases
@@ -64,6 +64,6 @@ da `k-task` (spec 3) e nos T2/T5; 8 nas specs 2 (`k-docs-lookup`) e 4 (nada no h
 | ✅ | 3b | [task](processo/k-toolkit-task.md) | Contratos e render dos dois papéis; `toolkit/mcp.json`; `.mcp.json`, `.opencode/` e negações | `fd49959` (achados da conferência no commit seguinte) |
 | ✅ | 4a | [instalador](processo/k-toolkit-instalador.md) | Manifesto, posse, init/doctor/update/remove, escotilhas primeiro | `b450aad` (achados da revisão no commit seguinte) |
 | ✅ | 4b | [instalador](processo/k-toolkit-instalador.md) | `npm pack`, T1–T7 sobre a instalação real nos dois harnesses | `88fd9c7` |
-| ⬜ | 5a | [migração](../planned/processo/k-toolkit-migracao.md) | 13 agents com contrato e adaptadores | |
-| ⬜ | 5b | [migração](../planned/processo/k-toolkit-migracao.md) | 8 comandos viram skills `k-*` (com `k-retro`) | |
-| ⬜ | 5c | [migração](../planned/processo/k-toolkit-migracao.md) | Saída do ECC e de `/k0d3r-task`, README, reconferência T1/T2/T6, remoção deste roadmap | |
+| ⬜ | 5a | [migração](processo/k-toolkit-migracao.md) | 13 agents com contrato e adaptadores | |
+| ⬜ | 5b | [migração](processo/k-toolkit-migracao.md) | 8 comandos viram skills `k-*` (com `k-retro`) | |
+| ⬜ | 5c | [migração](processo/k-toolkit-migracao.md) | Saída do ECC e de `/k0d3r-task`, README, reconferência T1/T2/T6, remoção deste roadmap | |

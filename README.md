@@ -19,11 +19,13 @@ sem isso, a sessão roda sem conselheiro e sem erro.
 
 ## Harnesses suportados
 
-O K Toolkit instalado pelo `k-toolkit` é suportado no Claude Code 2.1.337 e no OpenCode 2.2.7, em macOS: os
-ensaios T1–T7 sobre a instalação real saíram `passou` nos dois em 2026-12-07, com data, versões e evidência em
-[`toolkit/compatibility.md`](toolkit/compatibility.md). No OpenCode, a parada de aprovação (T5) foi ensaiada com
-o modelo `opencode/deepseek-v4.1-flash-free`; o modelo gratuito padrão do harness furou essa parada no spike.
-Linux e outras versões dos harnesses ainda não foram ensaiados.
+O K Toolkit instalado pelo `k-toolkit` é suportado no Claude Code 2.1.337, em macOS: os ensaios T1–T7 sobre a
+instalação real saíram `passou` com o executor reforçado em 2026-12-07, com data, versões e evidência em
+[`toolkit/compatibility.md`](toolkit/compatibility.md).
+
+O OpenCode 2.2.7 ainda não é anunciado. Com o executor reforçado, o T2 dele falhou no controle e T3, T4, T5 e T7
+não rodaram porque o limite gratuito do OpenCode esgotou; o anúncio espera a matriz inteira com `passou`. Linux e
+outras versões dos harnesses ainda não foram ensaiados.
 
 ## Pré-requisitos
 

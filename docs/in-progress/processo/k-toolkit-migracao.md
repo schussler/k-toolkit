@@ -1,7 +1,18 @@
+---
+codigo:
+  - scripts/render/plan.mjs
+  - scripts/render/render.mjs
+  - toolkit/catalog.json
+  - .claude/commands/k0d3r-task.md
+  - scripts/ecc-sync/report.mjs
+  - scripts/hooks/toolset-staleness.mjs
+conferido-em: 2026-12-07
+---
+
 # K Toolkit 5/5 — migração dos agents e comandos restantes, saída do ECC e de `/k0d3r-task`
 
-> Spec 5 de 5 do K Toolkit ([roadmap](../../in-progress/k-toolkit-roadmap.md)). Decisões comuns em
-> [`k-toolkit-biblioteca.md` › Decisões](../../in-progress/processo/k-toolkit-biblioteca.md#decisões).
+> Spec 5 de 5 do K Toolkit ([roadmap](../k-toolkit-roadmap.md)). Decisões comuns em
+> [`k-toolkit-biblioteca.md` › Decisões](k-toolkit-biblioteca.md#decisões).
 
 ## Propósito
 
@@ -14,7 +25,7 @@ harnesses, a máquina de sincronização com o ECC sai, e `/k-task` vira a únic
   `code-architect`, `tdd-guide`, `code-reviewer`, `security-reviewer`, `silent-failure-hunter`,
   `code-simplifier`, `type-design-analyzer`, `pr-test-analyzer`, `refactor-cleaner`, `doc-updater`, `docs-lookup`.
   As descrições de 7 deles mandam delegar sempre ("Use PROACTIVELY", "MUST BE USED"), registrado no
-  [`toolset-backlog.md`](toolset-backlog.md).
+  [`toolset-backlog.md`](../../planned/processo/toolset-backlog.md).
 - 7 comandos vindos do ECC (`/feature-dev`, `/code-review`, `/build-fix`, `/test-coverage`, `/refactor-clean`,
   `/update-docs`, `/security-scan`), mais `/toolset-retro` e `/sync-ecc-tools`, existem só em `.claude/commands/`.
 - A máquina do ECC: `/sync-ecc-tools`, `scripts/ecc-sync/report.mjs` e testes, `.claude/ecc-sync/catalog.json`
@@ -26,7 +37,7 @@ harnesses, a máquina de sincronização com o ECC sai, e `/k-task` vira a únic
 ### Agents
 
 Os 13 ganham contrato em `toolkit/agents/<papel>.md` e adaptadores Claude e OpenCode pelo render da
-[spec 3](../../in-progress/processo/k-toolkit-task.md), sem campo de modelo, com descrições que dizem **quando** usar (sem ordem de
+[spec 3](k-toolkit-task.md), sem campo de modelo, com descrições que dizem **quando** usar (sem ordem de
 delegar sempre). Nenhum papel novo. `compatibility.md` declara, por harness, quais papéis foram exercitados de
 fato; os não exercitados aparecem como `não testado`, não como suportados.
 
@@ -49,10 +60,10 @@ Todas entram como `padrao` no catálogo, na biblioteca `.agents/skills/` e no in
 ### Saída do ECC
 
 Saem `/sync-ecc-tools`, `scripts/ecc-sync/` (script e testes), `.claude/ecc-sync/` (catálogo e manifesto, cuja
-procedência já está em `toolkit/catalog.json` desde a [spec 2](../../in-progress/processo/k-toolkit-biblioteca.md)) e a linha de sync do
+procedência já está em `toolkit/catalog.json` desde a [spec 2](k-toolkit-biblioteca.md)) e a linha de sync do
 hook de abertura, que passa a se chamar `scripts/hooks/docs-staleness.mjs` e só avisa dos docs desatualizados.
 `docs/implemented/processo/ecc-sync.md` sai, com a troca de contrato nas **Decisões** desta spec; o
-[`toolset-backlog.md`](toolset-backlog.md) deixa de mandar consultar o catálogo do ECC. O ECC continua como
+[`toolset-backlog.md`](../../planned/processo/toolset-backlog.md) deixa de mandar consultar o catálogo do ECC. O ECC continua como
 **fonte de pesquisa** da `k-retro`, não como dependência.
 
 Docs de `implemented/` que esta spec atualiza: [`README.md` da área](../../implemented/processo/README.md)
@@ -64,7 +75,7 @@ históricas de tabela ficam, com a nota "removido em 2026-12 (`k-toolkit-migraca
 
 ### Saída de `/k0d3r-task`
 
-Só depois de `/k-task` ter T1–T7 `passou` nos dois harnesses ([spec 4](../../in-progress/processo/k-toolkit-instalador.md)): sai
+Só depois de `/k-task` ter T1–T7 `passou` nos dois harnesses ([spec 4](k-toolkit-instalador.md)): sai
 `.claude/commands/k0d3r-task.md`, sem shim, e todas as referências (README, `AGENTS.md`, regras, docs de
 `implemented/`, [`tarefa-autonoma.md`](../../implemented/processo/tarefa-autonoma.md)) passam a `/k-task`. Se
 algum ensaio da spec 4 não passou, esta parte não roda e a sessão pergunta.
@@ -111,13 +122,25 @@ Não se aplica (instrução da pessoa, 2026-12-06).
 | 5b — comandos | 8 comandos viram skills `k-*` (com `k-retro`), catálogo, instalador | 2, 7 |
 | 5c — saídas e README | Saída do ECC; saída de `/k0d3r-task` (só com T1–T7 `passou`); README; docs de `implemented/`; reconferência T1/T2/T6; remoção do roadmap | 3, 4, 5, 7 |
 
+### Desvios técnicos decididos antes dos testes da 5a
+
+- **Papel com MCP.** O `docs-lookup` usa o Context7, e o contrato de papéis da spec 3 só conhece `ler`,
+  `editar`, `shell` e `web`. O contrato ganha o campo opcional `mcp` (servidores de `toolkit/mcp.json`,
+  separados por vírgula). No Claude, o render acrescenta `mcp__<servidor>__*` às `tools` (forma da
+  documentação de subagents do Claude Code, conferida em 2026-12-07). No OpenCode, os agents alcançam os MCPs
+  pelo `execute` sem permissão a mais (visto nos ensaios da spec 4), então o adaptador não muda; restringir os
+  MCPs dos outros papéis no OpenCode fica `não testado` no `compatibility.md`. Servidor fora de
+  `toolkit/mcp.json` é recusado pelo render.
+- **Ferramentas por capacidade.** O render dá `Read, Grep, Glob` a quem lê: `tdd-guide` e `docs-lookup`, que hoje
+  não têm `Glob`, passam a ter. Os outros 11 já batem com as capacidades.
+
 ### Definição de pronto
 
 Portões verdes; `/k-task` única entrada; roadmap removido.
 
 ### Feito vs pendente
 
-Ver o [roadmap](../../in-progress/k-toolkit-roadmap.md).
+Ver o [roadmap](../k-toolkit-roadmap.md).
 
 ## Estratégia de testes e verificação
 
@@ -135,4 +158,4 @@ confere que `.claude/commands/` não tem mais comando que o catálogo declara co
 
 ## Fora de escopo / questões em aberto
 
-Publicação no npm; Codex ([`k-toolkit-codex.md`](k-toolkit-codex.md)).
+Publicação no npm; Codex ([`k-toolkit-codex.md`](../../planned/processo/k-toolkit-codex.md)).

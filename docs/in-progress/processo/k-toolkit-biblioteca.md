@@ -102,7 +102,7 @@ adaptado. O catálogo substitui o ECC como inventário e é o que o dia zero e a
 - `estado`: `padrao`, `stack`, `candidato`, `rejeitado` (este com `motivo`). `tipo`: `skill`, `agent`, `mcp`,
   `regra`, `hook`. Agents, MCPs e regras entram no catálogo nas specs 3 e 5.
 - A procedência das 12 skills sai do `manifest.json` do ECC para o catálogo **antes** de qualquer remoção
-  (a máquina do ECC só sai na [spec 5](../../planned/processo/k-toolkit-migracao.md)).
+  (a máquina do ECC só sai na [spec 5](k-toolkit-migracao.md)).
 - **Nenhum conteúdo é copiado sem licença confirmada por item.** Se a licença de um upstream não se confirma
   (hoje: Vercel), o item entra como `candidato` com `motivo`, e a sessão diz isso na entrega; não para a spec.
 - `scripts/catalog/catalog-check.mjs` (portão "Catálogo") falha quando: um item `padrao` ou `stack` não tem
@@ -164,7 +164,7 @@ Não se aplica: o catálogo local substitui o ECC (instrução da pessoa, 2026-1
 4. [C7] Uma busca pelos 12 nomes antigos (`search-first`, `tdd-workflow`, …) como nome inteiro (sem letra,
    dígito ou hífen colado antes ou depois: `security-review` não casa com `security-reviewer`) em `.claude/`,
    `.agents/`, `scripts/`, `tests/`, `CLAUDE.md` e `README.md` não acha nada, fora da máquina do ECC que só sai
-   na [spec 5](../../planned/processo/k-toolkit-migracao.md) (`.claude/ecc-sync/` e `scripts/ecc-sync/`) e do
+   na [spec 5](k-toolkit-migracao.md) (`.claude/ecc-sync/` e `scripts/ecc-sync/`) e do
    próprio arquivo de teste que faz a busca; em `toolkit/catalog.json`, só em `origem.nomeOriginal`; os docs de `implemented/` que descrevem comportamento atual citam os IDs novos (linhas
    históricas de tabela ficam). Todos os portões saem com 0.
 5. `k-docs-lookup` diz, no texto, como relatar Context7 ausente ou indisponível sem tratar isso como "biblioteca
@@ -221,4 +221,4 @@ desta spec). A descoberta em harness real é reconferida no T1 da [spec 4](k-too
 ## Fora de escopo / questões em aberto
 
 - Instalação por stack e em outros projetos: [spec 4](k-toolkit-instalador.md).
-- Pesquisa em fontes externas (TLC, Matt Pocock, ECC) na retro: [spec 5](../../planned/processo/k-toolkit-migracao.md) (`/k-retro`).
+- Pesquisa em fontes externas (TLC, Matt Pocock, ECC) na retro: [spec 5](k-toolkit-migracao.md) (`/k-retro`).
