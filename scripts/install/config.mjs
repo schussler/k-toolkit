@@ -1,14 +1,13 @@
 // Edição dos arquivos que o projeto divide com o instalador (spec docs/in-progress/processo/k-toolkit-instalador.md):
-// chaves e entradas de JSON e JSONC pelo jsonc-parser, preservando comentários e formatação, e o bloco entre
+// chaves e entradas de JSON e JSONC por jsonc-edit.mjs, preservando comentários e formatação, e o bloco entre
 // marcadores no AGENTS.md e no CLAUDE.md.
-import { applyEdits, modify, parse, printParseErrorCode } from 'jsonc-parser';
+import { parse, printParseErrorCode } from 'jsonc-parser';
 import { InstallError, canonical, isPlainObject } from './fsutil.mjs';
+import { appendValue, removeValue, setValue } from './jsonc-edit.mjs';
 
 export const MARK_BEGIN = '<!-- k-toolkit:begin -->';
 export const MARK_END = '<!-- k-toolkit:end -->';
 export const EMPTY_CONFIG = '{}\n';
-
-const FORMAT = { formattingOptions: { insertSpaces: true, tabSize: 2, eol: '\n' } };
 
 function lineCol(text, offset) {
   const before = text.slice(0, offset).split('\n');
@@ -49,10 +48,8 @@ export function pathIsFree(data, keys, { list = false } = {}) {
   return last === undefined || Array.isArray(last);
 }
 
-const edit = (text, keys, value, options = {}) => applyEdits(text, modify(text, keys, value, { ...FORMAT, ...options }));
-
-export const setKey = (text, keys, value) => edit(text, keys, value);
-export const removeKey = (text, keys) => edit(text, keys, undefined);
+export const setKey = (text, keys, value) => setValue(text, keys, value);
+export const removeKey = (text, keys) => removeValue(text, keys);
 
 /**
  * Identidade de um elemento de lista gerenciado. Um registro de hook é reconhecido pelos comandos que roda: a
@@ -75,13 +72,13 @@ export const entryIndex = (data, keys, entry) => {
 export function addEntry(text, data, keys, entry) {
   const list = getAt(data, keys);
   if (list !== undefined && !Array.isArray(list)) throw new InstallError(`${keys.join('.')} existe e não é lista; o valor do projeto não é trocado`);
-  if (list === undefined) return edit(text, keys, [entry]);
-  return edit(text, [...keys, list.length], entry, { isArrayInsertion: true });
+  if (list === undefined) return setValue(text, keys, [entry]);
+  return appendValue(text, keys, entry);
 }
 
 export function removeEntry(text, data, keys, entry) {
   const i = entryIndex(data, keys, entry);
-  return i === -1 ? text : edit(text, [...keys, i], undefined);
+  return i === -1 ? text : removeValue(text, [...keys, i]);
 }
 
 /** Vazio para o `remove`: sem nenhum valor depois de tirar objetos e listas vazios. */

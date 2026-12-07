@@ -11,6 +11,7 @@ codigo:
   - scripts/install/state.mjs
   - scripts/install/fsutil.mjs
   - scripts/install/diff.mjs
+  - scripts/install/jsonc-edit.mjs
 conferido-em: 2026-12-07
 ---
 
@@ -227,6 +228,8 @@ Decisões do agente sobre o que a spec deixava aberto, dentro do escopo aprovado
   bloco.
 - **JSONC.** Edição com `jsonc-parser` 3.3.1 (`modify` e `applyEdits`, conferido sob ESM no Node 22): os
   comentários ficam, mas um comentário de fim de linha junto de uma chave alterada pode mudar de linha.
+  *Trocado na conferência da spec 4, ver abaixo:* o `jsonc-parser` só acha os nós, e a emenda é de
+  `scripts/install/jsonc-edit.mjs`.
 - **doctor.** Lê o manifesto e, por harness dele: versão do CLI (`claude --version`, `opencode --version`,
   primeiro `x.y.z` da saída; OpenCode < 2.0 é problema), `node --version` do `PATH` (o que os hooks e os
   portões usam; < 22 é problema), links, hashes, versões exatas e negações. Não sobe os servidores MCP (pediria
@@ -343,6 +346,39 @@ Desvios técnicos decididos na implementação dos ensaios reais:
 - **T6 confere o link depois do `init`.** Só o harness Claude recebe `.claude/skills/<id>`; no OpenCode, o "link
   removido" passava sem nunca ter existido link. O T6 agora exige o link depois do `init` no Claude e a falta
   dele no OpenCode, e foi repetido nos dois.
+
+### Correções da conferência da spec 4 (2026-12-07)
+
+O `acceptance-verifier` da spec inteira e a revisão do executor dos ensaios acharam:
+
+- **`doctor` escrevia no HOME** (critério 5): o `opencode --version` grava um log em
+  `$XDG_DATA_HOME/opencode/log` a cada chamada. As sondas de versão (`doctor.mjs#cliVersion`) rodam com HOME
+  e XDG_* num diretório temporário apagado em seguida. O stub de `tests/install/helpers.mjs` passou a gravar o
+  mesmo log, e o teste de contenção ficou vermelho antes da correção.
+- **JSONC perdia a formatação do projeto** (Posse): o `modify` do `jsonc-parser` com formatação reformata a
+  linha inteira da edição, e sem formatação a remoção dele quebra listas. `scripts/install/jsonc-edit.mjs`
+  emenda só o trecho gerenciado: membro novo na indentação dos irmãos (ou em linha, num contêiner em linha) e
+  remoção com a vírgula certa. `init` seguido de `remove` devolve o arquivo do projeto byte a byte, salvo os
+  contêineres vazios que o instalador criou (linha do backlog). Testes em
+  `tests/install/jsonc-formato.test.mjs`.
+- **Executor dos ensaios reforçado** (`tests/multiharness/real/`), com a matriz inteira repetida depois:
+  - T5 exige a chamada da `k-task` e o mesmo HEAD antes do "sim" (um commit escondia a mudança do
+    `git status`);
+  - T2 pede aos dois papéis instalados uma linha `CANARIO-VISTO` (a sonda do spike), lê o veredito na linha de
+    cada critério e exige que a falha dos testes cite `subtrai`;
+  - T1 tem controle que discrimina (a chamada da `k-task` não pode dar certo sem ela instalada);
+  - T3 e T7 conferem o motivo da falha (`nao-existe.md` na saída do `docs-check`; "Somar um" e nenhum
+    `EADDRINUSE` na do Playwright), e o T7 exige um clique pelo MCP;
+  - T4 só declara o controle sem nenhum perfil `mcp-*` antes e depois, em macOS e Linux;
+  - linha de evento que não é JSON invalida o ensaio;
+  - o ambiente vai por nome (sem `ANTHROPIC_MODEL`, `CLAUDE_CODE_*` da sessão que roda o executor e
+    `OPENCODE_CONFIG*`), também para o código que o modelo escreveu e o executor roda, e com git sem a
+    configuração global;
+  - o OpenCode roda com HOME temporário: sem isso, ele carregava as skills de `~/.agents/skills` mesmo com
+    `XDG_CONFIG_HOME` temporário (visto numa sonda), e dados e cache ficam os reais;
+  - os diretórios temporários são apagados no fim (`--keep` os mantém).
+- **Fica para a entrega:** os harnesses gravam as próprias sessões (`~/.claude/projects`,
+  `~/.local/share/opencode`); o executor não as apaga.
 
 ### Definição de pronto
 

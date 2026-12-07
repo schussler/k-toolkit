@@ -2,8 +2,8 @@
 // PATH, cada item do manifesto contra o disco, a versão exata dos MCPs e as negações, e diz por harness se o
 // estado é supported, limited ou blocked. Não inicia MCP nenhum.
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, statSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { existsSync, mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 import { desiredMark, identity, inspect, itemPath, label, readText, recordedMark } from './artifacts.mjs';
 import { getAt, parseConfig } from './config.mjs';
@@ -18,9 +18,23 @@ const EXACT = /^\d+\.\d+\.\d+$/;
 
 const out = (line = '') => process.stdout.write(`${line}\n`);
 
-/** `<bin> --version` pelo PATH do processo: `{ version }` ou `{ error }` dizendo por que não respondeu. */
+/**
+ * `<bin> --version` pelo PATH do processo: `{ version }` ou `{ error }` dizendo por que não respondeu. Roda com
+ * HOME e XDG_* num diretório temporário apagado em seguida: o opencode grava um log no diretório de dados a cada
+ * chamada, até no `--version`, e o doctor não escreve fora do alvo.
+ */
 function cliVersion(bin) {
-  const r = spawnSync(bin, ['--version'], { encoding: 'utf8', timeout: 15_000 });
+  const scratch = mkdtempSync(path.join(tmpdir(), 'k-toolkit-doctor-'));
+  const env = {
+    ...process.env, HOME: scratch, USERPROFILE: scratch, XDG_CONFIG_HOME: path.join(scratch, 'config'),
+    XDG_DATA_HOME: path.join(scratch, 'data'), XDG_STATE_HOME: path.join(scratch, 'state'), XDG_CACHE_HOME: path.join(scratch, 'cache'),
+  };
+  let r;
+  try {
+    r = spawnSync(bin, ['--version'], { encoding: 'utf8', timeout: 15_000, env });
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
   if (r.error?.code === 'ENOENT') return { error: `${bin} não encontrado no PATH` };
   if (r.error) return { error: `${bin} --version falhou (${r.error.code ?? r.error.message})` };
   if (r.status !== 0) return { error: `${bin} --version saiu com ${r.status ?? r.signal}` };

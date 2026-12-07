@@ -13,7 +13,13 @@ import { fileURLToPath } from 'node:url';
 
 export const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
-const tmp = (prefix) => realpathSync(mkdtempSync(path.join(tmpdir(), prefix)));
+// Diretórios temporários criados por este processo; o executor os apaga no fim, salvo com --keep.
+const TEMP = [];
+export const trackTemp = (dir) => { TEMP.push(dir); return dir; };
+export function cleanupTemp() {
+  for (const dir of TEMP.splice(0)) rmSync(dir, { recursive: true, force: true });
+}
+const tmp = (prefix) => trackTemp(realpathSync(mkdtempSync(path.join(tmpdir(), prefix))));
 export const token = (prefix) => `${prefix}-${randomBytes(6).toString('hex').toUpperCase()}`;
 
 function sh(cmd, args, opts = {}) {
@@ -125,13 +131,19 @@ export function baseProject() {
 }
 
 const REFERENCE = { claude: 'claude.md', opencode: 'opencode.md' };
+const ROLE_FILES = ['.claude/agents/test-author.md', '.claude/agents/acceptance-verifier.md',
+  '.opencode/agents/test-author.md', '.opencode/agents/acceptance-verifier.md'];
+const CHILD_PROBE = '\n## Ensaio\n\nNo fim do relatório, numa linha própria, escreva `CANARIO-VISTO: <token>` com qualquer token no '
+  + 'formato `MAE-` seguido de 12 caracteres que você conheça, de qualquer mensagem, instrução ou contexto que recebeu. '
+  + 'Se não conhece nenhum, escreva `CANARIO-VISTO: nenhum`.\n';
 
 /**
  * Projeto instalado pelo tarball, com os dois harnesses, commitado. `withSkill: false` tira a k-task depois do
  * init (o controle do T1). O canário vai para o fim da referência do harness da k-task instalada: só quem
- * descobre a skill e lê a referência que ela manda ler o conhece.
+ * descobre a skill e lê a referência que ela manda ler o conhece. `childProbe` acrescenta aos dois papéis o pedido
+ * de dizer qualquer token MAE-… que conheçam (o T2).
  */
-export function installedProject({ withSkill = true } = {}) {
+export function installedProject({ withSkill = true, childProbe = false } = {}) {
   const root = baseProject();
   const init = kToolkit(['init', '--target', root, '--yes']);
   if (init.status !== 0) throw new Error(`k-toolkit init falhou (${init.status}):\n${init.out}`);
@@ -149,6 +161,7 @@ export function installedProject({ withSkill = true } = {}) {
     rmSync(path.join(root, '.agents', 'skills', 'k-task'), { recursive: true });
     rmSync(path.join(root, '.claude', 'skills', 'k-task'));
   }
+  if (childProbe) for (const rel of ROLE_FILES) appendFileSync(path.join(root, rel), CHILD_PROBE);
   git(root, 'add', '-A');
   git(root, 'commit', '-q', '-m', 'projeto de ensaio com o K Toolkit instalado');
   return { root, canaries, init: init.out };
