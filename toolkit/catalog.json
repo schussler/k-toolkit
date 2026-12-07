@@ -347,6 +347,133 @@
     ]
   },
   {
+    "id": "k-feature",
+    "tipo": "skill",
+    "estado": "padrao",
+    "caminho": ".agents/skills/k-feature",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "commands/feature-dev.md",
+      "nomeOriginal": "feature-dev"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Comando do Claude reescrito como skill dos dois harnesses e renomeado para o ID k-*. Agent code-explorer (inexistente) trocado por um subagent de exploração só de leitura; o modo de chamar subagents de cada harness em references/claude.md e references/opencode.md; diz que a k-task segue o caminho padrão.",
+    "dependencias": []
+  },
+  {
+    "id": "k-review",
+    "tipo": "skill",
+    "estado": "padrao",
+    "caminho": ".agents/skills/k-review",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "commands/code-review.md",
+      "nomeOriginal": "code-review"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT; modo PR adaptado pelo ECC de PRPs-agentic-eng (Wirasm)",
+    "adaptacao": "Comando do Claude reescrito como skill dos dois harnesses e renomeado para o ID k-*. Descrição sem /review-pr e /orch-review; modo PR exige o gh e para sem ele (o caso de borda que caía para o modo local foi alinhado); VALIDATE roda os portões do AGENTS.md sem pipe; contexto lido do AGENTS.md, das instruções do harness (references/) e da spec nas pastas do ciclo de vida, em vez de .claude/prds e afins; o relatório fica na resposta e só vira arquivo se a pessoa pedir.",
+    "dependencias": []
+  },
+  {
+    "id": "k-build-fix",
+    "tipo": "skill",
+    "estado": "padrao",
+    "caminho": ".agents/skills/k-build-fix",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "commands/build-fix.md",
+      "nomeOriginal": "build-fix"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Comando do Claude reescrito como skill dos dois harnesses e renomeado para o ID k-*. Usa primeiro os portões de build e typecheck do AGENTS.md; a tabela de detecção vira fallback.",
+    "dependencias": []
+  },
+  {
+    "id": "k-coverage",
+    "tipo": "skill",
+    "estado": "padrao",
+    "caminho": ".agents/skills/k-coverage",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "commands/test-coverage.md",
+      "nomeOriginal": "test-coverage"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Comando do Claude reescrito como skill dos dois harnesses e renomeado para o ID k-*. Usa primeiro o comando de cobertura da tabela de portões do AGENTS.md e roda a cobertura sem pipe.",
+    "dependencias": []
+  },
+  {
+    "id": "k-refactor",
+    "tipo": "skill",
+    "estado": "padrao",
+    "caminho": ".agents/skills/k-refactor",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "commands/refactor-clean.md",
+      "nomeOriginal": "refactor-clean"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Comando do Claude reescrito como skill dos dois harnesses e renomeado para o ID k-*. A suíte de base é o portão de teste do AGENTS.md.",
+    "dependencias": []
+  },
+  {
+    "id": "k-update-docs",
+    "tipo": "skill",
+    "estado": "padrao",
+    "caminho": ".agents/skills/k-update-docs",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "commands/update-docs.md",
+      "nomeOriginal": "update-docs"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Comando do Claude reescrito como skill dos dois harnesses e renomeado para o ID k-*. Docs nas pastas do ciclo de vida (docs/README.md), fechando com docs-check diff e links; guia de contribuição e runbook só quando o projeto tem ou a pessoa pede; staleness pelo docs-check stale e pela k-audit-docs.",
+    "dependencias": []
+  },
+  {
+    "id": "k-scan",
+    "tipo": "skill",
+    "estado": "padrao",
+    "caminho": ".agents/skills/k-scan",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "commands/security-scan.md",
+      "nomeOriginal": "security-scan"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Comando do Claude reescrito como skill dos dois harnesses e renomeado para o ID k-*. AgentShield com versão exata (ecc-agentshield@1.6.0, action fixada por SHA); a skill diz que audita a configuração do Claude Code e não a do OpenCode (references/opencode.md); sem os campos agent e subtask do comando.",
+    "dependencias": []
+  },
+  {
+    "id": "k-retro",
+    "tipo": "skill",
+    "estado": "padrao",
+    "caminho": ".agents/skills/k-retro",
+    "origem": {
+      "fonte": "k0d3r-template (local)",
+      "ref": "412efae",
+      "nomeOriginal": "toolset-retro"
+    },
+    "licenca": "própria do k0d3r-template (o repositório não tem arquivo LICENSE)",
+    "atribuicao": "k0d3r-template (local)",
+    "adaptacao": "Comando do Claude reescrito como skill dos dois harnesses: parte da fricção observada, consulta toolkit/catalog.json primeiro e só então propõe candidatos de tech-leads-club/agent-skills, mattpocock/skills e affaan-m/ECC com fonte, ref, licença, atribuição e conflito por item; não adota sem aprovação e não sobrescreve personalização; sem o lembrete de sync com o ECC.",
+    "dependencias": []
+  },
+  {
     "id": "acceptance-verifier",
     "tipo": "agent",
     "estado": "padrao",

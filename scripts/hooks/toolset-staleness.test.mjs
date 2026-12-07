@@ -30,10 +30,10 @@ test('10 days since the last sync, limit 30: prints nothing', () => {
 
 test('45 days since the last sync, limit 30: prints one line suggesting the sync or the retro', () => {
   const msg = staleMessage({ syncedAt: '2026-09-20', syncStaleDays: 30 }, NOW);
-  assert.equal(msg, '[toolset] último sync com o ECC há 45 dias (limite 30): rode /sync-ecc-tools ou /toolset-retro.');
+  assert.equal(msg, '[toolset] último sync com o ECC há 45 dias (limite 30): rode /sync-ecc-tools.');
   const out = runHook({ syncedAt: isoDaysAgo(45), syncStaleDays: 30 });
   assert.equal(out.split('\n').filter(Boolean).length, 1, 'exactly one line');
-  assert.match(out, /há 45 dias \(limite 30\): rode \/sync-ecc-tools ou \/toolset-retro/);
+  assert.match(out, /há 45 dias \(limite 30\): rode \/sync-ecc-tools\./);
 });
 
 test('manifest missing: exits 0 and prints nothing', () => {

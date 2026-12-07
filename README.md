@@ -36,8 +36,8 @@ Estes são pré-requisitos **da máquina de quem usa o Claude Code**, não do pr
   sem `node_modules`). Sem Node, o `guard-shell` bloqueia todo comando de shell com uma mensagem, e o hook de
   compact apenas se desliga: o aviso de compactação fica mudo, e quem denuncia a falta de Node é o
   `guard-shell`, na primeira chamada de shell.
-- **`npx`** (vem com o Node), para o Context7 e para o `/security-scan`.
-- **`gh`** (opcional): só o modo PR do `/code-review` precisa dele.
+- **`npx`** (vem com o Node), para o Context7 e para a `k-scan`.
+- **`gh`** (opcional): só o modo PR da `k-review` precisa dele.
 - **`git`**, que o `scripts/docs-check/docs-check.mjs` usa para ligar docs ao código: é o portão de docs da
   tabela do `AGENTS.md`, usado pela `/k0d3r-task` (o processo de tarefa) e pela `k-audit-docs` (a auditoria
   dos docs que ficaram para trás).
@@ -94,7 +94,7 @@ limite estourar, as consultas falham até a janela renovar.
 O toolset não pode ficar para trás do ECC. Três papéis:
 
 - **O hook avisa:** `scripts/hooks/toolset-staleness.mjs`, no início de cada sessão, imprime uma linha quando o último sync passou de `syncStaleDays` dias (campo do manifest, 30 por padrão).
-- **A retro checa:** o `/toolset-retro` repete a checagem e consulta o catálogo antes de mandar uma ferramenta faltante para o backlog.
+- **A retro consulta o catálogo:** a `k-retro` consulta o `toolkit/catalog.json` antes de propor candidatos externos ou mandar uma ferramenta faltante para o backlog.
 - **A pessoa decide:** nada é adotado nem sobrescrito sem confirmação.
 
 O mesmo hook imprime uma segunda linha quando há docs com código alterado desde a última conferência ou nunca
@@ -108,7 +108,7 @@ Os gatilhos:
 | Dia zero | A primeira `/k0d3r-task` preenche a `## Stack`, propõe na spec os itens do ECC que ajudam e os adota depois da aprovação. |
 | Início de feature que muda a stack | A tarefa atualiza a `## Stack` no mesmo commit do `git mv` para `in-progress/` e adota os itens do ECC que a spec propôs e você aprovou. |
 | Início de sessão | O hook `toolset-staleness` avisa quando o último sync passou de `syncStaleDays` dias. |
-| Retro do toolset | O `/toolset-retro` faz a mesma checagem e consulta o `catalog.json` antes de mandar uma ferramenta faltante para o backlog. |
+| Retro do toolset | A `k-retro` consulta o `toolkit/catalog.json` antes de propor candidatos externos ou mandar uma ferramenta faltante para o backlog. |
 | Sync manual | `/sync-ecc-tools` a qualquer momento: atualiza os itens adotados, regenera o catálogo e lista os candidatos novos, separados entre os ligados à stack e os outros. |
 
 **Opção, fora do template:** um workflow mensal de CI que clone o ECC, rode

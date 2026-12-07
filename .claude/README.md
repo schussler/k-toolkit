@@ -39,6 +39,14 @@ um link relativo em `.claude/skills/k-*`. Origem, licença e adaptação de cada
 | `k-ui-review` | toolkit + regras da Vercel (MIT) | Revisar código de UI com achados fundamentados. |
 | `k-e2e` | ECC (adapt) | Testes Playwright versionados; descoberta pelo MCP vira teste. |
 | `k-task` | local (da `/k0d3r-task`) | O contrato de tarefa multi-harness (vias, parada de aprovação, papéis independentes, portões); convive com a `/k0d3r-task` até ela sair. |
+| `k-feature` | ECC (adapt, do `/feature-dev`) | Feature guiada fora da `k-task`: descoberta, exploração, arquitetura, implementação, revisão. |
+| `k-review` | ECC (adapt, do `/code-review`) | Revisão local (sem argumento) ou de PR (exige o `gh`). |
+| `k-build-fix` | ECC (adapt, do `/build-fix`) | Build ou typecheck quebrado. |
+| `k-coverage` | ECC (adapt, do `/test-coverage`) | Lacunas de cobertura. |
+| `k-refactor` | ECC (adapt, do `/refactor-clean`) | Remoção segura de código morto. |
+| `k-update-docs` | ECC (adapt, do `/update-docs`) | Docs gerados a partir das fontes de verdade. |
+| `k-scan` | ECC (adapt, do `/security-scan`) | Auditoria da configuração do Claude Code com AgentShield (`npx ecc-agentshield@1.6.0`). |
+| `k-retro` | local (do `/toolset-retro`) | Retro do toolset no fim da sessão: catálogo primeiro, depois as três fontes externas. |
 | `k-audit-docs` | local (da `/audit-docs`) | Auditoria dos docs desatualizados ou nunca conferidos: um subagente por doc, amostra relida, parada para aprovação, correção e `conferido-em`. |
 
 ## Agents
@@ -71,15 +79,7 @@ Para explorar o código, use o subagent nativo `Explore` do Claude Code.
 
 | Command | Origem | Quando usar |
 |---|---|---|
-| `/feature-dev` | ECC (adapt) | Feature guiada: descoberta, exploração, arquitetura, implementação, revisão. |
-| `/code-review` | ECC (adapt) | Revisão local (sem argumento) ou de PR (exige o `gh`). |
-| `/build-fix` | ECC (adapt) | Build ou typecheck quebrado. |
-| `/test-coverage` | ECC | Lacunas de cobertura. |
-| `/refactor-clean` | ECC | Remoção segura de código morto. |
-| `/update-docs` | ECC | Docs gerados a partir das fontes de verdade. |
-| `/security-scan` | ECC (adapt) | Auditoria do `.claude/` com AgentShield (`npx ecc-agentshield@1.6.0`). |
 | `/sync-ecc-tools` | local | Atualizar do ECC; `--adopt` para adotar itens da stack. |
-| `/toolset-retro` | local | Retro do toolset no fim da sessão. |
 | `/k0d3r-task` | local | O caminho padrão para qualquer mudança de código: investigação, entrevista (uma pergunta por vez), spec, uma parada para aprovação, testes pelo `test-author`, implementação até o fim, verificação (portões + `docs-check` + `acceptance-verifier`) e entrega. Antes, classifica a tarefa: sem spec, correção e ajuste pontual não escrevem spec nova. |
 
 ## Rules

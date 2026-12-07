@@ -155,6 +155,22 @@ Não se aplica (instrução da pessoa, 2026-12-06).
 - **Critério 6, redação.** O texto aprovado dizia "nenhum script em `scripts/` lê modelo", o que contradiz as
   exceções que a pessoa aprovou na spec 1; a redação agora cita essas exceções.
 
+### Desvios técnicos da implementação da 5b
+
+- **Nomes.** Os 8 nomes da tabela ficaram como propostos; a aprovação da spec os aprovou.
+- **Conteúdo.** Cada skill porta o comando com o mínimo de mudança: `$ARGUMENTS` vira "o que a pessoa deu"; o que é
+  de um harness (subagent `Explore`, ferramenta `Agent`, caminhos de `.claude/`) vai para
+  `references/claude.md` e `references/opencode.md`, como o portão "Catálogo" exige. Na `k-review`, o contexto vem
+  do `AGENTS.md`, das instruções do harness e da spec nas pastas do ciclo de vida (não de `.claude/prds` e afins),
+  o relatório fica na resposta e só vira arquivo se a pessoa pedir, e o caso de borda "sem `gh`" passou a parar,
+  como o modo PR já dizia. A `k-scan` diz que não audita o OpenCode. A `k-retro` foi reescrita pela tabela e
+  perdeu o lembrete de sync com o ECC (que segue no hook até a 5c). A procedência de cada uma está no catálogo.
+- **Referências.** As citações dos 8 comandos em `toolkit/rules/feature-lifecycle.md`, `CLAUDE.md`, `README.md`,
+  `.claude/README.md`, `.claude/rules/common/performance.md`, no backlog do toolset e em `ecc-sync.md` passaram aos
+  nomes `k-*`; o hook de abertura manda rodar só o `/sync-ecc-tools`; as 8 entradas do manifesto do ECC saíram com os
+  arquivos.
+- **Instalador.** O payload já instala toda skill `padrao` do catálogo; nada mudou nele.
+
 ### Definição de pronto
 
 Portões verdes; `/k-task` única entrada; roadmap removido.

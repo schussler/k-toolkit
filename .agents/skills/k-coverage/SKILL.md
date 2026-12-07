@@ -1,5 +1,9 @@
 ---
-description: Analyze coverage, identify gaps, and generate missing tests toward the target threshold.
+name: k-coverage
+description: Analyzes test coverage, identifies the gaps and writes the missing tests toward an 80% threshold. Use when coverage is below target or when a change needs its test gaps found.
+license: MIT
+metadata:
+  origin: ECC
 ---
 
 # Test Coverage
@@ -7,6 +11,8 @@ description: Analyze coverage, identify gaps, and generate missing tests toward 
 Analyze test coverage, identify gaps, and generate missing tests to reach 80%+ coverage.
 
 ## Step 1: Detect Test Framework
+
+If the **Portões de verificação** table in `AGENTS.md` declares a coverage command, run that. Otherwise:
 
 | Indicator | Coverage Command |
 |-----------|-----------------|
@@ -19,7 +25,7 @@ Analyze test coverage, identify gaps, and generate missing tests to reach 80%+ c
 
 ## Step 2: Analyze Coverage Report
 
-1. Run the coverage command
+1. Run the coverage command, redirected to a file and never piped (`<command> > "$TMPDIR/coverage.log" 2>&1; echo "EXIT: $?"`)
 2. Parse the output (JSON summary or terminal output)
 3. List files **below 80% coverage**, sorted worst-first
 4. For each under-covered file, identify:

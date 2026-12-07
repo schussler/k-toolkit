@@ -1,7 +1,7 @@
 # Backlog do toolset (melhorias planejadas do `.claude/`)
 
 Melhorias adiadas do toolset de IA `.claude/`: a saída "guardada para depois" do
-[`/toolset-retro`](../../../.claude/commands/toolset-retro.md). Quando uma é aplicada, a mudança chega no
+[`k-retro`](../../../.agents/skills/k-retro/SKILL.md). Quando uma é aplicada, a mudança chega no
 toolset (rules, manifest, scripts) e a justificativa vai na mensagem de commit; não há log de feedback
 permanente.
 

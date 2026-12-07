@@ -180,10 +180,14 @@ test('criterio 3: react-performance não vira skill própria (nem item padrao/st
 
 // Spec 3 (k-toolkit-task.md, fatia 3a): k-task e k-audit-docs entram como padrao, de origem local.
 const PADRAO_3A = ['k-task', 'k-audit-docs'];
+// Spec 5 (k-toolkit-migracao.md, fatia 5b): os 8 comandos da tabela "Comandos viram skills `k-*`" entram como padrao.
+const PADRAO_5B = [
+  'k-feature', 'k-review', 'k-build-fix', 'k-coverage', 'k-refactor', 'k-update-docs', 'k-scan', 'k-retro',
+];
 
-test('criterio 3: o conjunto padrao é o da tabela (12 da fatia 2a, k-ui-design, k-e2e, k-ui-review se a licença confirmar, e k-task e k-audit-docs da spec 3)', () => {
+test('criterio 3: o conjunto padrao é o da tabela (12 da fatia 2a, k-ui-design, k-e2e, k-ui-review se a licença confirmar, k-task e k-audit-docs da spec 3 e os 8 comandos da fatia 5b)', () => {
   const items = catalogItems();
-  const expected = [...PADRAO_2A, ...Object.keys(PADRAO_2B), ...PADRAO_3A];
+  const expected = [...PADRAO_2A, ...Object.keys(PADRAO_2B), ...PADRAO_3A, ...PADRAO_5B];
   if (byId(items, UI_REVIEW.id)?.estado === 'padrao') expected.push(UI_REVIEW.id);
   const padrao = items.filter((x) => x.tipo === 'skill' && x.estado === 'padrao').map((x) => x.id);
   assert.deepEqual([...padrao].sort(), [...expected].sort());

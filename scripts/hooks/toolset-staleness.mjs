@@ -2,8 +2,8 @@
 // SessionStart do Claude Code: avisa, numa linha, quando o último sync do toolset com o ECC passou do limite.
 //
 // Lê `syncedAt` (o dia da última conferência contra o ECC; o `targetRefDate`, data do commit do ECC, não
-// conta) e `syncStaleDays` de `.claude/ecc-sync/manifest.json`. O limite mora só no manifest, que é o
-// mesmo campo que o `/toolset-retro` lê. Em dia, não imprime nada. Sem manifest, manifest ilegível ou
+// conta) e `syncStaleDays` de `.claude/ecc-sync/manifest.json`. O limite mora só no manifest, e o
+// `syncedAt` é atualizado pelo `/sync-ecc-tools`. Em dia, não imprime nada. Sem manifest, manifest ilegível ou
 // qualquer erro: sai com 0 em silêncio. Este hook nunca bloqueia a sessão e não usa rede.
 //
 // Depois, no mesmo padrão, a linha de docs: quantos docs de docs/implemented/ têm código alterado desde a
@@ -31,14 +31,14 @@ export function daysSince(isoDate, now) {
 export function staleMessage(manifest, now = new Date()) {
   const limit = manifest?.syncStaleDays;
   if (!Number.isInteger(limit) || limit <= 0) {
-    return '[toolset] manifest sem `syncStaleDays` válido: não dá para saber se o sync com o ECC está em dia; rode /toolset-retro.';
+    return '[toolset] manifest sem `syncStaleDays` válido: não dá para saber se o sync com o ECC está em dia; rode /sync-ecc-tools.';
   }
   const days = daysSince(manifest.syncedAt, now);
   if (days === null) {
     return '[toolset] manifest sem `syncedAt` válido: rode /sync-ecc-tools para registrar o último sync com o ECC.';
   }
   if (days <= limit) return null;
-  return `[toolset] último sync com o ECC há ${days} dias (limite ${limit}): rode /sync-ecc-tools ou /toolset-retro.`;
+  return `[toolset] último sync com o ECC há ${days} dias (limite ${limit}): rode /sync-ecc-tools.`;
 }
 
 /** A linha de docs, ou null quando não há doc desatualizado nem nunca conferido. */

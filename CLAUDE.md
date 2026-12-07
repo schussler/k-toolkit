@@ -28,4 +28,4 @@ O OpenCode as recebe pelo `instructions`; aqui, por import:
   independentes no Claude em `.agents/skills/k-task/references/claude.md`.
 - **Conselheiro:** o `advisorModel` do `.claude/settings.json` vale só para a ferramenta de conselho do Claude Code.
 - **Comandos:** a `/k0d3r-task` segue disponível até a fase 5c; os outros comandos e skills estão em
-  [`.claude/README.md`](.claude/README.md). Fim de sessão substantiva: `/toolset-retro`.
+  [`.claude/README.md`](.claude/README.md). Fim de sessão substantiva: a skill `k-retro`.

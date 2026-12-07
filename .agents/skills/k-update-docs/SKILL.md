@@ -1,10 +1,16 @@
 ---
-description: Sync documentation from source-of-truth files such as scripts, schemas, routes, and exports.
+name: k-update-docs
+description: Syncs documentation with source-of-truth files such as scripts, environment templates, routes and exports, keeping hand-written prose intact. Use when a change leaves generated reference docs behind.
+license: MIT
+metadata:
+  origin: ECC
 ---
 
 # Update Documentation
 
-Sync documentation with the codebase, generating from source-of-truth files.
+Sync documentation with the codebase, generating from source-of-truth files. In a docs-first project, put each doc
+where `docs/README.md` says (lifecycle folders `planned/`, `in-progress/`, `implemented/`) and finish with
+`node scripts/docs-check/docs-check.mjs diff` and `links` exiting 0.
 
 ## Step 1: Identify Sources of Truth
 
@@ -46,7 +52,7 @@ Sync documentation with the codebase, generating from source-of-truth files.
 
 ## Step 4: Update Contributing Guide
 
-Generate or update `docs/CONTRIBUTING.md` with:
+When the project has one (or the person asks for it), generate or update the contributing guide with:
 - Development environment setup (prerequisites, install steps)
 - Available scripts and their purposes
 - Testing procedures (how to run, how to write new tests)
@@ -55,7 +61,7 @@ Generate or update `docs/CONTRIBUTING.md` with:
 
 ## Step 5: Update Runbook
 
-Generate or update `docs/RUNBOOK.md` with:
+When the project has one (or the person asks for it), generate or update the runbook with:
 - Deployment procedures (step-by-step)
 - Health check endpoints and monitoring
 - Common issues and their fixes
@@ -64,9 +70,9 @@ Generate or update `docs/RUNBOOK.md` with:
 
 ## Step 6: Staleness Check
 
-1. Find documentation files not modified in 90+ days
+1. Run `node scripts/docs-check/docs-check.mjs stale` when the project has it; otherwise find documentation files not modified in 90+ days
 2. Cross-reference with recent source code changes
-3. Flag potentially outdated docs for manual review
+3. Flag potentially outdated docs for manual review (the `k-audit-docs` skill checks them against the code)
 
 ## Step 7: Show Summary
 
@@ -85,4 +91,4 @@ Skipped:  docs/API.md (no changes detected)
 - **Single source of truth**: Always generate from code, never manually edit generated sections
 - **Preserve manual sections**: Only update generated sections; leave hand-written prose intact
 - **Mark generated content**: Use `<!-- AUTO-GENERATED -->` markers around generated sections
-- **Don't create docs unprompted**: Only create new doc files if the command explicitly requests it
+- **Don't create docs unprompted**: Only create new doc files if the person explicitly asks for them

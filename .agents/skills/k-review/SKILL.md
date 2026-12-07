@@ -1,19 +1,22 @@
 ---
-description: Code review — local uncommitted changes or GitHub PR (pass PR number/URL for PR mode). Use for a step-by-step PRP-style checklist review. PR mode requires the GitHub CLI (gh); local mode does not.
-argument-hint: "[pr-number | pr-url | blank for local review]"
+name: k-review
+description: Code review of local uncommitted changes, or of a GitHub PR when given a PR number or URL — a step-by-step checklist review with severities, the project's gates and a decision. Use at the review step of a task or when the person asks for a review. PR mode requires the GitHub CLI (gh); local mode does not.
+license: MIT
+metadata:
+  origin: ECC
 ---
 
 # Code Review
 
 > PR review mode adapted from PRPs-agentic-eng by Wirasm. Part of the PRP workflow series.
 
-**Input**: $ARGUMENTS
+**Input**: what the person gave — a PR number, a PR URL, `--pr`, or nothing for a local review.
 
 ---
 
 ## Mode Selection
 
-If `$ARGUMENTS` contains a PR number, PR URL, or `--pr`:
+If the input contains a PR number, PR URL, or `--pr`:
 → Jump to **PR Review Mode** below.
 
 Otherwise:
@@ -101,8 +104,8 @@ If PR not found, stop with error. Store PR metadata for later phases.
 
 Build review context:
 
-1. **Project rules** — Read `AGENTS.md`, `CLAUDE.md`, `.claude/docs/`, and any contributing guidelines
-2. **Planning artifacts** — Check `.claude/prds/`, `.claude/plans/`, `.claude/reviews/`, and legacy `.claude/PRPs/{prds,plans,reports,reviews}/` for context related to this PR
+1. **Project rules** — Read `AGENTS.md`, the harness instructions file ([`references/claude.md`](references/claude.md), [`references/opencode.md`](references/opencode.md)) and any contributing guidelines
+2. **Planning artifacts** — Read the spec of the change in the lifecycle folders (`docs/planned/`, `docs/in-progress/`, `docs/implemented/`) and any plan the PR links
 3. **PR intent** — Parse PR description for goals, linked issues, test plans
 4. **Changed files** — List all modified files and categorize by type (source, test, config, docs)
 
@@ -172,7 +175,7 @@ Special cases:
 
 ### Phase 6 — REPORT
 
-Create review artifact at `.claude/reviews/pr-<NUMBER>-review.md` unless the repo already uses legacy `.claude/PRPs/reviews/` for this workstream:
+Write the review in the answer. Save it to a file only when the person asks, outside the repository unless they name a path (for example `$TMPDIR/pr-<NUMBER>-review.md`):
 
 ```markdown
 # PR Review: #<NUMBER> — <TITLE>
@@ -257,7 +260,7 @@ Issues: <critical_count> critical, <high_count> high, <medium_count> medium, <lo
 Validation: <pass_count>/<total_count> checks passed
 
 Artifacts:
-  Review: .claude/reviews/pr-<NUMBER>-review.md
+  Review: <file, if one was saved>
   GitHub: <PR URL>
 
 Next steps:
@@ -268,6 +271,6 @@ Next steps:
 
 ## Edge Cases
 
-- **No `gh` CLI**: Fall back to local-only review (read the diff, skip GitHub publish). Warn user.
+- **No `gh` CLI**: PR mode stops and says so (see PR Review Mode); offer Local Review Mode on a checkout of the PR branch.
 - **Diverged branches**: Suggest `git fetch origin && git rebase origin/<base>` before review.
 - **Large PRs (>50 files)**: Warn about review scope. Focus on source changes first, then tests, then config/docs.

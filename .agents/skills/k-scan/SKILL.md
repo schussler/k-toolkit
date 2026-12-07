@@ -1,25 +1,31 @@
 ---
-description: Run AgentShield against agent, hook, MCP, permission, and secret surfaces. This is the slash-command entrypoint for that audit.
-agent: security-reviewer
-subtask: true
+name: k-scan
+description: Runs AgentShield, pinned to an exact version, against the Claude Code configuration (agents, hooks, MCP servers, permissions, secrets) and turns the findings into a prioritized remediation plan. Use when auditing that configuration before a release or after changing it. It does not audit the OpenCode configuration.
+license: MIT
+metadata:
+  origin: ECC
 ---
 
-# Security Scan Command
+# Security scan
 
 Run AgentShield against the current project or a target path, then turn the findings into a prioritized remediation plan.
 
-## Usage
+**What it audits:** the Claude Code configuration surface — agents, hooks, MCP servers, permissions and secrets in
+the Claude configuration directory (paths in [`references/claude.md`](references/claude.md)). It does not read
+the OpenCode configuration; in a project that only uses OpenCode, say so and stop
+([`references/opencode.md`](references/opencode.md)).
 
-`/security-scan [path] [--format text|json|markdown|html] [--min-severity low|medium|high|critical] [--fix]`
+## Input
 
-- `path` (optional): defaults to the current project. Use a `.claude/` path, a repo root, or a checked-in template directory.
-- `--format`: output format. Use `json` for CI, `markdown` for handoffs, and `html` for standalone review reports.
-- `--min-severity`: filters lower-priority findings.
+What the person gave: an optional target path (defaults to the current project) and optional AgentShield flags:
+
+- `--format text|json|markdown|html`: use `json` for CI, `markdown` for handoffs, and `html` for standalone review reports.
+- `--min-severity low|medium|high|critical`: filters lower-priority findings.
 - `--fix`: applies only AgentShield fixes explicitly marked as safe and auto-fixable.
 
 ## Deterministic Engine
 
-Prefer the packaged scanner:
+Use the packaged scanner, always with this exact version (never `latest` or a range):
 
 ```bash
 npx ecc-agentshield@1.6.0 scan --path "${TARGET_PATH:-.}" --format text
@@ -82,11 +88,5 @@ to a floating tag (this SHA is the `v1.6.0` tag, matching the `npx` version abov
 
 ## Links
 
-- Agent: `.claude/agents/security-reviewer.md`
+- Agent: `security-reviewer`, for the follow-up judgment on the findings.
 - Scanner: <https://github.com/affaan-m/agentshield>
-
-## Arguments
-
-$ARGUMENTS:
-- optional target path
-- optional AgentShield flags

@@ -42,7 +42,7 @@ For complex tasks requiring deep reasoning:
 ## Build Troubleshooting
 
 If build fails:
-1. Use the `/build-fix` command (or the build-resolver agent for your stack, if adopted from ECC)
+1. Use the `k-build-fix` skill (or the build-resolver agent for your stack, if adopted from ECC)
 2. Analyze error messages
 3. Fix incrementally
 4. Verify after each fix

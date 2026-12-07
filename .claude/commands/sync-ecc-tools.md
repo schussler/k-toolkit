@@ -85,7 +85,7 @@ item. The full candidate list stays in the report. **Do not edit anything until 
 - Update `.claude/ecc-sync/manifest.json`: `baselineRef` → `<target>`, `targetRef` → `<target>`, plus per-item
   `lastSyncedRef`, and the two dates:
   - `syncedAt` → **today**, the day this conference against upstream ran. It is what the `SessionStart` hook
-    (`toolset-staleness.mjs`) and `/toolset-retro` read against `syncStaleDays`.
+    (`toolset-staleness.mjs`) reads against `syncStaleDays`.
   - `targetRefDate` → the ECC commit date of `<target>` (`git -C <ecc> show -s --format=%cs <target>`).
     Information only; it also goes in the log row. A rejected candidate goes to the manifest's `discarded` list
   (`{ source, reason }`).

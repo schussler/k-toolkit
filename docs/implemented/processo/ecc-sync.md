@@ -8,7 +8,7 @@ codigo:
   - AGENTS.md
   - scripts/hooks/toolset-staleness.mjs
   - .claude/settings.json
-  - .claude/commands/toolset-retro.md
+  - .agents/skills/k-retro/SKILL.md
   - .agents/skills/k-search/SKILL.md
 conferido-em: 2026-12-07
 ---
@@ -43,7 +43,7 @@ Claude aplica e registra. Adotar é sempre decisão humana.
   (skills, agents, commands, rules) no ref do manifest, com `name`, `type`, `description`, `source` e `adopted`.
   Ficam de fora só os itens da lista de exclusão por política (`POLICY_EXCLUSIONS` no `report.mjs`: hoje, os de
   saúde, healthcare/HIPAA); a mesma lista manda esses itens para a seção "Excluídos por política" do relatório. É o que o projeto sabe do ECC **sem clone**: o
-  `/sync-ecc-tools --adopt` e o `/toolset-retro` consultam o catálogo. A `k-search` (antes `search-first`) passou a
+  `/sync-ecc-tools --adopt` consulta o catálogo; a `k-retro` (antes `/toolset-retro`) passou a consultar o `toolkit/catalog.json` em 2026-12 ([`k-toolkit-migracao.md`](../../in-progress/processo/k-toolkit-migracao.md)). A `k-search` (antes `search-first`) passou a
   consultar o `toolkit/catalog.json` em 2026-12 ([`k-toolkit-biblioteca.md`](../../in-progress/processo/k-toolkit-biblioteca.md)). Desde então, os 12 itens de skill do manifest têm `downstream` em `.agents/skills/k-*` (a cópia canônica da biblioteca) e `source` com o nome do ECC; o `bootstrap` não foi refeito depois da migração e não deve ser rodado até a máquina sair, na [spec 5](../../in-progress/processo/k-toolkit-migracao.md), porque enumera `.claude/skills/k-*` como itens novos. O catálogo é determinístico
   (ordenado, sem timestamp) e é regenerado sempre que o `targetRef` avança.
 
@@ -69,7 +69,7 @@ Claude aplica e registra. Adotar é sempre decisão humana.
 | Dia zero (a `## Stack` acabou de ser preenchida) | A `/k0d3r-task` propõe os itens na spec e os adota depois da aprovação, pelo passo de adoção do `/sync-ecc-tools` |
 | Uma spec que muda a stack vai para `in-progress/` | O mesmo: proposta na spec, adoção depois da aprovação |
 | Adotar fora de uma tarefa | `/sync-ecc-tools --adopt` |
-| O hook de `SessionStart` (`toolset-staleness.mjs`) ou o `/toolset-retro` avisa que o último sync passou de `syncStaleDays` dias (campo do manifest) | `/sync-ecc-tools` |
+| O hook de `SessionStart` (`toolset-staleness.mjs`) avisa que o último sync passou de `syncStaleDays` dias (campo do manifest) | `/sync-ecc-tools` |
 | A retro acha uma ferramenta faltante que o catálogo tem | `/sync-ecc-tools --adopt` |
 | A qualquer momento | `/sync-ecc-tools` |
 

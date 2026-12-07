@@ -1,5 +1,9 @@
 ---
-description: Detect the project build system and incrementally fix build/type errors with minimal safe changes.
+name: k-build-fix
+description: Detects the project build system and incrementally fixes build and type errors with minimal, safe changes, one error at a time. Use when the build or typecheck gate is red.
+license: MIT
+metadata:
+  origin: ECC
 ---
 
 # Build and Fix

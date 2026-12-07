@@ -1,5 +1,9 @@
 ---
-description: Safely identify and remove dead code with verification after each change.
+name: k-refactor
+description: Safely identifies and removes dead code and consolidates duplicates, running the tests before and after every deletion. Use when cleaning up unused code, exports, files or dependencies.
+license: MIT
+metadata:
+  origin: ECC
 ---
 
 # Refactor Clean
@@ -38,7 +42,7 @@ Sort findings into safety tiers:
 
 For each SAFE item:
 
-1. **Run full test suite** — Establish baseline (all green)
+1. **Run full test suite** — the test gate of `AGENTS.md`; establish baseline (all green)
 2. **Delete the dead code** — Use Edit tool for surgical removal
 3. **Re-run test suite** — Verify nothing broke
 4. **If tests fail** — Immediately revert with `git checkout -- <file>` and skip this item

@@ -34,13 +34,13 @@ Um doc mantém o mesmo caminho relativo ao trocar de estado:
 | Dia zero | Stack detectada, `## Stack`, tabela de portões, idioma (pergunta da entrevista) e parágrafo do projeto (proposta) preenchidos pela primeira tarefa; os itens do catálogo que ajudam na tarefa são propostos na spec e adotados depois da aprovação | gatilho do `AGENTS.md`; `toolkit/catalog.json` |
 | Pesquisar | Antes de escrever código ou adotar dependência: existe pronto? qual a API atual? | `k-search`, `k-docs-lookup`, agent `docs-lookup` |
 | Especificar | Investigação, entrevista (uma pergunta por vez, só o que o repositório não responde) e spec nova em `docs/planned/<área>/` a partir do `feature-spec-template.md` | `k-task`, agent `planner` (e `architect` se mexer na forma do sistema) |
-| Iniciar | `git mv` para `docs/in-progress/<área>/`; plano de build dentro da spec; aprovação humana antes do código; se a stack muda, `## Stack` no mesmo commit; adoção dos itens do catálogo aprovados na spec | `planner`, `/feature-dev` |
+| Iniciar | `git mv` para `docs/in-progress/<área>/`; plano de build dentro da spec; aprovação humana antes do código; se a stack muda, `## Stack` no mesmo commit; adoção dos itens do catálogo aprovados na spec | `planner`, `k-feature` |
 | Construir | Fatia por fatia até o fim. Em cada uma: testes primeiro, escritos por um agent de contexto limpo a partir só da spec, antes do código da fatia; só os portões "na iteração" enquanto ajusta; todos antes do commit, com commit e push por fatia | agent `test-author`, `k-tdd`, skills de stack adotadas; agent `tdd-guide` fora da `k-task` |
 | Verificar | Portões do `AGENTS.md`, sem mascarar exit code, incluindo o `docs-check diff` (docs ligados ao código alterado, resolvidos) e o `docs-check links`; depois, cada critério de aceite conferido por um agent de contexto limpo | `k-verify`, `docs-check diff`, agent `acceptance-verifier` |
-| Revisar | Revisão do diff; segurança quando tocar auth, entrada de usuário ou segredo | `/code-review`, agents `code-reviewer`, `security-reviewer`, `silent-failure-hunter`, reviewers de stack adotados |
-| Graduar | Só com aprovação humana explícita na sessão: `git mv` para `docs/implemented/<área>/`, frontmatter com `conferido-em`, aparar as seções de plano, atualizar docs | agent `doc-updater`, `/update-docs` |
-| Encerrar | Commit, PR só se pedirem; retro do toolset, com o lembrete de sync e a consulta ao catálogo antes do backlog | `k-commit`, `k-pr`, `/toolset-retro` |
-| Manter o toolset | Atualizar os itens adotados, regenerar o catálogo, ver candidatos novos; podar o que pesa | `/sync-ecc-tools`, `k-context`, `/security-scan` |
+| Revisar | Revisão do diff; segurança quando tocar auth, entrada de usuário ou segredo | `k-review`, agents `code-reviewer`, `security-reviewer`, `silent-failure-hunter`, reviewers de stack adotados |
+| Graduar | Só com aprovação humana explícita na sessão: `git mv` para `docs/implemented/<área>/`, frontmatter com `conferido-em`, aparar as seções de plano, atualizar docs | agent `doc-updater`, `k-update-docs` |
+| Encerrar | Commit, PR só se pedirem; retro do toolset, com a consulta ao catálogo antes das fontes externas e do backlog | `k-commit`, `k-pr`, `k-retro` |
+| Manter o toolset | Atualizar os itens adotados, regenerar o catálogo, ver candidatos novos; podar o que pesa | `/sync-ecc-tools`, `k-context`, `k-scan` |
 | Manter os docs | Conferir contra o código os docs desatualizados ou nunca conferidos | `k-audit-docs`, `docs-check stale` |
 
 A **`k-task`** conduz uma tarefa inteira, de Especificar a Encerrar: investigação, entrevista, spec, **uma
@@ -78,7 +78,7 @@ nova nasce em
 `git mv docs/planned/<área>/<nome>.md docs/in-progress/<área>/<nome>.md` e conserte os links que a mudança
 quebrou. "Montar o plano de uma spec planejada" **é** começar: faça este passo, não deixe a spec em `planned/`.
 
-Escreva o plano de build **dentro da própria spec**, sem roadmap ou handoff separado (`planner`, `/feature-dev`):
+Escreva o plano de build **dentro da própria spec**, sem roadmap ou handoff separado (`planner`, `k-feature`):
 escopo e fatias verticais; definição de pronto (os portões do `AGENTS.md` verdes, testes da fatia); decisões e
 questões abertas; um checklist "feito vs pendente". Marque essas seções como **seções de plano** (são aparadas
 na graduação). **Aprovação humana antes do código.**
@@ -108,7 +108,7 @@ no fim, sobre a spec inteira (seção 4).
 Rode os portões da tabela do `AGENTS.md` com `k-verify`, sem mascarar exit code. O `docs-check diff`
 lista os docs ligados ao código que a branch mudou: resolva cada um, atualizando-o ou conferindo-o e mudando o
 `conferido-em` ([`docs-writing.md`](./docs-writing.md)); ele e o `docs-check links` saem com 0. Revise o diff com
-`/code-review` e o agent `code-reviewer`; use `security-reviewer` quando o diff tocar auth, entrada de usuário ou
+a `k-review` e o agent `code-reviewer`; use `security-reviewer` quando o diff tocar auth, entrada de usuário ou
 segredo, `silent-failure-hunter` nos caminhos de erro, e os reviewers da stack que o projeto adotou. Com os
 portões verdes, o agent `acceptance-verifier` confere cada critério de aceite com contexto limpo: recebe só a
 spec e a ref base do diff, e devolve, por critério, "visto funcionando", "falhou" ou "não conferido".
@@ -125,20 +125,20 @@ Até lá a spec fica em `in-progress/`. Então:
    data da graduação ([`docs-writing.md`](./docs-writing.md)).
 2. **Apare as seções de plano** (escopo, fatias, definição de pronto, checklist, log de decisões), deixando a spec
    durável.
-3. **Reescreva os docs que a mudança tocou**, no mesmo PR (`doc-updater`, `/update-docs`): os docs transversais
+3. **Reescreva os docs que a mudança tocou**, no mesmo PR (`doc-updater`, `k-update-docs`): os docs transversais
    de arquitetura, a seção **Decisões** de cada doc afetado e os READMEs das pastas se o contrato deles mudou.
 4. Conserte todo link que as mudanças quebraram: zero link quebrado antes do push.
 
 ## 6. Encerrar
 
 Commit com `k-commit`; PR só se a pessoa pedir, com o corpo do `k-pr`. Ao fim de uma sessão
-substantiva, `/toolset-retro`: ele avisa quando o último sync com o ECC está velho e consulta o
-`catalog.json` antes de mandar uma ferramenta faltante para o backlog.
+substantiva, a `k-retro`: ela parte da fricção da sessão e consulta o `catalog.json` antes de propor
+candidatos das fontes externas ou mandar uma ferramenta faltante para o backlog.
 
 ## 7. Manter o toolset
 
 `/sync-ecc-tools` atualiza os itens adotados, regenera o `catalog.json` e lista os candidatos novos;
-`k-context` mostra o que pesa no contexto; `/security-scan` audita o `.claude/`.
+`k-context` mostra o que pesa no contexto; a `k-scan` audita a configuração do Claude Code.
 
 ## 8. Manter os docs
 

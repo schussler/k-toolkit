@@ -134,30 +134,6 @@
       "lastSyncedRef": null
     },
     {
-      "downstream": ".claude/commands/build-fix.md",
-      "source": "commands/build-fix.md",
-      "type": "file",
-      "policy": "adapt",
-      "lastSyncedRef": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
-      "adaptation": "Uma linha nova: usar primeiro os portões de build/typecheck do CLAUDE.md; a tabela de detecção vira fallback."
-    },
-    {
-      "downstream": ".claude/commands/code-review.md",
-      "source": "commands/code-review.md",
-      "type": "file",
-      "policy": "adapt",
-      "lastSyncedRef": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
-      "adaptation": "Descrição sem `/review-pr` e `/orch-review`; modo PR declara que exige o `gh`; fase VALIDATE roda os portões do CLAUDE.md sem pipe, no lugar dos blocos npm/cargo/go/pytest. O `argument-hint` entre aspas veio do upstream (76aaa77d)."
-    },
-    {
-      "downstream": ".claude/commands/feature-dev.md",
-      "source": "commands/feature-dev.md",
-      "type": "file",
-      "policy": "adapt",
-      "lastSyncedRef": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
-      "adaptation": "Agent `code-explorer` (inexistente) trocado pelo subagent nativo `Explore`."
-    },
-    {
       "downstream": ".claude/commands/k0d3r-task.md",
       "source": null,
       "type": "file",
@@ -165,47 +141,11 @@
       "lastSyncedRef": null
     },
     {
-      "downstream": ".claude/commands/refactor-clean.md",
-      "source": "commands/refactor-clean.md",
-      "type": "file",
-      "policy": "track",
-      "lastSyncedRef": "76aaa77df6adc5b889e689007bf99b9a4f74af34"
-    },
-    {
-      "downstream": ".claude/commands/security-scan.md",
-      "source": "commands/security-scan.md",
-      "type": "file",
-      "policy": "adapt",
-      "lastSyncedRef": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
-      "adaptation": "`agent:` = `security-reviewer` (era `ecc:security-reviewer`); `npx ecc-agentshield@1.6.0`; seção de CI opcional e com a action fixada por SHA (v1.6.0); descrição e links sem a skill `security-scan` (fora do template)."
-    },
-    {
       "downstream": ".claude/commands/sync-ecc-tools.md",
       "source": null,
       "type": "file",
       "policy": "local",
       "lastSyncedRef": null
-    },
-    {
-      "downstream": ".claude/commands/test-coverage.md",
-      "source": "commands/test-coverage.md",
-      "type": "file",
-      "policy": "track",
-      "lastSyncedRef": "76aaa77df6adc5b889e689007bf99b9a4f74af34"
-    },
-    {
-      "downstream": ".claude/commands/toolset-retro.md",
-      "source": null,
-      "type": "file",
-      "policy": "local",
-      "lastSyncedRef": null
-    },
-    {
-      "downstream": ".claude/commands/update-docs.md",
-      "source": "commands/update-docs.md",
-      "type": "file",
-      "policy": "track",
-      "lastSyncedRef": "76aaa77df6adc5b889e689007bf99b9a4f74af34"
     },
     {
       "downstream": ".claude/rules/common/agents.md",
