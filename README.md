@@ -66,7 +66,8 @@ limite estourar, as consultas falham até a janela renovar.
       `PROTECTED_BRANCHES`) no topo de `scripts/hooks/guard-shell.mjs`.
 - [ ] Definir o idioma do código e dos docs em **Convenções** no `CLAUDE.md` (a primeira `/k0d3r-task` pergunta).
 - [ ] Registrar as primeiras **Regras de arquitetura**, cada uma com o porquê e o doc que a detalha.
-- [ ] Instalar as dependências de desenvolvimento (`npm ci`) e rodar os testes do toolset: `npm test`.
+- [ ] Instalar as dependências de desenvolvimento (`npm ci` e `npx playwright install --only-shell chromium`) e
+      rodar os testes do toolset: `npm test`.
 - [ ] Rodar `node scripts/docs-check/docs-check.mjs links` e `stale` para ver o estado dos docs.
 - [ ] Fazer a primeira tarefa de código com a **`/k0d3r-task`** (o caminho padrão: ela entrevista você, para
       uma vez para aprovar a spec e depois vai até a entrega); a **`/audit-docs`** cuida

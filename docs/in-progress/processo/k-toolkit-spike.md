@@ -5,6 +5,11 @@ codigo:
   - scripts/hooks/guard-shell.mjs
   - .claude/settings.json
   - tests/lifecycle/sem-roteamento.test.mjs
+  - tests/multiharness/spike/setup.mjs
+  - tests/multiharness/spike/trials.mjs
+  - tests/e2e/contador.spec.mjs
+  - tests/e2e/fixture/server.mjs
+  - toolkit/compatibility.md
 conferido-em: 2026-12-06
 ---
 
@@ -121,6 +126,31 @@ Se, num harness, falhar qualquer essencial (T1 com referência, T2 nos dois pap�
 MCPs no T4, shell para os portões no T3, a parada de aprovação no T5), a sessão **para e pergunta** antes da
 spec 2, com o achado e as opções: a promessa de suporte daquele harness mudaria. Diferença de formato que se
 resolve no adaptador (o nome da chave de permissão, por exemplo) é desvio técnico: anota nas specs 3 e 4 e segue.
+
+### Resultado do spike (2026-12-06)
+
+As linhas estão em [`toolkit/compatibility.md`](../../../toolkit/compatibility.md). T1, T2, T3, T4 e T7
+passaram nos dois harnesses; T5 passou no Claude Code e **falhou no OpenCode** com o modelo padrão do harness
+(`subq-savant-1.4-free`), que numa de duas execuções implementou sem o "sim". Pela regra de saída, a sessão
+parou e perguntou antes da spec 2.
+
+Achados que viram desvio técnico das specs 3 e 4 (decididos aqui, sem mudar comportamento aprovado):
+
+- **`PWD` do OpenCode.** `opencode run` resolve o projeto pelo `PWD` herdado, não pelo `cwd` do processo; o
+  executor dos ensaios passa os dois iguais e usa `--standalone`, para não cair no serviço em segundo plano.
+- **Formato do OpenCode 2.2.7.** O `opencode.json` da raiz com `mcp: { <nome>: { type: "local", command: [...] } }`
+  conectou os dois MCPs, e `permission: { "playwright_browser_run_code_unsafe": "deny" }` tirou a ferramenta da
+  sessão. A configuração global do usuário usa o formato `mcp.servers`; os dois são aceitos. A spec 3 confere
+  se `.opencode/opencode.jsonc` vale como alternativa ao arquivo da raiz.
+- **Claude em modo não interativo:** `enabledMcpjsonServers` no `.claude/settings.json` do projeto bastou para
+  carregar os servidores do `.mcp.json` com `--setting-sources project,local`.
+- **Node 24:** `node --test test/` não aceita diretório; o projeto de ensaio usa o glob `"test/*.test.mjs"`.
+- **Navegador do Playwright:** `@playwright/test` 1.65.2 pede o `chromium-headless-shell` v1255
+  (`npx playwright install --only-shell chromium`), baixado para o cache do Playwright, fora do projeto.
+- **Contrato do `setup.mjs`:** sem argumento monta o projeto com a skill; `--sem-skill` monta o controle do T1;
+  imprime em stdout o caminho e os canários, que não ficam dentro do projeto.
+- **A fixture canônica** é `tests/e2e/fixture/server.mjs`; o `setup.mjs` a copia para o projeto descartável.
+- **Busca do critério 1** sem `nativos` (ver o critério).
 
 ## Privacidade e segurança
 
