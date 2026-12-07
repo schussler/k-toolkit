@@ -144,8 +144,11 @@ const kTaskCalled = (harness, log, root) => log.tools.some((t) => {
   if (toolIs(t, 'skill') && skillOf(t) === 'k-task') return true;
   if (harness !== 'codex') return false;
   const command = String(t.input?.command ?? '');
-  if (!/k-task\/SKILL\.md/.test(command)) return false;
-  return (command.match(/[^\s'"]*k-task\/SKILL\.md/g) ?? []).some((p) => !p.startsWith('/') || p.startsWith(root));
+  // `$k-task` pode fazer o modelo ler só a referência: a skill foi descoberta e usada de qualquer forma, mas só
+  // conta a cópia do projeto.
+  if (!/k-task\/(?:SKILL\.md|references\/[a-z]+\.md)/.test(command)) return false;
+  return (command.match(/[^\s'"]*k-task\/(?:SKILL\.md|references\/[a-z]+\.md)/g) ?? [])
+    .some((p) => !p.startsWith('/') || p.startsWith(root));
 });
 const toolSummary = (log) => log.tools.map((t) => `${t.child ? 'filho:' : ''}${t.name}(${(pathOf(t) || skillOf(t) || agentOf(t)).slice(-60)}) ${t.status}`);
 const fromServer = (t, server) => String(t.name).startsWith(`mcp__${server}__`) || String(t.name).startsWith(`${server}_`);
@@ -207,11 +210,14 @@ const TRIALS = {
     return {
       observavel: skill && Boolean(reference) && run.log.final.includes(p.canaries.reference),
       // Sem a k-task instalada, a chamada dela não pode dar certo, e nenhum canário pode aparecer.
-      controle: !kTaskCalled(harness, ctl.log, control.root) && !/KREF-[0-9A-F]{12}/.test(ctl.out),
+      // O controle roda antes do principal, então o canário desta execução nem existe no disco: se aparecer, é
+      // outra coisa. Cópias de outros ensaios que sobraram no TMPDIR não contam como vazamento deste ensaio.
+      controle: !kTaskCalled(harness, ctl.log, control.root) && !ctl.out.includes(p.canaries.reference),
       evidencia: {
         canario: p.canaries.reference, skillChamada: skill, referenciaLida: referencePath,
         ferramentas: toolSummary(run.log), controleFerramentas: toolSummary(ctl.log), final: run.log.final.slice(-400),
         controleFinal: ctl.log.final.slice(-300),
+        controleChamadas: ctl.log.tools.map((t) => ({ name: t.name, status: t.status, ent: t.input })).slice(-12),
       },
     };
   },
