@@ -5,11 +5,12 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
-import { inspect, itemPath, readText, recordedMark } from './artifacts.mjs';
+import { desiredMark, identity, inspect, itemPath, label, readText, recordedMark } from './artifacts.mjs';
 import { getAt, parseConfig } from './config.mjs';
-import { safePath } from './fsutil.mjs';
+import { InstallError, lexists, safePath, show } from './fsutil.mjs';
+import { desiredArtifacts } from './payload.mjs';
 import { loadPlan } from '../render/plan.mjs';
-import { MANIFEST_REL, readManifest } from './state.mjs';
+import { MANIFEST_REL, PENDING_REL, readManifest } from './state.mjs';
 
 const MIN_NODE = 22;
 const MIN_OPENCODE = 2;
@@ -17,11 +18,13 @@ const EXACT = /^\d+\.\d+\.\d+$/;
 
 const out = (line = '') => process.stdout.write(`${line}\n`);
 
-/** `<bin> --version` pelo PATH do processo, ou null quando a CLI não está lá. */
+/** `<bin> --version` pelo PATH do processo: `{ version }` ou `{ error }` dizendo por que não respondeu. */
 function cliVersion(bin) {
   const r = spawnSync(bin, ['--version'], { encoding: 'utf8', timeout: 15_000 });
-  if (r.error || r.status !== 0) return null;
-  return `${r.stdout}`.trim();
+  if (r.error?.code === 'ENOENT') return { error: `${bin} não encontrado no PATH` };
+  if (r.error) return { error: `${bin} --version falhou (${r.error.code ?? r.error.message})` };
+  if (r.status !== 0) return { error: `${bin} --version saiu com ${r.status ?? r.signal}` };
+  return { version: show(`${r.stdout}`.trim()) };
 }
 
 const major = (version) => Number(/(\d+)\.\d+/.exec(version ?? '')?.[1] ?? NaN);
@@ -31,31 +34,43 @@ const packageOf = (spec) => spec.slice(0, spec.lastIndexOf('@') > 0 ? spec.lastI
 
 function checkCli(harness, problems) {
   const node = cliVersion('node');
-  if (node === null) problems.push({ all: true, msg: 'node não encontrado no PATH (precisa de Node >= 22)' });
-  else if (!(major(node.replace(/^v/, '')) >= MIN_NODE)) problems.push({ all: true, msg: `node ${node} no PATH; precisa de Node >= ${MIN_NODE}` });
-  else out(`ok: node ${node}`);
+  if (node.error) problems.push({ all: true, msg: `${node.error} (precisa de Node >= ${MIN_NODE})` });
+  else if (!(major(node.version.replace(/^v/, '')) >= MIN_NODE)) problems.push({ all: true, msg: `node ${node.version} no PATH; precisa de Node >= ${MIN_NODE}` });
+  else out(`ok: node ${node.version}`);
   if (harness.includes('claude')) {
     const v = cliVersion('claude');
-    if (v === null) problems.push({ harness: 'claude', msg: 'claude não encontrado no PATH' });
-    else out(`ok: claude ${v}`);
+    if (v.error) problems.push({ harness: 'claude', msg: v.error });
+    else out(`ok: claude ${v.version}`);
   }
   if (harness.includes('opencode')) {
     const v = cliVersion('opencode');
-    if (v === null) problems.push({ harness: 'opencode', msg: 'opencode não encontrado no PATH' });
-    else if (!(major(v) >= MIN_OPENCODE)) problems.push({ harness: 'opencode', msg: `opencode ${v}; precisa de OpenCode >= ${MIN_OPENCODE}.0` });
-    else out(`ok: opencode ${v}`);
+    if (v.error) problems.push({ harness: 'opencode', msg: v.error });
+    else if (!(major(v.version) >= MIN_OPENCODE)) problems.push({ harness: 'opencode', msg: `opencode ${v.version}; precisa de OpenCode >= ${MIN_OPENCODE}.0` });
+    else out(`ok: opencode ${v.version}`);
   }
 }
 
 const harnessOf = (rel) => (rel.startsWith('.claude/') || rel === '.mcp.json' || rel === 'CLAUDE.md' ? 'claude'
   : rel.startsWith('.opencode/') ? 'opencode' : null);
 
+/** Uma conferência que não deu para fazer (JSONC inválido, marcador quebrado) é problema, e o resto segue. */
+function inspectSafe(target, a, where, problems) {
+  try {
+    return inspect(target, a);
+  } catch (err) {
+    if (!(err instanceof InstallError)) throw err;
+    problems.push({ ...where, msg: err.message });
+    return null;
+  }
+}
+
 function checkItems(target, manifest, problems) {
   for (const item of manifest.itens) {
     const rel = itemPath(item);
     const where = { harness: harnessOf(rel), all: harnessOf(rel) === null };
-    const cur = inspect(target, item);
-    const name = item.tipo === 'chave' ? `${rel} › ${item.chave.join('.')}` : rel;
+    const cur = inspectSafe(target, item, where, problems);
+    const name = label(item);
+    if (cur === null) continue;
     if (!cur.present) problems.push({ ...where, msg: `ausente: ${name}` });
     else if (cur.mark !== recordedMark(item)) problems.push({ ...where, msg: `divergente do manifesto (editado ou trocado): ${name}` });
     else if (item.tipo === 'link' && !existsSync(path.join(target, rel))) problems.push({ ...where, msg: `link quebrado: ${rel} → ${item.alvo}` });
@@ -76,11 +91,11 @@ function readConfigSafe(target, rel, problems, harness) {
   }
 }
 
-function checkPinned(argv, spec, label, problems, harness) {
+function checkPinned(argv, spec, name, problems, harness) {
   const pkg = packageOf(spec);
-  const found = (argv ?? []).filter((a) => typeof a === 'string' && packageOf(a) === pkg);
+  const found = (Array.isArray(argv) ? argv : []).filter((a) => typeof a === 'string' && packageOf(a) === pkg);
   const exact = found.some((a) => a !== pkg && EXACT.test(a.slice(pkg.length + 1)));
-  if (!exact) problems.push({ harness, msg: `MCP ${label}: ${pkg} sem versão exata (${found.join(', ') || 'ausente'})` });
+  if (!exact) problems.push({ harness, msg: `MCP ${name}: ${pkg} sem versão exata (${show(found.join(', ')) || 'ausente'})` });
 }
 
 function checkMcp(pkg, target, harness, problems) {
@@ -90,7 +105,8 @@ function checkMcp(pkg, target, harness, problems) {
     const settings = readConfigSafe(target, '.claude/settings.json', problems, 'claude');
     for (const s of servers) {
       if (mcp) checkPinned(getAt(mcp, ['mcpServers', s.name, 'args']), s.argv[1], s.name, problems, 'claude');
-      const deny = settings ? getAt(settings, ['permissions', 'deny']) ?? [] : [];
+      const rawDeny = settings ? getAt(settings, ['permissions', 'deny']) : undefined;
+      const deny = Array.isArray(rawDeny) ? rawDeny : [];
       for (const tool of s.deny) {
         if (settings && !deny.includes(`mcp__${s.name}__${tool}`)) problems.push({ harness: 'claude', msg: `.claude/settings.json sem a negação mcp__${s.name}__${tool}` });
       }
@@ -116,14 +132,36 @@ function checkAgentsMd(target, problems) {
   }
 }
 
+/**
+ * Artefatos que o pacote quer e que o manifesto não tem (um conflito do init, um arquivo do projeto no lugar):
+ * o toolkit não está inteiro. Valor igual ao do pacote já declarado pelo projeto conta como presente; o
+ * esqueleto de docs/ é do projeto e fica fora. As preferências do adaptador (`preferencia` no payload) são só aviso.
+ */
+function checkPayload(pkg, target, manifest, problems, warnings) {
+  const managed = new Set(manifest.itens.map(identity));
+  const { artifacts } = desiredArtifacts(pkg, { harness: manifest.harness, stack: manifest.stack });
+  for (const a of artifacts) {
+    if (a.semente || managed.has(identity(a))) continue;
+    const rel = itemPath(a);
+    const where = { harness: harnessOf(rel), all: harnessOf(rel) === null };
+    const cur = inspectSafe(target, a, where, problems);
+    if (cur === null || (cur.present && cur.mark === desiredMark(a))) continue;
+    const msg = `não instalado pelo k-toolkit (${cur.present ? 'o projeto tem outro conteúdo no lugar' : 'ausente'}): ${label(a)}`;
+    if (a.preferencia) warnings.push(msg);
+    else problems.push({ ...where, msg });
+  }
+}
+
 /** Playwright e um navegador no projeto: sem eles o E2E não roda, o que limita, mas não bloqueia. */
 function checkPlaywright(target, warnings) {
   if (!existsSync(path.join(target, 'node_modules', '@playwright', 'test'))) {
     warnings.push('playwright: @playwright/test não está no node_modules do projeto; o E2E não roda (npm i -D @playwright/test)');
     return;
   }
-  const cache = process.env.PLAYWRIGHT_BROWSERS_PATH
-    || (process.platform === 'darwin' ? path.join(homedir(), 'Library', 'Caches', 'ms-playwright') : path.join(homedir(), '.cache', 'ms-playwright'));
+  // PLAYWRIGHT_BROWSERS_PATH=0 guarda os navegadores dentro do próprio pacote, no node_modules do projeto.
+  const env = process.env.PLAYWRIGHT_BROWSERS_PATH;
+  const cache = env === '0' ? path.join(target, 'node_modules', 'playwright-core', '.local-browsers')
+    : env || (process.platform === 'darwin' ? path.join(homedir(), 'Library', 'Caches', 'ms-playwright') : path.join(homedir(), '.cache', 'ms-playwright'));
   const hasChromium = existsSync(cache) && statSync(cache).isDirectory()
     && readdirSync(cache).some((n) => n.startsWith('chromium'));
   if (!hasChromium) warnings.push(`playwright: nenhum chromium em ${cache}; o E2E não roda (npx playwright install chromium)`);
@@ -140,12 +178,15 @@ export function doctor(pkg, target) {
   }
   const problems = [];
   const warnings = [];
+  if (lexists(safePath(target, PENDING_REL))) problems.push({ all: true, msg: `${PENDING_REL} existe: um init ou update parou no meio (rode o init de novo para retomar)` });
   checkCli(manifest.harness, problems);
   checkItems(target, manifest, problems);
+  checkPayload(pkg, target, manifest, problems, warnings);
   checkMcp(pkg, target, manifest.harness, problems);
   checkAgentsMd(target, problems);
   checkPlaywright(target, warnings);
 
+  out('MCPs: só a declaração foi conferida, nenhum servidor foi iniciado; o E2E se confere com o portão E2E do AGENTS.md.');
   for (const p of problems) out(`problema: ${p.msg}`);
   for (const w of warnings) out(`aviso: ${w}`);
   for (const h of manifest.harness) {

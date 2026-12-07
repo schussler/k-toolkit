@@ -54,15 +54,28 @@ const edit = (text, keys, value, options = {}) => applyEdits(text, modify(text, 
 export const setKey = (text, keys, value) => edit(text, keys, value);
 export const removeKey = (text, keys) => edit(text, keys, undefined);
 
+/**
+ * Identidade de um elemento de lista gerenciado. Um registro de hook é reconhecido pelos comandos que roda: a
+ * pessoa que muda o `timeout` ou o `matcher` editou o hook do toolkit, não o tirou. O resto é o valor inteiro.
+ */
+export function entryKey(entry) {
+  if (isPlainObject(entry) && Array.isArray(entry.hooks) && entry.hooks.length
+    && entry.hooks.every((h) => isPlainObject(h) && typeof h.command === 'string')) {
+    return `hook:${entry.hooks.map((h) => h.command).join('\n')}`;
+  }
+  return canonical(entry);
+}
+
 export const entryIndex = (data, keys, entry) => {
   const list = getAt(data, keys);
-  const key = canonical(entry);
-  return Array.isArray(list) ? list.findIndex((x) => canonical(x) === key) : -1;
+  const key = entryKey(entry);
+  return Array.isArray(list) ? list.findIndex((x) => entryKey(x) === key) : -1;
 };
 
 export function addEntry(text, data, keys, entry) {
   const list = getAt(data, keys);
-  if (!Array.isArray(list)) return edit(text, keys, [entry]);
+  if (list !== undefined && !Array.isArray(list)) throw new InstallError(`${keys.join('.')} existe e não é lista; o valor do projeto não é trocado`);
+  if (list === undefined) return edit(text, keys, [entry]);
   return edit(text, [...keys, list.length], entry, { isArrayInsertion: true });
 }
 
@@ -83,11 +96,21 @@ export function configIsEmpty(text, rel) {
 
 // --- bloco -------------------------------------------------------------------------------------------
 
-export function findBlock(text) {
+const count = (text, mark) => text.split(mark).length - 1;
+
+/**
+ * O bloco gerenciado, null sem marcador nenhum, ou recusa com marcadores quebrados (um sem o outro, repetidos,
+ * fora de ordem): adivinhar onde o bloco termina apagaria texto do projeto.
+ */
+export function findBlock(text, rel) {
+  const begins = count(text, MARK_BEGIN);
+  const ends = count(text, MARK_END);
+  if (begins === 0 && ends === 0) return null;
   const start = text.indexOf(MARK_BEGIN);
-  if (start === -1) return null;
-  const end = text.indexOf(MARK_END, start);
-  if (end === -1) return null;
+  const end = text.indexOf(MARK_END);
+  if (begins !== 1 || ends !== 1 || end < start) {
+    throw new InstallError(`${rel}: marcadores do bloco k-toolkit quebrados (${begins} begin, ${ends} end); conserte à mão, nada foi escrito`);
+  }
   return { start, end: end + MARK_END.length, text: text.slice(start, end + MARK_END.length) };
 }
 
@@ -95,14 +118,14 @@ export function findBlock(text) {
 export const appendBlock = (text, block) =>
   (text === '' ? `${block}\n` : `${text}${text.endsWith('\n') ? '' : '\n'}\n${block}\n`);
 
-export function replaceBlock(text, block) {
-  const found = findBlock(text);
+export function replaceBlock(text, block, rel) {
+  const found = findBlock(text, rel);
   return `${text.slice(0, found.start)}${block}${text.slice(found.end)}`;
 }
 
 /** Tira o bloco, a quebra de linha dele e a linha em branco que o `appendBlock` pôs antes. */
-export function removeBlock(text) {
-  const found = findBlock(text);
+export function removeBlock(text, rel) {
+  const found = findBlock(text, rel);
   if (!found) return text;
   let { start, end } = found;
   if (text[end] === '\n') end += 1;

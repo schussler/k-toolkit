@@ -3,10 +3,10 @@
 import { lstatSync, readFileSync, readlinkSync, symlinkSync, unlinkSync } from 'node:fs';
 import path from 'node:path';
 import {
-  EMPTY_CONFIG, addEntry, appendBlock, entryIndex, findBlock, getAt, parseConfig, removeBlock, removeEntry, removeKey,
-  replaceBlock, setKey,
+  EMPTY_CONFIG, addEntry, appendBlock, entryIndex, entryKey, findBlock, getAt, parseConfig, removeBlock, removeEntry,
+  removeKey, replaceBlock, setKey,
 } from './config.mjs';
-import { InstallError, atomicWrite, canonical, ensureDir, lexists, safePath, sha256 } from './fsutil.mjs';
+import { InstallError, atomicWrite, canonical, ensureDir, lexists, safePath, sha256, show } from './fsutil.mjs';
 
 export const itemPath = (item) => item.caminho ?? item.arquivo;
 
@@ -14,16 +14,18 @@ export const itemPath = (item) => item.caminho ?? item.arquivo;
 export function identity(a) {
   if (a.tipo === 'chave') {
     const base = `chave ${a.arquivo} ${canonical(a.chave)}`;
-    return Object.hasOwn(a, 'entrada') ? `${base} ${canonical(a.entrada)}` : base;
+    return Object.hasOwn(a, 'entrada') ? `${base} ${entryKey(a.entrada)}` : base;
   }
   return `${a.tipo} ${itemPath(a)}`;
 }
 
 /** Nome legível na prévia e no relatório (`.mcp.json › mcpServers.context7`). */
 export function label(a) {
-  if (a.tipo !== 'chave') return itemPath(a);
+  if (a.tipo !== 'chave') return show(itemPath(a));
   const where = `${a.arquivo} › ${a.chave.join('.')}`;
-  return Object.hasOwn(a, 'entrada') ? `${where} += ${typeof a.entrada === 'string' ? a.entrada : canonical(a.entrada).slice(0, 60)}` : where;
+  if (!Object.hasOwn(a, 'entrada')) return show(where);
+  const key = entryKey(a.entrada);
+  return show(`${where} += ${typeof a.entrada === 'string' ? a.entrada : (key.startsWith('hook:') ? key : canonical(a.entrada)).slice(0, 80)}`);
 }
 
 /** Hash (ou alvo, no link) que o artefato desejado terá no disco. */
@@ -40,7 +42,7 @@ export const recordedMark = (item) => (item.tipo === 'link' ? item.alvo : item.s
 export function readText(target, rel) {
   const full = safePath(target, rel);
   if (!lexists(full)) return null;
-  if (!lstatSync(full).isFile()) throw new InstallError(`${rel} existe e não é arquivo`);
+  if (!lstatSync(full).isFile()) throw new InstallError(`${show(rel)} existe e não é arquivo`);
   return readFileSync(full, 'utf8');
 }
 
@@ -61,12 +63,13 @@ export function inspect(target, a) {
   const text = readText(target, a.arquivo);
   if (text === null) return { present: false };
   if (a.tipo === 'bloco') {
-    const found = findBlock(text);
+    const found = findBlock(text, a.arquivo);
     return found ? { present: true, mark: sha256(found.text) } : { present: false };
   }
   const data = parseConfig(text, a.arquivo);
   if (Object.hasOwn(a, 'entrada')) {
-    return entryIndex(data, a.chave, a.entrada) === -1 ? { present: false } : { present: true, mark: sha256(canonical(a.entrada)) };
+    const i = entryIndex(data, a.chave, a.entrada);
+    return i === -1 ? { present: false } : { present: true, mark: sha256(canonical(getAt(data, a.chave)[i])) };
   }
   const value = getAt(data, a.chave);
   return value === undefined ? { present: false } : { present: true, mark: sha256(canonical(value)) };
@@ -103,7 +106,7 @@ function writeBlock(target, a, ctx) {
     ctx.createdFiles.add(a.arquivo);
     text = a.base;
   }
-  atomicWrite(full, findBlock(text) ? replaceBlock(text, a.conteudo) : appendBlock(text, a.conteudo));
+  atomicWrite(full, findBlock(text, a.arquivo) ? replaceBlock(text, a.conteudo, a.arquivo) : appendBlock(text, a.conteudo));
 }
 
 /** Escreve o artefato desejado (novo, atualizado ou reinstalado). */
@@ -117,20 +120,41 @@ export function writeArtifact(target, a, ctx) {
   try {
     symlinkSync(a.alvo, full);
   } catch (err) {
-    throw new InstallError(`não deu para criar o link ${a.caminho} (${err.code}): o sistema de arquivos precisa de symlink; nada é copiado no lugar`);
+    const why = ['EPERM', 'ENOTSUP', 'EOPNOTSUPP'].includes(err.code) ? 'o sistema de arquivos precisa de symlink; nada é copiado no lugar' : err.message;
+    throw new InstallError(`não deu para criar o link ${a.caminho} (${err.code}): ${why}`);
   }
 }
 
-/** Remove o item do manifesto do alvo: link sem tocar o alvo dele, chave sem tocar o resto do arquivo. */
+/**
+ * Remove o item do manifesto do alvo: link sem tocar o alvo dele, chave sem tocar o resto do arquivo. Lê e
+ * escreve o mesmo caminho (o item já veio reconstruído por tipo em state.mjs).
+ */
 export function removeItem(target, item) {
-  const full = safePath(target, itemPath(item));
+  const rel = itemPath(item);
+  const full = safePath(target, rel);
   if (item.tipo === 'arquivo' || item.tipo === 'link') {
     if (lexists(full)) unlinkSync(full);
     return;
   }
-  const text = readText(target, item.arquivo);
+  const text = readText(target, rel);
   if (text === null) return;
-  if (item.tipo === 'bloco') return atomicWrite(full, removeBlock(text));
-  const data = parseConfig(text, item.arquivo);
+  if (item.tipo === 'bloco') return atomicWrite(full, removeBlock(text, rel));
+  const data = parseConfig(text, rel);
   atomicWrite(full, Object.hasOwn(item, 'entrada') ? removeEntry(text, data, item.chave, item.entrada) : removeKey(text, item.chave));
+}
+
+/** Texto atual e texto do pacote de um artefato editado, para a diferença que o update mostra. */
+export function editTexts(target, a) {
+  if (a.tipo === 'arquivo') {
+    const full = safePath(target, a.caminho);
+    return { atual: readFileSync(full).toString('utf8'), pacote: a.conteudo.toString('utf8') };
+  }
+  if (a.tipo === 'link') return { atual: `-> ${readlinkSync(safePath(target, a.caminho))}`, pacote: `-> ${a.alvo}` };
+  const text = readText(target, a.arquivo) ?? '';
+  if (a.tipo === 'bloco') return { atual: findBlock(text, a.arquivo)?.text ?? '', pacote: a.conteudo };
+  const data = parseConfig(text, a.arquivo);
+  const pretty = (v) => JSON.stringify(v, null, 2) ?? '';
+  if (!Object.hasOwn(a, 'entrada')) return { atual: pretty(getAt(data, a.chave)), pacote: pretty(a.valor) };
+  const i = entryIndex(data, a.chave, a.entrada);
+  return { atual: i === -1 ? '' : pretty(getAt(data, a.chave)[i]), pacote: pretty(a.entrada) };
 }

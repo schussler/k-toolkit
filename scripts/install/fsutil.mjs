@@ -1,7 +1,9 @@
 // Utilitários do instalador (spec docs/in-progress/processo/k-toolkit-instalador.md): erro de recusa, hash,
 // JSON canônico, contenção de caminho no alvo, escrita atômica e leitura de linha da entrada sem TTY.
-import { createHash } from 'node:crypto';
-import { lstatSync, mkdirSync, readSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
+import { createHash, randomBytes } from 'node:crypto';
+import {
+  lstatSync, mkdirSync, readSync, realpathSync, renameSync, statSync, unlinkSync, writeFileSync,
+} from 'node:fs';
 import path from 'node:path';
 
 /** Recusa ou falha esperada: quem chama mostra a mensagem, sem stack trace, e sai com 2. */
@@ -29,24 +31,32 @@ export function lexists(p) {
   }
 }
 
-const isInside = (root, p) => p === root || p.startsWith(`${root}${path.sep}`);
+export const isInside = (root, p) => p === root || p.startsWith(`${root}${path.sep}`);
+
+const CONTROL = /[\u0000-\u001f\u007f-\u009f]/;
+export const hasControl = (s) => CONTROL.test(s);
+
+/** Texto vindo do manifesto ou do alvo, seguro para o terminal: caractere de controle sai escapado. */
+export const show = (s) => String(s).replace(/[\u0000-\u001f\u007f-\u009f]/g, (c) => `\\x${c.charCodeAt(0).toString(16).padStart(2, '0')}`);
 
 /**
  * Caminho absoluto de `rel` no alvo, ou recusa: `rel` é relativo, sem `..`, e o `realpath` do diretório pai mais
  * próximo que existe fica dentro do `realpath` do alvo (um diretório do alvo que é link para fora não passa).
  */
 export function safePath(target, rel) {
-  const refuse = (why) => new InstallError(`caminho fora do alvo recusado: ${rel}${why ? ` (${why})` : ''}`);
-  if (typeof rel !== 'string' || !rel || rel.includes('\0') || path.isAbsolute(rel)) throw refuse('');
+  const refuse = (why) => new InstallError(`caminho fora do alvo recusado: ${show(rel)}${why ? ` (${why})` : ''}`);
+  if (typeof rel !== 'string' || !rel || hasControl(rel) || path.isAbsolute(rel)) throw refuse('');
   if (rel.split(/[\\/]/).includes('..')) throw refuse('tem ..');
+  // Barra final, `./` ou `//` fariam o lstat e o rmdir seguirem um link do alvo para fora.
+  if (rel.includes('\\') || path.posix.normalize(rel) !== rel || rel.endsWith('/')) throw refuse('não está na forma normal');
   const full = path.join(target, rel);
   let dir = path.dirname(full);
   while (!lexists(dir)) dir = path.dirname(dir);
   let real;
   try {
     real = realpathSync(dir);
-  } catch {
-    throw refuse(`${path.relative(target, dir) || '.'} é um link quebrado`);
+  } catch (err) {
+    throw refuse(err.code === 'ENOENT' ? `${path.relative(target, dir) || '.'} é um link quebrado` : `${err.code} em ${path.relative(target, dir) || '.'}`);
   }
   if (!isInside(realpathSync(target), real)) throw refuse(`${path.relative(target, dir)} aponta para fora`);
   return full;
@@ -65,11 +75,20 @@ export function ensureDir(target, relDir, created) {
   }
 }
 
-/** Escreve por temporário no mesmo diretório e rename: o arquivo nunca fica pela metade. */
+/**
+ * Escreve por temporário no mesmo diretório e rename: o arquivo nunca fica pela metade. O temporário tem nome
+ * aleatório e é criado com O_EXCL, para não seguir um link plantado com o nome dele; o modo do arquivo fica.
+ */
 export function atomicWrite(file, content) {
-  const tmp = `${file}.k-toolkit-${process.pid}.tmp`;
-  writeFileSync(tmp, content);
-  renameSync(tmp, file);
+  const tmp = `${file}.k-toolkit-${randomBytes(8).toString('hex')}.tmp`;
+  const mode = lexists(file) && lstatSync(file).isFile() ? statSync(file).mode & 0o777 : 0o666;
+  try {
+    writeFileSync(tmp, content, { flag: 'wx', mode });
+    renameSync(tmp, file);
+  } catch (err) {
+    if (lexists(tmp)) unlinkSync(tmp);
+    throw err;
+  }
 }
 
 let pending = Buffer.alloc(0);
@@ -83,7 +102,11 @@ export function readLine() {
     try {
       n = readSync(0, chunk, 0, chunk.length, null);
     } catch (err) {
-      if (err.code === 'EAGAIN') continue;
+      if (err.code === 'EAGAIN') {
+        // Entrada não bloqueante ainda vazia: espera um pouco em vez de girar a CPU.
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
+        continue;
+      }
       // Entrada fechada ou ausente (EOF, EBADF) é fim da entrada: a prévia cancela.
       if (['EOF', 'EBADF', 'ENXIO', 'EINVAL'].includes(err.code)) n = 0;
       else throw err;

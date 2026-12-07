@@ -10,6 +10,7 @@ codigo:
   - scripts/install/config.mjs
   - scripts/install/state.mjs
   - scripts/install/fsutil.mjs
+  - scripts/install/diff.mjs
 conferido-em: 2026-12-07
 ---
 
@@ -117,6 +118,12 @@ entrarem no ensaio.
 
 O instalador não lê `.env` nem arquivo fora de `--target` e do próprio pacote; caminhos do manifesto são
 validados como relativos e dentro do alvo (sem `..`, sem absoluto) antes de qualquer escrita ou remoção.
+
+**Risco que fica (registrado na revisão da 4a, 2026-12-07).** O manifesto é versionado no alvo e pode chegar
+adulterado por um PR. Depois das correções da revisão, ele só alcança as pastas e os arquivos que o próprio
+instalador escreve, nunca `.git/`. Mesmo assim, um manifesto adulterado ainda faz o `remove` e o `update`
+tirarem dessas pastas um arquivo ou uma chave cujo conteúdo o atacante conhece; a prévia lista o que sai, e
+`--yes` a dispensa. O `doctor` lê a pasta de navegadores do Playwright no home (só listagem), além do alvo.
 
 ## Ferramentas do ECC para esta tarefa
 
@@ -252,6 +259,49 @@ Desvios técnicos decididos durante a implementação, dentro do escopo aprovado
   diz que nada está instalado e sai com 0. Um `remove` com itens editados deixa o manifesto só com eles.
 - **Prévia.** O que é escrito sai agrupado (a skill, a pasta de primeiro ou segundo nível, a chave com o
   número de entradas); reinstalação, remoção, edição local e conflito saem item a item.
+
+### Correções da revisão da 4a (2026-12-07)
+
+A revisão do `b450aad` (code-reviewer, silent-failure-hunter e security-reviewer) reproduziu os achados abaixo;
+cada um tem teste em `tests/install/revisao-4a.test.mjs`, que falhava no `b450aad`. Decisões do agente, dentro
+do escopo aprovado.
+
+- **Manifesto e diário reconstruídos.** `state.mjs` refaz cada item só com os campos do tipo dele (`arquivo` e
+  `link` com `caminho`; `chave` e `bloco` com `arquivo`), confere `sha256`, recusa caractere de controle,
+  qualquer componente `.git` e caminho fora das pastas que o instalador escreve (`.agents/skills/`, `.claude/`,
+  `.opencode/`, `toolkit/`, `docs/`, `scripts/hooks/`, `scripts/docs-check/`), aceita chave só nos três arquivos
+  de configuração e bloco só no `AGENTS.md` e no `CLAUDE.md`, e valida `harness` e `stack`. Antes, um item com
+  `caminho` e `arquivo` lia um arquivo e escrevia em outro, e alcançava o `.git/config`.
+- **Contenção.** `safePath` recusa caminho fora da forma normal (barra final, `./`, `//`), que fazia o `lstat` e
+  o `rmdir` seguirem um link para fora; o manifesto só é lido se for arquivo, não link; o temporário da escrita
+  atômica tem nome aleatório e é criado com `O_EXCL`; o alvo não pode ser o home nem um diretório acima dele.
+- **Opções por comando.** `--harness` e `--with` só valem no `init`; no `update` e no `remove`, que leem os dois
+  do manifesto, são recusados com 2 em vez de ignorados.
+- **`init` repetido não encolhe.** Sobre uma instalação existente, `harness` e `stack` do `init` somam aos do
+  manifesto; a prévia mostra a mudança de cabeçalho.
+- **Entrada de lista editada.** Um registro de hook é reconhecido pelos comandos que roda: mudar o `timeout` ou o
+  `matcher` faz dele um item editado (mantido e relatado), não um ausente reinstalado em duplicata. Entrada que
+  é texto (`permissions.deny`, `instructions`) continua reconhecida pelo valor. Valor do projeto que não é lista
+  no lugar de uma lista gerenciada é conflito, nunca trocado.
+- **Bloco com marcador quebrado** (um sem o outro, repetidos, fora de ordem) é recusa com 2 no `update` e no
+  `remove`, e problema no `doctor`: adivinhar o fim do bloco apagava texto do projeto.
+- **O `update` mostra a diferença** (`-` projeto, `+` pacote, por linha) antes de perguntar por item editado.
+- **Esqueleto de `docs/` é semente.** O `init` o cria onde falta e ele passa a ser do projeto: fora do manifesto,
+  o `update` não o regrava, o `remove` não o apaga e o `doctor` não o confere. O `feature-spec-template.md`
+  entra na mesma regra: o projeto adapta o template.
+- **Diário.** Uma retomada começa o diário com os itens do diário anterior que ainda conferem com o disco, e os
+  leva ao manifesto; o `remove` também tira o que o diário prova (inclusive sem manifesto); o `doctor` aponta
+  diário pendente como problema.
+- **Conferência antes da escrita.** Link no caminho de um artefato (como `.claude/skills` apontando para
+  `../.agents/skills`) é conflito na prévia, não falha no meio; cada artefato é conferido de novo logo antes de
+  ser escrito, e o comando para se ele mudou depois da prévia.
+- **doctor.** Compara o payload esperado com o manifesto e aponta o artefato que ficou sem instalar (conflito ou
+  conteúdo do projeto no lugar); as preferências do adaptador (o modelo do conselheiro e o `$schema`) do projeto são só aviso. JSONC inválido vira
+  problema e o resto segue. Diz que não iniciou os MCPs. Distingue CLI ausente de CLI que falhou.
+- **Erro inesperado** sai com 2 e "erro interno", nunca com o 1 do `doctor`; o stack só com `K_TOOLKIT_DEBUG`.
+- **Para o backlog** ([`backlog.md`](../../planned/backlog.md)): contêineres vazios que o `remove` deixa em
+  arquivo de configuração preexistente, a quebra de linha final que o bloco acrescenta, o `doctor` sem conferir
+  placeholders do `AGENTS.md`.
 
 ### Definição de pronto
 

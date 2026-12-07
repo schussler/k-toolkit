@@ -62,7 +62,7 @@ da `k-task` (spec 3) e nos T2/T5; 8 nas specs 2 (`k-docs-lookup`) e 4 (nada no h
 | ✅ | 2b | [biblioteca](processo/k-toolkit-biblioteca.md) | `k-ui-design`, `k-ui-review`, `k-e2e`; stack em `toolkit/stack/`; candidatos e rejeitados | `dead485` (achados da conferência no commit seguinte) |
 | ✅ | 3a | [task](processo/k-toolkit-task.md) | `AGENTS.md`, `CLAUDE.md` mínimo, `toolkit/rules/`, `toolkit/templates/`, `toolkit/lifecycle/`, `k-task`, `k-audit-docs` | `3d09c9e` |
 | ✅ | 3b | [task](processo/k-toolkit-task.md) | Contratos e render dos dois papéis; `toolkit/mcp.json`; `.mcp.json`, `.opencode/` e negações | `fd49959` (achados da conferência no commit seguinte) |
-| ⬜ | 4a | [instalador](processo/k-toolkit-instalador.md) | Manifesto, posse, init/doctor/update/remove, escotilhas primeiro | |
+| ✅ | 4a | [instalador](processo/k-toolkit-instalador.md) | Manifesto, posse, init/doctor/update/remove, escotilhas primeiro | `b450aad` (achados da revisão no commit seguinte) |
 | ⬜ | 4b | [instalador](processo/k-toolkit-instalador.md) | `npm pack`, T1–T7 sobre a instalação real nos dois harnesses | |
 | ⬜ | 5a | [migração](../planned/processo/k-toolkit-migracao.md) | 13 agents com contrato e adaptadores | |
 | ⬜ | 5b | [migração](../planned/processo/k-toolkit-migracao.md) | 8 comandos viram skills `k-*` (com `k-retro`) | |

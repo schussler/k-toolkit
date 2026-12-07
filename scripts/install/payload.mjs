@@ -107,20 +107,24 @@ function skillArtifacts(pkg, ids, byId, harness) {
   return out;
 }
 
+// O esqueleto de docs/ é semente: o init o cria onde falta e ele passa a ser do projeto (a pessoa edita o backlog e
+// os READMEs desde o primeiro dia). Não entra no manifesto, o update não o regrava e o remove não o apaga.
 function docsArtifacts(pkg) {
   const out = filesUnder(pkg, DOCS_TEMPLATE_DIR).map((f) => file(pkg, f, `docs${f.slice(DOCS_TEMPLATE_DIR.length)}`));
   out.push(file(pkg, SPEC_TEMPLATE));
-  return out;
+  return out.map((a) => ({ ...a, semente: true }));
 }
 
 const key = (arquivo, chave, valor) => ({ tipo: 'chave', arquivo, chave, valor });
+// Preferência do adaptador: o doctor a trata como aviso, não como peça essencial que falta.
+const pref = (a) => ({ ...a, preferencia: true });
 const entry = (arquivo, chave, entrada) => ({ tipo: 'chave', arquivo, chave, entrada });
 
 function claudeArtifacts(pkg, plan) {
   const out = plan.roles.map((r) => ({ tipo: 'arquivo', caminho: `.claude/agents/${r.role}.md`, conteudo: Buffer.from(claudeAgent(r)) }));
   out.push(...CLAUDE_HOOK_SCRIPTS.map((f) => file(pkg, f)));
   const settings = '.claude/settings.json';
-  out.push(key(settings, ['advisorModel'], 'fable'));
+  out.push(pref(key(settings, ['advisorModel'], 'fable')));
   out.push(...claudeDeny(plan.servers).map((d) => entry(settings, ['permissions', 'deny'], d)));
   out.push(...CLAUDE_HOOKS.map(([event, hook]) => entry(settings, ['hooks', event], hook)));
   for (const [name, server] of Object.entries(claudeMcpServers(plan.servers))) out.push(key('.mcp.json', ['mcpServers', name], server));
@@ -131,7 +135,7 @@ function opencodeArtifacts(pkg, plan) {
   const out = plan.roles.map((r) => ({ tipo: 'arquivo', caminho: `.opencode/agents/${r.role}.md`, conteudo: Buffer.from(opencodeAgent(r)) }));
   out.push(...OPENCODE_FILES.map((f) => file(pkg, f)));
   const config = '.opencode/opencode.jsonc';
-  out.push(key(config, ['$schema'], OPENCODE_SCHEMA));
+  out.push(pref(key(config, ['$schema'], OPENCODE_SCHEMA)));
   out.push(...plan.rules.map((rule) => entry(config, ['instructions'], rule)));
   for (const [name, server] of Object.entries(opencodeMcpServers(plan.servers))) out.push(key(config, ['mcp', name], server));
   for (const [name, value] of Object.entries(opencodePermission(plan.servers))) out.push(key(config, ['permission', name], value));

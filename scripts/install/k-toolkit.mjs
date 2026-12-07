@@ -3,15 +3,23 @@
 //   k-toolkit <init|doctor|update|remove> [--target <dir>] [--harness claude,opencode] [--with <ids>] [--yes]
 // Saídas: 0 feito; 1 o doctor achou problema; 2 recusa ou falha; 3 cancelado na prévia.
 import { readFileSync, realpathSync, statSync } from 'node:fs';
+import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { doctor } from './doctor.mjs';
-import { InstallError } from './fsutil.mjs';
+import { InstallError, isInside } from './fsutil.mjs';
 import { HARNESSES } from './payload.mjs';
 import { Cancelled, remove, sync } from './sync.mjs';
 import { PlanError } from '../render/plan.mjs';
 
 const COMMANDS = ['init', 'doctor', 'update', 'remove'];
+// O update e o remove leem harness e stack do manifesto: aceitar a opção e ignorá-la diria que fez o que não fez.
+const ALLOWED = {
+  init: ['--target', '--harness', '--with', '--yes'],
+  update: ['--target', '--yes'],
+  remove: ['--target', '--yes'],
+  doctor: ['--target'],
+};
 const PKG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const USAGE = 'uso: k-toolkit <init|doctor|update|remove> [--target <dir>] [--harness claude,opencode] [--with <ids>] [--yes]';
 
@@ -29,6 +37,9 @@ function parseArgs(argv) {
       i += 1;
       return v;
     };
+    if (arg.startsWith('--') && !ALLOWED[command].includes(arg) && Object.values(ALLOWED).flat().includes(arg)) {
+      throw new InstallError(`${arg} não vale para o ${command} (aceitas: ${ALLOWED[command].join(', ')})`);
+    }
     if (arg === '--yes') opts.yes = true;
     else if (arg === '--target') opts.target = path.resolve(value());
     else if (arg === '--harness') opts.harness = list(value());
@@ -50,6 +61,9 @@ function resolveTarget(target) {
   }
   if (!statSync(real).isDirectory()) throw new InstallError(`alvo ${target} não é diretório`);
   if (real === realpathSync(PKG)) throw new InstallError('o alvo é o próprio pacote do k-toolkit; aponte --target para o projeto');
+  // Nada gerenciado vai ao home (spec, "Forma de execução"): o home e os diretórios acima dele são recusados.
+  const home = realpathSync(homedir());
+  if (isInside(real, home)) throw new InstallError(`o alvo ${real} é o home ou contém o home; aponte --target para o projeto`);
   return real;
 }
 
@@ -76,6 +90,9 @@ try {
     process.stderr.write(`k-toolkit: ${err.message}\n`);
     process.exitCode = 2;
   } else {
-    throw err;
+    // Defeito do instalador, não recusa prevista: saída 2 (nunca o 1 do doctor) e o stack só com K_TOOLKIT_DEBUG.
+    process.stderr.write(`k-toolkit: erro interno: ${err?.message ?? err}\n`);
+    if (process.env.K_TOOLKIT_DEBUG) process.stderr.write(`${err?.stack}\n`);
+    process.exitCode = 2;
   }
 }
