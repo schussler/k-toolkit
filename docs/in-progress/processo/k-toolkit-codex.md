@@ -195,7 +195,10 @@ sessão; sem PR não solicitado. Graduação pede aprovação separada.
 - [x] Fatia 2 — adaptadores e lifecycle: `.codex/agents/*.toml` e `.codex/config.toml` no render e no payload,
       manifesto/doctor com `codex`, referência `references/codex.md`, `papeis.md` e bloco do `AGENTS.md` com a
       leitura explícita de `toolkit/rules/`; 21 testes do `test-author` verdes, default ainda Claude + OpenCode.
-- [ ] Fatia 3.
+- [x] Fatia 3 — instalação candidata e executor: `HARNESSES`/`DEFAULT_HARNESSES` separados, tarball com todas as
+      dependências, `installedProject({harness})`, sonda de canário nos TOML, `parseCodex` a partir dos eventos
+      reais e `trials.mjs --harness codex`. **T6 passou** (veredito `passou`, instalação, idempotência, update e
+      remove preservadores, doctor e link). T1–T5, T7 e o item de MCP do normalizador seguem sem cota.
 - [ ] Fatia 4, portões e verificação independente.
 - [ ] Solicitar aprovação de graduação.
 
@@ -275,6 +278,12 @@ de credencial foi lido, impresso ou versionado.
   apontar arquivo, linha e coluna ("unclosed table"); em projeto não confiável o arquivo nem é lido. Já um TOML
   de **agente** inválido é ignorado em silêncio mesmo no projeto confiável — por isso o `doctor` confere os
   artefatos por conta própria.
+- **T6 no Codex, sem modelo**: `trials.mjs --harness codex --trial T6` saiu com veredito **passou** sobre o
+  tarball real: prévia cancelada sem escrita, init, init repetido idempotente, update preservando as duas edições
+  locais e reinstalando a regra apagada, doctor lendo o CLI, remove mantendo o editado e apagando o intocado.
+  Nada de modelo foi usado, então isso não prova T1–T5 nem T7.
+- **Tentativa de T1**: as duas execuções saíram com 4 eventos e status 1 — o mesmo `turn.failed` de cota. O
+  executor marcou o ensaio como **inválido**, não como `passou` nem `falhou`; a matriz continua sem prova.
 
 ## Fora de escopo / riscos
 

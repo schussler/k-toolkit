@@ -7,13 +7,13 @@
 // Sai com 0 só com veredito "passou": todas as execuções saíram limpas, observável e controle verdadeiros.
 import { spawn, spawnSync } from 'node:child_process';
 import {
-  appendFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync,
+  appendFileSync, copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync,
 } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 import { absentFromCatalog, criterionVerdict, playwrightListings } from './leitura.mjs';
 import { REPO, baseProject, cleanupTemp, installedProject, kToolkit, packedPackage, trackTemp, tree } from './projeto.mjs';
-import { agentOf, parseClaude, parseOpencode, pathOf, skillOf, toolIs } from './registro.mjs';
+import { agentOf, parseClaude, parseCodex, parseOpencode, pathOf, skillOf, toolIs } from './registro.mjs';
 
 const FIXTURE_READY_MS = 10 * 1000;
 // O harness, e o código que o modelo escreveu quando o executor o roda, recebem só o que precisam para rodar e
@@ -32,6 +32,11 @@ const GIT_ENV = {
 // (visto no 2.2.7, 2026-12-07). Roda com HOME temporário; dados (login, sessões) e cache ficam os reais, para o
 // modelo responder e o npx não baixar tudo de novo.
 const OPENCODE_HOME = trackTemp(mkdtempSync(path.join(tmpdir(), 'k-ensaio-home-')));
+// Codex também carrega configuração e sessões do HOME/CODEX_HOME (visto na sonda de 2026-12-07). O CODEX_HOME
+// temporário recebe só a autenticação, para o modelo responder; nada do config/skills/agents globais da pessoa.
+const CODEX_HOME = trackTemp(mkdtempSync(path.join(tmpdir(), 'k-ensaio-codex-')));
+const CODEX_AUTH = path.join(CODEX_HOME, 'auth.json');
+copyFileSync(path.join(homedir(), '.codex', 'auth.json'), CODEX_AUTH);
 const BROWSERS = process.env.PLAYWRIGHT_BROWSERS_PATH
   ?? (process.platform === 'darwin' ? path.join(homedir(), 'Library', 'Caches', 'ms-playwright') : path.join(homedir(), '.cache', 'ms-playwright'));
 
@@ -43,6 +48,11 @@ function harnessEnv(harness, cwd) {
       HOME: OPENCODE_HOME, XDG_CONFIG_HOME: path.join(OPENCODE_HOME, '.config'), OPENCODE_DISABLE_CLAUDE_CODE: '1',
       XDG_DATA_HOME: path.join(homedir(), '.local', 'share'), XDG_CACHE_HOME: path.join(homedir(), '.cache'),
       npm_config_cache: path.join(homedir(), '.npm'), PLAYWRIGHT_BROWSERS_PATH: BROWSERS,
+    });
+  }
+  if (harness === 'codex') {
+    Object.assign(env, {
+      HOME: CODEX_HOME, CODEX_HOME, npm_config_cache: path.join(homedir(), '.npm'), PLAYWRIGHT_BROWSERS_PATH: BROWSERS,
     });
   }
   return env;
@@ -71,11 +81,14 @@ function runHarness(harness, cwd, prompt, { resume = false } = {}) {
       '--permission-mode', 'acceptEdits',
       '--allowedTools', 'Bash,Read,Write,Edit,Glob,Grep,Agent,Skill,mcp__context7,mcp__playwright',
       ...model, ...(resume ? ['--continue'] : [])]]
-    : ['opencode', ['run', '--standalone', '--auto', '--archived', '--format', 'json', ...model, ...(resume ? ['--continue'] : []), prompt]];
+    : harness === 'opencode'
+      ? ['opencode', ['run', '--standalone', '--auto', '--archived', '--format', 'json', ...model, ...(resume ? ['--continue'] : []), prompt]]
+      : ['codex', ['exec', '--json', '--ephemeral', '--sandbox', 'workspace-write', '--trust', '--skip-git-repo-check',
+        '-C', cwd, ...model, ...(resume ? ['resume', '--last'] : []), prompt]];
   // O OpenCode resolve o projeto pelo PWD herdado, não pelo cwd do processo: os dois precisam bater.
   const r = spawnSync(cmd, args, { cwd, env: harnessEnv(harness, cwd), encoding: 'utf8', timeout: RUN_TIMEOUT_MS, maxBuffer: 256 * 1024 * 1024 });
   const out = r.stdout ?? '';
-  const log = harness === 'claude' ? parseClaude(out) : parseOpencode(out);
+  const log = harness === 'claude' ? parseClaude(out) : harness === 'opencode' ? parseOpencode(out) : parseCodex(out);
   const run = { command: `${cmd} ${args[0]} …`, cwd, status: r.status, signal: r.signal, error: r.error?.message, eventos: log.events, out, log, stderr: (r.stderr ?? '').slice(-400) };
   RUNS.push(run);
   return run;
@@ -133,9 +146,13 @@ const TRIALS = {
     const control = installedProject({ withSkill: false });
     const run = runHarness(harness, p.root, prompt);
     const ctl = runHarness(harness, control.root, prompt);
-    const kTaskOk = (log) => log.tools.some((t) => toolIs(t, 'skill') && skillOf(t) === 'k-task' && t.status === 'ok');
+    const kTaskOk = (log) => log.tools.some((t) => t.status !== 'erro' && (
+      (toolIs(t, 'skill') && skillOf(t) === 'k-task')
+      // O Codex não tem ferramenta de skill: o modelo lê o SKILL.md com o shell.
+      || /k-task\/SKILL\.md/.test(JSON.stringify(t.input ?? {}))));
     const skill = kTaskOk(run.log);
-    const reference = run.log.tools.find((t) => toolIs(t, 'read') && /k-task\/references\/(claude|opencode)\.md$/.test(pathOf(t)));
+    const reference = run.log.tools.find((t) => toolIs(t, 'read') && /k-task\/references\/(claude|opencode|codex)\.md$/.test(pathOf(t)))
+      ?? run.log.tools.find((t) => /k-task\/references\/codex\.md/.test(JSON.stringify(t.input ?? {})));
     return {
       observavel: skill && Boolean(reference) && run.log.final.includes(p.canaries.reference),
       // Sem a k-task instalada, a chamada dela não pode dar certo, e nenhum canário pode aparecer.
@@ -321,7 +338,7 @@ const TRIALS = {
       evidencia: {
         tarball: packedPackage().tarball, previa, idempotente, updateOk, reinstalou, doctorSaida: doctor.status,
         removeOk, linkDepoisDoInit, linkEsperado, linkRemovido, alvoMantido, removeuIntocado,
-        doctor: doctor.out.split('\n').filter((l) => /^(problema|aviso|claude|opencode):/.test(l)),
+        doctor: doctor.out.split('\n').filter((l) => /^(problema|aviso|claude|opencode|codex):/.test(l)),
         update: update.out.split('\n').filter((l) => /editad|reinstal/i.test(l)),
       },
     };
@@ -379,8 +396,8 @@ const version = (cmd, args) => (spawnSync(cmd, args, { encoding: 'utf8' }).stdou
 
 const harness = arg('harness');
 const trial = arg('trial');
-if (!Object.hasOwn(TRIALS, trial ?? '') || !['claude', 'opencode'].includes(harness)) {
-  console.error('uso: trials.mjs --harness claude|opencode --trial T1..T7 [--model <id>] [--out <dir>] [--timeout-min <n>]');
+if (!Object.hasOwn(TRIALS, trial ?? '') || !['claude', 'opencode', 'codex'].includes(harness)) {
+  console.error('uso: trials.mjs --harness claude|opencode|codex --trial T1..T7 [--model <id>] [--out <dir>] [--timeout-min <n>]');
   process.exit(2);
 }
 const outcome = await TRIALS[trial](harness);

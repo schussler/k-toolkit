@@ -85,6 +85,49 @@ export function parseOpencode(out) {
 }
 
 /**
+ * Codex (`codex exec --json`, 0.173.0). Eventos observados na sonda de 2026-12-07: `thread.started`,
+ * `turn.started`, `item.started`/`item.completed` (`agent_message`, `command_execution`, `collab_tool_call`) e
+ * `error`/`turn.failed`. A chamada de MCP ainda não foi observada; quando for, entra aqui, não por adivinhação.
+ */
+export function parseCodex(out) {
+  const events = jsonLines(out);
+  const tools = [];
+  const childText = [];
+  let final = '';
+  const text = (v) => (typeof v === 'string' ? v : '');
+  for (const e of events) {
+    const item = e.item;
+    if (!item) continue;
+    const completed = e.type === 'item.completed';
+    if (item.type === 'agent_message' && completed) final = text(item.text);
+    if (item.type === 'command_execution') {
+      tools.push({
+        name: 'shell',
+        input: { command: text(item.command) },
+        output: text(item.aggregated_output),
+        status: completed ? (item.exit_code === 0 ? 'ok' : 'erro') : (item.status ?? 'chamada'),
+        child: false,
+      });
+    }
+    if (item.type === 'collab_tool_call') {
+      tools.push({
+        name: text(item.tool) || 'collab',
+        input: {
+          agent: text(item.agent_type ?? item.agent ?? (Array.isArray(item.receiver_thread_ids) ? item.receiver_thread_ids[0] : '')),
+          prompt: text(item.prompt),
+          message: text(item.message),
+        },
+        output: JSON.stringify(item.agents_states ?? {}),
+        status: completed ? 'ok' : (item.status ?? 'chamada'),
+        child: false,
+      });
+      if (completed && item.prompt) childText.push(text(item.prompt));
+    }
+  }
+  return { tools, final, childText, available: null, events: events.length, ignored: events.ignored };
+}
+
+/**
  * Nomes das ferramentas nos dois harnesses: `Read`/`read`, `mcp__playwright__x`/`playwright_x`, `Agent`/`task`; o
  * OpenCode 2.2.7 chama a de subagent de `subagent`, com o nome do agent em `input.agent`.
  */
@@ -93,11 +136,11 @@ export const toolIs = (t, kind) => {
   switch (kind) {
     case 'skill': return n === 'Skill' || n === 'skill';
     case 'read': return n === 'Read' || n === 'read';
-    case 'agent': return ['Agent', 'Task', 'task', 'subagent'].includes(n);
+    case 'agent': return ['Agent', 'Task', 'task', 'subagent', 'spawn_agent'].includes(n);
     default: return n === `mcp__${kind.replace('/', '__')}` || n === kind.replace('/', '_');
   }
 };
 
 export const pathOf = (t) => String(t.input.file_path ?? t.input.filePath ?? t.input.path ?? '');
 export const skillOf = (t) => String(t.input.skill ?? t.input.id ?? t.input.name ?? '');
-export const agentOf = (t) => String(t.input.subagent_type ?? t.input.agent ?? '');
+export const agentOf = (t) => String(t.input.subagent_type ?? t.input.agent ?? t.input.agent_type ?? '');
