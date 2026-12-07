@@ -52,7 +52,7 @@ Depois de entender o estado atual e antes de entrevistar, ponha a tarefa numa de
 - **Nas vias sem spec, correção e ajuste pontual**, não entreviste e não escreva spec; se a via não está clara, desça uma. Na parada, mostre a via, o motivo, o doc e a seção citados, o plano curto e os portões que vão rodar. O `docs-check diff`, a verificação e a entrega final valem do mesmo jeito.
 - **O que você achar fora do caminho** (um defeito, a parte de uma feature que fica para depois) vira uma linha em [`docs/planned/backlog.md`](../../docs/planned/backlog.md), com a reprodução ou o que falta, e não uma spec nova.
 
-### Dia zero e adoção do ECC
+### Dia zero e ferramentas do catálogo
 
 Se a `## Stack` do `AGENTS.md` está vazia, não reflete o repositório ou muda com esta tarefa, a tarefa preenche a seção e as linhas da tabela de portões.
 
@@ -63,7 +63,7 @@ Na primeira tarefa do repositório, dois outros trechos do `AGENTS.md` costumam 
 
 Na parada, a spec mostra a `## Stack`, as linhas de portões, o idioma e o parágrafo, e a aprovação é a mesma da spec. Depois dela, tudo entra no `AGENTS.md` no primeiro commit da tarefa. Se esses trechos já estão preenchidos, nada disso roda.
 
-**Ferramentas do ECC para esta tarefa.** Nas vias com spec, cruze as linguagens e camadas que a spec vai tocar com o [`catalog.json`](../ecc-sync/catalog.json): para cada item com `adopted: false`, julgue pela descrição se ele ajuda nesta tarefa. Os candidatos de costume são o revisor de cada linguagem do diff, as skills de padrões e de testes da linguagem e do framework e o resolvedor de build. Escreva a lista na seção "Ferramentas do ECC para esta tarefa" da spec, como **Proposta (agente)**: uma linha por item, com o que ele faz, por que ajuda aqui e em qual etapa entra. As regras de linguagem (`rules/<linguagem>/*`) entram na mesma seção, separadas e desmarcadas: elas ficam no contexto de toda sessão, e a pessoa as marca se quiser. Se nada no catálogo serve, a seção diz isso e onde você procurou. Não adote nada antes da parada.
+**Ferramentas do catálogo para esta tarefa.** Nas vias com spec, cruze as linguagens e camadas que a spec vai tocar com `toolkit/catalog.json`: para cada item com `estado` `candidato` ou `stack`, julgue pela descrição, pelo `motivo` e pela origem se ele ajuda nesta tarefa (os de costume: as skills de padrões e de testes da linguagem e do framework, um revisor, uma skill de E2E). Escreva a lista na seção "Ferramentas do catálogo para esta tarefa" da spec, como **Proposta (agente)**: uma linha por item, com o que ele faz, por que ajuda aqui e em qual etapa entra. Item `candidato` não tem conteúdo copiado: diga que adotá-lo exige conferir conteúdo, caminhos e licença. Se nada no catálogo serve, a seção diz isso e onde você procurou. Não adote nada antes da parada.
 
 ### Reconcilie a documentação necessária ao planejamento
 
@@ -120,7 +120,7 @@ Esta é a única parada de aprovação antes da entrega. Após preparar a spec:
 1. Comece pela via e pelo motivo, numa linha (por exemplo: "**Correção**: devolve o que `<doc> › <seção>` descreve"). Depois, o caminho da spec, quando a via tem spec, ou o plano curto e os portões que vão rodar. A pessoa pode trocar a via.
 2. Resuma a solução proposta, seu alcance e os principais impactos.
 3. Na via editar a spec ou delta, declare se a mudança **edita a spec de `implemented/`** ou **abre um delta em `planned/`**, e por quê, pelo critério de [spec × delta](../../toolkit/rules/feature-lifecycle.md#spec-ou-delta): depois do merge, a spec em `implemented/` continua dizendo a verdade? No caso "editar a spec de `implemented/`", a spec da tarefa fica em `docs/in-progress/<área>/<nome>.md` durante a tarefa; no caso delta, o ciclo é o normal.
-4. Destaque dúvidas, decisões pendentes e as **Propostas (agente)** que precisam de aprovação, entre elas a lista de "Ferramentas do ECC para esta tarefa": a pessoa pode cortar itens, e aprovar a spec aprova a adoção do que ficou.
+4. Destaque dúvidas, decisões pendentes e as **Propostas (agente)** que precisam de aprovação, entre elas a lista de "Ferramentas do catálogo para esta tarefa": a pessoa pode cortar itens, e aprovar a spec aprova a adoção do que ficou.
 5. Peça explicitamente aprovação para implementar a versão apresentada.
 6. Encerre sua resposta e aguarde.
 
@@ -136,12 +136,12 @@ Comece somente após aprovação explícita. A partir daqui, siga até a entrega
 
 ### Adote as ferramentas aprovadas
 
-Se a parada aprovou itens da lista "Ferramentas do ECC para esta tarefa", adote-os antes do primeiro `test-author`, num commit só (`chore(toolset): adopt <itens> from ECC`), seguindo o passo "Land the adoption" do [`/sync-ecc-tools`](sync-ecc-tools.md) (modo `--adopt`). A confirmação que ele pede é a da parada: não pergunte de novo, e o clone do ECC faz parte do que foi aprovado. Em cada agente adotado:
+Se a parada aprovou itens da lista "Ferramentas do catálogo para esta tarefa", adote-os antes do primeiro `test-author`, num commit só (`chore(toolset): adota <itens> do catálogo`):
 
-- tire o `model:` fixo do frontmatter: o agente herda o modelo da sessão;
-- reescreva a `description` que manda delegar sempre ("MUST BE USED", "Use PROACTIVELY"), para ele ser chamado pela tarefa e não a cada mudança, e registre a troca na nota `adaptation` do manifest.
+- item `stack` já tem conteúdo no toolkit (o `caminho` dele em `toolkit/catalog.json`); a adoção instala a cópia no projeto como o toolkit instala os itens por stack;
+- item `candidato` só entra depois de conferidos conteúdo, caminhos e licença, com o item atualizado no catálogo. Se essa conferência não couber nesta tarefa, diga na entrega e registre em `docs/planned/backlog.md`.
 
-Os agentes adotados só ficam disponíveis pelo nome numa sessão nova. Nesta, chame cada um por um `general-purpose` com o arquivo dele como instrução, confira o `git status` depois de cada chamada e diga isso na entrega ([`verification.md`](../../toolkit/rules/verification.md), regra 9). As skills adotadas valem nesta sessão: carregue as que a fatia pede.
+A confirmação é a da parada: não pergunte de novo. Agente adotado só fica disponível pelo nome numa sessão nova. Nesta, chame cada um por um `general-purpose` com o arquivo dele como instrução, confira o `git status` depois de cada chamada e diga isso na entrega ([`verification.md`](../../toolkit/rules/verification.md), regra 9). As skills adotadas valem nesta sessão: carregue as que a fatia pede.
 
 ### Testes por contexto limpo
 
@@ -212,7 +212,7 @@ Comece pelo resultado, em uma ou duas frases: o que funciona agora e o que não 
     |Comportamento ou contrato|Documento e seção|Atualização ou conferência realizada|Evidência|
     |---|---|---|---|
 
-5. Pendências, divergências relevantes fora do escopo e decisões humanas necessárias, se houver. Diga quais ferramentas do ECC foram adotadas, quais a pessoa cortou e, para cada linguagem do diff sem revisor adotado, que essa revisão não aconteceu.
+5. Pendências, divergências relevantes fora do escopo e decisões humanas necessárias, se houver. Diga quais ferramentas do catálogo foram adotadas, quais a pessoa cortou e, para cada linguagem do diff sem revisor adotado, que essa revisão não aconteceu.
 6. O estado da spec e, quando aplicável, o pedido de aprovação para graduação, conforme as regras do projeto. No caso "editar a spec de `implemented/`", o conteúdo da spec da tarefa foi incorporado ao doc de `implemented/` e o arquivo temporário de `docs/in-progress/` foi apagado, no mesmo PR.
 
 A tarefa só está concluída quando houver coerência entre o comportamento aprovado, a implementação e a documentação afetada, dentro do alcance explicitamente verificado. Código compilando e declaração genérica de “documentação atualizada” não são comprovação suficiente.

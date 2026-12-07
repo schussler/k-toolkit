@@ -83,8 +83,9 @@ test('nenhum arquivo versionado contém token, cookie ou storage state; .gitigno
   for (const entry of ['test-results/', 'playwright-report/', '.auth/']) assert.ok(gi.includes(entry), entry);
 });
 
-test('o portão docs-check links sai com 0 e /k0d3r-task segue presente (critério 7, parte transitória)', () => {
-  assert.ok(existsSync(path.join(ROOT, '.claude', 'commands', 'k0d3r-task.md')));
+// A parte transitória do critério 7 (o comando antigo presente "até a fase 5c") deixou de valer com a fatia 5c
+// de k-toolkit-migracao.md; a regra que a substitui está em tests/migracao/saidas.test.mjs (critério 4).
+test('o portão docs-check links sai com 0 (critério 7)', () => {
   const r = spawnSync('node', ['scripts/docs-check/docs-check.mjs', 'links'], { cwd: ROOT, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout + r.stderr);
 });

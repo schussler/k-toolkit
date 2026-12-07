@@ -39,7 +39,7 @@ Mudar uma regra exige uma decisão registrada na seção **Decisões** do doc af
 
 ## Stack
 
-> A `k-task` lê esta seção (e, até a spec 5, o `/sync-ecc-tools`). Uma linha por item.
+> A `k-task` lê esta seção. Uma linha por item.
 
 - Linguagens: JavaScript em Node.js ≥ 22 (ESM; só módulos `node:*` nos hooks e no checador do catálogo), Markdown
 - Frameworks: nenhum

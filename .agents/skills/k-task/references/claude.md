@@ -52,8 +52,7 @@ sessão pode ser lida direto do `SKILL.md` dela até a sessão nova.
   lista `VERIFY_GATES` de `scripts/hooks/guard-shell.mjs`; portão novo na tabela do `AGENTS.md` entra nela.
 - **`suggest-compact`** (antes de cada `Edit`/`Write`): sugere `/compact` pela contagem de chamadas e pelo
   tamanho do contexto. Compacte nas fronteiras de fase, e escreva o estado (a spec, o checklist) em arquivo antes.
-- **`toolset-staleness`** (abertura da sessão): avisa, numa linha, quando o último sync do toolset passou do
-  limite, e quantos docs de `docs/implemented/` têm código alterado desde a última conferência ou nunca foram
-  conferidos; a manutenção desses docs é da `k-audit-docs`, não da tarefa. Nunca bloqueia.
+- **`docs-staleness`** (abertura da sessão): avisa, numa linha, quantos docs de `docs/implemented/` têm código
+  alterado desde a última conferência ou nunca foram conferidos; a manutenção desses docs é da `k-audit-docs`, não da tarefa. Nunca bloqueia.
 - O hook não substitui a regra: o que ele não pega (por exemplo, commit com portão vermelho) continua proibido
   por `toolkit/lifecycle/portoes.md`.

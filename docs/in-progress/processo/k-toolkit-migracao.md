@@ -4,8 +4,7 @@ codigo:
   - scripts/render/render.mjs
   - toolkit/catalog.json
   - .claude/commands/k0d3r-task.md
-  - scripts/ecc-sync/report.mjs
-  - scripts/hooks/toolset-staleness.mjs
+  - scripts/hooks/docs-staleness.mjs
 conferido-em: 2026-12-07
 ---
 
@@ -30,7 +29,7 @@ harnesses, a máquina de sincronização com o ECC sai, e `/k-task` vira a únic
   `/update-docs`, `/security-scan`), mais `/toolset-retro` e `/sync-ecc-tools`, existem só em `.claude/commands/`.
 - A máquina do ECC: `/sync-ecc-tools`, `scripts/ecc-sync/report.mjs` e testes, `.claude/ecc-sync/catalog.json`
   e `manifest.json`, a linha de sync do `scripts/hooks/toolset-staleness.mjs` e o doc
-  [`ecc-sync.md`](../../implemented/processo/ecc-sync.md).
+  `ecc-sync.md`.
 
 ## Comportamento desejado
 
@@ -170,6 +169,25 @@ Não se aplica (instrução da pessoa, 2026-12-06).
   nomes `k-*`; o hook de abertura manda rodar só o `/sync-ecc-tools`; as 8 entradas do manifesto do ECC saíram com os
   arquivos.
 - **Instalador.** O payload já instala toda skill `padrao` do catálogo; nada mudou nele.
+
+### Desvios técnicos da implementação da 5c
+
+- **Hook renomeado.** `git mv` de `scripts/hooks/toolset-staleness.mjs` para `docs-staleness.mjs`, sem a linha
+  do sync: ficam `docsMessage`, `docsLine` e a guarda de entrada. O teste foi reescrito sobre o que ficou (linha
+  de docs, nunca quebra a sessão, link simbólico, import). `.claude/settings.json`, o `files` do `package.json`
+  e o payload do instalador apontam o nome novo. O caminho do `update` num projeto instalado com o nome antigo
+  não foi conferido.
+- **`extractStackSection`.** O teste `tests/lifecycle/instrucoes.test.mjs` importava a função do `report.mjs`;
+  ela foi copiada para dentro do teste.
+- **`/k0d3r-task` sem o catálogo do ECC.** Enquanto convive com a `k-task`, a seção "Ferramentas do ECC" do
+  comando passou a "Ferramentas do catálogo" e a adoção segue a da `k-task` (`toolkit/catalog.json`), porque o
+  catálogo e o `/sync-ecc-tools` que ele citava saíram (critérios 3 e 7).
+- **Agents de stack.** `.claude/rules/common/agents.md` e `toolkit/rules/code-review.md` dizem que eles entram
+  pelo catálogo e pela `k-retro`, não mais pelo sync.
+- **Backlog.** A linha do `parseArgs` do `report.mjs` ficou, marcada "Obsoleto" (regra de não apagar linha de
+  tabela do `docs-writing.md`).
+- **README.** Reescrito como o do K Toolkit nesta parte; a nota de troca diz que `/k0d3r-task` e `/k-task`
+  convivem até os ensaios do OpenCode passarem.
 
 ### Definição de pronto
 

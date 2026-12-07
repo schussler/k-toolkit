@@ -20,7 +20,7 @@
     "scripts/render/plan.mjs",
     "scripts/docs-check/docs-check.mjs",
     "scripts/hooks/guard-shell.mjs",
-    "scripts/hooks/toolset-staleness.mjs",
+    "scripts/hooks/docs-staleness.mjs",
     "scripts/hooks/suggest-compact.js",
     ".opencode/commands/k-task.md",
     "docs/implemented/processo/feature-spec-template.md"

@@ -1,45 +1,17 @@
 #!/usr/bin/env node
-// SessionStart do Claude Code: avisa, numa linha, quando o último sync do toolset com o ECC passou do limite.
-//
-// Lê `syncedAt` (o dia da última conferência contra o ECC; o `targetRefDate`, data do commit do ECC, não
-// conta) e `syncStaleDays` de `.claude/ecc-sync/manifest.json`. O limite mora só no manifest, e o
-// `syncedAt` é atualizado pelo `/sync-ecc-tools`. Em dia, não imprime nada. Sem manifest, manifest ilegível ou
-// qualquer erro: sai com 0 em silêncio. Este hook nunca bloqueia a sessão e não usa rede.
-//
-// Depois, no mesmo padrão, a linha de docs: quantos docs de docs/implemented/ têm código alterado desde a
+// SessionStart do Claude Code: avisa, numa linha, quantos docs de docs/implemented/ têm código alterado desde a
 // última conferência e quantos nunca foram conferidos, contados pela mesma lógica do `docs-check stale`
-// (importada, não duplicada). Sem nada a dizer, sem git, com erro ou acima de DOCS_BUDGET_MS: nada.
+// (importada, não duplicada). Sem nada a dizer, sem git, com erro ou acima de DOCS_BUDGET_MS: nada. Este hook
+// nunca bloqueia a sessão e não usa rede. Até a spec docs/in-progress/processo/k-toolkit-migracao.md, ele se
+// chamava toolset-staleness e avisava também do sync com o ECC, que saiu.
 
-import { readFileSync, realpathSync } from 'node:fs';
+import { realpathSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staleCounts } from '../docs-check/docs-check.mjs';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 // Teto da contagem de docs: a abertura da sessão não espera mais que isto por um aviso opcional.
 export const DOCS_BUDGET_MS = 2000;
-
-/** Dias inteiros entre a data `YYYY-MM-DD` e `now` (UTC), ou null se a data não for válida. */
-export function daysSince(isoDate, now) {
-  if (typeof isoDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return null;
-  const then = Date.parse(`${isoDate}T00:00:00Z`);
-  if (Number.isNaN(then)) return null;
-  return Math.floor((now.getTime() - then) / DAY_MS);
-}
-
-/** A linha de aviso, ou null quando o sync está em dia. */
-export function staleMessage(manifest, now = new Date()) {
-  const limit = manifest?.syncStaleDays;
-  if (!Number.isInteger(limit) || limit <= 0) {
-    return '[toolset] manifest sem `syncStaleDays` válido: não dá para saber se o sync com o ECC está em dia; rode /sync-ecc-tools.';
-  }
-  const days = daysSince(manifest.syncedAt, now);
-  if (days === null) {
-    return '[toolset] manifest sem `syncedAt` válido: rode /sync-ecc-tools para registrar o último sync com o ECC.';
-  }
-  if (days <= limit) return null;
-  return `[toolset] último sync com o ECC há ${days} dias (limite ${limit}): rode /sync-ecc-tools.`;
-}
 
 /** A linha de docs, ou null quando não há doc desatualizado nem nunca conferido. */
 export function docsMessage(counts) {
@@ -62,13 +34,6 @@ export function docsLine(root, budgetMs = DOCS_BUDGET_MS, count = staleCounts) {
 
 function main() {
   const root = process.env.CLAUDE_PROJECT_DIR || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-  try {
-    const manifest = JSON.parse(readFileSync(path.join(root, '.claude', 'ecc-sync', 'manifest.json'), 'utf8'));
-    const message = staleMessage(manifest);
-    if (message) process.stdout.write(`${message}\n`);
-  } catch {
-    // Sem manifest (projeto que não usa o sync) ou manifest ilegível: o aviso é opcional, a sessão não.
-  }
   const docs = docsLine(root);
   if (docs) process.stdout.write(`${docs}\n`);
   process.exit(0);

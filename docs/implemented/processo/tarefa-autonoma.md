@@ -305,13 +305,16 @@ Fora de escopo: o `test-author` escrever os testes da fatia seguinte enquanto a 
 
 ### 7. A adoção do ECC sai da tarefa
 
+> **Removido em 2026-12 (`k-toolkit-migracao.md`):** a máquina de sync com o ECC saiu, e a retro (`k-retro`) propõe
+> candidatos a partir do `toolkit/catalog.json` e das fontes externas. O texto abaixo fica como registro.
+
 > **Substituída em parte pela seção 12 em 2026-11-12:** a tarefa volta a propor e adotar itens do ECC, agora
 > dentro da spec e aprovados na parada única. O texto abaixo fica como registro.
 
 Acrescentado em 2026-11-12, depois das duas corridas da Estação Kepler na versão nova.
 
 O que as corridas mostraram: nas duas, a sessão leu o gatilho da `## Stack` do `CLAUDE.md` ("detecte a stack,
-proponha o texto desta seção e rode `/sync-ecc-tools --adopt`"), pôs a adoção como proposta na parada, a pessoa
+proponha o texto desta seção e rode o modo de adoção do sync com o ECC"), pôs a adoção como proposta na parada, a pessoa
 aprovou, e **nenhum item foi adotado**: nenhum commit mexeu em `.claude/`, o `../ECC` não existia e a sessão
 não perguntou se podia clonar. A entrega não diria nada; só apareceu porque o agente desta sessão foi olhar. A
 `/k0d3r-task` não diz em que momento, depois da aprovação, a adoção roda.
@@ -321,11 +324,11 @@ Comportamento desejado (decisão da pessoa, 2026-11-12: "prefiro tirar"):
 - **A `/k0d3r-task` não propõe nem roda adoção do ECC.** Quando a tarefa preenche a `## Stack` (dia zero, na
   primeira tarefa do projeto) ou a muda, ela continua preenchendo a `## Stack` e as linhas da tabela de portões,
   porque os portões são dela; o gatilho da `## Stack` no `CLAUDE.md` passa a pedir as duas coisas. O
-  `ecc-sync.md`, em `implemented/`, foi conferido e corrigido nesta mudança (`conferido-em` de 2026-11-12).
+  o doc do sync com o ECC, em `implemented/`, foi conferido e corrigido nesta mudança (`conferido-em` de 2026-11-12).
 - **Ela avisa em uma linha,** na parada e na entrega: a stack mudou, a adoção do ECC está pendente e é um passo
-  da pessoa, fora da tarefa, com `/sync-ecc-tools --adopt`.
+  da pessoa, fora da tarefa, com o modo de adoção do sync com o ECC.
 - **A adoção vira um passo explícito da pessoa:** no dia zero, antes ou depois da primeira tarefa; e quando uma
-  tarefa muda a stack. O `/sync-ecc-tools --adopt` continua como está, com a confirmação dele e a pergunta antes
+  tarefa muda a stack. O modo de adoção do sync com o ECC continua como está, com a confirmação dele e a pergunta antes
   de clonar.
 
 Rejeitado (proposta do agente, recusada pela pessoa em 2026-11-12): manter a adoção na tarefa, como primeiro
@@ -429,6 +432,10 @@ A `/k0d3r-task` passa a pôr a tarefa numa via logo depois de entender o estado 
 
 ### 12. A tarefa propõe e adota as ferramentas do ECC que ajudam nela
 
+> **Removido em 2026-12 (`k-toolkit-migracao.md`):** a `k-task` propõe na spec os itens `candidato` ou `stack` do
+> `toolkit/catalog.json` (seção "Ferramentas do catálogo para esta tarefa"), e o sync com o ECC saiu. O texto
+> abaixo fica como registro.
+
 Acrescentado em 2026-11-12, na branch `harness-meio-termo`. Com a adoção fora da tarefa (seção 7), o CRM-k0d3r
 nunca adotou um pacote da stack: na corrida `gramma` (importação de dados, Go e Vue), o catálogo tinha
 `go-reviewer`, `typescript-reviewer`, `vue-reviewer`, `golang-testing`, `vue-patterns` e `postgres-patterns`
@@ -440,12 +447,12 @@ sem adotar, e a revisão do fim só teria os revisores genéricos. O aviso "ado�
   desmarcadas, porque ficam no contexto de toda sessão.
 - **Na parada**, a pessoa corta o que quiser; aprovar a spec aprova a adoção do resto. Não há pergunta à parte.
 - **Depois da aprovação**, antes do primeiro `test-author`, a tarefa adota os itens num commit só, pelo passo de
-  adoção do `/sync-ecc-tools`: nível no roteamento (`padrao` para revisores) e `description` sem "MUST BE
+  adoção do sync com o ECC: nível no roteamento (`padrao` para revisores) e `description` sem "MUST BE
   USED", com a troca na nota `adaptation`. Agent adotado só fica disponível pelo nome numa sessão nova; nesta, a
   tarefa o chama por um `general-purpose` com o arquivo dele e confere o `git status` depois (regra 9 do
   `verification.md`).
 - **Na entrega**, ela diz o que adotou, o que a pessoa cortou e qual linguagem do diff ficou sem revisor.
-- O `/sync-ecc-tools --adopt` continua para adotar fora de uma tarefa.
+- O modo de adoção do sync com o ECC continua para adotar fora de uma tarefa.
 
 ### 13. O implementador delegado segue o roteamento
 
@@ -468,9 +475,9 @@ entrega. Um hook que confira a chamada continua no backlog, para o caso de o des
 | `.claude/model-routing.json` (removido em 2026-12, `k-toolkit-spike.md`) | os dois agents novos |
 | `.claude/rules/common/agents.md`, `testing.md`, `development-workflow.md` | a tabela da seção 4 |
 | `toolkit/rules/feature-lifecycle.md` | as mesmas três linhas da tabela de etapas, e as seções 1, 3 e 4 |
-| `.claude/ecc-sync/manifest.json` | entradas novas; `testing.md` vira `adapt`; notas `adaptation` |
+| `.claude/ecc-sync/manifest.json`, removido em 2026-12 (`k-toolkit-migracao.md`) | entradas novas; `testing.md` vira `adapt`; notas `adaptation` |
 | `.claude/README.md` | inventário |
-| [`ecc-sync.md`](../../implemented/processo/ecc-sync.md), [`verificacao-de-docs.md`](../../implemented/processo/verificacao-de-docs.md) | conferidos pelo `docs-check diff`; atualizados onde citam o fluxo da tarefa |
+| `ecc-sync.md` (removido em 2026-12 (`k-toolkit-migracao.md`)), [`verificacao-de-docs.md`](../../implemented/processo/verificacao-de-docs.md) | conferidos pelo `docs-check diff`; atualizados onde citam o fluxo da tarefa |
 | Seção 5 (conferência por fatia) | `k0d3r-task.md` (plano e Etapa 2), `acceptance-verifier.md` (brief de fatia), `agents.md` (brief e quando usar), linha Construir do `CLAUDE.md` e do `feature-lifecycle.md` e a seção 3 deste, comentário de "Escopo e fatias" no [`feature-spec-template.md`](../../implemented/processo/feature-spec-template.md), linha do agent no inventário do `.claude/README.md`, nota `adaptation` do `agents.md` no manifest |
 | Seção 6 (portões rápidos e lentos) | `CLAUDE.md` (coluna "Quando" e a linha sobre quando rodar), `verification.md` (rodar só os rápidos na iteração, todos antes do commit), `k0d3r-task.md` ("Implemente até o fim"), seções 0 e 3 do `feature-lifecycle.md` e a linha Construir das duas tabelas, item do checklist do `README.md` da raiz |
 | Seção 6 (testes por fatia) | `k0d3r-task.md` ("Testes por contexto limpo"), `test-author.md` (brief de fatia), `agents.md` (brief), `testing.md` e `development-workflow.md` ("antes do código"), linha Construir do `CLAUDE.md` e do `feature-lifecycle.md` e a seção 3 deste, inventário do `.claude/README.md`, notas `adaptation` do manifest |
@@ -478,9 +485,9 @@ entrega. Um hook que confira a chamada continua no backlog, para o caso de o des
 | Seção 9 (sem verificador por fatia) | `k0d3r-task.md` (sai a "Conferência ao fim de cada fatia"), `acceptance-verifier.md` (sai o brief de fatia), `agents.md` (tabela, ordem dos agents e brief), seção 3 do `feature-lifecycle.md` e a linha Construir das duas tabelas, inventário do `.claude/README.md`, comentário de "Escopo e fatias" no [`feature-spec-template.md`](../../implemented/processo/feature-spec-template.md), nota `adaptation` do `agents.md` no manifest |
 | Seção 10 (dia zero completo) | `k0d3r-task.md` ("Dia zero e adoção do ECC"), gatilho da `## Stack` no `CLAUDE.md`, linha Dia zero das duas tabelas, seção 0 do `feature-lifecycle.md`, checklist do `README.md` da raiz |
 | Seção 11 (classificar a tarefa) | `k0d3r-task.md` ("Classifique a tarefa", item 1 e 3 da parada, testes, brief do verificador, defeito na Etapa 3), `acceptance-verifier.md` (briefs de correção e ajuste), `agents.md` (brief), `audit-docs.md`, regra de feature parcial no `CLAUDE.md` e no `feature-lifecycle.md`, parágrafo da `/k0d3r-task` nos dois, "spec × delta" do `feature-lifecycle.md`, [`docs/planned/backlog.md`](../../planned/backlog.md) (novo) e o `README.md` de `planned/` |
-| Seção 12 (ferramentas do ECC na spec) | `k0d3r-task.md` (seção do dia zero, item 4 da parada, "Adote as ferramentas aprovadas", item 5 da entrega), `sync-ecc-tools.md` (chamada pela tarefa), gatilho da `## Stack` no `CLAUDE.md`, linhas Dia zero e Iniciar das duas tabelas, seções 0 e 2 do `feature-lifecycle.md`, `README.md` da raiz, `.claude/README.md`, "Quando rodar" do [`ecc-sync.md`](../../implemented/processo/ecc-sync.md), [`feature-spec-template.md`](../../implemented/processo/feature-spec-template.md) |
+| Seção 12 (ferramentas do ECC na spec), removido em 2026-12 (`k-toolkit-migracao.md`) | `k0d3r-task.md` (seção do dia zero, item 4 da parada, "Adote as ferramentas aprovadas", item 5 da entrega), `sync-ecc-tools.md` (chamada pela tarefa), gatilho da `## Stack` no `CLAUDE.md`, linhas Dia zero e Iniciar das duas tabelas, seções 0 e 2 do `feature-lifecycle.md`, `README.md` da raiz, `.claude/README.md`, "Quando rodar" do `ecc-sync.md`, [`feature-spec-template.md`](../../implemented/processo/feature-spec-template.md) |
 | Seção 13 (implementador delegado) | `k0d3r-task.md` ("Implemente até o fim") |
-| Seção 7 (adoção fora da tarefa) | `k0d3r-task.md` (a linha da parada e da entrega), gatilho da `## Stack` no `CLAUDE.md`, linhas Dia zero e Iniciar das duas tabelas, seções 0 e 2 do `feature-lifecycle.md`, "Quando rodar" do [`ecc-sync.md`](../../implemented/processo/ecc-sync.md), checklist e tabela de gatilhos do `README.md` da raiz |
+| Seção 7 (adoção fora da tarefa), removido em 2026-12 (`k-toolkit-migracao.md`) | `k0d3r-task.md` (a linha da parada e da entrega), gatilho da `## Stack` no `CLAUDE.md`, linhas Dia zero e Iniciar das duas tabelas, seções 0 e 2 do `feature-lifecycle.md`, "Quando rodar" do `ecc-sync.md`, checklist e tabela de gatilhos do `README.md` da raiz |
 
 ## Critérios de aceite
 
@@ -539,12 +546,11 @@ entrega. Um hook que confira a chamada continua no backlog, para o caso de o des
 20. `verification.md` e a `/k0d3r-task` dizem o mesmo que o critério 19 sobre quando rodar cada portão, e a
     seção 0 do `feature-lifecycle.md` pede a coluna "Quando" ao preencher a tabela.
 21. (Substituído pela seção 12 em 2026-11-12; ver os critérios 36 a 39.) A `/k0d3r-task` diz que não propõe nem roda adoção do ECC, e que, quando a tarefa preenche ou muda a
-    `## Stack`, a parada e a entrega trazem uma linha com a adoção pendente e o comando `/sync-ecc-tools
-    --adopt`.
+    `## Stack`, a parada e a entrega trazem uma linha com a adoção pendente e o modo de adoção do sync com o ECC.
 22. (Substituído pela seção 12 em 2026-11-12; ver os critérios 36 a 39.) O gatilho da `## Stack` no `CLAUDE.md`, as seções 0 e 2 do `feature-lifecycle.md` e as linhas Dia zero e
     Iniciar (iguais nas duas tabelas) dizem que a adoção é um passo da pessoa, fora da tarefa. Nenhum desses
     lugares manda a tarefa rodar o `--adopt`.
-23. (Substituído pela seção 12 em 2026-11-12; ver os critérios 36 a 39.) A seção "Quando rodar" do `ecc-sync.md` e o checklist e a tabela de gatilhos do `README.md` da raiz dizem o
+23. (Substituído pela seção 12 em 2026-11-12; ver os critérios 36 a 39.) A seção "Quando rodar" do doc do sync com o ECC e o checklist e a tabela de gatilhos do `README.md` da raiz dizem o
     mesmo que o critério 22.
 24. (Substituído pela seção 9 em 2026-11-12; ver o critério 28.) A `/k0d3r-task` limita a conferência de cada fatia a duas rodadas: com um **falhou** na segunda, a sessão
     corrige, commita, anota no plano os critérios corrigidos sem nova conferência e segue, sem terceira rodada; a
@@ -581,7 +587,7 @@ entrega. Um hook que confira a chamada continua no backlog, para o caso de o des
     `feature-spec-template.md` tem essa seção.
 37. A parada diz que aprovar a spec aprova a adoção do que ficou na lista; a Etapa 2 tem "Adote as ferramentas
     aprovadas", antes do primeiro `test-author`, num commit à parte, com nível no roteamento, `description` sem
-    ordem fixa de delegar e a chamada por `general-purpose` na mesma sessão; o `sync-ecc-tools.md` aceita a
+    ordem fixa de delegar e a chamada por `general-purpose` na mesma sessão; o comando do sync com o ECC aceita a
     lista da parada como confirmação.
 38. A entrega diz o que foi adotado, o que foi cortado e qual linguagem do diff ficou sem revisor.
 39. A busca por "fora da tarefa" no `CLAUDE.md`, em `.claude/commands`, `.claude/rules`, nos dois READMEs e em

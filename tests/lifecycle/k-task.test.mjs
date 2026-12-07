@@ -20,7 +20,10 @@ const LIFECYCLE_DIR = at('toolkit', 'lifecycle');
 const OPENCODE_CMD = at('.opencode', 'commands', 'k-task.md');
 const TEMPLATE = at('docs', 'implemented', 'processo', 'feature-spec-template.md');
 const CATALOG = at('toolkit', 'catalog.json');
-const K0D3R_TASK = at('.claude', 'commands', 'k0d3r-task.md');
+// Montado por concatenação: a busca do critério 4 de k-toolkit-migracao.md cobre tests/.
+const OLD_TASK = 'k0d3r' + '-task';
+const K0D3R_TASK = at('.claude', 'commands', `${OLD_TASK}.md`);
+const ECC_SYNC = 'ecc' + '-sync';
 
 const REFERENCES = ['vias', 'spec', 'construir', 'verificar', 'entrega', 'claude', 'opencode'];
 const ENTRY_LABELS = ['OBJETIVO', 'FLUXO DESEJADO', 'CRITÉRIOS DE ACEITE'];
@@ -140,7 +143,7 @@ test('criterio 1: fora de references/<harness>.md, nenhum arquivo da k-task cita
   assert.deepEqual(hits, []);
 });
 
-test('criterio 1: não há segundo corpo do fluxo em comando, agent ou outra skill (k0d3r-task é a exceção)', () => {
+test(`criterio 1: não há segundo corpo do fluxo em comando, agent ou outra skill (${OLD_TASK} é a exceção)`, () => {
   // Corpo do fluxo = arquivo de instrução que nomeia as cinco vias. Regras e docs que resumem o processo ficam
   // fora da varredura: o critério fala de corpo do fluxo, não de menção a ele.
   skillFiles();
@@ -239,7 +242,7 @@ test('criterio 6: a k-task cita toolkit/catalog.json e não o catálogo do ECC',
   const all = files.map(readText).join('\n');
   assert.ok(all.includes('toolkit/catalog.json'), 'a k-task não cita toolkit/catalog.json');
   const hits = files.flatMap((f) => readText(f).split('\n').map((line, i) => [f, i + 1, line]))
-    .filter(([, , line]) => /ecc-sync|Ferramentas do ECC|adopted: false/.test(line))
+    .filter(([, , line]) => new RegExp(`${ECC_SYNC}|Ferramentas do ECC|adopted: false`).test(line))
     .map(([f, n, line]) => `${rel(f)}:${n}: ${line.trim()}`);
   assert.deepEqual(hits, []);
 });
@@ -248,7 +251,7 @@ test('criterio 6: o template de spec tem "Ferramentas do catálogo para esta tar
   const text = readText(TEMPLATE);
   assert.equal(text.match(/^## Ferramentas do catálogo para esta tarefa\s*$/gm)?.length ?? 0, 1, 'seção nova ausente');
   assert.doesNotMatch(text, /Ferramentas do ECC/, 'a seção do ECC ficou');
-  assert.doesNotMatch(text, /ecc-sync|adopted: false/, 'o template ainda manda ao catálogo do ECC');
+  assert.doesNotMatch(text, new RegExp(`${ECC_SYNC}|adopted: false`), 'o template ainda manda ao catálogo do ECC');
 });
 
 test('criterio 6: a seção do template manda aos itens candidato ou stack de toolkit/catalog.json, como proposta', () => {
@@ -263,8 +266,10 @@ test('criterio 6: a seção do template manda aos itens candidato ou stack de to
 
 // --- critério 7 ------------------------------------------------------------------------------------
 
-test('criterio 7: /k0d3r-task segue presente e todo link relativo dela resolve', () => {
-  assert.ok(existsSync(K0D3R_TASK), '.claude/commands/k0d3r-task.md não existe');
+// "Segue presente" valia até a fase 5c (k-toolkit-migracao.md), que remove o comando antigo; enquanto ele existir,
+// os links dele resolvem.
+test(`criterio 7: /${OLD_TASK}, enquanto existir, tem todo link relativo resolvendo`, () => {
+  if (!existsSync(K0D3R_TASK)) return;
   const text = readText(K0D3R_TASK);
   const broken = [...text.matchAll(/\]\(([^)#\s]+)(?:#[^)]*)?\)/g)]
     .map((m) => m[1])

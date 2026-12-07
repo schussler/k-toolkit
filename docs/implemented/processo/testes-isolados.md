@@ -36,7 +36,7 @@ O detalhe da Estação Kepler (Pointer Lock no Chrome do sistema) fica no projet
 | Arquivo | Mudança |
 | --- | --- |
 | `toolkit/rules/testing.md` | seção nova "Isolation" com a regra |
-| `.claude/ecc-sync/manifest.json` | a nota `adaptation` do `testing.md` cita a regra |
+| `.claude/ecc-sync/manifest.json`, removido em 2026-12 (`k-toolkit-migracao.md`) | a nota `adaptation` do `testing.md` cita a regra; a procedência do `testing.md` não foi para o `toolkit/catalog.json`, que só registra skills e agents |
 
 ## Critérios de aceite
 

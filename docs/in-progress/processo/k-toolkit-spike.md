@@ -70,7 +70,7 @@ spike decide se o desenho das specs 2 a 4 continua de pé.
 - `docs/implemented/processo/roteamento-de-modelos.md` sai do repositório; a troca de contrato fica registrada
   nas **Decisões** desta spec e de [`tarefa-autonoma.md`](../../implemented/processo/tarefa-autonoma.md).
 - Docs de `implemented/` que citam o roteamento: [`tarefa-autonoma.md`](../../implemented/processo/tarefa-autonoma.md),
-  [`ecc-sync.md`](../../implemented/processo/ecc-sync.md) e
+  `ecc-sync.md` (removido em 2026-12, `k-toolkit-migracao.md`) e
   [`guarda-de-entrada-dos-scripts.md`](../../implemented/processo/guarda-de-entrada-dos-scripts.md). O texto que
   descreve comportamento atual deixa de citar o arquivo; linha de tabela e critério histórico ficam (regra
   "não apague linhas de tabela" do `docs-writing.md`), com a nota "removido em 2026-12 (`k-toolkit-spike.md`)".

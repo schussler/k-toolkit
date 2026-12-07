@@ -1,13 +1,38 @@
 // Critério 5 da fatia 3a de docs/in-progress/processo/k-toolkit-task.md: AGENTS.md como instrução comum,
 // CLAUDE.md mínimo que importa @AGENTS.md e as regras de toolkit/rules/, e o template de AGENTS.md com os
-// placeholders. Lê os arquivos crus; a seção `## Stack` passa pelo extractStackSection do relatório do ECC, o
-// mesmo leitor que decide se a stack está preenchida.
+// placeholders. Lê os arquivos crus; a seção `## Stack` passa pelo extractStackSection (abaixo), que
+// decide se a stack está preenchida.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { extractStackSection } from '../../scripts/ecc-sync/report.mjs';
+
+// Veio do relatório do sync com o ECC, que saiu na spec docs/in-progress/processo/k-toolkit-migracao.md; só
+// este teste o usa.
+/**
+ * The project's stack as written in the `## Stack` section of AGENTS.md, with everything that is not
+ * stack content removed: blockquotes (notes and triggers), HTML comments, `<placeholder>` spans,
+ * lines left with only a label, and the `Label:` prefix of each line.
+ * Returns '' when the section is missing or holds only placeholders.
+ */
+function extractStackSection(claudeMd) {
+  if (typeof claudeMd !== 'string') return '';
+  const src = claudeMd.replace(/\r\n/g, '\n').replace(/<!--[\s\S]*?-->/g, '');
+  const m = src.match(/^## Stack[^\n]*\n([\s\S]*?)(?=^## |(?![\s\S]))/m);
+  if (!m) return '';
+  return m[1]
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith('>'))
+    .map((line) => line.replace(/^[-*]\s+/, '').replace(/<[^>]*>/g, '').trim())
+    // A line left with only a label ("Linguagens:") was a placeholder.
+    .filter((line) => line && !/^[^:]*:$/.test(line))
+    // The label names the slot, not the stack: "Testes: go test" contributes "go test".
+    .map((line) => line.replace(/^[^:]{1,40}:\s*/, ''))
+    .join('\n')
+    .trim();
+}
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const at = (...p) => path.join(ROOT, ...p);

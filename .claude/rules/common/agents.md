@@ -5,9 +5,9 @@
 Located in this repo's `.claude/agents/` and invoked through the Agent tool by name
 (`Agent(subagent_type: "planner", prompt: "...")`). They are generated from the neutral contracts in
 `toolkit/agents/` by `node scripts/render/render.mjs`, which also writes the OpenCode versions; edit the contract,
-never the generated file. Only the agents present there exist; stack-specific
-agents (language reviewers, build resolvers, e2e runners) are adopted from ECC with
-`/sync-ecc-tools --adopt` (see "Pacotes de stack" in `.claude/README.md`).
+never the generated file. Only the agents present there exist; a stack-specific
+agent (language reviewer, build resolver) enters through the catalog (`toolkit/catalog.json`): the `k-retro`
+proposes candidates from the external sources, and nothing is adopted without the person's yes.
 
 | Agent | Purpose | When to Use |
 |-------|---------|-------------|

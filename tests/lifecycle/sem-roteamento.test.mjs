@@ -158,9 +158,12 @@ test('criterio 7: VERIFY_GATES ganha e2e e audit', () => {
   assert.match(decl[1], /'audit'/);
 });
 
-test('criterio 7: /k0d3r-task segue presente, sem a seção "Modelo da sessão" e sem link relativo quebrado', () => {
-  const file = at('.claude', 'commands', 'k0d3r-task.md');
-  assert.ok(existsSync(file));
+// "Segue presente" valia até a fase 5c (k-toolkit-migracao.md), que remove o comando antigo; enquanto ele existir,
+// o resto da conferência vale.
+const OLD_TASK = 'k0d3r' + '-task';
+test(`criterio 7: /${OLD_TASK}, enquanto existir, sem a seção "Modelo da sessão" e sem link relativo quebrado`, () => {
+  const file = at('.claude', 'commands', `${OLD_TASK}.md`);
+  if (!existsSync(file)) return;
   const text = readFileSync(file, 'utf8');
   assert.ok(!/^#+\s*Modelo da sessão/m.test(text));
   const broken = [];

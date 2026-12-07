@@ -162,7 +162,8 @@ test('criterio 4: o casamento por nome inteiro pega o nome antigo e não pega um
 // Spec 3 (k-toolkit-task.md, fatia 3a): a varredura passa a incluir AGENTS.md e toolkit/ (o catalog.json tem
 // teste próprio, abaixo, porque guarda o nome antigo em origem.nomeOriginal).
 test('criterio 4: nenhum nome antigo em .claude, .agents, scripts, tests, toolkit, AGENTS.md, CLAUDE.md e README.md (fora da máquina do ECC)', () => {
-  const excluded = [at('.claude', 'ecc-sync') + path.sep, at('scripts', 'ecc-sync') + path.sep];
+  const eccSync = 'ecc' + '-sync';
+  const excluded = [at('.claude', eccSync) + path.sep, at('scripts', eccSync) + path.sep];
   const files = [
     ...walk(at('.claude')), ...walk(at('.agents')), ...walk(at('scripts')), ...walk(at('tests')), ...walk(at('toolkit')),
     at('CLAUDE.md'), at('README.md'), ...(existsSync(at('AGENTS.md')) ? [at('AGENTS.md')] : []),

@@ -15,7 +15,7 @@ export const HARNESSES = ['claude', 'opencode'];
 const TOOLKIT_DIRS = ['toolkit/lifecycle', 'toolkit/agents', 'toolkit/rules', 'toolkit/templates'];
 const TOOLKIT_FILES = ['toolkit/mcp.json', 'toolkit/catalog.json'];
 const GATE_SCRIPTS = ['scripts/docs-check/docs-check.mjs'];
-const CLAUDE_HOOK_SCRIPTS = ['scripts/hooks/guard-shell.mjs', 'scripts/hooks/toolset-staleness.mjs', 'scripts/hooks/suggest-compact.js'];
+const CLAUDE_HOOK_SCRIPTS = ['scripts/hooks/guard-shell.mjs', 'scripts/hooks/docs-staleness.mjs', 'scripts/hooks/suggest-compact.js'];
 const OPENCODE_FILES = ['.opencode/commands/k-task.md'];
 const DOCS_TEMPLATE_DIR = 'toolkit/templates/docs';
 const SPEC_TEMPLATE = 'docs/implemented/processo/feature-spec-template.md';
@@ -26,7 +26,7 @@ const CLAUDE_HOOKS = [
   ['SessionStart', {
     hooks: [{
       type: 'command',
-      command: 'command -v node >/dev/null 2>&1 || exit 0; node "$CLAUDE_PROJECT_DIR/scripts/hooks/toolset-staleness.mjs"',
+      command: 'command -v node >/dev/null 2>&1 || exit 0; node "$CLAUDE_PROJECT_DIR/scripts/hooks/docs-staleness.mjs"',
       timeout: 10,
     }],
   }],

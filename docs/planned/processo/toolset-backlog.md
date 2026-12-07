@@ -1,17 +1,17 @@
-# Backlog do toolset (melhorias planejadas do `.claude/`)
+# Backlog do toolset (melhorias planejadas do toolkit)
 
-Melhorias adiadas do toolset de IA `.claude/`: a saída "guardada para depois" do
+Melhorias adiadas do toolset de IA (biblioteca, agents, regras, hooks): a saída "guardada para depois" do
 [`k-retro`](../../../.agents/skills/k-retro/SKILL.md). Quando uma é aplicada, a mudança chega no
-toolset (rules, manifest, scripts) e a justificativa vai na mensagem de commit; não há log de feedback
+toolset (regras, skills, agents, scripts) e a justificativa vai na mensagem de commit; não há log de feedback
 permanente.
 
 Antes de registrar "falta uma ferramenta para X", consulte o
-[`catalog.json`](../../../.claude/ecc-sync/catalog.json): se o ECC já tem, o caminho é adotar com
-`/sync-ecc-tools --adopt`, não escrever uma cópia local.
+[`catalog.json`](../../../toolkit/catalog.json) e, se ele não tem, as três fontes externas da `k-retro`: se uma
+delas já tem, o caminho é propor a adoção, não escrever uma cópia local.
 
 | Item | Por quê | Origem (retro de quando) |
 | --- | --- | --- |
-| **`report.mjs`: o `parseArgs` engole a flag seguinte.** `report --json --to 76aaa77d` grava um arquivo chamado `--to` (238 KB, medido numa cópia do template em 2026-11-04) e ignora o `--to`, usando o alvo padrão. Vale para qualquer `--flag` seguida de outra flag. | Saída gravada no lugar errado e alvo trocado em silêncio. Correção prevista: o `parseArgs` não consome um token que começa com `--` como valor, com teste; e decidir se `--json` sem valor imprime no stdout. Vai ser a primeira `/k0d3r-task` real. | Dry-run da `/k0d3r-task`, 2026-11-04 |
+| **Obsoleto: o `report.mjs` saiu em 2026-12 (`k-toolkit-migracao.md`).** **`report.mjs`: o `parseArgs` engole a flag seguinte.** `report --json --to 76aaa77d` grava um arquivo chamado `--to` (238 KB, medido numa cópia do template em 2026-11-04) e ignora o `--to`, usando o alvo padrão. Vale para qualquer `--flag` seguida de outra flag. | Saída gravada no lugar errado e alvo trocado em silêncio. Correção prevista: o `parseArgs` não consome um token que começa com `--` como valor, com teste; e decidir se `--json` sem valor imprime no stdout. Vai ser a primeira `/k0d3r-task` real. | Dry-run da `/k0d3r-task`, 2026-11-04 |
 | **O `guard-shell` libera o comando quando o payload que recebe é ilegível.** Ele sai com 0 ("payload ilegível") em vez de 2. Achado pelo `silent-failure-hunter` na revisão da guarda de entrada, 2026-11-11, importando o hook com um stdin que não é JSON. Anterior a essa tarefa e fora do caminho dela. | Num `PreToolUse`, sair com 0 libera o comando. Decidir se payload ilegível deve bloquear (código 2) e o que isso faz com um Claude Code que mude o formato do payload. | Revisão da spec da guarda de entrada dos scripts, 2026-11-11 |
 | **Uma falha do `guard-shell` libera o comando.** Num hook `PreToolUse`, só o código de saída 2 bloqueia; uma exceção, um código 1 ou um timeout deixam o comando seguir (documentação de hooks do Claude Code, lida em 2026-11-11). Proposta: `"onFailure": "block"` no hook do `guard-shell` no `.claude/settings.json`. | Fecha a última porta pela qual o hook abre sem querer. Exige Claude Code v2.1.295 ou mais novo, e não se sabe o que uma versão mais velha faz com a chave: conferir antes. | Spec da guarda de entrada dos scripts, 2026-11-11 (proposta aprovada para o backlog) |
 | **As descrições de 7 agents do ECC mandam delegar sempre** ("Use PROACTIVELY", "MUST BE USED", "Automatically activated"): `planner`, `architect`, `code-reviewer`, `security-reviewer`, `tdd-guide`, `doc-updater` e `refactor-cleaner`. O corpo de `security-reviewer` e de `doc-updater` também traz um trecho "ALWAYS:". | O guia de prompts do Fable 5.2 avisa que ordens fixas de delegar aumentam o custo, e a rule `agents.md` agora diz que quem escala os agents de cada passo é a `/k0d3r-task`. Ficaram fora do alcance aprovado da tarefa de 2026-11-11 (só command, `CLAUDE.md` e rules que contradiziam). Cada descrição reescrita é mais uma adaptação a portar no sync. | Tarefa de autonomia e roteamento, 2026-11-11 |

@@ -65,7 +65,7 @@ Use these agents for code review:
 |-------|---------|
 | **code-reviewer** | General code quality, patterns, best practices |
 | **security-reviewer** | Security vulnerabilities, OWASP Top 10 |
-| *stack reviewer* | Language-specific issues: adopt the one for your stack from ECC (e.g. `typescript-reviewer`, `python-reviewer`, `go-reviewer`, `rust-reviewer`) with `/sync-ecc-tools --adopt`; see "Pacotes de stack" in `.claude/README.md` |
+| *stack reviewer* | Language-specific issues: the one for your stack, when the project adopted one through `toolkit/catalog.json` (the `k-retro` proposes candidates such as `typescript-reviewer`, `python-reviewer`, `go-reviewer`, `rust-reviewer`) |
 
 ## Review Workflow
 

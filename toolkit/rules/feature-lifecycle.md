@@ -40,7 +40,7 @@ Um doc mantém o mesmo caminho relativo ao trocar de estado:
 | Revisar | Revisão do diff; segurança quando tocar auth, entrada de usuário ou segredo | `k-review`, agents `code-reviewer`, `security-reviewer`, `silent-failure-hunter`, reviewers de stack adotados |
 | Graduar | Só com aprovação humana explícita na sessão: `git mv` para `docs/implemented/<área>/`, frontmatter com `conferido-em`, aparar as seções de plano, atualizar docs | agent `doc-updater`, `k-update-docs` |
 | Encerrar | Commit, PR só se pedirem; retro do toolset, com a consulta ao catálogo antes das fontes externas e do backlog | `k-commit`, `k-pr`, `k-retro` |
-| Manter o toolset | Atualizar os itens adotados, regenerar o catálogo, ver candidatos novos; podar o que pesa | `/sync-ecc-tools`, `k-context`, `k-scan` |
+| Manter o toolset | Ver candidatos novos a partir da fricção, com o catálogo primeiro; podar o que pesa; auditar a configuração | `k-retro`, `k-context`, `k-scan` |
 | Manter os docs | Conferir contra o código os docs desatualizados ou nunca conferidos | `k-audit-docs`, `docs-check stale` |
 
 A **`k-task`** conduz uma tarefa inteira, de Especificar a Encerrar: investigação, entrevista, spec, **uma
@@ -137,8 +137,8 @@ candidatos das fontes externas ou mandar uma ferramenta faltante para o backlog.
 
 ## 7. Manter o toolset
 
-`/sync-ecc-tools` atualiza os itens adotados, regenera o `catalog.json` e lista os candidatos novos;
-`k-context` mostra o que pesa no contexto; a `k-scan` audita a configuração do Claude Code.
+A `k-retro` propõe candidatos novos a partir da fricção observada, com o `toolkit/catalog.json` primeiro e depois
+as fontes externas; `k-context` mostra o que pesa no contexto; a `k-scan` audita a configuração do Claude Code.
 
 ## 8. Manter os docs
 

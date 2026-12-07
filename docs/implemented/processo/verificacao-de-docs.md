@@ -1,7 +1,7 @@
 ---
 codigo:
   - scripts/docs-check/docs-check.mjs
-  - scripts/hooks/toolset-staleness.mjs
+  - scripts/hooks/docs-staleness.mjs
   - .agents/skills/k-audit-docs/SKILL.md
   - toolkit/rules/docs-writing.md
 conferido-em: 2026-12-07
@@ -48,7 +48,7 @@ comentário (`//`, `#`, `--`, `*`, `/* … */`) são ignoradas. O `stale` lê a 
 - **Gate:** `docs-check diff` e `docs-check links` estão na tabela de portões do `AGENTS.md`. A sessão que
   mexe no código resolve os docs ligados a ele no mesmo PR, e a `k-task` (como a `/k0d3r-task`, enquanto ela
   existir) exige os dois com exit 0.
-- **Hook de abertura:** `scripts/hooks/toolset-staleness.mjs` imprime, depois da linha do sync, uma linha
+- **Hook de abertura:** `scripts/hooks/docs-staleness.mjs` imprime uma linha
   "docs: X com código alterado desde a última conferência, Y nunca conferidos (k-audit-docs)" quando há o que
   dizer. Com erro, sem git ou acima de 2 s, fica calado; nunca bloqueia a sessão.
 - **`k-audit-docs`:** a auditoria intencional, uma skill dos dois harnesses. Escolhe os alvos pelo `stale`,

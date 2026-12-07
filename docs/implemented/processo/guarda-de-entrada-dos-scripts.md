@@ -1,9 +1,8 @@
 ---
 codigo:
   - scripts/docs-check/docs-check.mjs
-  - scripts/ecc-sync/report.mjs
   - scripts/hooks/guard-shell.mjs
-  - scripts/hooks/toolset-staleness.mjs
+  - scripts/hooks/docs-staleness.mjs
 conferido-em: 2026-12-07
 ---
 
@@ -19,9 +18,9 @@ lado vem com o caminho real; o segundo, não. Chamados por um caminho que passa 
 | Script | Guarda hoje | Efeito da falha |
 | --- | --- | --- |
 | `scripts/docs-check/docs-check.mjs` | `fileURLToPath(import.meta.url) === path.resolve(process.argv[1])` | o portão de docs lê verde sem rodar |
-| `scripts/ecc-sync/report.mjs` | a mesma | o relatório do sync não sai, sem erro |
+| `scripts/ecc-sync/report.mjs`, removido em 2026-12 (`k-toolkit-migracao.md`) | a mesma | o relatório do sync não sai, sem erro |
 | `scripts/hooks/guard-shell.mjs` | `import.meta.url === pathToFileURL(process.argv[1]).href` | o hook libera tudo: um `rm -rf` passa |
-| `scripts/hooks/toolset-staleness.mjs` | a mesma | o aviso de abertura some |
+| `scripts/hooks/toolset-staleness.mjs` (hoje `docs-staleness.mjs`) | a mesma | o aviso de abertura some |
 
 Um caminho com link é comum: um projeto em `/tmp` (no macOS, link para `/private/tmp`), um worktree num
 diretório linkado, um volume montado. O objetivo é que os quatro rodem por qualquer caminho que leve a eles.
@@ -37,9 +36,9 @@ Reproduzido em 2026-11-11, com um link para `scripts/` dentro de um diretório t
 | Chamada | Caminho real | Pelo link |
 | --- | --- | --- |
 | `docs-check.mjs frobnicate` | código 2, linha de uso | código 0, sem saída |
-| `report.mjs report --ecc <diretório sem .git>` | código 1, `[ecc-sync] Not a git repo` | código 0, sem saída |
+| `report.mjs report --ecc <diretório sem .git>` (removido em 2026-12 (`k-toolkit-migracao.md`)) | código 1, `[ecc-sync] Not a git repo` | código 0, sem saída |
 | `guard-shell.mjs` com um `rm -rf` no stdin | código 2, `[guard-shell:destructive]` | código 0, sem saída |
-| `toolset-staleness.mjs` com manifest velho | código 0, linha `[toolset] último sync com o ECC há …` | código 0, sem saída |
+| `toolset-staleness.mjs` com manifest velho (hoje `docs-staleness.mjs`, sem a linha do sync) | código 0, linha `[toolset] último sync com o ECC há …` | código 0, sem saída |
 
 Conferido e fora do defeito:
 
@@ -78,28 +77,30 @@ pode sair com 0 nem quebrar.
 | os quatro scripts e o `model-routing.mjs` (removido em 2026-12, `k-toolkit-spike.md`) | a guarda de entrada |
 | `docs-check.test.mjs`, `report.test.mjs`, `guard-shell.test.mjs`, `toolset-staleness.test.mjs` | um teste cada, que chama o script por um link |
 | [`toolset-backlog.md`](../../planned/processo/toolset-backlog.md) | sai a linha "Scripts e hooks não rodam quando chamados por um caminho com link simbólico"; entram as linhas do `onFailure: "block"` e do `guard-shell` que libera o comando com payload ilegível (achado da revisão) |
-| [`verificacao-de-docs.md`](../../implemented/processo/verificacao-de-docs.md), [`ecc-sync.md`](../../implemented/processo/ecc-sync.md) | conferidos: citam `docs-check.mjs` e `report.mjs`; nenhum descreve a guarda |
+| [`verificacao-de-docs.md`](../../implemented/processo/verificacao-de-docs.md), `ecc-sync.md` (removido em 2026-12 (`k-toolkit-migracao.md`)) | conferidos: citam `docs-check.mjs` e `report.mjs`; nenhum descreve a guarda |
 
 ## Critérios de aceite
+
+Em 2026-12 ([`k-toolkit-migracao.md`](../../in-progress/processo/k-toolkit-migracao.md)) o `report.mjs` saiu e o
+`toolset-staleness.mjs` virou `docs-staleness.mjs`, só com a linha de docs: os critérios 2, 4, 5, 6 e 7 foram
+reescritos para os scripts que ficaram.
 
 Em todos, "pelo link" quer dizer: o script chamado com `node <link>/<caminho do script>`, onde `<link>` é um link
 simbólico para o diretório `scripts/` do repositório, criado num diretório temporário.
 
 1. **docs-check:** `docs-check.mjs frobnicate` pelo link sai com código 2 e escreve no stderr a linha de uso, que
    começa com `Usage: docs-check.mjs`.
-2. **report:** `report.mjs report --ecc <diretório temporário sem .git>` pelo link sai com código 1 e escreve no
-   stderr `[ecc-sync] Not a git repo`.
+2. **report:** saiu com o `report.mjs` em 2026-12.
 3. **guard-shell:** com `{"tool_name":"Bash","tool_input":{"command":"rm -rf /tmp/x"}}` no stdin, o
    `guard-shell.mjs` pelo link sai com código 2 e escreve no stderr `[guard-shell:destructive]`.
-4. **toolset-staleness:** com `CLAUDE_PROJECT_DIR` apontando para um diretório cujo
-   `.claude/ecc-sync/manifest.json` tem `"syncedAt": "2020-01-01"` e `"syncStaleDays": 30`, o
-   `toolset-staleness.mjs` pelo link sai com código 0 e escreve no stdout uma linha que começa com
-   `[toolset] último sync com o ECC há`.
-5. **Controle:** as quatro chamadas acima, pelo caminho real, dão o mesmo código de saída e o mesmo texto.
+4. **docs-staleness:** com `CLAUDE_PROJECT_DIR` apontando para um repositório git com um doc de
+   `docs/implemented/` nunca conferido, o `docs-staleness.mjs` pelo link sai com código 0 e escreve no stdout a
+   linha que começa com `docs: 0 com código alterado`.
+5. **Controle:** as três chamadas acima, pelo caminho real, dão o mesmo código de saída e o mesmo texto.
 6. **Importar não roda:** os testes que importam funções desses scripts (`evaluate` do `guard-shell`,
-   `staleCounts` e as outras do `docs-check`, as do `report` e do `toolset-staleness`) continuam passando, sem
+   `staleCounts` e as outras do `docs-check`, as do `docs-staleness`) continuam passando, sem
    ficar esperando stdin e sem sair no meio.
-7. **Guarda única:** os cinco scripts (os quatro e o `model-routing.mjs`, removido em 2026-12, `k-toolkit-spike.md`) comparam o caminho real dos dois lados;
+7. **Guarda única:** os scripts que ficaram (`docs-check.mjs`, `guard-shell.mjs` e `docs-staleness.mjs`) comparam o caminho real dos dois lados;
    se o do próprio arquivo não puder ser lido, rodam; se o da linha de comando não existir, não rodam.
 9. **Importado com um caminho inexistente não roda:** `node -e "import('<url do script>').then(() =>
    process.stdout.write('RETORNOU'))" /caminho/que/nao/existe.mjs` sai com código 0, escreve só `RETORNOU` no
