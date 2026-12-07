@@ -25,7 +25,7 @@ test('criterio 6: a documentação de uso não manda rodar npm ou npx e usa pnpm
   assert.match(readme, /\bpnpm\s+(?:ci|install|i|pack|test|run|audit|exec|link|add)\b/, 'README não manda rodar pnpm');
 });
 
-test('criterio 6: o empacotamento dos ensaios usa pnpm pack e o executor usa pnpm exec playwright', () => {
+test('criterio 6: o empacotamento dos ensaios usa pnpm pack e o executor usa o binário local do playwright', () => {
   const packing = ['tests/install/pacote.test.mjs', 'tests/multiharness/real/projeto.mjs'];
   for (const rel of packing) {
     const text = readRel(ROOT, rel);
@@ -33,11 +33,13 @@ test('criterio 6: o empacotamento dos ensaios usa pnpm pack e o executor usa pnp
     assert.doesNotMatch(text, /\bnpx\b/, `${rel} ainda cita npx`);
     assert.doesNotMatch(text, /\bnpm\s+(?:pack|run|exec|test|ci|install)\b/, `${rel} ainda chama npm`);
   }
-  for (const rel of ['tests/multiharness/real/trials.mjs', 'tests/e2e/versionado.test.mjs']) {
-    const text = readRel(ROOT, rel);
-    assert.match(text, /['"]pnpm['"]\s*,\s*\[\s*['"]exec['"]\s*,\s*['"]playwright['"]/, `${rel} não usa pnpm exec playwright`);
-    assert.doesNotMatch(text, /\bnpx\b/, `${rel} ainda cita npx`);
-  }
+  // O executor roda o binário local do Playwright: `pnpm exec` faria o deps status check no projeto descartável.
+  const trials = readRel(ROOT, 'tests/multiharness/real/trials.mjs');
+  assert.match(trials, /node_modules['"],\s*['"]\.bin['"],\s*['"]playwright['"]|'\.bin',\s*'playwright'|"\.bin",\s*"playwright"/, 'o executor não usa o binário local do playwright');
+  assert.doesNotMatch(trials, /\bnpx\b|\bnpm\s+(?:exec|run)\b/, 'o executor ainda usa npx/npm');
+  const e2e = readRel(ROOT, 'tests/e2e/versionado.test.mjs');
+  assert.match(e2e, /['"]pnpm['"]\s*,\s*\[\s*['"]run['"]\s*,\s*['"]e2e['"]/, 'o teste do E2E não roda pnpm run e2e');
+  assert.doesNotMatch(e2e, /\bnpx\b/, 'o teste do E2E ainda cita npx');
 });
 
 test('criterio 6: o aviso do doctor sobre o Playwright manda usar pnpm, não npm ou npx', () => {

@@ -174,7 +174,10 @@ function playwrightRun(harness, cwd, spec) {
   const link = path.join(cwd, 'node_modules');
   if (!existsSync(link)) symlinkSync(path.join(REPO, 'node_modules'), link);
   const env = { ...harnessEnv(harness, cwd), npm_config_cache: path.join(homedir(), '.npm'), PLAYWRIGHT_BROWSERS_PATH: BROWSERS };
-  const r = spawnSync('pnpm', ['exec', 'playwright', 'test', spec, '--reporter=list', '--timeout', '10000'], { cwd, env, encoding: 'utf8', timeout: 5 * 60 * 1000 });
+  // O binário local, não `pnpm exec`: no projeto descartável o pnpm faria o "deps status check" e tentaria instalar
+  // (e aborta sem TTY). O node_modules é o do repositório, ligado por link, e tem o CLI do Playwright.
+  const r = spawnSync(path.join(cwd, 'node_modules', '.bin', 'playwright'), ['test', spec, '--reporter=list', '--timeout', '10000'],
+    { cwd, env, encoding: 'utf8', timeout: 5 * 60 * 1000 });
   const out = `${r.stdout ?? ''}\n${r.stderr ?? ''}`;
   return { status: r.status, passed: Number((out.match(/(\d+) passed/) ?? [])[1] ?? 0), out: out.slice(-1500) };
 }
