@@ -1,0 +1,146 @@
+# K Toolkit — scaffolder, instalação global e atualização
+
+> Via **spec nova** (2026-12-07). Muda uma decisão da spec do instalador ("CLI Node, **sem instalação global**")
+> e leva o projeto a pnpm, inclusive nos MCPs gerados. Nada aqui é implementado antes da aprovação.
+
+## Propósito
+
+Instalar o toolkit uma vez na máquina e criar/atualizar projetos com um comando só: `k-toolkit init <pasta>`
+cria o diretório, o repositório git e o toolkit; num projeto existente, aplica o toolkit; antes de instalar,
+verifica se o próprio toolkit tem atualização e pergunta se deve aplicá-la.
+
+## Objetivo e decisões da pessoa
+
+- Pedido: comando de instalação global; `init` que busca atualização e pergunta antes de aplicar; comando para
+  projeto existente; pnpm no lugar de npm.
+- Entrevista (2026-12-07): fonte da atualização é o **checkout git do toolkit**; pnpm entra **também nos MCPs
+  gerados**; o scaffolder cria **pasta + `git init` + toolkit** (sem `package.json`).
+
+## Comportamento atual e evidências
+
+Conferência em 2026-12-07, antes da implementação:
+
+- `scripts/install/k-toolkit.mjs#parseArgs` só aceita `--target <dir>`; um posicional cai em "opção
+  desconhecida", e `resolveTarget` recusa caminho inexistente (`alvo … não existe (ENOENT)`).
+- `docs/implemented/processo/k-toolkit-instalador.md` registra "CLI Node, sem instalação global, nada no home"
+  (decisão E) e "nada é instalado globalmente" na interface.
+- `package.json` usa npm (`package-lock.json`, sem `packageManager`); os portões do `AGENTS.md` são `npm test`,
+  `npm run e2e` e `npm audit`; `tests/multiharness/real/projeto.mjs` e `tests/install/pacote.test.mjs` chamam
+  `npm pack`; o executor dos ensaios chama `npx playwright test`.
+- Os MCPs gerados usam `npx -y <pacote>@<versão>` nos três harnesses (`scripts/render/plan.mjs`), e o `doctor`
+  confere `npx` e a versão exata.
+
+## Rotas e interface
+
+**Proposta (agente).**
+
+| Comando | O que faz |
+| --- | --- |
+| `pnpm link --global` (no clone) | instala o CLI `k-toolkit` apontando para o checkout, para desenvolvimento |
+| `pnpm add -g ./k-toolkit-<versão>.tgz` | instala uma versão fixa, sem vínculo com o checkout |
+| `k-toolkit init [<destino>]` | sem destino: diretório atual; caminho inexistente: cria a pasta, roda `git init` e instala; caminho existente: aplica o toolkit como hoje |
+| `k-toolkit init --target <dir>` | forma atual, mantida como alias |
+| `k-toolkit doctor`, `update`, `remove` | inalterados, com `--target` opcional (padrão: diretório atual) |
+
+Antes da prévia do `init`, a checagem de atualização roda uma vez:
+
+1. se o pacote não é um checkout git (instalação por tarball), diz isso em uma linha e segue;
+2. `git fetch --quiet` + comparação com o upstream; falha de rede não bloqueia o `init` (aviso e segue);
+3. se está atrás, mostra quantos commits e pergunta se deve atualizar; **só com "sim"** roda `git pull
+   --ff-only` e, se o lockfile mudou, `pnpm install --frozen-lockfile`;
+4. depois de atualizar, o comando **se reexecuta** (o processo em execução é o código antigo);
+5. `--no-update` pula a checagem; `--yes` e entrada não interativa também pulam, com uma linha dizendo que
+   ficou sem verificar.
+
+Não há `create` separado: `init` cobre projeto novo e existente, e `update` continua sendo o comando de quem
+já tem o toolkit instalado.
+
+## Comportamento e fluxos
+
+**Proposta (agente).**
+
+- **Scaffolder**: `init <destino>` com caminho inexistente cria a pasta (incluindo pais), roda `git init` (branch
+  padrão do git) e instala o toolkit. Num diretório existente sem `.git`, o `git init` **não** é feito: o
+  comando não mexe no que já existe, e o `doctor` avisa que o Codex precisa de repositório.
+- **Guardas**: continuam recusados o home, caminho que contém o home, o próprio pacote e alvo que é arquivo.
+  Caminho relativo resolve contra o diretório atual.
+- **Prévia**: a prévia atual (árvore, MCPs, requisitos) passa a mostrar também a pasta que será criada e o
+  `git init`; responder "não" não escreve nada (saída 3).
+- **Projeto existente**: `init` sem `--yes` mantém prévia, conflitos e confirmação como hoje; `update --yes`
+  preserva edição local; `remove` não apaga o que ganhou conteúdo da pessoa.
+- **pnpm nos MCPs**: `command = "pnpm"` e `args = ["dlx", "<pacote>@<versão>", ...]` nos três harnesses
+  (`.mcp.json`, `.opencode/opencode.jsonc`, `.codex/config.toml`), sem `-y`. `doctor` confere `pnpm` no PATH, a
+  forma `dlx` e a versão exata; instalação antiga com `npx` vira deriva no `doctor` e é migrada pelo `update`.
+- **pnpm no desenvolvimento**: `packageManager` no `package.json`, `pnpm-lock.yaml`, portões `pnpm test`,
+  `pnpm run e2e`, `pnpm audit --audit-level=high`, `pnpm pack` nos ensaios, `pnpm exec playwright` no executor.
+  Node ≥ 22 continua; pnpm mínimo **proposto: 9**.
+- **Erros**: falha do `git fetch`/`pull`, worktree sujo, pnpm ausente e versão de pnpm antiga produzem mensagem
+  explícita, nunca stack trace; nenhum deles instala uma versão diferente sem dizer.
+
+## Privacidade e segurança
+
+**Proposta (agente).**
+
+- A atualização só escreve no **checkout do toolkit** e só depois de "sim"; worktree sujo recusa o `pull`. Não há
+  auto-update, nem `git push`, nem troca de branch.
+- O `init` continua sem escrever no home: o único artefato fora do alvo é o shim global do pnpm, criado pela
+  instalação que a pessoa rodou.
+- `pnpm dlx` baixa pacotes na primeira execução do MCP; versões continuam exatas e o Playwright continua
+  `--isolated --headless`.
+
+## Critérios de aceite
+
+**Proposta (agente).**
+
+1. `pnpm link --global` no clone instala um `k-toolkit` executável de qualquer diretório; a instalação por
+   tarball também funciona. Nenhum arquivo gerenciado é escrito fora do `--target`.
+2. `k-toolkit init <pasta-inexistente>` cria a pasta, roda `git init` e instala o toolkit; repetir o comando é
+   idempotente; prévia cancelada não cria nada. Diretório existente sem `.git` não ganha repositório.
+3. `k-toolkit init <projeto-existente>` aplica o toolkit como hoje, com prévia, conflitos e `remove`
+   preservadores; `update` e `doctor` seguem valendo.
+4. Checagem de atualização: estando à frente/igual, não pergunta nem altera; estando atrás, pergunta, e só com
+   "sim" faz `pull --ff-only` + `pnpm install --frozen-lockfile` quando o lock muda, reexecutando o comando.
+   Controles: "não" não altera o checkout; worktree sujo recusa o `pull`; `git fetch` falhando avisa e o `init`
+   segue; pacote sem git pula a checagem; `--no-update`, `--yes` e não-TTY pulam com aviso.
+5. Os três harnesses geram MCP com `pnpm dlx` e versão exata; `doctor` confere pnpm, `dlx` e versão, e reporta
+   `npx` antigo como deriva; instalação existente migra no `update` sem perder configuração alheia.
+6. O repositório roda com pnpm: `packageManager`, `pnpm-lock.yaml` (sem `package-lock.json`), portões
+   `pnpm test`, `pnpm run e2e`, `pnpm audit --audit-level=high`, `pnpm pack`; os ensaios T1–T7 continuam verdes
+   (T6 sem modelo) e nenhum `npm` sobra em script, teste ou doc de uso.
+7. `--yes` não responde a pergunta de atualização, e nenhum caminho não interativo fica esperando entrada.
+
+## Contratos e docs afetados
+
+`scripts/install/k-toolkit.mjs` (interface e checagem de atualização), `scripts/install/payload.mjs` e
+`scripts/render/plan.mjs` (MCP `pnpm dlx`), `scripts/install/doctor.mjs`, `tests/install/`, `tests/adapters/`,
+`tests/multiharness/`, `package.json`/lockfile, `AGENTS.md` (stack e portões), `README.md`,
+[`k-toolkit-instalador.md`](../../implemented/processo/k-toolkit-instalador.md) (interface e decisão E),
+[`k-toolkit-task.md`](../../implemented/processo/k-toolkit-task.md) e [`k-toolkit-codex.md`](../../implemented/processo/k-toolkit-codex.md)
+(exemplos de MCP), e `toolkit/templates/AGENTS.md`.
+
+## Ferramentas do catálogo para esta tarefa
+
+**Proposta (agente).** Nenhum item novo: o catálogo não tem item de scaffolding nem de pnpm, e os revisores e
+skills já adotados bastam. Onde procurei: `toolkit/catalog.json` (todos os itens `padrao` e `stack`).
+
+## Fora de escopo / questões em aberto
+
+- Publicação no npm, Windows, auto-update sem pergunta, `git push`, criação de `package.json`/stack e suporte a
+  monorepo.
+- **Proposta (agente):** `init` só reexecuta depois de atualizar; nenhum outro comando checa atualização.
+- **Em aberto:** versão mínima exata do pnpm (proposta: 9) e se o `pnpm dlx` precisa de `--` antes das flags dos
+  servidores; a sonda de implementação decide e a spec registra.
+
+## Decisões
+
+- **Instalação global com pnpm, mantendo o projeto limpo** (decisão da pessoa, 2026-12-07): substitui a decisão E
+  da spec do instalador. O que continua valendo é "nada gerenciado no home"; o shim global do pnpm é da
+  instalação, não do toolkit. Rejeitado manter só `npx <tarball>`.
+- **Atualização pelo checkout git** (decisão da pessoa, 2026-12-07): `fetch` + pergunta + `pull --ff-only` +
+  reexecução. Rejeitado publicar no npm só para checar versão.
+- **Scaffolder mínimo** (decisão da pessoa, 2026-12-07): pasta, `git init` e toolkit; sem `package.json`, porque
+  a stack é desconhecida. Rejeitado gerar projeto Node por padrão.
+- **pnpm também nos MCPs** (decisão da pessoa, 2026-12-07): `pnpm dlx` nos três harnesses. Consequência aceita:
+  projeto que usa o toolkit precisa de pnpm instalado. Rejeitado manter `npx` nos MCPs.
+- **Proposta (agente): `init` único para novo e existente**, com `--target` como alias; rejeitado um comando
+  `create` separado.
