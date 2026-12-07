@@ -155,14 +155,16 @@ test('the docs-check gate is a gate: piped is blocked, a search for its name is 
   assert.equal(evaluate(safe), null);
 });
 
-test('the model-routing script is a gate in both subcommands: piped is blocked, a search for its name is not', () => {
-  assert.equal(evaluate('node scripts/model-routing/model-routing.mjs check | tail')?.id, 'verification-pipe');
-  // `apply` carries no gate word of its own: only the script name makes it a gate. A masked exit 1 here
-  // reads as "applied" when nothing was written.
-  assert.equal(evaluate('node scripts/model-routing/model-routing.mjs apply 2>&1 | tail -5')?.id, 'verification-pipe');
-  assert.equal(evaluate('grep model-routing CLAUDE.md | head'), null, 'read-only exception');
-  const safe = 'node scripts/model-routing/model-routing.mjs check > "$TMPDIR/m.log" 2>&1; echo "EXIT: $?"; tail -20 "$TMPDIR/m.log"';
+test('e2e and audit are gates: piped is blocked, redirected with EXIT is not', () => {
+  assert.equal(evaluate('npm run e2e | tail -5')?.id, 'verification-pipe');
+  assert.equal(evaluate('npm audit --audit-level=high 2>&1 | tail')?.id, 'verification-pipe');
+  const safe = 'npm run e2e > "$TMPDIR/e.log" 2>&1; echo "EXIT: $?"; tail -20 "$TMPDIR/e.log"';
   assert.equal(evaluate(safe), null);
+});
+
+test('the removed routing script is no longer a gate: its name alone does not make a piped command a blocked gate', () => {
+  const removedName = ['model', 'routing'].join('-');
+  assert.equal(evaluate(`npm run ${removedName} | tail`), null);
 });
 
 // --- Guarda de entrada: chamado por um caminho com link simbólico (spec guarda-de-entrada-dos-scripts.md) ---

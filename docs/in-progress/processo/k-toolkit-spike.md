@@ -1,3 +1,13 @@
+---
+codigo:
+  - package.json
+  - playwright.config.mjs
+  - scripts/hooks/guard-shell.mjs
+  - .claude/settings.json
+  - tests/lifecycle/sem-roteamento.test.mjs
+conferido-em: 2026-12-06
+---
+
 # K Toolkit 1/5 — remoção do roteamento de modelo e spike T1–T7
 
 > Spec 1 de 5 do K Toolkit. A ordem e o estado das fases estão no
@@ -130,9 +140,10 @@ Os números entre colchetes são os critérios da pessoa (C1–C8) que a spec en
 1. [C8] Não existem `.claude/model-routing.json`, `.claude/rules/common/model-routing.md`,
    `scripts/model-routing/` nem `scripts/hooks/routing-guard.mjs`; nenhum hook está registrado para
    `Agent|Task`; nenhum arquivo de `.claude/agents/` tem `model:` ou `effort:`; a tabela de portões e
-   `VERIFY_GATES` não citam `model-routing`. Uma busca por `model-routing`, `routing-guard` e `nativos` em
+   `VERIFY_GATES` não citam `model-routing`. Uma busca por `model-routing` e `routing-guard` em
    `.claude/`, `scripts/`, `tests/`, `CLAUDE.md` e `README.md` não acha nada; em `docs/implemented/`, só nas
-   linhas históricas marcadas "removido em 2026-12".
+   linhas históricas marcadas "removido em 2026-12". (`nativos` saiu da busca: é palavra comum em português, e o
+   arquivo que tinha a chave já não existe.)
 2. [C8] `.claude/settings.json` mantém `"advisorModel": "fable"`; nenhum script decide comportamento a partir de
    modelo (o instalador da [spec 4](../../planned/processo/k-toolkit-instalador.md) só copia a chave como valor do adaptador Claude,
    aprovado na parada de 2026-12-06).

@@ -10,9 +10,11 @@ Ponto de partida para um projeto **docs-first** conduzido com o Claude Code, em 
   catálogo de tudo que o ECC oferece ([`.claude/README.md`](.claude/README.md));
 - dois hooks: `guard-shell` (bloqueia portão com pipe, operação destrutiva, `--no-verify` e push em `main`) e
   `strategic-compact` (sugere `/compact` nas fronteiras de fase);
-- o MCP Context7, para documentação atual de bibliotecas;
-- um arquivo único de modelo e esforço dos agents ([`.claude/model-routing.json`](.claude/model-routing.json)),
-  com o Fable nos papéis em que ele é pertinente.
+- o MCP Context7, para documentação atual de bibliotecas.
+
+O modelo e o esforço são escolha da sessão (`/model`, `/effort`): nenhum agent fixa modelo. O
+`.claude/settings.json` liga o conselheiro (`advisorModel`) quando a sessão é Claude Code e a conta tem o Fable;
+sem isso, a sessão roda sem conselheiro e sem erro.
 
 ## Pré-requisitos
 
@@ -64,37 +66,13 @@ limite estourar, as consultas falham até a janela renovar.
       `PROTECTED_BRANCHES`) no topo de `scripts/hooks/guard-shell.mjs`.
 - [ ] Definir o idioma do código e dos docs em **Convenções** no `CLAUDE.md` (a primeira `/k0d3r-task` pergunta).
 - [ ] Registrar as primeiras **Regras de arquitetura**, cada uma com o porquê e o doc que a detalha.
-- [ ] Rodar os testes do toolset: `node --test` em `scripts/hooks/guard-shell.test.mjs`, `scripts/hooks/routing-guard.test.mjs`,
-      `scripts/hooks/toolset-staleness.test.mjs`, `scripts/ecc-sync/report.test.mjs`,
-      `scripts/docs-check/docs-check.test.mjs` e `scripts/model-routing/model-routing.test.mjs`.
-- [ ] Conferir o [`.claude/model-routing.json`](.claude/model-routing.json) contra os modelos que a sua conta
-      tem (ver "Modelo e esforço dos agents" abaixo) e rodar `node scripts/model-routing/model-routing.mjs check`.
+- [ ] Instalar as dependências de desenvolvimento (`npm ci`) e rodar os testes do toolset: `npm test`.
 - [ ] Rodar `node scripts/docs-check/docs-check.mjs links` e `stale` para ver o estado dos docs.
 - [ ] Fazer a primeira tarefa de código com a **`/k0d3r-task`** (o caminho padrão: ela entrevista você, para
       uma vez para aprovar a spec e depois vai até a entrega); a **`/audit-docs`** cuida
       dos docs desatualizados ou nunca conferidos.
 - [ ] Escrever a primeira spec em `docs/planned/<área>/` a partir do
       [`feature-spec-template.md`](docs/implemented/processo/feature-spec-template.md).
-
-## Modelo e esforço dos agents
-
-Um arquivo só, o [`.claude/model-routing.json`](.claude/model-routing.json), decide em qual modelo e com qual
-esforço cada agent roda. Ele tem quatro níveis (`fronteira`, `raciocinio`, `padrao`, `rapido`), o nível de cada
-agent e o papel do Fable: orquestrador recomendado da sessão, planejamento aberto e
-conselheiro.
-
-| Quando | O que fazer |
-| --- | --- |
-| Saiu um modelo novo, ou você quer gastar mais ou menos | Edite `niveis` e rode `node scripts/model-routing/model-routing.mjs apply`. |
-| Sua conta não tem acesso ao Fable | Troque o `model` do nível `fronteira` para `opus` e rode o `apply`. O conselheiro aponta para esse nível e acompanha. |
-| Você não quer o conselheiro | Ponha `"conselheiro": null` e rode o `apply`: ele remove o `advisorModel` do `.claude/settings.json`. Para religar, aponte `conselheiro` para um nível com `fable`, `opus` ou `sonnet` e rode o `apply`. |
-| Entrou um agent novo | Dê um nível a ele em `agents` e rode o `apply`. |
-
-O `apply` escreve `model:` e `effort:` no frontmatter de cada agent e cuida da chave `advisorModel` no
-`.claude/settings.json`: escreve com o conselheiro ligado, remove com `null`. O `check` é portão: falha quando algo diverge do arquivo. O conselheiro, quando
-ligado, usa o recurso advisor do Claude Code, que é experimental e exige a API da Anthropic ou a Claude Platform on AWS; onde ele não
-está disponível, a sessão roda sem conselheiro e sem erro. As regras de uso estão em
-[`model-routing.md`](.claude/rules/common/model-routing.md).
 
 ## Mantendo o toolset atualizado
 

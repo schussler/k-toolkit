@@ -1,0 +1,17 @@
+{
+  "name": "k-toolkit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lifecycle docs-first de tarefa para Claude Code e OpenCode, com biblioteca local de skills curadas.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"scripts/**/*.test.mjs\" \"tests/**/*.test.mjs\"",
+    "e2e": "playwright test --pass-with-no-tests"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}

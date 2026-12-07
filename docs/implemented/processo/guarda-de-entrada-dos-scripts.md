@@ -4,7 +4,7 @@ codigo:
   - scripts/ecc-sync/report.mjs
   - scripts/hooks/guard-shell.mjs
   - scripts/hooks/toolset-staleness.mjs
-conferido-em: 2026-11-13
+conferido-em: 2026-12-06
 ---
 
 # Guarda de entrada dos scripts do toolset
@@ -26,8 +26,8 @@ lado vem com o caminho real; o segundo, não. Chamados por um caminho que passa 
 Um caminho com link é comum: um projeto em `/tmp` (no macOS, link para `/private/tmp`), um worktree num
 diretório linkado, um volume montado. O objetivo é que os quatro rodem por qualquer caminho que leve a eles.
 
-O `scripts/model-routing/model-routing.mjs` tinha o mesmo defeito e já foi corrigido
-([`roteamento-de-modelos.md`](roteamento-de-modelos.md), seção "O portão falha
+O `scripts/model-routing/model-routing.mjs` (removido em 2026-12, `k-toolkit-spike.md`) tinha o mesmo defeito e já foi corrigido
+(`roteamento-de-modelos.md`, removido em 2026-12, seção "O portão falha
 fechado").
 
 ## Estado anterior e evidências (antes desta mudança)
@@ -62,12 +62,12 @@ pode sair com 0 nem quebrar.
   caminho dele sempre existe.
 - A comparação fica escrita no próprio arquivo de cada script, sem módulo compartilhado: o `guard-shell` importa
   só módulos do Node, e um import a mais é mais um jeito de ele quebrar antes de avaliar o comando.
-- O `model-routing.mjs` passa a ter a mesma forma, com o mesmo comportamento quando a comparação não pode ser
+- O `model-routing.mjs` (removido em 2026-12, `k-toolkit-spike.md`) passa a ter a mesma forma, com o mesmo comportamento quando a comparação não pode ser
   feita, para os cinco scripts terem uma guarda só.
 
 ## Escopo e limites
 
-- **Dentro:** a guarda de entrada dos quatro scripts, o alinhamento da guarda do `model-routing.mjs`, os testes,
+- **Dentro:** a guarda de entrada dos quatro scripts, o alinhamento da guarda do `model-routing.mjs` (removido em 2026-12, `k-toolkit-spike.md`), os testes,
   a linha do backlog.
 - **Fora:** qualquer outra mudança nesses scripts; o `suggest-compact.js`; o `onFailure: "block"` (abaixo).
 
@@ -75,7 +75,7 @@ pode sair com 0 nem quebrar.
 
 | Arquivo | Mudança |
 | --- | --- |
-| os quatro scripts e o `model-routing.mjs` | a guarda de entrada |
+| os quatro scripts e o `model-routing.mjs` (removido em 2026-12, `k-toolkit-spike.md`) | a guarda de entrada |
 | `docs-check.test.mjs`, `report.test.mjs`, `guard-shell.test.mjs`, `toolset-staleness.test.mjs` | um teste cada, que chama o script por um link |
 | [`toolset-backlog.md`](../../planned/processo/toolset-backlog.md) | sai a linha "Scripts e hooks não rodam quando chamados por um caminho com link simbólico"; entram as linhas do `onFailure: "block"` e do `guard-shell` que libera o comando com payload ilegível (achado da revisão) |
 | [`verificacao-de-docs.md`](../../implemented/processo/verificacao-de-docs.md), [`ecc-sync.md`](../../implemented/processo/ecc-sync.md) | conferidos: citam `docs-check.mjs` e `report.mjs`; nenhum descreve a guarda |
@@ -99,13 +99,13 @@ simbólico para o diretório `scripts/` do repositório, criado num diretório t
 6. **Importar não roda:** os testes que importam funções desses scripts (`evaluate` do `guard-shell`,
    `staleCounts` e as outras do `docs-check`, as do `report` e do `toolset-staleness`) continuam passando, sem
    ficar esperando stdin e sem sair no meio.
-7. **Guarda única:** os cinco scripts (os quatro e o `model-routing.mjs`) comparam o caminho real dos dois lados;
+7. **Guarda única:** os cinco scripts (os quatro e o `model-routing.mjs`, removido em 2026-12, `k-toolkit-spike.md`) comparam o caminho real dos dois lados;
    se o do próprio arquivo não puder ser lido, rodam; se o da linha de comando não existir, não rodam.
 9. **Importado com um caminho inexistente não roda:** `node -e "import('<url do script>').then(() =>
    process.stdout.write('RETORNOU'))" /caminho/que/nao/existe.mjs` sai com código 0, escreve só `RETORNOU` no
    stdout e nada no stderr, para cada um dos cinco scripts.
 8. A linha do backlog saiu, e os portões do `CLAUDE.md` que têm comando (`docs-check diff`, `docs-check links`,
-   `model-routing check`) saem com código 0, assim como `node --test` nos cinco arquivos de teste de `scripts/`.
+   `model-routing check`, removido em 2026-12, `k-toolkit-spike.md`) saem com código 0, assim como `node --test` nos cinco arquivos de teste de `scripts/`.
    Os portões de stack (Lint, Typecheck, Teste, Build, Auditoria) ainda são `<placeholder>` no template e não se
    aplicam. (Redação corrigida em 2026-11-11 depois da conferência; ver o Plano.)
 

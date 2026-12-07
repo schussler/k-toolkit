@@ -17,3 +17,9 @@ Thumbs.db
 *.log
 tmp/
 coverage/
+
+# Dependências e artefatos do Playwright
+node_modules/
+test-results/
+playwright-report/
+.auth/

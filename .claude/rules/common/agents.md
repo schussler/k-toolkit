@@ -43,8 +43,7 @@ Which agents run at each step of a task is decided by the `/k0d3r-task` command,
 command, `planner` and `architect` fit a change that reshapes the system, and `code-reviewer` fits a code diff
 before it is committed.
 
-The model and the effort of each agent come from `.claude/model-routing.json`; see
-[model-routing.md](./model-routing.md).
+Agents carry no model of their own: they inherit the session's model and effort, which the person chooses.
 
 ## Parallel Task Execution
 

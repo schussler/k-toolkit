@@ -59,14 +59,14 @@ comandos. Marque `n/a` no portão que a stack não tem.
 
 | Portão | Comando | Quando | Observação |
 | --- | --- | --- | --- |
-| Lint | `<comando de lint>` | na iteração | zero warning |
-| Typecheck | `<comando de typecheck>` | na iteração | |
-| Teste | `<comando de teste>` | na iteração | |
-| Build | `<comando de build>` | antes do commit | |
-| Auditoria de dependências | `<auditoria de dependências>` | antes do commit | |
+| Lint | n/a | | este repositório não tem linter |
+| Typecheck | n/a | | JavaScript sem checagem de tipos |
+| Teste | `npm test` | na iteração | `node --test` sobre `scripts/**/*.test.mjs` e `tests/**/*.test.mjs` |
+| Build | n/a | | sem etapa de build |
+| E2E | `npm run e2e` | antes do commit | `playwright test`, headless, sem MCP |
+| Auditoria de dependências | `npm audit --audit-level=high` | antes do commit | |
 | Docs ligados ao código alterado | `node scripts/docs-check/docs-check.mjs diff` | na iteração | todo doc listado resolvido ([`docs-writing.md`](.claude/rules/common/docs-writing.md)) |
 | Links e âncoras dos docs | `node scripts/docs-check/docs-check.mjs links` | na iteração | |
-| Modelo e esforço dos agents | `node scripts/model-routing/model-routing.mjs check` | na iteração | o frontmatter dos agents e o `advisorModel` batem com o `.claude/model-routing.json` ([`model-routing.md`](.claude/rules/common/model-routing.md)) |
 
 - **Quando rodar.** Enquanto itera numa mudança, rode só os portões "na iteração", que são rápidos. Antes de
   qualquer commit, rode **todos**, os "antes do commit" também. Ao preencher a tabela, marque como "antes do
@@ -77,7 +77,7 @@ comandos. Marque `n/a` no portão que a stack não tem.
 - **Commit só com todos os portões verdes**, condicionado ao código de saída de cada um, não à leitura do `echo`.
 - Rode os portões da **raiz** do repositório.
 - **Ao preencher esta tabela, ajuste o hook `guard-shell`** (`VERIFY_GATES` em `scripts/hooks/guard-shell.mjs`)
-  para reconhecer os nomes dos seus portões. O `docs-check` e o `model-routing` já estão lá.
+  para reconhecer os nomes dos seus portões. O `docs-check`, o `e2e` e o `audit` já estão lá.
 - Regras completas: [`.claude/rules/common/verification.md`](.claude/rules/common/verification.md).
 
 ## Convenções

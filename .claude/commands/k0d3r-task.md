@@ -52,10 +52,6 @@ Depois de entender o estado atual e antes de entrevistar, ponha a tarefa numa de
 - **Nas vias sem spec, correção e ajuste pontual**, não entreviste e não escreva spec; se a via não está clara, desça uma. Na parada, mostre a via, o motivo, o doc e a seção citados, o plano curto e os portões que vão rodar. O `docs-check diff`, a verificação e a entrega final valem do mesmo jeito.
 - **O que você achar fora do caminho** (um defeito, a parte de uma feature que fica para depois) vira uma linha em [`docs/planned/backlog.md`](../../docs/planned/backlog.md), com a reprodução ou o que falta, e não uma spec nova.
 
-### Modelo da sessão
-
-Numa tarefa com spec, leia o nível `orquestrador` em `.claude/model-routing.json`. Se a sessão roda em outro modelo, diga em uma linha qual é o modelo e o esforço recomendados e como trocar (`/model <alias>`, `/effort <nível>`), e siga sem esperar resposta. A escolha é da pessoa ([`model-routing.md`](../rules/common/model-routing.md)).
-
 ### Dia zero e adoção do ECC
 
 Se a `## Stack` do `CLAUDE.md` está vazia, não reflete o repositório ou muda com esta tarefa, a tarefa preenche a seção e as linhas da tabela de portões.
@@ -142,7 +138,7 @@ Comece somente após aprovação explícita. A partir daqui, siga até a entrega
 
 Se a parada aprovou itens da lista "Ferramentas do ECC para esta tarefa", adote-os antes do primeiro `test-author`, num commit só (`chore(toolset): adopt <itens> from ECC`), seguindo o passo "Land the adoption" do [`/sync-ecc-tools`](sync-ecc-tools.md) (modo `--adopt`). A confirmação que ele pede é a da parada: não pergunte de novo, e o clone do ECC faz parte do que foi aprovado. Em cada agente adotado:
 
-- dê um nível no [`model-routing.json`](../model-routing.json) (`padrao` para revisores, salvo outro motivo dito na spec) e rode o `apply`;
+- tire o `model:` fixo do frontmatter: o agente herda o modelo da sessão;
 - reescreva a `description` que manda delegar sempre ("MUST BE USED", "Use PROACTIVELY"), para ele ser chamado pela tarefa e não a cada mudança, e registre a troca na nota `adaptation` do manifest.
 
 Os agentes adotados só ficam disponíveis pelo nome numa sessão nova. Nesta, chame cada um por um `general-purpose` com o arquivo dele como instrução, confira o `git status` depois de cada chamada e diga isso na entrega ([`verification.md`](../rules/common/verification.md), regra 9). As skills adotadas valem nesta sessão: carregue as que a fatia pede.
@@ -166,7 +162,7 @@ Nas vias editar a spec, delta e spec nova, chame o agent `test-author` antes de 
 - Siga as exigências aplicáveis de testes, segurança, arquitetura e revisão.
 - Enquanto itera numa fatia, rode só os portões que a tabela do `CLAUDE.md` marca "na iteração". Antes de qualquer commit, rode todos.
 - Commit por fatia, com todos os portões verdes, e push depois de cada commit.
-- Se delegar parte do código a um subagent `general-purpose`, passe na chamada o `model` e o `effort` do nível que a chave `nativos` do [`model-routing.json`](../model-routing.json) dá a ele. Não escolha outro modelo por conta própria; se a parte pede mais, diga isso na entrega ([`model-routing.md`](../rules/common/model-routing.md)).
+- O modelo é escolha da sessão e do harness: não passe `model` nem `effort` ao chamar um agente.
 - Mantenha a spec coerente com o andamento e os resultados da implementação.
 
 **Desvio técnico do plano** (ordem das etapas, estrutura interna, nome): decida, anote na spec e relate na entrega.

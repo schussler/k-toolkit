@@ -4,7 +4,7 @@ codigo:
   - scripts/hooks/toolset-staleness.mjs
   - .claude/commands/audit-docs.md
   - .claude/rules/common/docs-writing.md
-conferido-em: 2026-11-13
+conferido-em: 2026-12-06
 ---
 
 # Verificação de docs

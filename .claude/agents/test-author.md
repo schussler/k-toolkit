@@ -2,8 +2,6 @@
 name: test-author
 description: Escreve, a partir só da spec aprovada, os testes que falham antes de o código existir. Usado pela /k0d3r-task depois da aprovação da spec e antes da implementação. Não escreve código de implementação.
 tools: Read, Write, Edit, Bash, Grep, Glob
-model: sonnet
-effort: medium
 ---
 
 # Autor de testes de contexto limpo

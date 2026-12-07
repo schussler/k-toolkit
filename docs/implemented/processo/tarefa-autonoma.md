@@ -3,13 +3,13 @@ codigo:
   - .claude/commands/k0d3r-task.md
   - .claude/agents/test-author.md
   - .claude/agents/acceptance-verifier.md
-conferido-em: 2026-11-13
+conferido-em: 2026-12-06
 ---
 
 # Tarefa autônoma: entrevista, uma parada e conferência com contexto limpo
 
-> Spec 2 de 2 desta mudança. Depende de [`roteamento-de-modelos.md`](roteamento-de-modelos.md), que dá modelo e
-> esforço aos dois agents criados aqui.
+> Spec 2 de 2 desta mudança. Dependia de `roteamento-de-modelos.md` (removido em 2026-12), que dava modelo e
+> esforço aos dois agents criados aqui; hoje eles herdam os da sessão.
 
 ## Propósito
 
@@ -60,7 +60,7 @@ Seção nova, "Como trabalhar", que vale em toda sessão. O texto entregue está
 | Passo | O que acontece | Para e espera a pessoa? |
 | --- | --- | --- |
 | Investigação | Lê docs e código, como hoje | não |
-| Modelo da sessão | Só na tarefa com spec, o que se sabe depois de investigar: compara com o nível `orquestrador` do roteamento (Fable 5.2, `high`) e avisa em uma linha se for outro | não |
+| Modelo da sessão | Removido em 2026-12 (`k-toolkit-spike.md`): a tarefa não recomenda modelo. Antes: comparava com o nível `orquestrador` do roteamento e avisava em uma linha se fosse outro | não |
 | Entrevista | Pergunta o que o repositório não responde | sim, a cada pergunta |
 | Spec | Escreve a spec com as respostas | não |
 | **Aprovação da spec** | Apresenta e pede aprovação | **sim: a única parada de aprovação** |
@@ -276,7 +276,7 @@ Comportamento desejado:
 
 - A tabela **Portões de verificação** do `CLAUDE.md` ganha a coluna "Quando", com dois valores: "na iteração"
   (rápido) e "antes do commit" (lento). No template: lint, typecheck, teste e os três portões do toolset
-  (`docs-check diff`, `docs-check links`, `model-routing check`) ficam "na iteração"; build e auditoria de
+  (`docs-check diff`, `docs-check links`, `model-routing check` — removido em 2026-12, `k-toolkit-spike.md`) ficam "na iteração"; build e auditoria de
   dependências ficam "antes do commit". O projeto ajusta a coluna ao preencher a tabela, e um E2E entra como
   "antes do commit".
 - Enquanto a sessão itera numa fatia, roda só os portões "na iteração". **Antes de qualquer commit, roda
@@ -346,7 +346,7 @@ O que muda:
   não cobre, uma linha por item. O `test-author` devolve critério → arquivo e nome do teste, nomeia os testes não
   vistos falhando e mantém a lista de lacunas da spec. A economia não foi medida.
 - **`acceptance-verifier` no nível `padrao`** (Sonnet), decisão registrada na
-  [spec do roteamento](roteamento-de-modelos.md). Os tokens ficam parecidos; o preço por token cai. O risco é
+  spec do roteamento (removida em 2026-12). Os tokens ficam parecidos; o preço por token cai. O risco é
   ele achar menos defeitos: a próxima corrida conta os **falhou**.
 
 Fora: a compactação automática mais cedo (`CLAUDE_CODE_AUTO_COMPACT_WINDOW`), que ataca o maior custo, ficou
@@ -367,7 +367,7 @@ que é o que o `test-author` da fatia recebe; os portões "na iteração" e "ant
 O que sai: o `acceptance-verifier` ao fim de cada fatia, o brief de fatia dele e o limite de duas rodadas.
 
 O conselheiro volta a ficar ligado nesta branch (decisão registrada na
-[spec do roteamento](roteamento-de-modelos.md)): a consulta "antes de declarar pronto" é a conferência que sobra
+spec do roteamento, removida em 2026-12): a consulta "antes de declarar pronto" é a conferência que sobra
 dentro de cada fatia.
 
 Custo aceito: um defeito de uma fatia só aparece no fim, e as correções vêm todas de uma vez. Na `novo2`, o
@@ -439,8 +439,8 @@ sem adotar, e a revisão do fim só teria os revisores genéricos. O aviso "ado�
 ### 13. O implementador delegado segue o roteamento
 
 Acrescentado em 2026-11-12. Na corrida `gramma` do CRM-k0d3r, a sessão delegou o frontend da fatia 5 a um
-`general-purpose` com `"model": "opus"` e sem esforço; o `model-routing.json` dá a esse nativo o nível `padrao`
-(Sonnet, `medium`). A rule `model-routing.md` já mandava ler a chave `nativos`, mas a `/k0d3r-task` não dizia
+`general-purpose` com `"model": "opus"` e sem esforço; o `model-routing.json` (removido em 2026-12, `k-toolkit-spike.md`) dá a esse nativo o nível `padrao`
+(Sonnet, `medium`). A rule `model-routing.md` (removido em 2026-12, `k-toolkit-spike.md`) já mandava ler a chave `nativos`, mas a `/k0d3r-task` não dizia
 nada sobre delegar código, e o `check` não confere chamadas. A tarefa passa a dizer, em "Implemente até o fim",
 que o implementador delegado recebe o `model` e o `effort` do nível de `nativos`, e que pedir mais é dito na
 entrega. Um hook que confira a chamada continua no backlog, para o caso de o desvio se repetir.
@@ -452,7 +452,7 @@ entrega. Um hook que confira a chamada continua no backlog, para o caso de o des
 | `CLAUDE.md` | seção "Como trabalhar"; linhas Especificar, Construir e Verificar da tabela de Workflow; o parágrafo da `/k0d3r-task` |
 | `.claude/commands/k0d3r-task.md` | abertura, entrevista, parada única, passos de teste e verificação, entrega |
 | `.claude/agents/test-author.md`, `acceptance-verifier.md` | novos, `local` no manifest |
-| `.claude/model-routing.json` | os dois agents novos |
+| `.claude/model-routing.json` (removido em 2026-12, `k-toolkit-spike.md`) | os dois agents novos |
 | `.claude/rules/common/agents.md`, `testing.md`, `development-workflow.md` | a tabela da seção 4 |
 | `.claude/rules/common/feature-lifecycle.md` | as mesmas três linhas da tabela de etapas, e as seções 1, 3 e 4 |
 | `.claude/ecc-sync/manifest.json` | entradas novas; `testing.md` vira `adapt`; notas `adaptation` |
@@ -461,7 +461,7 @@ entrega. Um hook que confira a chamada continua no backlog, para o caso de o des
 | Seção 5 (conferência por fatia) | `k0d3r-task.md` (plano e Etapa 2), `acceptance-verifier.md` (brief de fatia), `agents.md` (brief e quando usar), linha Construir do `CLAUDE.md` e do `feature-lifecycle.md` e a seção 3 deste, comentário de "Escopo e fatias" no [`feature-spec-template.md`](../../implemented/processo/feature-spec-template.md), linha do agent no inventário do `.claude/README.md`, nota `adaptation` do `agents.md` no manifest |
 | Seção 6 (portões rápidos e lentos) | `CLAUDE.md` (coluna "Quando" e a linha sobre quando rodar), `verification.md` (rodar só os rápidos na iteração, todos antes do commit), `k0d3r-task.md` ("Implemente até o fim"), seções 0 e 3 do `feature-lifecycle.md` e a linha Construir das duas tabelas, item do checklist do `README.md` da raiz |
 | Seção 6 (testes por fatia) | `k0d3r-task.md` ("Testes por contexto limpo"), `test-author.md` (brief de fatia), `agents.md` (brief), `testing.md` e `development-workflow.md` ("antes do código"), linha Construir do `CLAUDE.md` e do `feature-lifecycle.md` e a seção 3 deste, inventário do `.claude/README.md`, notas `adaptation` do manifest |
-| Seção 8 (cortes de custo) | `k0d3r-task.md` (conferência ao fim de cada fatia), seção 3 do `feature-lifecycle.md` e a linha Construir das duas tabelas, "O que devolver" do `acceptance-verifier.md` e do `test-author.md`, nível do `acceptance-verifier` no `model-routing.json` e o frontmatter dele, linha da compactação no [`toolset-backlog.md`](../../planned/processo/toolset-backlog.md) |
+| Seção 8 (cortes de custo) | `k0d3r-task.md` (conferência ao fim de cada fatia), seção 3 do `feature-lifecycle.md` e a linha Construir das duas tabelas, "O que devolver" do `acceptance-verifier.md` e do `test-author.md`, nível do `acceptance-verifier` no `model-routing.json` (removido em 2026-12, `k-toolkit-spike.md`) e o frontmatter dele, linha da compactação no [`toolset-backlog.md`](../../planned/processo/toolset-backlog.md) |
 | Seção 9 (sem verificador por fatia) | `k0d3r-task.md` (sai a "Conferência ao fim de cada fatia"), `acceptance-verifier.md` (sai o brief de fatia), `agents.md` (tabela, ordem dos agents e brief), seção 3 do `feature-lifecycle.md` e a linha Construir das duas tabelas, inventário do `.claude/README.md`, comentário de "Escopo e fatias" no [`feature-spec-template.md`](../../implemented/processo/feature-spec-template.md), nota `adaptation` do `agents.md` no manifest |
 | Seção 10 (dia zero completo) | `k0d3r-task.md` ("Dia zero e adoção do ECC"), gatilho da `## Stack` no `CLAUDE.md`, linha Dia zero das duas tabelas, seção 0 do `feature-lifecycle.md`, checklist do `README.md` da raiz |
 | Seção 11 (classificar a tarefa) | `k0d3r-task.md` ("Classifique a tarefa", item 1 e 3 da parada, testes, brief do verificador, defeito na Etapa 3), `acceptance-verifier.md` (briefs de correção e ajuste), `agents.md` (brief), `audit-docs.md`, regra de feature parcial no `CLAUDE.md` e no `feature-lifecycle.md`, parágrafo da `/k0d3r-task` nos dois, "spec × delta" do `feature-lifecycle.md`, [`docs/planned/backlog.md`](../../planned/backlog.md) (novo) e o `README.md` de `planned/` |
@@ -483,7 +483,7 @@ entrega. Um hook que confira a chamada continua no backlog, para o caso de o des
    comportamento ou escopo; ela está no texto que a pessoa aprovou.
 4. `acceptance-verifier.md` não lista `Edit` nem `Write` em `tools:`. `test-author.md` proíbe código de
    implementação e mudança na spec.
-5. Os dois agents têm nível no `model-routing.json`, e o `model-routing check` sai com 0.
+5. Os dois agents têm nível no `model-routing.json`, e o `model-routing check` sai com 0 (removido em 2026-12, `k-toolkit-spike.md`).
 6. A busca no repositório inteiro, sem o `catalog.json`, por `No user prompt needed`, `ALWAYS use parallel` e
    `MANDATORY workflow` só acha esta spec e as notas `adaptation` do manifest, que citam as frases para
    registrar a troca. Nenhuma rule, command, skill ou agent as traz.
@@ -574,7 +574,7 @@ entrega. Um hook que confira a chamada continua no backlog, para o caso de o des
 39. A busca por "fora da tarefa" no `CLAUDE.md`, em `.claude/commands`, `.claude/rules`, nos dois READMEs e em
     `docs/implemented` não acha nada; as linhas Dia zero e Iniciar são iguais nas duas tabelas.
 40. "Implemente até o fim", na `/k0d3r-task`, manda passar ao `general-purpose` que recebe parte do código o
-    `model` e o `effort` do nível que a chave `nativos` do `model-routing.json` dá a ele, e dizer na entrega
+    `model` e o `effort` do nível que a chave `nativos` do `model-routing.json` (removido em 2026-12, `k-toolkit-spike.md`) dá a ele, e dizer na entrega
     quando a parte pedia mais.
 
 ## Estratégia de testes e verificação
@@ -585,7 +585,7 @@ entrega. Um hook que confira a chamada continua no backlog, para o caso de o des
   ausência de código, não a entrevista inteira. A primeira `/k0d3r-task` real, na sessão seguinte, é a prova
   que falta; a entrega diz isso.
 - Os critérios 4 a 8 são conferidos por comando, com o código de saída na entrega.
-- Portões: todos os testes do toolset, `model-routing check`, `docs-check diff` e `docs-check links`.
+- Portões: todos os testes do toolset, `model-routing check` (removido em 2026-12, `k-toolkit-spike.md`), `docs-check diff` e `docs-check links`.
 - Seção 5: os critérios 12 a 15 são texto de prompt, conferidos por leitura e busca, e por um
   `acceptance-verifier` novo. **Aprovada pela pessoa em 2026-11-11, por proposta do agente:** sem
   `test-author` nesta parte, porque não há comportamento
@@ -608,6 +608,11 @@ entrega. Um hook que confira a chamada continua no backlog, para o caso de o des
   difíceis de desfazer.
 
 ## Decisões
+
+- **Sem roteamento de modelo** (decisão da pessoa, 2026-12-06): o arquivo de roteamento, o script, o hook
+  de conferência de subagent e o portão saíram; os agents herdam modelo e esforço da sessão, e a `/k0d3r-task` não recomenda
+  modelo. O `advisorModel` fica no `.claude/settings.json`. Detalhe em
+  [`k-toolkit-spike.md`](../../in-progress/processo/k-toolkit-spike.md).
 
 - **Entrevista + uma parada** (decisão da pessoa, 2026-11-11). A aprovação da spec fica; depois dela o agente
   só para se o comportamento aprovado tiver de mudar. Graduação e PR continuam pedindo ok. Rejeitado: a

@@ -1,3 +1,7 @@
+---
+conferido-em: 2026-12-06
+---
+
 # K Toolkit — roadmap da iniciativa
 
 > Roadmap temporário de uma iniciativa transversal
