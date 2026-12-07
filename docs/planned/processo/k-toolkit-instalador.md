@@ -1,0 +1,133 @@
+# K Toolkit 4/5 — instalador `k-toolkit` (init, doctor, update, remove) e ensaios T1–T7
+
+> Spec 4 de 5 do K Toolkit ([roadmap](k-toolkit-roadmap.md)). Decisões comuns em
+> [`k-toolkit-biblioteca.md` › Decisões](k-toolkit-biblioteca.md#decisões).
+
+## Propósito
+
+Levar o K Toolkit a um projeto existente e mantê-lo ali sem atropelar o que é do projeto: prévia antes de
+escrever, idempotência, edição local preservada, e `remove` apagando só o que o instalador comprova ter
+instalado. Depois, repetir T1–T7 sobre um projeto instalado de verdade e só então registrar suporte.
+
+## Comportamento atual e evidências
+
+- Não há instalador: hoje o template é copiado à mão (`README.md`, "Como iniciar um projeto").
+- O nome `k-toolkit` está livre no npm (`npm view k-toolkit` → 404, 2026-12-06); publicar fica fora desta
+  entrega (decisão da pessoa, 2026-12-06).
+
+## Comportamento desejado
+
+### Forma de execução
+
+- CLI Node/ESM em `scripts/install/k-toolkit.mjs`, `bin` do `package.json` (`"private": true`). Roda por
+  `npx <tarball do npm pack> <comando>` ou `node <caminho>/scripts/install/k-toolkit.mjs <comando>`, sempre com
+  `--target <dir>` (padrão: diretório atual). Nada é instalado globalmente; nada gerenciado vai ao home; nenhuma
+  configuração global de harness é lida para decidir ou escrita.
+- Comandos: `init [--harness claude,opencode] [--with k-go,…] [--yes]`, `doctor`, `update [--yes]`,
+  `remove [--yes]`. Sem `--yes`, todo comando que escreve mostra a **prévia** (caminhos, dependências, MCPs com
+  versão, requisitos e permissões, conflitos) e pergunta; responder "não" ou fechar a entrada não escreve nada.
+- macOS e Linux. Em outro SO, ou num sistema de arquivos sem symlink, falha com mensagem explícita, sem cópia.
+- O payload vem do próprio pacote: os itens `padrao` (e os `stack` escolhidos) do `toolkit/catalog.json`, o
+  `toolkit/` necessário em runtime (lifecycle, agents, rules, templates, mcp.json, catalog.json), os scripts
+  dos portões (`scripts/docs-check/`, `scripts/catalog/`) e os adaptadores renderizados dos harnesses escolhidos.
+
+### Posse: o que o instalador comprova gerenciar
+
+`toolkit/manifest.json` no projeto-alvo registra cada artefato gerenciado com a versão de origem e um tipo:
+
+| Tipo | Exemplos | Prova de posse |
+| --- | --- | --- |
+| `arquivo` | `.agents/skills/k-*/**`, `toolkit/**`, `.claude/agents/*.md`, `.opencode/agents/*.md`, `scripts/docs-check/*` | `sha256` do conteúdo instalado |
+| `link` | `.claude/skills/k-*` | alvo relativo registrado e `readlink` igual |
+| `chave` | `mcpServers.context7` e `.playwright` no `.mcp.json`; entradas de `permissions.deny`, hooks e `advisorModel` no `.claude/settings.json`; servidores MCP, permissões e `instructions` no `.opencode/opencode.jsonc` | caminho da chave + `sha256` do valor canônico (JSON normalizado) |
+| `bloco` | `AGENTS.md`, `CLAUDE.md` | trecho entre `<!-- k-toolkit:begin -->` e `<!-- k-toolkit:end -->` + `sha256` do trecho |
+
+- `AGENTS.md` e `CLAUDE.md` são do projeto. Ausentes, o `init` cria a partir de `toolkit/templates/` e só o
+  bloco é gerenciado. Presentes, o `init` mostra o bloco que acrescentaria e só escreve com a resolução da pessoa.
+- Arquivos JSONC são editados preservando comentários e formatação (**Proposta (agente)**: dependência
+  `jsonc-parser`, da Microsoft, MIT, versão exata). JSONC inválido no alvo: o comando para e diz o arquivo e a
+  posição, sem reescrever.
+
+### Atualização, falha parcial e remoção (as escotilhas vêm primeiro)
+
+- **update:** para cada artefato do manifesto, hash atual igual ao registrado → atualiza; diferente → **edição
+  local**: não sobrescreve, mostra a diferença e pede decisão por item (`manter`, `substituir`, `pular`); ausente
+  → relata e oferece reinstalar. Artefato novo da versão nova entra como no `init`.
+- **Falha parcial:** cada arquivo é escrito num temporário no mesmo diretório e renomeado no fim; o manifesto só
+  registra o que foi confirmado, e é ele mesmo gravado por último, atomicamente. Rodar de novo retoma sem
+  duplicar e sem registrar como gerenciado um arquivo que já existia antes e não foi escrito pelo instalador.
+- **remove:** apaga só artefatos do manifesto cujo hash (ou alvo de link, ou valor de chave, ou bloco) ainda
+  confere; editado → mantém e relata; link → apaga o link, nunca o alvo; chave → remove só a chave; bloco →
+  remove só o bloco (e o arquivo só se ele foi criado pelo instalador e ficou vazio). Arquivo fora do manifesto
+  nunca é apagado. Ao fim, remove o manifesto se nada gerenciado sobrou.
+- **Idempotência:** `init` seguido de `init` (ou `update` sem versão nova) não muda nenhum byte e não duplica
+  entrada em vetor (`permissions.deny`, `instructions`, hooks).
+
+### doctor
+
+Só lê. Relata, por harness: versão do CLI (OpenCode ≥ 2.0, schema V2), Node ≥ 22, link quebrado ou alvo
+ausente, conteúdo divergente do manifesto, Playwright e navegadores instalados no projeto (com o comando de
+preparação quando faltam, sem mexer nas dependências do projeto), MCP declarado e com versão exata, ferramenta
+perigosa negada, seções esperadas no `AGENTS.md` (stack, portões). Distingue "MCP não inicia" de "suíte E2E
+falha". Sai com ≠ 0 quando há problema e diz qual. Estado por harness: `supported` (todos os essenciais),
+`limited` (explica o que falta; não anuncia suporte) ou `blocked`.
+
+### Ensaios T1–T7 sobre a instalação real
+
+Os mesmos ensaios da [spec 1](k-toolkit-spike.md), agora num projeto descartável instalado pelo tarball do
+`npm pack`, com `/k-task` real, e T6 (prévia, idempotência, update preservando edição, remove sem apagar alvo de
+link). As linhas entram em `toolkit/compatibility.md` sem a marca `spike`; o README anuncia suporte só para o
+harness com todas as linhas `passou`.
+
+## Privacidade e segurança
+
+O instalador não lê `.env` nem arquivo fora de `--target` e do próprio pacote; caminhos do manifesto são
+validados como relativos e dentro do alvo (sem `..`, sem absoluto) antes de qualquer escrita ou remoção.
+
+## Ferramentas do ECC para esta tarefa
+
+Não se aplica (instrução da pessoa, 2026-12-06).
+
+## Critérios de aceite
+
+1. [C1] Num projeto descartável, `init`, `doctor`, `update` e `remove` rodam e saem com 0; `init` repetido não
+   muda nenhum byte; cancelar a prévia não escreve nada.
+2. [C1] Um arquivo gerenciado editado no alvo sobrevive a `update` e a `remove`, que o relatam como editado; uma
+   chave gerenciada editada idem; um arquivo do projeto que o manifesto não lista nunca é apagado; `remove`
+   apaga o link e mantém o alvo.
+3. [C1] Uma falha simulada no meio do `init` deixa o manifesto só com o confirmado, e o `init` seguinte termina
+   sem duplicar.
+4. [C1] `AGENTS.md`, `CLAUDE.md`, `.mcp.json`, `.claude/settings.json` e `.opencode/opencode.jsonc`
+   preexistentes mantêm o conteúdo do projeto (inclusive comentários do JSONC) depois de `init` e de `remove`.
+5. Nada é escrito fora de `--target`: um teste compara o home de mentira (variável `HOME` apontando para um
+   diretório temporário) antes e depois de cada comando; caminho de manifesto com `..` ou absoluto é recusado.
+6. `doctor` sai com ≠ 0 e nomeia o problema para: link quebrado, conteúdo divergente, MCP sem versão exata,
+   Node < 22, OpenCode < 2.0.
+7. [C3] `toolkit/compatibility.md` tem T1–T7 sem marca `spike` para Claude Code e OpenCode, com data, SO,
+   versões e resultado; o README anuncia suporte só para harness com todas as linhas `passou`.
+8. [C2] Nas linhas T1 e T2: os dois harnesses descobrem `/k-task` e carregam um arquivo de referência;
+   `test-author` e `acceptance-verifier` rodam com contexto limpo (canário ausente nos filhos).
+9. [C5] `npm test` cobre o instalador e os adaptadores e sai com 0.
+
+## Estratégia de testes e verificação
+
+`tests/install/*.test.mjs`, com os casos de escotilha **antes** do caminho feliz (regra 10 do
+`verification.md`): remove com edição local, update com edição local, falha parcial, arquivo preexistente,
+JSONC com comentário, caminho malicioso no manifesto; depois init/doctor/update/remove felizes e idempotência.
+Tudo em diretório temporário, com `HOME` falso. T1–T7 rodam à mão e viram linhas do `compatibility.md`.
+
+## Decisões
+
+- **CLI Node, sem instalação global, nada no home** (rascunho, decisão E).
+- **Manifesto por hash** (rascunho, decisão F), **estendido para chave e bloco** (proposta do agente): o hash do
+  arquivo inteiro não prova posse de `.mcp.json`, `settings.json`, `opencode.jsonc`, `AGENTS.md` e `CLAUDE.md`,
+  que o projeto também edita.
+- **Só local nesta entrega** (decisão da pessoa, 2026-12-06): `npm pack` e caminho local; publicar é tarefa
+  própria. Rejeitado: instalar por `github:`, que depende de acesso ao repositório.
+- **OpenCode ≥ 2.0** (rascunho, decisão H).
+- **`jsonc-parser` como dependência** (proposta do agente): editar JSONC sem perder comentários exige um parser
+  com edição; escrever um à mão é mais código para manter. Rejeitado: reescrever o arquivo como JSON.
+
+## Fora de escopo / questões em aberto
+
+Publicação no npm; Windows; Codex.

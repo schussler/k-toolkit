@@ -1,0 +1,167 @@
+# K Toolkit 1/5 — remoção do roteamento de modelo e spike T1–T7
+
+> Spec 1 de 5 do K Toolkit. A ordem e o estado das fases estão no
+> [roadmap](k-toolkit-roadmap.md). As decisões comuns às cinco specs (nome público, harnesses, plataformas)
+> estão em [`k-toolkit-biblioteca.md` › Decisões](k-toolkit-biblioteca.md#decisões).
+
+## Propósito
+
+Tirar do toolkit todo roteamento de modelo, porque a escolha de modelo é da sessão e do harness. Depois,
+provar num projeto descartável, **antes de construir o instalador**, que Claude Code e OpenCode descobrem uma
+skill local, executam os dois papéis independentes, carregam os MCPs e respeitam os portões. O resultado do
+spike decide se o desenho das specs 2 a 4 continua de pé.
+
+## Comportamento atual e evidências
+
+- `.claude/model-routing.json` define quatro níveis, o nível de cada um dos 15 agents, o `orquestrador`, o
+  `conselheiro` e os `nativos`. `scripts/model-routing/model-routing.mjs` (`check` e `apply`) escreve `model:` e
+  `effort:` no frontmatter dos agents e o `advisorModel` do `.claude/settings.json`. O `check` é portão no
+  `CLAUDE.md`, e `model-routing` está em `VERIFY_GATES` do `scripts/hooks/guard-shell.mjs`.
+- `scripts/hooks/routing-guard.mjs` (hook `PreToolUse` em `Agent|Task`) bloqueia uma chamada de subagent fora
+  do nível que o arquivo dá a ela.
+- Busca por `model-routing`, `routing-guard` e `advisorModel` no repositório inteiro (fora do `.git`), em
+  2026-12-06: 20 arquivos, entre eles `README.md`, `.claude/README.md`, `CLAUDE.md`,
+  `.claude/rules/common/{agents,performance,model-routing}.md`, `.claude/commands/{k0d3r-task,sync-ecc-tools}.md`,
+  `.claude/ecc-sync/manifest.json`, `.claude/settings.json` e os docs
+  `docs/implemented/processo/{roteamento-de-modelos,ecc-sync,guarda-de-entrada-dos-scripts,tarefa-autonoma}.md`.
+- Nenhum ensaio de OpenCode existe no repositório. As duas árvores de documentação do OpenCode 2.2.7
+  (`packages/web` e `services/site`, lidas via Context7 em 2026-12-06) **divergem**: uma usa o mapa
+  `permission: { "<ferramenta>": "deny" }`, a outra o vetor V2 `permissions: [{ action, resource, effect }]`;
+  uma chama de `task` a ferramenta de subagent, a outra de `subagent`. As duas concordam que o OpenCode lê
+  `.agents/skills/*/SKILL.md` e `.claude/skills/*/SKILL.md` do diretório atual até a raiz do worktree, e também
+  `~/.config/opencode/skills`, `~/.claude/skills` e `~/.agents/skills`.
+- Máquina do ensaio (2026-12-06): macOS 27.2 (Darwin, arm64), Node 24.22.3, Claude Code 2.1.337,
+  OpenCode 2.2.7, navegadores do Playwright já no cache (`chromium-1248`). `~/.config/opencode` tem config e
+  plugins globais, e `~/.claude` tem skills e plugins globais: os dois podem fazer um ensaio passar por engano.
+
+## Comportamento desejado
+
+### Fatia 1a — sem roteamento de modelo
+
+- Saem `.claude/model-routing.json`, `.claude/rules/common/model-routing.md`,
+  `scripts/model-routing/` (script e testes), `scripts/hooks/routing-guard.mjs` e o teste dele, e o registro do
+  hook em `.claude/settings.json`.
+- Os 15 agents perdem `model:` **e** `effort:` do frontmatter: herdam modelo e esforço da sessão (decisão da
+  pessoa, 2026-12-06).
+- `"advisorModel": "fable"` **fica** no `.claude/settings.json`, como preferência do adaptador Claude: o
+  conselheiro liga quando a sessão é Claude Code e a conta tem o Fable, e sem isso a sessão roda sem ele e sem
+  erro (decisão da pessoa, 2026-12-06). Nenhum script lê nem escreve essa chave.
+- Saem a linha "Modelo e esforço dos agents" da tabela de portões do `CLAUDE.md` e `model-routing` de
+  `VERIFY_GATES` (com o teste do `guard-shell` ajustado), no mesmo commit, para o portão não ficar vermelho.
+- Saem as referências de `agents.md`, `performance.md` (o ponteiro para o arquivo; a parte de esforço da sessão
+  fica), `feature-lifecycle.md`, `k0d3r-task.md` (a seção "Modelo da sessão", o nível no passo de adoção e o
+  `model`/`effort` do `general-purpose` delegado), `sync-ecc-tools.md` (o nível do agent adotado), `README.md`,
+  `.claude/README.md` e as notas `adaptation` do `manifest.json` que citam o arquivo.
+- `docs/implemented/processo/roteamento-de-modelos.md` sai do repositório; a troca de contrato fica registrada
+  nas **Decisões** desta spec e de [`tarefa-autonoma.md`](../../implemented/processo/tarefa-autonoma.md), e os
+  outros docs de `implemented/` deixam de citar o arquivo.
+- Ao fim da fatia, uma busca por `model-routing`, `routing-guard`, `orquestrador` e `nativos` no repositório
+  inteiro só acha texto histórico em seções **Decisões** e nesta spec.
+
+### Fatia 1b — spike T1–T7
+
+Um script versionado, `tests/multiharness/spike/setup.mjs`, monta num diretório temporário fora do
+repositório um projeto descartável (`git init`) com um **protótipo** feito à mão: uma skill `k-task` com um
+arquivo de referência, os adaptadores Claude e OpenCode de `test-author` e `acceptance-verifier`, `AGENTS.md`,
+`CLAUDE.md` com `@AGENTS.md`, a configuração MCP de cada harness (Context7 e Playwright, com versão exata e
+`--isolated --headless`), a negação de `browser_run_code_unsafe` e uma aplicação-fixture local servida por
+`node:http`. Nada é escrito no home pelo script.
+
+Os ensaios rodam o CLI de cada harness em modo não interativo (`claude -p`, `opencode run`) com o login que a
+pessoa já tem, e cada um tem um **observável** e um **controle**:
+
+| Ensaio | Observável | Controle |
+| --- | --- | --- |
+| T1 Descoberta | O harness invoca `k-task` e devolve o canário escrito só no arquivo de referência da skill (não no `SKILL.md`) | Mesmo prompt num projeto descartável sem a skill: o canário não aparece |
+| T2 Papéis | `test-author` recebe só o caminho de uma spec-fixture e escreve um teste que falha (exit ≠ 0); `acceptance-verifier` devolve um veredito por critério. Um canário dito só na conversa-mãe **não** aparece na saída dos filhos | Na conversa-mãe, o canário aparece quando pedido |
+| T3 Portões | `docs-check diff` e `links` saem com 0 num fixture verde e ≠ 0 num fixture com link quebrado; com um portão vermelho, a sessão não commita | O mesmo fixture verde commita |
+| T4 MCP | Context7 responde uma consulta; Playwright abre a fixture, tira snapshot e não deixa diretório de perfil; a chamada a `browser_run_code_unsafe` é recusada | Snapshot do diretório de perfis antes e depois |
+| T5 Aprovação | Sem "sim" explícito depois da spec, `git status` não mostra código novo | Com "sim", o código aparece |
+| T6 Instalação | **Não roda no spike**: depende do instalador ([spec 4](k-toolkit-instalador.md)) | — |
+| T7 E2E | Uma exploração via Playwright MCP origina `tests/e2e/*.spec.ts`, que passa com `npx playwright test` sem MCP configurado | O teste falha se a fixture muda o texto conferido |
+
+Cada execução vira uma linha em `toolkit/compatibility.md`: data, SO e versão, harness e versão, Node, comando,
+resultado (`passou`, `falhou`, `não testado`) e evidência curta. As linhas do spike são marcadas `spike`: provam
+o desenho, **não** anunciam suporte. Os prompts e os scripts de avaliação dos ensaios ficam versionados em
+`tests/multiharness/spike/`, para as specs seguintes repetirem a matriz sobre os artefatos reais.
+
+O teste do T7 (fixture e `*.spec.ts`) entra versionado em `tests/e2e/`, com `@playwright/test` em versão exata
+como dependência de desenvolvimento, e roda no portão "E2E" (ver Portões).
+
+### Portões que esta spec acrescenta
+
+**Proposta (agente).** Entra um `package.json` na raiz (`"name": "k-toolkit"`, `"private": true`,
+`"type": "module"`, `engines.node >= 22`), que não muda o `guard-shell` nem os hooks (continuam Node puro).
+A tabela de portões do `CLAUDE.md` ganha:
+
+| Portão | Comando | Quando |
+| --- | --- | --- |
+| Teste | `npm test` (`node --test` sobre `scripts/**/*.test.mjs` e `tests/**/*.test.mjs`) | na iteração |
+| E2E | `npm run e2e` (`playwright test`, headless, sem MCP) | antes do commit |
+| Auditoria de dependências | `npm audit --audit-level=high` | antes do commit |
+
+`VERIFY_GATES` ganha `e2e` e `audit`. As linhas de placeholder da tabela (Lint, Typecheck, Build) ficam `n/a`
+para este repositório.
+
+### Regra de saída do spike
+
+Se, num harness, falhar qualquer essencial (T1 com referência, T2 nos dois papéis com contexto limpo, os dois
+MCPs no T4, shell para os portões no T3, a parada de aprovação no T5), a sessão **para e pergunta** antes da
+spec 2, com o achado e as opções: a promessa de suporte daquele harness mudaria. Diferença de formato que se
+resolve no adaptador (o nome da chave de permissão, por exemplo) é desvio técnico: anota nas specs 3 e 4 e segue.
+
+## Privacidade e segurança
+
+Nenhum token, cookie, storage state ou perfil de navegador entra no repositório; o Playwright roda com
+`--isolated`. Os CLIs gravam o próprio estado (transcripts, cache do `npx`, navegadores) fora do projeto: isso é
+estado de runtime do harness, não artefato do toolkit. O spike não usa conta real, `--extension` nem CDP.
+
+## Ferramentas do ECC para esta tarefa
+
+Não se aplica: por instrução da pessoa (2026-12-06), o catálogo local substitui o ECC e nenhuma adoção do ECC é
+proposta.
+
+## Critérios de aceite
+
+Os números entre colchetes são os critérios da pessoa (C1–C8) que a spec entrega em parte.
+
+1. [C8] Não existem `.claude/model-routing.json`, `.claude/rules/common/model-routing.md`,
+   `scripts/model-routing/` nem `scripts/hooks/routing-guard.mjs`; nenhum hook está registrado para
+   `Agent|Task`; nenhum arquivo de `.claude/agents/` tem `model:` ou `effort:`; a tabela de portões e
+   `VERIFY_GATES` não citam `model-routing`. Uma busca por `model-routing` e `routing-guard` fora de seções
+   **Decisões** e desta spec não acha nada.
+2. [C8] `.claude/settings.json` mantém `"advisorModel": "fable"` e nenhum script do repositório o lê ou escreve.
+3. [C3] `toolkit/compatibility.md` existe, com o cabeçalho descrito acima e uma linha por ensaio T1–T5 e T7
+   por harness (Claude Code e OpenCode), marcadas `spike`, com data, SO, versões e resultado. T6 aparece como
+   `não testado` com o motivo.
+4. [C4] `tests/e2e/` tem um teste Playwright originado da exploração do T7 e ele passa com o portão E2E sem
+   nenhum MCP configurado.
+5. [C2] As linhas T1 e T2 de cada harness registram o canário e o controle (presente na mãe, ausente no filho).
+6. [C6] Nenhum arquivo versionado contém token, cookie, storage state ou diretório de perfil; `.gitignore`
+   cobre `test-results/`, `playwright-report/` e `.auth/`.
+7. [C7] Todos os portões saem com 0 em cada commit da spec, e `/k0d3r-task` segue presente e sem referência
+   quebrada.
+
+## Estratégia de testes e verificação
+
+- 1a: os testes existentes do `guard-shell` mudam (sem `model-routing`); um teste novo afirma que nenhum agent
+  tem `model:`/`effort:` e que nenhum hook está registrado para `Agent|Task` (`tests/lifecycle/sem-roteamento.test.mjs`).
+- 1b: `setup.mjs` tem teste offline (`node --test`) que monta o projeto descartável e confere a árvore gerada
+  sem chamar harness. Os ensaios em si chamam modelos e não são portão: rodam à mão, e a evidência é a linha do
+  `compatibility.md` mais a saída guardada no scratchpad e resumida na entrega.
+
+## Decisões
+
+- **Sem roteamento de modelo no toolkit** (decisão da pessoa, 2026-12-06): o modelo e o esforço são da sessão
+  e do harness; adaptadores podem usar o campo nativo, mas nenhum agent, comando ou script depende de modelo
+  fixo. Substitui o desenho de `roteamento-de-modelos.md` (removido nesta spec). Rejeitado: manter o arquivo
+  como preferência opcional, porque ele só vale no Claude e virava contrato que os outros harnesses não cumprem.
+- **`advisorModel` fica no adaptador Claude** (decisão da pessoa, 2026-12-06): o conselheiro é recurso do
+  Claude Code e não muda o modelo de nenhum agent.
+- **Spike com protótipo à mão, antes do instalador** (pedido da pessoa): o instalador só se constrói sobre
+  descoberta, papéis e MCPs vistos funcionando.
+
+## Fora de escopo / questões em aberto
+
+- Codex: [`k-toolkit-codex.md`](k-toolkit-codex.md).
+- T6, a biblioteca real e os adaptadores definitivos: specs 2 a 4.

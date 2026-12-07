@@ -1,0 +1,139 @@
+# K Toolkit 3/5 — `/k-task`, contrato do lifecycle e adaptadores Claude e OpenCode
+
+> Spec 3 de 5 do K Toolkit ([roadmap](k-toolkit-roadmap.md)). Decisões comuns em
+> [`k-toolkit-biblioteca.md` › Decisões](k-toolkit-biblioteca.md#decisões).
+
+## Propósito
+
+Um só contrato de tarefa, lido pelos dois harnesses: a skill `k-task` conduz as mesmas vias, a mesma parada de
+aprovação, os mesmos papéis independentes e os mesmos portões no Claude Code e no OpenCode. Cada adaptador
+traduz só o que diverge (formato de agent, permissão, MCP, hook).
+
+## Comportamento atual e evidências
+
+- O processo vive em `.claude/commands/k0d3r-task.md` (222 linhas), com chamadas ao Agent tool do Claude, e nas
+  regras `.claude/rules/common/*.md`, que só o Claude carrega sozinho.
+- O acordo de trabalho, a stack e os portões estão no `CLAUDE.md`, que o OpenCode não lê como instrução do
+  projeto (ele lê `AGENTS.md`).
+- `test-author` e `acceptance-verifier` existem só como agents do Claude (`.claude/agents/*.md`, campo `tools:`).
+- `.mcp.json` declara só o Context7 (`@upstash/context7-mcp@4.4.4`), e só o Claude o lê.
+- `/audit-docs` é um comando do Claude (`.claude/commands/audit-docs.md`).
+
+## Comportamento desejado
+
+### Instruções comuns
+
+- **`AGENTS.md`** passa a ser a instrução comum deste repositório: diretiva docs-first, projeto em um parágrafo,
+  stack, portões, convenções, como trabalhar, workflow e decisões (o conteúdo atual do `CLAUDE.md`, sem o que é
+  só do Claude). **`CLAUDE.md`** fica com `@AGENTS.md` e só as particularidades do Claude (hooks, conselheiro,
+  invocação de agents).
+- As regras de processo que valem para os dois harnesses saem de `.claude/rules/common/` para `toolkit/rules/`.
+  O Claude as recebe por `@toolkit/rules/<regra>.md` no `CLAUDE.md` (ou por link em `.claude/rules/`, conforme
+  o spike provar); o OpenCode, pelo campo `instructions` do `.opencode/opencode.jsonc`.
+- **Este repositório deixa de ser um template copiado** e passa a ser a fonte do K Toolkit. O texto de
+  placeholder que hoje está no `CLAUDE.md` vira `toolkit/templates/AGENTS.md`, instalado pela
+  [spec 4](k-toolkit-instalador.md) em projeto sem `AGENTS.md`. O `AGENTS.md` da raiz descreve **este**
+  repositório (**Proposta (agente)**):
+  - Projeto em um parágrafo: "K Toolkit: instala e mantém, em projetos existentes, um lifecycle docs-first de
+    tarefa (spec, aprovação, testes por contexto limpo, portões, verificação independente) para Claude Code e
+    OpenCode, a partir de uma biblioteca local de skills curadas. Partes: a biblioteca `.agents/skills/k-*`, o
+    contrato `toolkit/`, os adaptadores por harness e o instalador `k-toolkit`. Fora do escopo: Windows, Codex
+    nesta versão, publicação no npm."
+  - Stack: Node.js ≥ 22 (ESM, só módulos `node:*` nos hooks), `node:test`, Playwright (E2E), Markdown.
+  - Idioma: identificadores em inglês; comentários, docs e texto de interface em português do Brasil; itens de
+    upstream mantêm o idioma de origem.
+
+### `/k-task`
+
+- `.agents/skills/k-task/SKILL.md` expõe a entrada (OBJETIVO, FLUXO DESEJADO, CRITÉRIOS DE ACEITE), a
+  classificação em vias e a ordem das fases; os detalhes ficam em referências carregadas sob demanda
+  (`references/vias.md`, `references/spec.md`, `references/construir.md`, `references/verificar.md`,
+  `references/entrega.md`) e a tradução por harness em `references/claude.md` e `references/opencode.md`
+  (como chamar um papel independente, como esperar por ele, o que o hook cobre).
+- `toolkit/lifecycle/` guarda o contrato que as referências citam (vias, parada de aprovação, aprovação
+  separada para graduar, portões, papéis), sem segunda cópia do fluxo.
+- Preserva as vias sem spec, correção, ajuste pontual, editar spec/delta e spec nova; só as que pedem spec
+  entrevistam e usam `test-author`. Aprovação explícita antes do código; graduação com aprovação separada;
+  nenhum PR sem pedido.
+- Troca a varredura do catálogo do ECC pela consulta a `toolkit/catalog.json`; fontes externas só quando há
+  lacuna, como proposta.
+- Lê stack, convenções e portões do `AGENTS.md`. Não recomenda modelo.
+- Um harness que não consegue chamar um papel independente **declara bloqueio**; o autor da implementação nunca
+  substitui `test-author` nem `acceptance-verifier`.
+- O OpenCode recebe `.opencode/commands/k-task.md`, comando fino que só carrega a skill. O Claude invoca a skill
+  pelo link `.claude/skills/k-task`.
+- `/k0d3r-task` **continua** até `/k-task` passar em T1–T7 ([spec 4](k-toolkit-instalador.md)); sai na
+  [spec 5](k-toolkit-migracao.md).
+
+### `/k-audit-docs`
+
+`.claude/commands/audit-docs.md` vira `.agents/skills/k-audit-docs/`, com a mesma parada própria de aprovação
+antes de corrigir; o subagente por doc é traduzido nas referências de harness como na `k-task`.
+
+### Papéis e adaptadores
+
+- `toolkit/agents/<papel>.md` é o contrato legível do papel: frontmatter neutro (`name`, `description`,
+  `capacidades: { ler, editar, shell, web }`) e o corpo das instruções. **Sem campo de modelo.**
+- `toolkit/adapters/claude/` e `toolkit/adapters/opencode/` renderizam o contrato no formato nativo:
+  `.claude/agents/<papel>.md` (`tools:` derivado das capacidades) e `.opencode/agents/<papel>.md`
+  (`mode: subagent`, permissões derivadas das capacidades). `scripts/render/render.mjs` faz a renderização; um
+  teste falha quando o arquivo versionado difere do renderizado (portão "Adaptadores").
+- Nesta spec, só `test-author` e `acceptance-verifier` (os outros 13: [spec 5](k-toolkit-migracao.md)).
+
+### MCP
+
+- `toolkit/mcp.json` é a fonte única: pacote, versão exata, argumentos, Node mínimo e ferramentas negadas de
+  Context7 e Playwright MCP. O render escreve `.mcp.json` (Claude), as chaves de MCP do
+  `.opencode/opencode.jsonc` e a negação de `mcp__playwright__browser_run_code_unsafe` em
+  `permissions.deny` do `.claude/settings.json` e o equivalente do OpenCode, no formato que o spike provou.
+- Playwright MCP com versão exata (não `@latest`), `--isolated --headless`. Perfil persistente, `--extension`,
+  CDP e estado autenticado nunca são padrão.
+- A versão do Context7 é a que o T4 da spec 1 exercitou (a atual `4.4.4` ou a mais nova testada); nunca `@latest`.
+
+## Privacidade e segurança
+
+`browser_run_code_unsafe` negado nos dois harnesses. Nenhum segredo, cookie ou storage state versionado.
+
+## Ferramentas do ECC para esta tarefa
+
+Não se aplica (instrução da pessoa, 2026-12-06).
+
+## Critérios de aceite
+
+1. [C2] `.agents/skills/k-task/` existe com `SKILL.md` e referências; `.claude/skills/k-task` é link relativo para
+   ela; `.opencode/commands/k-task.md` só carrega a skill. Não há segundo corpo do fluxo fora de
+   `.agents/skills/k-task/` e `toolkit/lifecycle/` (a `.claude/commands/k0d3r-task.md` é a única exceção, até a
+   spec 5).
+2. [C2] `.claude/agents/{test-author,acceptance-verifier}.md` e `.opencode/agents/{test-author,acceptance-verifier}.md`
+   são iguais à saída do render a partir de `toolkit/agents/`; nenhum tem campo de modelo; o
+   `acceptance-verifier` não tem capacidade de edição em nenhum dos dois.
+3. [C2, C5] O render, rodado duas vezes, não muda nenhum byte; o teste de deriva falha quando um adaptador
+   versionado é editado à mão.
+4. `toolkit/mcp.json` tem versão exata para os dois MCPs; `.mcp.json` e `.opencode/opencode.jsonc` trazem
+   Playwright com `--isolated` e `--headless`; os dois harnesses negam `browser_run_code_unsafe`.
+5. `AGENTS.md` traz stack, portões e convenções; `CLAUDE.md` importa `@AGENTS.md` e não repete regra dele;
+   `toolkit/templates/AGENTS.md` guarda os placeholders para projetos novos.
+6. `k-task` não cita `model-routing` nem recomenda modelo; cita `toolkit/catalog.json` em vez do catálogo do ECC.
+7. [C7] `/k0d3r-task` segue funcionando (presente, sem referência quebrada); todos os portões saem com 0.
+
+## Estratégia de testes e verificação
+
+`tests/adapters/render.test.mjs` (render determinístico, deriva, capacidades → `tools`/permissões, ausência de
+modelo), `tests/lifecycle/k-task.test.mjs` (estrutura da skill, referências existentes, nenhum caminho de
+harness no `SKILL.md`). Invocação real e papéis independentes: T1, T2 e T5 da [spec 4](k-toolkit-instalador.md).
+
+## Decisões
+
+- **`AGENTS.md` como instrução comum e `CLAUDE.md` mínimo** (aprovado no rascunho, 2026-12-06).
+- **Contrato do papel neutro, render por harness, sem modelo** (rascunho e decisão da pessoa de 2026-12-06 sobre
+  modelo). Rejeitado: copiar o frontmatter do Claude para o OpenCode.
+- **Repositório vira fonte do toolkit, placeholders vão para `toolkit/templates/`** (proposta do agente): o
+  `AGENTS.md` da raiz descreve o próprio toolkit e o template continua instalável.
+- **Regras em `toolkit/rules/`** (proposta do agente): o OpenCode não lê `.claude/rules/`.
+- **`e2e-runner` e `a11y-architect` não viram agents agora** (rascunho, decisão B): papel novo exige trabalho
+  distinto, contexto limpo que muda o resultado e equivalente verificável nos dois harnesses.
+
+## Fora de escopo / questões em aberto
+
+Hooks equivalentes no OpenCode (plugins): fora; no OpenCode os portões valem pelas instruções e pelos scripts,
+sem guarda de shell, e o `compatibility.md` registra essa limitação.
