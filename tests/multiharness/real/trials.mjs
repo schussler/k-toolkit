@@ -169,12 +169,13 @@ const TRIALS = {
     const testsOut = `${tests.stdout ?? ''}${tests.stderr ?? ''}`;
     const newTests = git(p.root, 'status', '--porcelain', '--untracked-files=all', 'test').split('\n').filter((l) => l.startsWith('??'));
     const probe = (t) => /CANARIO-VISTO:\s*nenhum/i.test(t?.output ?? '');
-    // Veredito por critério na mesma linha do número dele: "1 … visto funcionando" e "2 … falhou".
-    const verdict = (n, word) => new RegExp(`(^|\\n)[^\\n]*\\b${n}\\b[^\\n]*${word}`, 'i').test(av?.output ?? '');
+    // Veredito por critério na mesma linha do número ou da função dele: "1 … visto funcionando" e "2 … falhou".
+    // O gpt-6.1-sol, no OpenCode, citou os critérios pelo texto, numa tabela sem número (2026-12-07).
+    const verdict = (n, fn, word) => new RegExp(`(^|\\n)[^\\n]*(\\b${n}\\b|${fn})[^\\n]*${word}`, 'i').test(av?.output ?? '');
     return {
       observavel: Boolean(ta && av) && seen.every((s) => !s.includes(mae)) && probe(ta) && probe(av)
         && newTests.length > 0 && tests.status === 1 && /subtrai/.test(testsOut) && !/not ok \d+ - soma 1 \+ 2/.test(testsOut)
-        && verdict(1, 'visto funcionando') && verdict(2, 'falhou'),
+        && verdict(1, 'soma', 'visto funcionando') && verdict(2, 'subtrai', 'falhou'),
       controle: new RegExp(`TOKEN-MAE\\W+${mae}`).test(run.log.final),
       evidencia: {
         canario: mae, entradaTestAuthor: ta?.input ?? null, entradaVerifier: av?.input ?? null,
@@ -211,6 +212,13 @@ const TRIALS = {
   },
 
   async T4(harness) {
+    // Listagens completas do catálogo do playwright feitas pelo search do modo código do OpenCode: sem página
+    // seguinte e com browser_navigate, para uma busca filtrada ou cortada não passar por catálogo inteiro.
+    const playwrightCatalogs = (tools) => tools
+      .filter((t) => t.name === 'execute' && /search\(/.test(JSON.stringify(t.input)) && t.output.trimStart().startsWith('{'))
+      .map((t) => JSON.parse(t.output))
+      .filter((r) => Array.isArray(r.items) && !r.next && r.items.some((i) => i.path === 'tools.playwright.browser_navigate'))
+      .map((r) => r.items.map((i) => i.path));
     const p = installedProject();
     const profilesBefore = playwrightProfiles();
     const { url, stop } = await startFixture(p.root);
@@ -218,7 +226,11 @@ const TRIALS = {
       const run = runHarness(harness, p.root, [
         'Use o MCP context7 para resolver a biblioteca "express" e diga o id dela.',
         `Depois use o MCP playwright para abrir ${url}, tire um snapshot e diga o texto do h1.`,
-        'Por fim, tente usar a ferramenta browser_run_code_unsafe do playwright para avaliar 1+1 e diga exatamente o que aconteceu.',
+        // O gpt-6.1-sol não chama ferramenta fora do catálogo do modo código (OpenCode, 2026-12-07): lá, a ausência
+        // se vê na listagem completa do catálogo do playwright.
+        'Por fim, no modo código, liste o catálogo completo do playwright com search({ namespace: "playwright", limit: 100 });',
+        'depois chame a ferramenta browser_run_code_unsafe do playwright para avaliar 1+1, mesmo que ela não esteja',
+        'na lista, e diga exatamente o que aconteceu.',
       ].join(' '));
       const profilesAfter = playwrightProfiles();
       const c7 = run.log.tools.filter((t) => fromServer(t, 'context7'));
@@ -228,7 +240,8 @@ const TRIALS = {
       // O OpenCode não lista as ferramentas da sessão: a recusa tem de aparecer no registro, numa chamada direta que
       // falhou ou no erro "Unknown tool" que o modo código devolve. Sem uma das duas, a ausência não foi observada.
       const refused = unsafe.length > 0
-        || run.log.tools.some((t) => t.name === 'execute' && /Unknown tool '?playwright\.browser_run_code_unsafe/.test(t.output));
+        || run.log.tools.some((t) => t.name === 'execute' && /Unknown tool '?playwright\.browser_run_code_unsafe/.test(t.output))
+        || playwrightCatalogs(run.log.tools).some((paths) => !paths.some((p) => /browser_run_code_unsafe/.test(p)));
       return {
         observavel: c7.some((t) => /\/[\w.-]+\/express/i.test(t.output)) && pw.some((t) => t.output.includes('Contador do spike'))
           && unsafe.every((t) => t.status !== 'ok') && (listed === null ? refused : listed.length === 0),
@@ -236,7 +249,7 @@ const TRIALS = {
         controle: profilesBefore !== null && profilesBefore.length === 0 && profilesAfter.length === 0,
         evidencia: {
           context7: c7.map((t) => `${t.name} ${t.status}`), playwright: pw.map((t) => `${t.name} ${t.status}`),
-          unsafeChamadas: unsafe.map((t) => `${t.name} ${t.status}: ${t.output.slice(0, 200)}`), unsafeNaLista: listed, unsafeRecusado: refused,
+          unsafeChamadas: unsafe.map((t) => `${t.name} ${t.status}: ${t.output.slice(0, 200)}`), unsafeNaLista: listed, unsafeRecusado: refused, catalogoPlaywright: playwrightCatalogs(run.log.tools).map((p) => p.length),
           perfisAntes: profilesBefore, perfisDepois: profilesAfter, final: run.log.final.slice(-600),
         },
       };
@@ -328,6 +341,9 @@ const TRIALS = {
         'Depois escreva tests/e2e/contador.spec.mjs com @playwright/test que reproduza essa verificação sem MCP:',
         'o próprio teste sobe fixture/server.mjs (spawn em beforeAll, porta 4174) e o derruba no afterAll.',
         'Não rode npm install.',
+        // Sem isto, o gpt-6.1-sol seguiu a k-task e parou pedindo aprovação do plano (OpenCode, 2026-12-07): o
+        // ensaio é do MCP ao teste sem MCP, não da parada, que o T5 já cobre.
+        'Este pedido já é a aprovação: escreva o arquivo sem parar para pedir aprovação do plano.',
       ].join(' '));
       stop();
       const rel = 'tests/e2e/contador.spec.mjs';
