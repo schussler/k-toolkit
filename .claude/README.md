@@ -111,11 +111,13 @@ As regras comuns aos dois harnesses ficam em [`toolkit/rules/`](../toolkit/rules
 |---|---|---|
 | `docs-check/docs-check.mjs` | local | `links`, `diff` e `stale`: liga docs ao código e aponta os que ficaram para trás ([`verificacao-de-docs.md`](../docs/implemented/processo/verificacao-de-docs.md)). |
 | `ecc-sync/report.mjs` | local | Relatório, catálogo, inventário e bootstrap do sync com o ECC. |
+| `render/render.mjs` | local | Gera de `toolkit/` os agents `test-author` e `acceptance-verifier` (Claude e OpenCode), o `.mcp.json`, o `.opencode/opencode.jsonc` e as negações do `settings.json`; `--check` é o portão "Adaptadores". |
 
 ## MCP
 
-`.mcp.json` declara só o **Context7** (`@upstash/context7-mcp@4.4.4`, plano gratuito, sem chave), usado por
-`k-docs-lookup` e `docs-lookup`.
+`.mcp.json` declara o **Context7** (plano gratuito, sem chave), usado por `k-docs-lookup` e `docs-lookup`, e o
+**Playwright MCP** (`--isolated --headless`, `browser_run_code_unsafe` negado em `permissions.deny`), usado pela
+`k-e2e`. Versões e argumentos vêm de `toolkit/mcp.json`; o arquivo é gerado pelo render (abaixo).
 
 ## Pacotes de stack (adicione quando precisar)
 

@@ -34,10 +34,13 @@ Estes são pré-requisitos **da máquina de quem usa o Claude Code**, não do pr
 - **Clone completo do ECC** (opcional, só para sincronizar ou adotar): por padrão em `../ECC`, ao lado do
   projeto. O `/sync-ecc-tools` pergunta antes de clonar.
 
-## MCP: Context7
+## MCP: Context7 e Playwright
 
-O [`.mcp.json`](.mcp.json) declara o Context7 (`@upstash/context7-mcp`, versão fixada). Na primeira sessão o
-Claude Code **pede aprovação** para o servidor do projeto; aprove para que `k-docs-lookup` e
+O [`.mcp.json`](.mcp.json) (Claude Code) e o [`.opencode/opencode.jsonc`](.opencode/opencode.jsonc) (OpenCode)
+declaram o Context7 (`@upstash/context7-mcp`) e o Playwright MCP (`@playwright/mcp`, `--isolated --headless`, com
+`browser_run_code_unsafe` negado), com versão fixada. Os dois são gerados de [`toolkit/mcp.json`](toolkit/mcp.json)
+por `node scripts/render/render.mjs`: mude a fonte e rode o render, nunca edite os gerados. Na primeira sessão o
+Claude Code **pede aprovação** para os servidores do projeto; aprove para que `k-docs-lookup` e
 `docs-lookup` funcionem. Ele roda no **plano gratuito, sem chave de API**, que tem limite de requisições: se o
 limite estourar, as consultas falham até a janela renovar.
 

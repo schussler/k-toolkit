@@ -1,0 +1,40 @@
+// gerado por scripts/render/render.mjs; edite a fonte em toolkit/ e rode o render
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "toolkit/rules/code-review.md",
+    "toolkit/rules/coding-style.md",
+    "toolkit/rules/development-workflow.md",
+    "toolkit/rules/docs-writing.md",
+    "toolkit/rules/feature-lifecycle.md",
+    "toolkit/rules/git-workflow.md",
+    "toolkit/rules/patterns.md",
+    "toolkit/rules/security.md",
+    "toolkit/rules/testing.md",
+    "toolkit/rules/verification.md"
+  ],
+  "mcp": {
+    "context7": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "@upstash/context7-mcp@4.9.6"
+      ]
+    },
+    "playwright": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "@playwright/mcp@0.0.86",
+        "--isolated",
+        "--headless"
+      ]
+    }
+  },
+  "permission": {
+    "playwright_browser_run_code_unsafe": "deny",
+    "external_directory": "deny"
+  }
+}

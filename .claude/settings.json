@@ -11,6 +11,9 @@
       "Bash(mkdir *)",
       "Bash(mv *)",
       "Bash(cp *)"
+    ],
+    "deny": [
+      "mcp__playwright__browser_run_code_unsafe"
     ]
   },
   "hooks": {

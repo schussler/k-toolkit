@@ -11,6 +11,10 @@ codigo:
   - .agents/skills/k-task/SKILL.md
   - .agents/skills/k-audit-docs/SKILL.md
   - .opencode/commands/k-task.md
+  - toolkit/agents/test-author.md
+  - toolkit/agents/acceptance-verifier.md
+  - toolkit/mcp.json
+  - scripts/render/render.mjs
 conferido-em: 2026-12-06
 ---
 
@@ -207,6 +211,45 @@ Não se aplica (instrução da pessoa, 2026-12-06).
   `references/claude.md` de uma skill como se fosse um `CLAUDE.md` aninhado ao ler arquivos daquela pasta. O
   conteúdo é o do próprio Claude, então o efeito é de contexto, não de comportamento errado; o nome fica porque o
   portão Catálogo o exige.
+
+### Desvios técnicos decididos antes dos testes da 3b
+
+- **Versões dos MCPs**: Context7 `@upstash/context7-mcp@4.9.6` e Playwright MCP `@playwright/mcp@0.0.86`, as que
+  os ensaios T4 e T7 da spec 1 exercitaram (`VERSIONS` em `tests/multiharness/spike/setup.mjs`); Node mínimo 22.
+  O `.mcp.json` atual (Context7 `4.4.4`) passa a ser gerado.
+- **Regras no OpenCode** (provado em 2026-12-06): `.opencode/opencode.jsonc` lista em `instructions` as dez
+  regras de `toolkit/rules/`, com caminho relativo à raiz do projeto. Prova: num projeto descartável,
+  `opencode run` sem ferramentas citou as palavras-canário de duas regras listadas assim; sem a lista, nenhuma.
+- **Formato do OpenCode**: o do spike, que o OpenCode 2.2.7 aceitou: `mcp.<nome> = { type: "local", command:
+  ["npx", "-y", "<pacote>@<versão>", ...args] }` e o mapa `permission` com `playwright_browser_run_code_unsafe:
+  "deny"` e `external_directory: "deny"`. No agent, frontmatter `description`, `mode: subagent` e `permission`
+  com `edit`, `bash` e `webfetch` em `allow` ou `deny`.
+- **Capacidades → ferramentas**: no Claude, `ler` → `Read, Grep, Glob`; `editar` → `Write, Edit`; `shell` →
+  `Bash`; `web` → `WebFetch, WebSearch`, nessa ordem. No OpenCode, `editar` → `edit`, `shell` → `bash`, `web` →
+  `webfetch` (`ler` é sempre permitido).
+- **O que o render escreve**: `.claude/agents/<papel>.md` e `.opencode/agents/<papel>.md` dos papéis de
+  `toolkit/agents/`, `.mcp.json`, `.opencode/opencode.jsonc` (inteiro: `$schema`, `instructions`, `mcp`,
+  `permission`) e, no `.claude/settings.json`, só a chave `permissions.deny`, preservando o resto do arquivo.
+  `node scripts/render/render.mjs` escreve; `node scripts/render/render.mjs --check` não escreve e sai com ≠ 0
+  listando cada arquivo que difere: é o comando do portão "Adaptadores" (na iteração), que entra na tabela do
+  `AGENTS.md` e no `VERIFY_GATES` do `guard-shell`.
+
+### Desvios técnicos da implementação da 3b
+
+- **Formato de `toolkit/mcp.json`**: `servers.<nome>` com `package`, `version` (exata, `x.y.z`), `args` e `deny`
+  (ferramentas negadas, sem prefixo), mais `node` (versão mínima). O render recusa versão que não é exata.
+- **Contrato dos papéis**: frontmatter só com `name`, `description` e `capacidades` (mapa de booleanos); o render
+  recusa campo a mais (um `model:` inclusive), capacidade desconhecida e valor não booleano, sem escrever nada.
+  A `description` passou a dizer "Usado pela k-task" em vez de "/k0d3r-task".
+- **`permissions.deny` é somado, não substituído**: o render acrescenta as negações do toolkit que faltam e
+  mantém as que a pessoa pôs. Tirar uma negação que o toolkit deixou de pedir fica para o instalador (spec 4),
+  que sabe pelo manifesto o que é dele. Rejeitado: reescrever a lista, que apagaria negações da pessoa.
+- **`instructions` do OpenCode em ordem alfabética** das regras de `toolkit/rules/`, para a saída não depender da
+  ordem do `readdir`. Os gerados levam um comentário `gerado por scripts/render/render.mjs` (no frontmatter dos
+  agents e na primeira linha do `.jsonc`); o `.mcp.json` não, porque JSON não tem comentário.
+- **Saída do render**: 0 sem deriva; 1 com deriva (`--check`), listando cada arquivo e o motivo; 2 com fonte
+  inválida, com a mensagem e sem stack trace. Testes dos casos de borda em
+  `tests/adapters/render-bordas.test.mjs`, escritos depois do código e provados por mutação.
 
 ### Definição de pronto
 

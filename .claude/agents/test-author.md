@@ -1,7 +1,8 @@
 ---
+# gerado por scripts/render/render.mjs; edite a fonte em toolkit/ e rode o render
 name: test-author
-description: Escreve, a partir só da spec aprovada, os testes que falham antes de o código existir. Usado pela /k0d3r-task depois da aprovação da spec e antes da implementação. Não escreve código de implementação.
-tools: Read, Write, Edit, Bash, Grep, Glob
+description: Escreve, a partir só da spec aprovada, os testes que falham antes de o código existir. Usado pela k-task depois da aprovação da spec e antes da implementação. Não escreve código de implementação.
+tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 
 # Autor de testes de contexto limpo

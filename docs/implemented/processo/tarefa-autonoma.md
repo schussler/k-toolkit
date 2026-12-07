@@ -3,6 +3,8 @@ codigo:
   - .claude/commands/k0d3r-task.md
   - .claude/agents/test-author.md
   - .claude/agents/acceptance-verifier.md
+  - toolkit/agents/test-author.md
+  - toolkit/agents/acceptance-verifier.md
   - .agents/skills/k-task/SKILL.md
 conferido-em: 2026-12-06
 ---
@@ -100,7 +102,9 @@ tem entrevista nem `test-author`.
 
 ### 3. Agents de contexto limpo
 
-Os dois são locais, ficam em `.claude/agents/` e nascem com contexto novo: recebem só o que o brief traz. O
+Os dois são locais e nascem com contexto novo: recebem só o que o brief traz. A fonte de cada um é o contrato
+neutro em `toolkit/agents/`; o `.claude/agents/<papel>.md` (e o do OpenCode) é gerado dele por
+`scripts/render/render.mjs`, desde 2026-12. O
 brief **não** leva o raciocínio da sessão, o resumo do que foi feito, nem a conclusão esperada.
 
 **`test-author`** — antes do código.
