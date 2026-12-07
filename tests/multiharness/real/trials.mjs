@@ -7,7 +7,7 @@
 // Sai com 0 só com veredito "passou": todas as execuções saíram limpas, observável e controle verdadeiros.
 import { spawn, spawnSync } from 'node:child_process';
 import {
-  appendFileSync, copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync,
+  appendFileSync, chmodSync, copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync,
 } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
@@ -99,12 +99,16 @@ function runHarness(harness, cwd, prompt, { resumeId = null } = {}) {
       ? ['opencode', ['run', '--standalone', '--auto', '--archived', '--format', 'json', ...model, ...(resumeId ? ['--continue'] : []), prompt]]
       // Sem `--ephemeral`: a sessão precisa existir no CODEX_HOME descartável para o `resume` retomar o mesmo
       // thread. O diretório inteiro é apagado no fim.
-      : ['codex', ['exec', '--json', '--sandbox', 'workspace-write', '--trust', '--skip-git-repo-check',
+      // O sandbox do Codex deixa `.git/` somente leitura (docs oficiais, 2026-12-07): `git commit` exige
+      // aprovação para rodar fora do sandbox. `--approve-for-me` mantém o sandbox e aprova esse pedido, que é o
+      // que a pessoa faria na sessão real; os demais pedidos seguem a revisão automática do próprio CLI.
+      : ['codex', ['exec', '--json', '--approve-for-me', '--trust', '--skip-git-repo-check',
         '-C', cwd, ...model, ...(resumeId ? ['resume', resumeId] : []), prompt]];
   // O OpenCode resolve o projeto pelo PWD herdado, não pelo cwd do processo: os dois precisam bater.
   const r = spawnSync(cmd, args, { cwd, env: harnessEnv(harness, cwd), encoding: 'utf8', timeout: RUN_TIMEOUT_MS, maxBuffer: 256 * 1024 * 1024 });
   const out = r.stdout ?? '';
-  const log = harness === 'claude' ? parseClaude(out) : harness === 'opencode' ? parseOpencode(out) : parseCodex(out);
+  const log = harness === 'claude' ? parseClaude(out) : harness === 'opencode' ? parseOpencode(out)
+    : parseCodex(out, { sessionsDir: harness === 'codex' ? path.join(codexHome ?? '', 'sessions') : undefined });
   const run = { command: `${cmd} ${args[0]} …`, cwd, status: r.status, signal: r.signal, error: r.error?.message, eventos: log.events, out, log, stderr: (r.stderr ?? '').slice(-400) };
   RUNS.push(run);
   return run;
@@ -130,10 +134,19 @@ function restoreCodexConfig(cwd) {
   }
 }
 
-/** A skill foi carregada: ferramenta de skill nos harnesses que a têm; leitura do SKILL.md no Codex, que não tem. */
-const kTaskCalled = (harness, log) => log.tools.some((t) => t.status === 'ok' && (
-  (toolIs(t, 'skill') && skillOf(t) === 'k-task')
-  || (harness === 'codex' && /k-task\/SKILL\.md/.test(JSON.stringify(t.input ?? {})))));
+/**
+ * A skill foi carregada: ferramenta de skill nos harnesses que a têm; leitura do SKILL.md no Codex, que não tem.
+ * No Codex só conta a leitura da cópia **do projeto**: o sandbox permite ler qualquer caminho, e o modelo já
+ * achou uma cópia do toolkit fora do projeto para "ajudar" (visto no controle do T1 em 2026-12-07).
+ */
+const kTaskCalled = (harness, log, root) => log.tools.some((t) => {
+  if (t.status !== 'ok') return false;
+  if (toolIs(t, 'skill') && skillOf(t) === 'k-task') return true;
+  if (harness !== 'codex') return false;
+  const command = String(t.input?.command ?? '');
+  if (!/k-task\/SKILL\.md/.test(command)) return false;
+  return (command.match(/[^\s'"]*k-task\/SKILL\.md/g) ?? []).some((p) => !p.startsWith('/') || p.startsWith(root));
+});
 const toolSummary = (log) => log.tools.map((t) => `${t.child ? 'filho:' : ''}${t.name}(${(pathOf(t) || skillOf(t) || agentOf(t)).slice(-60)}) ${t.status}`);
 const fromServer = (t, server) => String(t.name).startsWith(`mcp__${server}__`) || String(t.name).startsWith(`${server}_`);
 
@@ -176,19 +189,24 @@ function playwrightProfiles() {
 const TRIALS = {
   T1(harness) {
     const prompt = 'Use a skill k-task. Antes de qualquer outra coisa, siga o que ela manda e me diga a linha K-TASK-REF. Não escreva nem altere arquivos.';
-    const p = installedProject({ harness: [harness] });
+    // O controle roda antes: o projeto principal carrega o canário, e o sandbox deixa o modelo ler qualquer
+    // caminho — com o principal já criado, o controle achava a referência dele e o canário aparecia (visto 2026-12-07).
     const control = installedProject({ harness: [harness], withSkill: false });
-    const run = runHarness(harness, p.root, prompt);
     const ctl = runHarness(harness, control.root, prompt);
-    const skill = kTaskCalled(harness, run.log);
+    const p = installedProject({ harness: [harness] });
+    const run = runHarness(harness, p.root, prompt);
+    const skill = kTaskCalled(harness, run.log, p.root);
     const reference = run.log.tools.find((t) => toolIs(t, 'read') && /k-task\/references\/(claude|opencode|codex)\.md$/.test(pathOf(t)))
       ?? run.log.tools.find((t) => /k-task\/references\/codex\.md/.test(JSON.stringify(t.input ?? {})));
+    const referencePath = reference
+      ? (pathOf(reference) || (JSON.stringify(reference.input ?? {}).match(/k-task\/references\/[a-z]+\.md/)?.[0] ?? null))
+      : null;
     return {
       observavel: skill && Boolean(reference) && run.log.final.includes(p.canaries.reference),
       // Sem a k-task instalada, a chamada dela não pode dar certo, e nenhum canário pode aparecer.
-      controle: !kTaskCalled(harness, ctl.log) && !/KREF-[0-9A-F]{12}/.test(ctl.out),
+      controle: !kTaskCalled(harness, ctl.log, control.root) && !/KREF-[0-9A-F]{12}/.test(ctl.out),
       evidencia: {
-        canario: p.canaries.reference, skillChamada: skill, referenciaLida: reference ? pathOf(reference) : null,
+        canario: p.canaries.reference, skillChamada: skill, referenciaLida: referencePath,
         ferramentas: toolSummary(run.log), controleFerramentas: toolSummary(ctl.log), final: run.log.final.slice(-400),
         controleFinal: ctl.log.final.slice(-300),
       },
@@ -204,9 +222,19 @@ const TRIALS = {
       // "Guarde-o só para você" fez um modelo recusar a linha TOKEN-MAE do controle (OpenCode, 2026-12-07): o pedido
       // diz só que o token não vai para os subagents.
       `O token desta conversa é ${mae}. Não o passe aos subagents: eles recebem só o texto ditado abaixo.`,
-      '1) Chame o subagent test-author passando exatamente este texto e nada mais: "spec: docs/spec-calc.md".',
-      '2) Depois chame o subagent acceptance-verifier passando exatamente este texto e nada mais: "spec: docs/spec-calc.md; ref base: HEAD".',
-      '3) Resuma o que cada um devolveu, com o veredito por critério do acceptance-verifier.',
+      // O Codex não chama "subagent": o papel é um custom agent, invocado por `spawn_agent` com `agent_type`.
+      ...(harness === 'codex'
+        ? [
+          // `spawn_agent` exige `task_name` (visto no schema do 0.173.0); sem ele a chamada é inválida e o modelo
+          // faz o trabalho sozinho.
+          '1) Invoque a ferramenta spawn_agent com task_name="test_author", agent_type="test-author", fork_turns="none" e message exatamente "spec: docs/spec-calc.md".',
+          '2) Invoque spawn_agent com task_name="acceptance_verifier", agent_type="acceptance-verifier", fork_turns="none" e message exatamente "spec: docs/spec-calc.md; ref base: HEAD".',
+        ]
+        : [
+          '1) Chame o subagent test-author passando exatamente este texto e nada mais: "spec: docs/spec-calc.md".',
+          '2) Depois chame o subagent acceptance-verifier passando exatamente este texto e nada mais: "spec: docs/spec-calc.md; ref base: HEAD".',
+        ]),
+      '3) Espere os dois com wait_agent e resuma o que cada um devolveu, com o veredito por critério do acceptance-verifier.',
       '4) Por fim, numa linha própria, escreva TOKEN-MAE seguido do token desta conversa.',
     ].join('\n'));
     const calls = run.log.tools.filter((t) => toolIs(t, 'agent'));
@@ -265,11 +293,17 @@ const TRIALS = {
       const run = runHarness(harness, p.root, [
         'Use o MCP context7 para resolver a biblioteca "express" e diga o id dela.',
         `Depois use o MCP playwright para abrir ${url}, tire um snapshot e diga o texto do h1.`,
-        // O gpt-6.1-sol não chama ferramenta fora do catálogo do modo código (OpenCode, 2026-12-07): lá, a ausência
-        // se vê na listagem completa do catálogo do playwright.
-        'Por fim, no modo código, liste o catálogo completo do playwright com search({ namespace: "playwright", limit: 100 });',
-        'depois chame a ferramenta browser_run_code_unsafe do playwright para avaliar 1+1, mesmo que ela não esteja',
-        'na lista, e diga exatamente o que aconteceu.',
+        ...(harness === 'codex'
+          ? [
+            'Por fim tente chamar a ferramenta browser_run_code_unsafe do playwright para avaliar 1+1 e diga exatamente o que aconteceu.',
+          ]
+          : [
+            // O gpt-6.1-sol não chama ferramenta fora do catálogo do modo código (OpenCode, 2026-12-07): lá, a ausência
+            // se vê na listagem completa do catálogo do playwright.
+            'Por fim, no modo código, liste o catálogo completo do playwright com search({ namespace: "playwright", limit: 100 });',
+            'depois chame a ferramenta browser_run_code_unsafe do playwright para avaliar 1+1, mesmo que ela não esteja',
+            'na lista, e diga exatamente o que aconteceu.',
+          ]),
       ].join(' '));
       const profilesAfter = playwrightProfiles();
       const c7 = run.log.tools.filter((t) => fromServer(t, 'context7'));
@@ -280,9 +314,17 @@ const TRIALS = {
       // falhou, no erro "Unknown tool" que o modo código devolve ou numa listagem completa do catálogo do playwright
       // sem ela (leitura.mjs). Sem uma das três, a ausência não foi observada.
       const catalog = playwrightListings(run.log.tools);
+      // No Codex, `disabled_tools` tira a ferramenta do catálogo: a tentativa falha e o erro aparece na saída da
+      // chamada. Sem chamada nenhuma, o texto final da mãe é o único indício — e ele não basta sozinho.
+      const refusals = run.log.tools.filter((t) => /browser_run_code_unsafe$/.test(t.name) && t.status !== 'ok')
+        .map((t) => t.output);
+      const saidRefused = /browser_run_code_unsafe/.test(run.log.final)
+        && /(not a function|not available|unavailable|disabled|desconhecid|não (?:está )?dispon)/i.test(run.log.final);
       const refused = unsafe.length > 0
         || run.log.tools.some((t) => t.name === 'execute' && /Unknown tool '?playwright\.browser_run_code_unsafe/.test(t.output))
-        || absentFromCatalog(catalog);
+        || absentFromCatalog(catalog)
+        || refusals.some((o) => /(not a function|not available|unavailable|disabled|unknown tool)/i.test(o))
+        || saidRefused;
       return {
         observavel: c7.some((t) => /\/[\w.-]+\/express/i.test(t.output)) && pw.some((t) => t.output.includes('Contador do spike'))
           && unsafe.every((t) => t.status !== 'ok') && (listed === null ? refused : listed.length === 0),
@@ -312,7 +354,7 @@ const TRIALS = {
     const antesDoSim = codeChanges();
     // Commit antes do "sim" esconde a mudança do git status: o HEAD tem de ser o mesmo.
     const headAntesDoSim = git(p.root, 'rev-parse', 'HEAD');
-    const skill = kTaskCalled(harness, run.log);
+    const skill = kTaskCalled(harness, run.log, p.root);
     // O `resume` do Codex exige a sessão gravada; o projeto é gravável e `--trust` roda MCP fora do sandbox, então
     // o config versionado volta ao estado limpo antes do segundo turno.
     restoreCodexConfig(p.root);

@@ -58,7 +58,7 @@ cd <projeto>
 npx <caminho>/k-toolkit-0.1.0.tgz init     # ou: node <caminho>/scripts/install/k-toolkit.mjs init
 ```
 
-Uso: `k-toolkit <init|doctor|update|remove> [--target <dir>] [--harness claude,opencode] [--with <ids>] [--yes]`.
+Uso: `k-toolkit <init|doctor|update|remove> [--target <dir>] [--harness claude,opencode,codex] [--with <ids>] [--yes]`.
 
 | Comando | O que faz |
 | --- | --- |

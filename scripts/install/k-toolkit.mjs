@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // CLI do instalador (spec docs/implemented/processo/k-toolkit-instalador.md, "Interface"):
-//   k-toolkit <init|doctor|update|remove> [--target <dir>] [--harness claude,opencode] [--with <ids>] [--yes]
+//   k-toolkit <init|doctor|update|remove> [--target <dir>] [--harness claude,opencode,codex] [--with <ids>] [--yes]
 // Saídas: 0 feito; 1 o doctor achou problema; 2 recusa ou falha; 3 cancelado na prévia.
 import { readFileSync, realpathSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';

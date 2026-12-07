@@ -40,7 +40,7 @@ instalado. Depois, repetir T1–T7 sobre um projeto instalado de verdade e só e
   `npx <tarball do npm pack> <comando>` ou `node <caminho>/scripts/install/k-toolkit.mjs <comando>`, sempre com
   `--target <dir>` (padrão: diretório atual). Nada é instalado globalmente; nada gerenciado vai ao home; nenhuma
   configuração global de harness é lida para decidir ou escrita.
-- Comandos: `init [--harness claude,opencode] [--with k-go,…] [--yes]`, `doctor`, `update [--yes]`,
+- Comandos: `init [--harness claude,opencode,codex] [--with k-go,…] [--yes]`, `doctor`, `update [--yes]`,
   `remove [--yes]`. Sem `--yes`, todo comando que escreve mostra a **prévia** (caminhos, dependências, MCPs com
   versão, requisitos e permissões, conflitos) e pergunta; responder "não" ou fechar a entrada não escreve nada.
 - macOS e Linux. Em outro SO, ou num sistema de arquivos sem symlink, falha com mensagem explícita, sem cópia.
@@ -170,8 +170,8 @@ Decisões do agente sobre o que a spec deixava aberto, dentro do escopo aprovado
   marcador dos agents gerados passa a ser `# gerado pelo K Toolkit a partir de toolkit/; não edite à mão`,
   verdadeiro nos dois lugares. `scripts/render/` não vai para o alvo: lá, quem regenera é o `update`.
 - **Interface.** `node scripts/install/k-toolkit.mjs <init|doctor|update|remove> [--target <dir>]
-  [--harness claude,opencode] [--with <id>,…] [--yes]`; `--target` padrão é o diretório atual, `--harness`
-  padrão é os dois, `--with` aceita só ids `stack` do `toolkit/catalog.json`. O `package.json` ganha `bin`
+  [--harness claude,opencode,codex] [--with <id>,…] [--yes]`; `--target` padrão é o diretório atual,
+  `--harness` padrão é Claude + OpenCode, `--with` aceita só ids `stack` do `toolkit/catalog.json`. O `package.json` ganha `bin`
   (`k-toolkit`) e `files` (só o payload e o instalador).
 - **Saída.** 0 feito (inclusive "nada a fazer" e itens editados mantidos); 1 o `doctor` achou problema; 2
   recusa (argumento inválido, SO sem suporte, sistema de arquivos sem symlink, JSONC inválido, caminho fora do

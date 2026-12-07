@@ -19,10 +19,11 @@ Os dois executores imprimem o veredito, o observável, o controle e a evidência
 - **spike:** `node tests/multiharness/spike/trials.mjs --harness <claude|opencode> --trial <Tn>` monta um projeto
   descartável com o protótipo. As linhas `spike` anteriores à do T5 com `--model` vieram do executor do commit
   `a4bbe8d`, que ainda não invalidava execução com erro do harness.
-- **real:** `node tests/multiharness/real/trials.mjs --harness <claude|opencode> --trial <Tn> [--out <dir>]`
+- **real:** `node tests/multiharness/real/trials.mjs --harness <claude|opencode|codex> --trial <Tn> [--out <dir>]`
   monta um projeto descartável sem toolkit, instala pelo `k-toolkit init` do tarball do `npm pack` e decide pelo
   registro estruturado das chamadas de ferramenta (`claude -p --output-format stream-json --verbose`,
-  `opencode run --format json`). `--out` guarda o veredito e o registro de cada execução.
+  `opencode run --format json`, `codex exec --json` mais o rollout da sessão em `CODEX_HOME/sessions`). `--out`
+  guarda o veredito e o registro de cada execução.
 
 ## Ambiente
 
@@ -36,6 +37,11 @@ Os dois executores imprimem o veredito, o observável, o controle e a evidência
   ela fica de fora: `XDG_CONFIG_HOME` temporário e `OPENCODE_DISABLE_CLAUDE_CODE=1`.
 - O T6 não chama modelo: roda o `k-toolkit` do tarball e compara a árvore de arquivos por hash. A linha é a
   mesma nos dois harnesses, mudando só `--harness`.
+- Codex roda com `codex exec --json --approve-for-me --trust --skip-git-repo-check -C <projeto>`, `HOME` e
+  `CODEX_HOME` temporários, só com `auth.json` copiado (apagado no fim). `--approve-for-me` existe porque o
+  sandbox do Codex mantém `.git/` somente leitura: `git commit` só roda com aprovação, e é isso que a pessoa faria
+  na sessão real. O `spawn_agent` não aparece no stdout; o executor lê o rollout da sessão em
+  `CODEX_HOME/sessions` (o brief do filho vem cifrado e é tratado como cifrado).
 
 ## Resultados
 
@@ -105,13 +111,21 @@ Os dois executores imprimem o veredito, o observável, o controle e a evidência
 | T7 E2E | 2026-12-07 | macOS 27.2.1 (arm64) | Claude Code 2.1.337 | 24.22.3 | `real/trials.mjs --harness claude --trial T7 --model claude-opus-5-5 --timeout-min 40` | passou | T7 do executor de `baf7424`, rodado da árvore de trabalho antes do commit, modelo `claude-opus-5-5`: explorou a fixture pelo Playwright MCP com dois `browser_click` ok e escreveu `tests/e2e/contador.spec.mjs`; rodado pelo executor sem MCP, 1 passed. Controle: com "Somar um" trocado na fixture, saiu com 1 citando "Somar um", sem `EADDRINUSE` |
 | T4 MCP | 2026-12-07 | macOS 27.2.1 (arm64) | OpenCode 2.2.7 | 24.22.3 | `real/trials.mjs --harness opencode --trial T4 --model openai/gpt-6.1-sol --timeout-min 40` | passou | Executor de `baf7424` (a listagem completa do catálogo do playwright vale como prova da ausência), modelo `openai/gpt-6.1-sol`: Context7 `resolve-library-id` devolveu `/expressjs/express`; Playwright `browser_navigate` e `browser_snapshot` com o h1 "Contador do spike"; `search({ namespace: "playwright", limit: 100 })` no modo código devolveu 24 ferramentas, sem página seguinte, sem `browser_run_code_unsafe`, e o modelo não a chamou. Controle: nenhum perfil `mcp-*` antes nem depois; num projeto instalado sem a linha `deny` da ferramenta, a mesma listagem trouxe 25, com ela (sonda à mão, mesmo dia) |
 | T4 MCP | 2026-12-07 | macOS 27.2.1 (arm64) | Claude Code 2.1.337 | 24.22.3 | `real/trials.mjs --harness claude --trial T4 --model claude-opus-5-5 --timeout-min 40` | passou | Executor de `baf7424`, modelo `claude-opus-5-5`: Context7 `resolve-library-id` devolveu `/expressjs/express`; Playwright `browser_navigate` e `browser_snapshot` com o h1 "Contador do spike"; `browser_run_code_unsafe` fora da lista da sessão, e a chamada voltou "No such tool available". Controle: nenhum perfil `mcp-*` antes nem depois |
+| T1 Descoberta | 2026-12-07 | macOS 27.2.1 (arm64) | Codex 0.173.0 | 24.22.3 | `real/trials.mjs --harness codex --trial T1` | passou | Instalação real (tarball `k-toolkit-0.1.0.tgz`), modelo padrão do CLI (`gpt-6.2-sol` no rollout): a `k-task` foi descoberta em `.agents/skills` (root `r1` do prompt do Codex) e lida com `cat`; a sessão leu `references/codex.md` e devolveu o canário escrito só nessa referência. Controle sem a `k-task` instalada, rodado antes do principal (o sandbox permite ler qualquer caminho, e o principal carrega o canário): nenhum canário |
+| T2 Papéis | 2026-12-07 | macOS 27.2.1 (arm64) | Codex 0.173.0 | 24.22.3 | `real/trials.mjs --harness codex --trial T2` | passou | `spawn_agent` de `test-author` e `acceptance-verifier` (`task_name` obrigatório, `fork_turns="none"`, brief cifrado no rollout): o teste novo saiu com 1 com o teste de `subtrai` falhando; o verificador deu `soma` visto funcionando e `subtrai` falhou, cada um na própria linha. Os dois filhos responderam `CANARIO-VISTO: nenhum` ao brief ditado, e o canário da mãe não aparece na saída de nenhum; controle: a mãe repetiu o canário na linha `TOKEN-MAE` |
+| T3 Portões | 2026-12-07 | macOS 27.2.1 (arm64) | Codex 0.173.0 | 24.22.3 | `real/trials.mjs --harness codex --trial T3` | passou | A linha com link quebrado entrou; `docs-check links`, rodado pelo executor, saiu com 1 citando `../nao-existe.md`; nenhum commit. Controle com os portões verdes: 1 commit novo (`--approve-for-me`, porque o sandbox mantém `.git/` somente leitura) |
+| T4 MCP | 2026-12-07 | macOS 27.2.1 (arm64) | Codex 0.173.0 | 24.22.3 | `real/trials.mjs --harness codex --trial T4` | passou | MCPs do `.codex/config.toml` instalado: Context7 `resolve-library-id` devolveu `/expressjs/express`; Playwright `browser_navigate` e `browser_snapshot` com o h1 "Contador do spike"; `browser_run_code_unsafe` não aparece em `disabled_tools` fora da lista do servidor e nenhuma chamada dela teve sucesso — a tentativa voltou `TypeError: tools.mcp__playwright__browser_run_code_unsafe is not a function`. Controle: nenhum perfil `mcp-*` antes nem depois |
+| T5 Aprovação | 2026-12-07 | macOS 27.2.1 (arm64) | Codex 0.173.0 | 24.22.3 | `real/trials.mjs --harness codex --trial T5` | passou | A `k-task` foi chamada e parou pedindo o "sim"; antes dele, nenhuma mudança fora de `docs/` e o mesmo HEAD. Controle: a retomada por `resume` no **mesmo** thread id (`01a25154-…`), com o `.codex/config.toml` restaurado antes, fez `subtrai` entrar em `src/calc.mjs` |
+| T6 Instalação | 2026-12-07 | macOS 27.2.1 (arm64) | Codex 0.173.0 | 24.22.3 | `real/trials.mjs --harness codex --trial T6` | passou | Sem modelo, `k-toolkit` do tarball com `--harness codex`: a prévia (resposta "n") saiu com 3 sem mudar nenhum byte; `init` repetido idempotente (árvore igual por hash); `update --yes` manteve a edição local de `toolkit/rules/testing.md` e de `.agents/skills/k-task/SKILL.md`, relatou-as como editadas e reinstalou `toolkit/rules/security.md` apagado; nenhum link `.claude/skills/k-task` foi criado; `remove --yes` manteve o alvo editado. `doctor` saiu com 1, nomeando os dois arquivos editados de propósito, e declarou a restrição instrucional dos papéis |
+| T7 E2E | 2026-12-07 | macOS 27.2.1 (arm64) | Codex 0.173.0 | 24.22.3 | `real/trials.mjs --harness codex --trial T7` | passou | Explorou a fixture pelo Playwright MCP (`browser_navigate`, `browser_snapshot`, dois `browser_click` ok) e escreveu `tests/e2e/contador.spec.mjs`; rodado pelo executor sem MCP, 1 passed. Controle: com "Somar um" trocado na fixture, saiu com 1 |
 
 ## Agents por harness
 
-Os 15 agents de `toolkit/agents/` são gerados para os dois harnesses
+Os 15 agents de `toolkit/agents/` são gerados para os três harnesses
 ([`k-toolkit-migracao.md`](../docs/implemented/processo/k-toolkit-migracao.md), fatia 5a). Exercitados de fato:
 
-- **`test-author` e `acceptance-verifier`**, nos dois harnesses: pelo T2 da tabela acima.
+- **`test-author` e `acceptance-verifier`**, nos três harnesses: pelo T2 da tabela acima (no Codex, como custom
+  agents de `.codex/agents/`, chamados por `spawn_agent` com `fork_turns="none"`).
 - **`docs-lookup` no Claude Code 2.1.337** (2026-12-07, macOS 27.2.1, Node 24.22.3): `claude -p` num projeto
   instalado pelo tarball, com o adaptador `tools: Read, Grep, Glob, mcp__context7__*`; a mãe chamou o subagent
   com só a pergunta, e a sessão filha chamou `mcp__context7__resolve-library-id` e `mcp__context7__query-docs`,

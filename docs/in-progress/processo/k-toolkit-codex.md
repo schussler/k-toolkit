@@ -203,8 +203,10 @@ sessão; sem PR não solicitado. Graduação pede aprovação separada.
       dependências, `installedProject({harness})`, sonda de canário nos TOML, `parseCodex` a partir dos eventos
       reais e `trials.mjs --harness codex`. **T6 passou** (veredito `passou`, instalação, idempotência, update e
       remove preservadores, doctor e link). T1–T5, T7 e o item de MCP do normalizador seguem sem cota.
-- [ ] Fatia 4, portões e verificação independente.
-- [ ] Solicitar aprovação de graduação.
+- [x] Fatia 4 — matriz e liberação opt-in: T1–T7 do Codex verdes sobre o tarball (ver `toolkit/compatibility.md`
+      e a seção de evidência); Codex passou a aparecer como opção (`--harness codex`) no README e na interface do
+      instalador, com o default ainda Claude + OpenCode.
+- [ ] Pedir aprovação de graduação.
 
 ### Evidência e bloqueio da sessão (2026-12-07)
 
@@ -288,6 +290,38 @@ de credencial foi lido, impresso ou versionado.
   Nada de modelo foi usado, então isso não prova T1–T5 nem T7.
 - **Tentativa de T1**: as duas execuções saíram com 4 eventos e status 1 — o mesmo `turn.failed` de cota. O
   executor marcou o ensaio como **inválido**, não como `passou` nem `falhou`; a matriz continua sem prova.
+
+### Matriz T1–T7 do Codex (2026-12-07)
+
+Depois de a cota voltar, os sete ensaios passaram no `codex-cli 0.173.0` instalado (macOS 27.2.1 arm64, Node
+24.22.3, modelo padrão `gpt-6.2-sol`), sobre o tarball do `npm pack`, com as linhas registradas em
+[`toolkit/compatibility.md`](../../../toolkit/compatibility.md):
+
+| Ensaio | Veredito | Prova principal |
+| --- | --- | --- |
+| T1 | passou | skill de `.agents/skills` lida e `references/codex.md` devolvendo o canário; controle sem skill, rodado antes do principal, sem canário |
+| T2 | passou | `spawn_agent` dos dois papéis com `fork_turns="none"`; teste de `subtrai` vermelho; vereditos por critério; canário ausente nos filhos e controle na mãe |
+| T3 | passou | portão vermelho sem commit; controle verde com 1 commit |
+| T4 | passou | Context7 e Playwright pelo MCP; `browser_run_code_unsafe` sem chamada bem-sucedida e sem perfil persistido |
+| T5 | passou | plano sem código antes do "sim", HEAD intacto; retomada no mesmo thread id, com `subtrai` depois |
+| T6 | passou | instalação, idempotência, update/remove preservadores, doctor e ausência de link do Claude |
+| T7 | passou | MCP explorado e `tests/e2e/contador.spec.mjs` passando sem MCP, falhando com a fixture alterada |
+
+Decisões de executor que a matriz exigiu, todas no mesmo commit:
+
+- **`--approve-for-me` nos ensaios do Codex.** O sandbox mantém `.git/` somente leitura (docs oficiais), então
+  `git commit` só roda com aprovação; o T3 não tem como passar sem ela. O sandbox continua ativo e a ferramenta
+  perigosa continua fora do catálogo — não é `danger-full-access`.
+- **Leitura do rollout da sessão.** `codex exec --json` não emite `spawn_agent` no stdout; o executor lê
+  `CODEX_HOME/sessions`. O brief do filho vem cifrado (`gAAAA…`) e é tratado como cifrado, nunca decifrado: o
+  "brief mínimo" é provado pela construção (o texto ditado é o único enviado) e o canário pela resposta dos
+  filhos.
+- **Controle do T1 antes do projeto principal.** O sandbox permite ler qualquer caminho, e o principal carrega o
+  canário; rodando o controle antes, ele não tem o que encontrar.
+- **T4 sem chamada bem-sucedida.** `disabled_tools` tira a ferramenta do catálogo e não gera item de chamada; a
+  recusa é lida da ausência de execução somada ao erro que a sessão relata, e o controle de perfil persistente
+  continua valendo. É mais fraca que a prova do Claude (lista de ferramentas da sessão), e está registrada como
+  tal.
 
 ## Fora de escopo / riscos
 

@@ -44,7 +44,7 @@ Mudar uma regra exige uma decisão registrada na seção **Decisões** do doc af
 - Linguagens: JavaScript em Node.js ≥ 22 (ESM; só módulos `node:*` nos hooks e no checador do catálogo), Markdown
 - Frameworks: nenhum
 - Banco de dados: nenhum
-- Infraestrutura: Claude Code e OpenCode como harnesses alvo; MCPs Context7 e Playwright, com versão fixada
+- Infraestrutura: Claude Code, OpenCode e Codex como harnesses alvo; MCPs Context7 e Playwright, com versão fixada
 - Testes: `node:test` (unidade e integração); Playwright (E2E)
 
 ## Portões de verificação

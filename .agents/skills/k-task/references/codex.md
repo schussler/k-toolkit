@@ -18,6 +18,7 @@ Os papéis estão em `.codex/agents/<papel>.toml` (`name`, `description` e `deve
 contrato em `toolkit/agents/`). Chame pela ferramenta nativa `spawn_agent`:
 
 - `agent_type` = nome do papel (`test-author` ou `acceptance-verifier`);
+- `task_name` obrigatório, em minúsculas com `_` (`test_author`, `acceptance_verifier`); sem ele a chamada é inválida;
 - `fork_turns = "none"`: o padrão (`all`) herda a conversa da mãe e destrói o contexto limpo;
 - `message` = só o brief mínimo de `toolkit/lifecycle/papeis.md`, por exemplo
   `Spec: docs/in-progress/<área>/<nome>.md. Fatia: <nome da fatia>.`;
