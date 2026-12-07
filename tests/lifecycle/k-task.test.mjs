@@ -209,6 +209,21 @@ test('criterio 1: todo toolkit/lifecycle/<arquivo>.md citado pela k-task ou pela
   assert.deepEqual([...cited].filter((name) => !existsSync(path.join(LIFECYCLE_DIR, name))), []);
 });
 
+test('OpenCode: k-task chama os revisores instalados em vez de dispensar revisão independente', () => {
+  const text = readText(path.join(SKILL_DIR, 'references', 'opencode.md'));
+  const reviewers = text.split('## Revisores\n')[1]?.split('\n## ')[0];
+  assert.ok(reviewers, 'seção de revisores ausente');
+  for (const role of ['code-reviewer', 'security-reviewer', 'silent-failure-hunter']) {
+    assert.ok(reviewers.includes(`\`${role}\``), `referência não chama ${role}`);
+    const adapter = readText(at('.opencode', 'agents', `${role}.md`));
+    assert.equal(frontmatterField(adapter, 'mode'), 'subagent');
+    assert.match(adapter, /edit: deny/);
+  }
+  assert.match(reviewers, /ferramenta `subagent`/);
+  assert.match(flat(reviewers), /não (?:estiver|estiverem) dispon[íi]ve/i);
+  assert.doesNotMatch(flat(reviewers), /recebe só os dois papéis|não têm equivalente|essas revisões não aconteceram/);
+});
+
 test('criterio 1: toolkit/catalog.json lista k-task como skill padrao de origem local (nomeOriginal k0d3r-task)', () => {
   const it = catalogItem('k-task');
   assert.ok(it, 'k-task fora do catálogo');

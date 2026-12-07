@@ -47,9 +47,19 @@ siga o arquivo do papel no seu próprio contexto.
 
 ## Revisores
 
-Nesta versão, o OpenCode recebe só os dois papéis como subagentes; os revisores (qualidade geral, segurança,
-erros engolidos, stack) não têm equivalente aqui. A entrega diz que essas revisões não aconteceram. Uma revisão
-feita pela própria sessão pode entrar na entrega, declarada como da sessão, e não conta como independente.
+Os revisores são subagentes de `.opencode/agents/`, gerados dos contratos em `toolkit/agents/`. Chame pela
+ferramenta `subagent`, com o ID do agente, uma descrição curta e o diff/ref base e o escopo da revisão:
+
+- `code-reviewer`: qualidade geral do diff;
+- `security-reviewer`: quando o diff tocar os gatilhos de segurança de `toolkit/rules/code-review.md`;
+- `silent-failure-hunter`: caminhos de erro, falhas engolidas e fallbacks;
+- revisores de stack: somente os adotados pelo projeto no catálogo e disponíveis no harness.
+
+Espere os relatórios antes de concluir a revisão e confira os achados no diff. Esses briefs de revisão não
+substituem o brief mínimo do `acceptance-verifier`, que continua recebendo só o contrato de papéis.
+
+Se um revisor não estiver disponível, registre qual revisão não foi feita e o motivo; não dispense os demais
+revisores disponíveis. Uma revisão da própria sessão pode ser relatada como tal, mas não conta como independente.
 
 ## O que o hook cobre
 

@@ -9,6 +9,8 @@ codigo:
   - toolkit/lifecycle/portoes.md
   - toolkit/lifecycle/entrega.md
   - .agents/skills/k-task/SKILL.md
+  - .agents/skills/k-task/references/opencode.md
+  - tests/lifecycle/k-task.test.mjs
   - .agents/skills/k-audit-docs/SKILL.md
   - .opencode/commands/k-task.md
   - toolkit/agents/test-author.md
@@ -29,6 +31,12 @@ conferido-em: 2026-12-07
 Um só contrato de tarefa, lido pelos dois harnesses: a skill `k-task` conduz as mesmas vias, a mesma parada de
 aprovação, os mesmos papéis independentes e os mesmos portões no Claude Code e no OpenCode. Cada adaptador
 traduz só o que diverge (formato de agent, permissão, MCP, hook).
+
+Na revisão, a referência OpenCode da `k-task` chama os revisores disponíveis por `subagent`: `code-reviewer`,
+`security-reviewer` nos gatilhos da regra de revisão, `silent-failure-hunter` nos caminhos de erro e revisores
+de stack adotados. Ausência de um revisor é relatada por nome, sem dispensar os demais; revisão da sessão não
+substitui revisão independente. Os 15 agents foram incorporados pela
+[`k-toolkit-migracao.md`](k-toolkit-migracao.md); a referência não se limita mais aos dois papéis do lifecycle.
 
 ## Comportamento atual e evidências
 
