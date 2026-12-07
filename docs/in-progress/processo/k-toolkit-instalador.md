@@ -192,7 +192,11 @@ Decisões do agente sobre o que a spec deixava aberto, dentro do escopo aprovado
   manifesto: passa a ser do projeto), `substituir` (escreve a versão nova) ou `pular` (nada agora; pergunta de
   novo no próximo `update`). Fim da entrada e `--yes` valem `pular`: **`--yes` nunca substitui edição local**.
   Artefato gerenciado ausente: o `update` o reinstala (com `--yes` ou com a confirmação da prévia). Artefato que
-  saiu do pacote: removido se o hash confere, mantido e relatado se não.
+  saiu do pacote: removido se o hash confere, mantido e relatado se não. Exceção (revisão da spec 5,
+  2026-12-07): um arquivo que saiu do pacote e que uma entrada de configuração mantida por edição ainda cita
+  (o script de um hook renomeado) fica e é relatado pelo nome, para a entrada não apontar para um arquivo
+  apagado (`scripts/install/sync.mjs#keepCalled`, `tests/install/hook-renomeado.test.mjs`). O `remove` não tem
+  essa exceção: ele apaga o script e mantém a entrada editada, como antes.
 - **Arquivo preexistente.** Caminho que o `init` escreveria e que já existe no alvo sem estar no manifesto é
   conflito: a prévia o lista, o `init` não o escreve nem o registra, e relata. Exceção: o diário da falha
   parcial (abaixo). `AGENTS.md` e `CLAUDE.md` presentes recebem o bloco no fim, e a confirmação da prévia é a

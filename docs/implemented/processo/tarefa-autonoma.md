@@ -313,8 +313,9 @@ Fora de escopo: o `test-author` escrever os testes da fatia seguinte enquanto a 
 
 Acrescentado em 2026-11-12, depois das duas corridas da Estação Kepler na versão nova.
 
-O que as corridas mostraram: nas duas, a sessão leu o gatilho da `## Stack` do `CLAUDE.md` ("detecte a stack,
-proponha o texto desta seção e rode o modo de adoção do sync com o ECC"), pôs a adoção como proposta na parada, a pessoa
+O que as corridas mostraram: nas duas, a sessão leu o gatilho da `## Stack` do `CLAUDE.md` (que mandava detectar a stack,
+propor o texto da seção e rodar o modo de adoção do sync com o ECC; citação literal fora daqui desde a remoção
+do sync em 2026-12), pôs a adoção como proposta na parada, a pessoa
 aprovou, e **nenhum item foi adotado**: nenhum commit mexeu em `.claude/`, o `../ECC` não existia e a sessão
 não perguntou se podia clonar. A entrega não diria nada; só apareceu porque o agente desta sessão foi olhar. A
 `/k0d3r-task` não diz em que momento, depois da aprovação, a adoção roda.
@@ -323,8 +324,8 @@ Comportamento desejado (decisão da pessoa, 2026-11-12: "prefiro tirar"):
 
 - **A `/k0d3r-task` não propõe nem roda adoção do ECC.** Quando a tarefa preenche a `## Stack` (dia zero, na
   primeira tarefa do projeto) ou a muda, ela continua preenchendo a `## Stack` e as linhas da tabela de portões,
-  porque os portões são dela; o gatilho da `## Stack` no `CLAUDE.md` passa a pedir as duas coisas. O
-  o doc do sync com o ECC, em `implemented/`, foi conferido e corrigido nesta mudança (`conferido-em` de 2026-11-12).
+  porque os portões são dela; o gatilho da `## Stack` no `CLAUDE.md` passa a pedir as duas coisas.
+  O doc do sync com o ECC, em `implemented/`, foi conferido e corrigido nesta mudança (`conferido-em` de 2026-11-12).
 - **Ela avisa em uma linha,** na parada e na entrega: a stack mudou, a adoção do ECC está pendente e é um passo
   da pessoa, fora da tarefa, com o modo de adoção do sync com o ECC.
 - **A adoção vira um passo explícito da pessoa:** no dia zero, antes ou depois da primeira tarefa; e quando uma

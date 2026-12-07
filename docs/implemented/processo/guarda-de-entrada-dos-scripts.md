@@ -75,7 +75,7 @@ pode sair com 0 nem quebrar.
 | Arquivo | Mudança |
 | --- | --- |
 | os quatro scripts e o `model-routing.mjs` (removido em 2026-12, `k-toolkit-spike.md`) | a guarda de entrada |
-| `docs-check.test.mjs`, `report.test.mjs`, `guard-shell.test.mjs`, `toolset-staleness.test.mjs` | um teste cada, que chama o script por um link |
+| `docs-check.test.mjs`, `report.test.mjs` (removido em 2026-12 (`k-toolkit-migracao.md`)), `guard-shell.test.mjs`, `toolset-staleness.test.mjs` (hoje `docs-staleness.test.mjs`) | um teste cada, que chama o script por um link |
 | [`toolset-backlog.md`](../../planned/processo/toolset-backlog.md) | sai a linha "Scripts e hooks não rodam quando chamados por um caminho com link simbólico"; entram as linhas do `onFailure: "block"` e do `guard-shell` que libera o comando com payload ilegível (achado da revisão) |
 | [`verificacao-de-docs.md`](../../implemented/processo/verificacao-de-docs.md), `ecc-sync.md` (removido em 2026-12 (`k-toolkit-migracao.md`)) | conferidos: citam `docs-check.mjs` e `report.mjs`; nenhum descreve a guarda |
 

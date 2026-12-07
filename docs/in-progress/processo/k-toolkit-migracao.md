@@ -175,8 +175,9 @@ Não se aplica (instrução da pessoa, 2026-12-06).
 - **Hook renomeado.** `git mv` de `scripts/hooks/toolset-staleness.mjs` para `docs-staleness.mjs`, sem a linha
   do sync: ficam `docsMessage`, `docsLine` e a guarda de entrada. O teste foi reescrito sobre o que ficou (linha
   de docs, nunca quebra a sessão, link simbólico, import). `.claude/settings.json`, o `files` do `package.json`
-  e o payload do instalador apontam o nome novo. O caminho do `update` num projeto instalado com o nome antigo
-  não foi conferido.
+  e o payload do instalador apontam o nome novo. Conferido em 2026-12-07: num projeto instalado pelo pacote de
+  `78d990c`, o `update` do pacote novo remove `toolset-staleness.mjs` e a entrada dele no `SessionStart`, escreve
+  `docs-staleness.mjs` com a entrada nova, e o `doctor` sai com 0.
 - **`extractStackSection`.** O teste `tests/lifecycle/instrucoes.test.mjs` importava a função do `report.mjs`;
   ela foi copiada para dentro do teste.
 - **`/k0d3r-task` sem o catálogo do ECC.** Enquanto convive com a `k-task`, a seção "Ferramentas do ECC" do
@@ -186,6 +187,13 @@ Não se aplica (instrução da pessoa, 2026-12-06).
   pelo catálogo e pela `k-retro`, não mais pelo sync.
 - **Backlog.** A linha do `parseArgs` do `report.mjs` ficou, marcada "Obsoleto" (regra de não apagar linha de
   tabela do `docs-writing.md`).
+- **Revisão da 5c, parte 1 (2026-12-07).** `code-reviewer` e `silent-failure-hunter` sobre `83505db..ba7ee65`.
+  Corrigidos: o `update` apagava o script de um hook retirado cuja entrada editada ficava (exceção nova na
+  spec 4, com teste); o rótulo da prévia cortava o comando do hook; a citação entre aspas do gatilho da `## Stack`
+  em `tarefa-autonoma.md` tinha sido reescrita e deixou de ser citação; linha histórica sem a nota em
+  `guarda-de-entrada-dos-scripts.md`; "if adopted from ECC" em `performance.md`; código morto no teste do
+  critério 4 da spec 2; a linha das descrições dos agents no backlog. Foram ao backlog os dois achados anteriores
+  no `docs-staleness` (erro engolido, subdiretório).
 - **README.** Reescrito como o do K Toolkit nesta parte; a nota de troca diz que `/k0d3r-task` e `/k-task`
   convivem até os ensaios do OpenCode passarem.
 

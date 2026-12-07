@@ -25,7 +25,7 @@ export function label(a) {
   const where = `${a.arquivo} › ${a.chave.join('.')}`;
   if (!Object.hasOwn(a, 'entrada')) return show(where);
   const key = entryKey(a.entrada);
-  return show(`${where} += ${typeof a.entrada === 'string' ? a.entrada : (key.startsWith('hook:') ? key : canonical(a.entrada)).slice(0, 80)}`);
+  return show(`${where} += ${typeof a.entrada === 'string' ? a.entrada : (key.startsWith('hook:') ? key : canonical(a.entrada).slice(0, 80))}`);
 }
 
 /** Hash (ou alvo, no link) que o artefato desejado terá no disco. */

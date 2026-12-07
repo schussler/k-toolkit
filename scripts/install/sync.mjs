@@ -20,7 +20,7 @@ export class Cancelled extends Error {}
 
 const WRITES = new Set(['novo', 'atualizar', 'reinstalar', 'substituir', 'semente']);
 const REMOVALS = new Set(['retirar', 'remover']);
-const KEEP_ITEM = new Set(['ok', 'editado', 'adotar', 'retirado-editado', 'retirado-mantido', 'novo', 'atualizar', 'reinstalar', 'substituir']);
+const KEEP_ITEM = new Set(['ok', 'editado', 'adotar', 'retirado-editado', 'retirado-mantido', 'retirado-chamado', 'novo', 'atualizar', 'reinstalar', 'substituir']);
 
 const out = (line = '') => process.stdout.write(`${line}\n`);
 
@@ -79,6 +79,18 @@ function classifyRetired(target, m, mode) {
 }
 
 /**
+ * Arquivo que saiu do pacote e que uma entrada de configuração mantida (editada no projeto) ainda cita, como o
+ * script de um hook renomeado: apagá-lo deixaria a entrada apontando para nada. Fica enquanto ela ficar.
+ */
+function keepCalled(actions) {
+  const kept = actions.filter((x) => x.kind === 'retirado-editado' && x.a.tipo === 'chave' && Object.hasOwn(x.a, 'entrada'))
+    .map((x) => JSON.stringify(x.a.entrada));
+  return actions.map((x) => (x.kind === 'retirar' && x.a.tipo === 'arquivo' && kept.some((t) => t.includes(itemPath(x.a)))
+    ? { kind: 'retirado-chamado', a: x.a, item: x.a }
+    : x));
+}
+
+/**
  * Itens do diário que ainda conferem com o disco e que o manifesto não tem: são prova de posse de uma execução
  * que falhou no meio. O que não confere mais cai fora e, se o pacote ainda o quer, vira conflito.
  */
@@ -128,6 +140,7 @@ function sections(mode) {
       : 'Editado no projeto: mantido'],
     ['retirado-editado', 'Saiu do pacote, mas foi editado no projeto: mantido'],
     ['retirado-mantido', 'Saiu do pacote: mantido até o próximo update'],
+    ['retirado-chamado', 'Saiu do pacote, mas uma entrada mantida acima ainda o chama: mantido'],
     ['sumiu', 'Já ausente no projeto: sai do manifesto'],
     ['conflito', 'Conflito: já existe no projeto e não é escrito nem registrado'],
   ];
@@ -175,6 +188,7 @@ function report(actions) {
   for (const x of actions.filter((y) => y.kind === 'editado')) out(`  editado no projeto, mantido: ${label(x.a)}`);
   for (const x of actions.filter((y) => y.kind === 'manter')) out(`  editado no projeto, mantido e agora do projeto: ${label(x.a)}`);
   for (const x of actions.filter((y) => y.kind === 'retirado-editado')) out(`  saiu do pacote, editado no projeto, mantido: ${label(x.a)}`);
+  for (const x of actions.filter((y) => y.kind === 'retirado-chamado')) out(`  saiu do pacote, mantido porque uma entrada mantida o chama: ${label(x.a)}`);
   for (const x of actions.filter((y) => y.kind === 'conflito')) out(`  conflito, não escrito: ${label(x.a)}`);
 }
 
@@ -261,10 +275,10 @@ export function sync(pkg, pkgInfo, target, { mode, harness: argHarness, stack: a
   };
   const wanted = new Set(desired.artifacts.map(identity));
   const state = { managed, fromJournal: owned, mode, createdFiles: ctx.createdFiles };
-  let actions = [
+  let actions = keepCalled([
     ...desired.artifacts.map((a) => classifyDesired(target, a, state)),
     ...[...managed].filter(([id]) => !wanted.has(id)).map(([, m]) => classifyRetired(target, m, mode)),
-  ];
+  ]);
 
   const header = { pacote: pkgInfo, harness, stack: desired.stack };
   const work = actions.some((x) => WRITES.has(x.kind) || x.kind === 'adotar' || REMOVALS.has(x.kind) || x.kind === 'sumiu');
