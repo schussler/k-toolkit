@@ -1,7 +1,7 @@
 # K Toolkit 3/5 — `/k-task`, contrato do lifecycle e adaptadores Claude e OpenCode
 
 > Spec 3 de 5 do K Toolkit ([roadmap](../../in-progress/k-toolkit-roadmap.md)). Decisões comuns em
-> [`k-toolkit-biblioteca.md` › Decisões](k-toolkit-biblioteca.md#decisões).
+> [`k-toolkit-biblioteca.md` › Decisões](../../in-progress/processo/k-toolkit-biblioteca.md#decisões).
 
 ## Propósito
 

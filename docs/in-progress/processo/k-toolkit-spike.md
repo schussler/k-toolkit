@@ -17,7 +17,7 @@ conferido-em: 2026-12-06
 
 > Spec 1 de 5 do K Toolkit. A ordem e o estado das fases estão no
 > [roadmap](../k-toolkit-roadmap.md). As decisões comuns às cinco specs (nome público, harnesses, plataformas)
-> estão em [`k-toolkit-biblioteca.md` › Decisões](../../planned/processo/k-toolkit-biblioteca.md#decisões).
+> estão em [`k-toolkit-biblioteca.md` › Decisões](k-toolkit-biblioteca.md#decisões).
 
 ## Propósito
 

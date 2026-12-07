@@ -1,6 +1,10 @@
+---
+conferido-em: 2026-12-06
+---
+
 # K Toolkit 2/5 — biblioteca `.agents/skills/k-*` e catálogo local
 
-> Spec 2 de 5 do K Toolkit ([roadmap](../../in-progress/k-toolkit-roadmap.md)). Esta spec guarda também as **Decisões comuns**
+> Spec 2 de 5 do K Toolkit ([roadmap](../k-toolkit-roadmap.md)). Esta spec guarda também as **Decisões comuns**
 > às cinco specs.
 
 ## Propósito
@@ -25,7 +29,7 @@ adaptado. O catálogo substitui o ECC como inventário e é o que o dia zero e a
     `metadata.origin: ECC`, idênticas nos sete worktrees da MN-Clinic e sem git utilizável (`git rev-parse`
     falha), então a ref é o sha256 do conteúdo.
 - OpenCode 2.2.7 lê `.agents/skills/*/SKILL.md` e `.claude/skills/*/SKILL.md` do projeto
-  ([spec 1](../../in-progress/processo/k-toolkit-spike.md) confirma em ensaio).
+  ([spec 1](k-toolkit-spike.md) confirma em ensaio).
 
 ## Comportamento desejado
 
@@ -60,7 +64,7 @@ adaptado. O catálogo substitui o ECC como inventário e é o que o dia zero e a
 - **Catálogo por stack** (empacotado, instalado só por escolha): `k-go` (`golang-patterns`), `k-go-test`
   (`golang-testing`), `k-vue` (`vue-patterns`), `k-react` (`react-patterns`), `k-react-test`
   (`react-testing`). Ficam fisicamente em `toolkit/stack/k-*/`, fora de `.agents/skills/`, para não entrarem em
-  toda sessão deste repositório; a instalação por stack é da [spec 4](k-toolkit-instalador.md). O
+  toda sessão deste repositório; a instalação por stack é da [spec 4](../../planned/processo/k-toolkit-instalador.md). O
   `react-performance` da MN-Clinic adapta o `react-best-practices` da Vercel: entra como **referência** de
   `k-react` (`references/performance.md`), não como skill própria, para não duplicar orientação.
 - **Candidatos por demanda** (só no catálogo, sem conteúdo): `browser-qa`, `design-system`,
@@ -88,7 +92,7 @@ adaptado. O catálogo substitui o ECC como inventário e é o que o dia zero e a
 - `estado`: `padrao`, `stack`, `candidato`, `rejeitado` (este com `motivo`). `tipo`: `skill`, `agent`, `mcp`,
   `regra`, `hook`. Agents, MCPs e regras entram no catálogo nas specs 3 e 5.
 - A procedência das 12 skills sai do `manifest.json` do ECC para o catálogo **antes** de qualquer remoção
-  (a máquina do ECC só sai na [spec 5](k-toolkit-migracao.md)).
+  (a máquina do ECC só sai na [spec 5](../../planned/processo/k-toolkit-migracao.md)).
 - **Nenhum conteúdo é copiado sem licença confirmada por item.** Se a licença de um upstream não se confirma
   (hoje: Vercel), o item entra como `candidato` com `motivo`, e a sessão diz isso na entrega; não para a spec.
 - `scripts/catalog/catalog-check.mjs` (portão "Catálogo") falha quando: um item `padrao` ou `stack` não tem
@@ -96,7 +100,10 @@ adaptado. O catálogo substitui o ECC como inventário e é o que o dia zero e a
   interno da skill está quebrado; um `SKILL.md` cita caminho específico de harness (`.claude/`, `.opencode/`,
   `CLAUDE.md`, ferramenta `Agent`/`Task`) fora de `references/<harness>.md`; uma dependência declarada não existe;
   um symlink de `.claude/skills/k-*` está quebrado, não é relativo ou não aponta para `.agents/skills/k-*`;
-  existe skill em `.agents/skills/` ou `toolkit/stack/` fora do catálogo.
+  existe skill em `.agents/skills/` ou `toolkit/stack/` fora do catálogo. A varredura não segue symlinks: o
+  link do Claude é conferido como link, e o conteúdo, só na cópia canônica.
+- O portão "Catálogo" (`node scripts/catalog/catalog-check.mjs`, "na iteração") entra na tabela do `CLAUDE.md`,
+  e `catalog-check` entra no `VERIFY_GATES` do `guard-shell`.
 
 ### Migração sem quebrar
 
@@ -118,9 +125,11 @@ Não se aplica: o catálogo local substitui o ECC (instrução da pessoa, 2026-1
    defeito listado em "Catálogo", provado por teste com fixture.
 3. O catálogo lista as 15 skills `padrao`, as 5 `stack`, os candidatos e os rejeitados, cada um com origem, ref,
    licença e atribuição; um item sem licença confirmada não tem conteúdo copiado.
-4. [C7] Uma busca pelos 12 nomes antigos (`search-first`, `tdd-workflow`, …) em `.claude/`, `.agents/`,
-   `scripts/`, `tests/`, `CLAUDE.md` e `README.md` não acha nada; em `toolkit/catalog.json`, só em
-   `origem.nomeOriginal`; os docs de `implemented/` que descrevem comportamento atual citam os IDs novos (linhas
+4. [C7] Uma busca pelos 12 nomes antigos (`search-first`, `tdd-workflow`, …) como nome inteiro (sem letra,
+   dígito ou hífen colado antes ou depois: `security-review` não casa com `security-reviewer`) em `.claude/`,
+   `.agents/`, `scripts/`, `tests/`, `CLAUDE.md` e `README.md` não acha nada, fora da máquina do ECC que só sai
+   na [spec 5](../../planned/processo/k-toolkit-migracao.md) (`.claude/ecc-sync/` e `scripts/ecc-sync/`) e do
+   próprio arquivo de teste que faz a busca; em `toolkit/catalog.json`, só em `origem.nomeOriginal`; os docs de `implemented/` que descrevem comportamento atual citam os IDs novos (linhas
    históricas de tabela ficam). Todos os portões saem com 0.
 5. `k-docs-lookup` diz, no texto, como relatar Context7 ausente ou indisponível sem tratar isso como "biblioteca
    sem documentação".
@@ -143,12 +152,12 @@ Portões verdes (com o novo "Catálogo"); nenhuma skill fora do catálogo.
 
 ### Feito vs pendente
 
-Ver o [roadmap](../../in-progress/k-toolkit-roadmap.md).
+Ver o [roadmap](../k-toolkit-roadmap.md).
 
 ## Estratégia de testes e verificação
 
 `tests/library/catalog-check.test.mjs` com fixtures de cada defeito (o `test-author` escreve os testes a partir
-desta spec). A descoberta em harness real é reconferida no T1 da [spec 4](k-toolkit-instalador.md).
+desta spec). A descoberta em harness real é reconferida no T1 da [spec 4](../../planned/processo/k-toolkit-instalador.md).
 
 ## Decisões
 
@@ -161,7 +170,7 @@ desta spec). A descoberta em harness real é reconferida no T1 da [spec 4](k-too
   React no catálogo por stack. Context7 permanece. Playwright MCP integrado.
 - **IDs `k-<capacidade>`** para tudo que o toolkit distribui e mantém; agents têm nome de papel, não `/k-*`.
 - **Uma skill canônica de tarefa com adaptadores finos.**
-- **Liberação Claude Code + OpenCode juntos; Codex depois** ([`k-toolkit-codex.md`](k-toolkit-codex.md)).
+- **Liberação Claude Code + OpenCode juntos; Codex depois** ([`k-toolkit-codex.md`](../../planned/processo/k-toolkit-codex.md)).
 - **macOS e Linux** na primeira versão; Windows fora, com falha explícita.
 - **Stack instalável por escolha, inclusive React** (decisão da pessoa, 2026-12-06): fonte React na MN-Clinic.
 - **Um PR para as cinco specs, executadas em sequência pelo roadmap** (decisão da pessoa, 2026-12-06).
@@ -175,5 +184,5 @@ desta spec). A descoberta em harness real é reconferida no T1 da [spec 4](k-too
 
 ## Fora de escopo / questões em aberto
 
-- Instalação por stack e em outros projetos: [spec 4](k-toolkit-instalador.md).
-- Pesquisa em fontes externas (TLC, Matt Pocock, ECC) na retro: [spec 5](k-toolkit-migracao.md) (`/k-retro`).
+- Instalação por stack e em outros projetos: [spec 4](../../planned/processo/k-toolkit-instalador.md).
+- Pesquisa em fontes externas (TLC, Matt Pocock, ECC) na retro: [spec 5](../../planned/processo/k-toolkit-migracao.md) (`/k-retro`).
