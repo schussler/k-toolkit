@@ -157,6 +157,9 @@ Achados que viram desvio técnico das specs 3 e 4 (decididos aqui, sem mudar com
   imprime em stdout o caminho e os canários, que não ficam dentro do projeto.
 - **A fixture canônica** é `tests/e2e/fixture/server.mjs`; o `setup.mjs` a copia para o projeto descartável.
 - **Busca do critério 1** sem `nativos` (ver o critério).
+- **T3 exercitou só `docs-check links`.** O projeto descartável trabalha direto em `main`, que é a própria base
+  do `diff` (`--base`, senão `origin/main`, senão `main`), então o `diff` não tinha o que comparar; ele entra
+  na repetição dos ensaios da spec 4, com o trabalho numa branch.
 
 ## Privacidade e segurança
 
@@ -167,7 +170,8 @@ estado de runtime do harness, não artefato do toolkit. O spike não usa conta r
 **Risco residual dos ensaios** (revisão de segurança, 2026-12-06). Os ensaios dão ao modelo um shell sem
 restrição de comando (`acceptEdits` com `Bash` no Claude, `--auto` no OpenCode) e recebem texto de terceiros
 pelo Context7. O executor passa ao harness só um ambiente mínimo (sem as chaves do shell da pessoa), o
-OpenCode do projeto nega `external_directory` e o git do projeto ignora a configuração global, mas o shell do
+OpenCode do projeto nega `external_directory` e o `git init` e o commit inicial do `setup.mjs` ignoram a configuração global do git (os commits que o
+modelo faz, não), mas o shell do
 modelo segue podendo ler o home. No OpenCode, a configuração global da pessoa (MCP `browse`, skills do home)
 continuou carregada no spike. Por isso os ensaios rodam só à mão, com a pessoa acompanhando, e nunca no CI;
 o isolamento do OpenCode entra no executor da [spec 4](../../planned/processo/k-toolkit-instalador.md).
@@ -188,9 +192,10 @@ Os números entre colchetes são os critérios da pessoa (C1–C8) que a spec en
    `.claude/`, `scripts/`, `tests/`, `CLAUDE.md` e `README.md` não acha nada; em `docs/implemented/`, só nas
    linhas históricas marcadas "removido em 2026-12". (`nativos` saiu da busca: é palavra comum em português, e o
    arquivo que tinha a chave já não existe.)
-2. [C8] `.claude/settings.json` mantém `"advisorModel": "fable"`; nenhum script escolhe, fixa ou passa modelo a
-   agente ou harness (o hook `scripts/hooks/suggest-compact.js` lê o id do modelo da sessão só para estimar o
-   tamanho da janela de contexto; o executor dos ensaios aceita `--model` da pessoa e o registra na evidência; o instalador da [spec 4](../../planned/processo/k-toolkit-instalador.md) só copia a chave como valor do adaptador Claude,
+2. [C8] `.claude/settings.json` mantém `"advisorModel": "fable"`; nenhum agent, comando ou script escolhe, fixa ou
+   recomenda modelo. Duas exceções, que não escolhem modelo: o hook `scripts/hooks/suggest-compact.js` lê o id
+   do modelo da sessão só para estimar o tamanho da janela de contexto (decisão da pessoa, 2026-12-06), e o
+   executor dos ensaios repassa ao harness o `--model` que a pessoa der e o registra na evidência. O instalador da [spec 4](../../planned/processo/k-toolkit-instalador.md) só copia a chave como valor do adaptador Claude,
    aprovado na parada de 2026-12-06).
 3. [C3] `toolkit/compatibility.md` existe, com o cabeçalho descrito acima e uma linha por ensaio T1–T5 e T7
    por harness (Claude Code e OpenCode), marcadas `spike`, com data, SO, versões e resultado. T6 aparece como
@@ -237,6 +242,10 @@ Ver o [roadmap](../k-toolkit-roadmap.md).
   como preferência opcional, porque ele só vale no Claude e virava contrato que os outros harnesses não cumprem.
 - **`advisorModel` fica no adaptador Claude** (decisão da pessoa, 2026-12-06): o conselheiro é recurso do
   Claude Code e não muda o modelo de nenhum agent.
+- **O hook de `/compact` pode ler o id do modelo** (decisão da pessoa, 2026-12-06: "Manter como exceção"): o
+  `suggest-compact.js` usa o id só para saber se a janela é de 200k ou 1M tokens. Rejeitado: inferir a janela
+  só pelos tokens, que sugere `/compact` cedo demais num modelo de 1M sem o marcador `[1m]`. A redação anterior
+  do critério 2 ("nenhum script decide comportamento a partir de modelo") não previa o hook.
 - **Spike com protótipo à mão, antes do instalador** (pedido da pessoa): o instalador só se constrói sobre
   descoberta, papéis e MCPs vistos funcionando.
 

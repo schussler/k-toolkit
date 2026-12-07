@@ -1,7 +1,7 @@
 // Critérios 3, 5 e 6 de docs/in-progress/processo/k-toolkit-spike.md, lidos do artefato cru toolkit/compatibility.md.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -75,7 +75,8 @@ test('nenhum arquivo versionado contém token, cookie ou storage state; .gitigno
   for (const f of tracked) {
     if (/\.(png|jpg|lock)$/.test(f) || f === 'package-lock.json') continue;
     const p = path.join(ROOT, f);
-    if (!existsSync(p)) continue;
+    // Symlink (a biblioteca dá ao Claude links para .agents/skills) não é conteúdo: o alvo já está na lista.
+    if (!existsSync(p) || !lstatSync(p).isFile()) continue;
     assert.doesNotMatch(readFileSync(p, 'utf8'), SECRET, `possível segredo em ${f}`);
   }
   const gi = readFileSync(path.join(ROOT, '.gitignore'), 'utf8');

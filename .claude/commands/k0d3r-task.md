@@ -206,7 +206,7 @@ Comece pelo resultado, em uma ou duas frases: o que funciona agora e o que não 
 
 1. O que mudou e, por critério de aceite, o veredito do `acceptance-verifier`: visto funcionando, ou não conferido e por quê.
 2. As verificações executadas, seus resultados (com exit code) e limitações.
-3. O que você decidiu sozinho: desvios do plano, código reorganizado, mudanças que o diff traz e a spec não cobre, testes do `test-author` alterados, chamadas escaladas para outro nível de modelo, e cada critério de aceite cuja redação você corrigiu, com o texto antigo, o novo e por que o comportamento entregue é o aprovado.
+3. O que você decidiu sozinho: desvios do plano, código reorganizado, mudanças que o diff traz e a spec não cobre, testes do `test-author` alterados, e cada critério de aceite cuja redação você corrigiu, com o texto antigo, o novo e por que o comportamento entregue é o aprovado.
 4. A reconciliação documental, com **todo doc listado pelo `docs-check diff`**, cada um com "atualizado" ou "conferido, sem mudança: <o que foi olhado>":
 
     |Comportamento ou contrato|Documento e seção|Atualização ou conferência realizada|Evidência|
