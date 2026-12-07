@@ -59,10 +59,11 @@ test('criterio 1: nenhum hook está registrado para Agent|Task', () => {
   assert.deepEqual(commands.filter((c) => c.includes(T_GUARD)), []);
 });
 
-test('criterio 1: os 15 agents existem e nenhum tem model: ou effort: no frontmatter', () => {
+test('criterio 1: há agents e nenhum tem model: ou effort: no frontmatter', () => {
   const dir = at('.claude', 'agents');
   const files = readdirSync(dir).filter((f) => f.endsWith('.md'));
-  assert.equal(files.length, 15);
+  // O critério é a ausência de model:/effort:, não o número de agents (a spec 5 migra os agents).
+  assert.ok(files.length >= 1, 'nenhum agent em .claude/agents');
   for (const f of files) {
     const text = readFileSync(path.join(dir, f), 'utf8');
     const m = text.match(/^---\n([\s\S]*?)\n---/);

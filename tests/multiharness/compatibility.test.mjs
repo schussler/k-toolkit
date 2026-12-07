@@ -37,7 +37,10 @@ for (const harness of ['Claude Code', 'OpenCode']) {
       assert.match(line, /\d{4}-\d{2}-\d{2}/);
       assert.match(line, /macOS|Darwin|Linux|Windows/);
       assert.match(line, /\d+\.\d+\.\d+/);
-      assert.ok(RESULTS.some((r) => line.includes(r)), `resultado fora de ${RESULTS}: ${line}`);
+      // A coluna Resultado, achada pelo cabeçalho: "falhou" na Evidência não conta como resultado.
+      const col = rows()[0].findIndex((c) => c.toLowerCase() === 'resultado');
+      const result = hits[0][col] ?? '';
+      assert.ok(RESULTS.some((r) => result.startsWith(r)), `resultado fora de ${RESULTS}: ${result}`);
     });
   }
 
@@ -68,7 +71,7 @@ test('nenhum arquivo versionado contém token, cookie ou storage state; .gitigno
     assert.doesNotMatch(f, /(^|\/)(\.auth|test-results|playwright-report)\//, f);
     assert.doesNotMatch(f, /storage-?state/i, f);
   }
-  const SECRET = /(sk-[A-Za-z0-9]{20,}|ctx7sk-[A-Za-z0-9-]{10,}|ghp_[A-Za-z0-9]{30,}|"cookies"\s*:\s*\[\s*\{|Bearer\s+[A-Za-z0-9._-]{30,})/;
+  const SECRET = /(sk-[A-Za-z0-9_-]{20,}|ctx7sk-[A-Za-z0-9-]{10,}|ghp_[A-Za-z0-9]{30,}|"cookies"\s*:\s*\[\s*\{|Bearer\s+[A-Za-z0-9._-]{30,})/;
   for (const f of tracked) {
     if (/\.(png|jpg|lock)$/.test(f) || f === 'package-lock.json') continue;
     const p = path.join(ROOT, f);

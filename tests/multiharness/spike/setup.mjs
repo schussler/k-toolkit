@@ -35,6 +35,8 @@ function git(root, ...args) {
   const r = spawnSync('git', ['-c', 'user.name=spike', '-c', 'user.email=spike@example.invalid', ...args], {
     cwd: root,
     encoding: 'utf8',
+    // Sem ~/.gitconfig nem config do sistema: hooks globais e assinatura não rodam no projeto descartável.
+    env: { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' },
   });
   if (r.status !== 0) throw new Error(`git ${args.join(' ')} falhou: ${r.stderr}`);
 }
@@ -127,7 +129,8 @@ function opencodeConfig() {
       context7: { type: 'local', command: ['npx', ...CONTEXT7_ARGS] },
       playwright: { type: 'local', command: ['npx', ...PLAYWRIGHT_ARGS] },
     },
-    permission: { [`playwright_${UNSAFE_TOOL}`]: 'deny' },
+    // external_directory: o OpenCode 2 lê e edita fora do projeto sem perguntar, salvo regra contrária.
+    permission: { [`playwright_${UNSAFE_TOOL}`]: 'deny', external_directory: 'deny' },
   };
 }
 

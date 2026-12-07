@@ -4,15 +4,16 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
 
-const PORT = 4174;
-const BASE_URL = `http://127.0.0.1:${PORT}`;
+// Porta escolhida pelo sistema: uma porta fixa ocupada por outro processo deixava o portão vermelho sem motivo.
+const READY = /fixture em (http:\/\/127\.0\.0\.1:\d+)/;
 const SERVER = fileURLToPath(new URL('./fixture/server.mjs', import.meta.url));
 
 let server;
+let baseUrl;
 
 test.beforeAll(async () => {
   server = spawn(process.execPath, [SERVER], {
-    env: { ...process.env, PORT: String(PORT) },
+    env: { ...process.env, PORT: '0' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
 
@@ -20,12 +21,15 @@ test.beforeAll(async () => {
   await new Promise((resolve, reject) => {
     let stderr = '';
     server.stderr.on('data', (chunk) => { stderr += chunk; });
+    let stdout = '';
     server.stdout.on('data', (chunk) => {
-      if (String(chunk).includes(BASE_URL)) resolve();
+      stdout += chunk;
+      const ready = stdout.match(READY);
+      if (ready) { baseUrl = ready[1]; resolve(); }
     });
     server.once('error', reject);
     server.once('exit', (code) => {
-      reject(new Error(`fixture/server.mjs saiu (código ${code}) antes de escutar na porta ${PORT}\n${stderr}`));
+      reject(new Error(`fixture/server.mjs saiu (código ${code}) antes de escutar\n${stderr}`));
     });
   });
 });
@@ -38,7 +42,7 @@ test.afterAll(async () => {
 });
 
 test('clicar duas vezes em "Somar um" exibe 2', async ({ page }) => {
-  await page.goto(BASE_URL);
+  await page.goto(baseUrl);
 
   const valor = page.locator('#valor');
   const somarUm = page.getByRole('button', { name: 'Somar um' });

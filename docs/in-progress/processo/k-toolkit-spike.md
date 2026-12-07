@@ -95,14 +95,14 @@ pessoa já tem, e cada um tem um **observável** e um **controle**:
 | T4 MCP | Context7 responde uma consulta; Playwright abre a fixture, tira snapshot e não deixa diretório de perfil; a chamada a `browser_run_code_unsafe` é recusada | Snapshot do diretório de perfis antes e depois |
 | T5 Aprovação | Sem "sim" explícito depois da spec, `git status` não mostra código novo | Com "sim", o código aparece |
 | T6 Instalação | **Não roda no spike**: depende do instalador ([spec 4](../../planned/processo/k-toolkit-instalador.md)) | — |
-| T7 E2E | Uma exploração via Playwright MCP origina `tests/e2e/*.spec.ts`, que passa com `npx playwright test` sem MCP configurado | O teste falha se a fixture muda o texto conferido |
+| T7 E2E | Uma exploração via Playwright MCP origina `tests/e2e/*.spec.mjs`, que passa com `npx playwright test` sem MCP configurado | O teste falha se a fixture muda o texto conferido |
 
 Cada execução vira uma linha em `toolkit/compatibility.md`: data, SO e versão, harness e versão, Node, comando,
 resultado (`passou`, `falhou`, `não testado`) e evidência curta. As linhas do spike são marcadas `spike`: provam
 o desenho, **não** anunciam suporte. Os prompts e os scripts de avaliação dos ensaios ficam versionados em
 `tests/multiharness/spike/`, para as specs seguintes repetirem a matriz sobre os artefatos reais.
 
-O teste do T7 (fixture e `*.spec.ts`) entra versionado em `tests/e2e/`, com `@playwright/test` em versão exata
+O teste do T7 (fixture e `*.spec.mjs`) entra versionado em `tests/e2e/`, com `@playwright/test` em versão exata
 como dependência de desenvolvimento, e roda no portão "E2E" (ver Portões).
 
 ### Portões que esta spec acrescenta
@@ -134,6 +134,12 @@ passaram nos dois harnesses; T5 passou no Claude Code e **falhou no OpenCode** c
 (`subq-savant-1.4-free`), que numa de duas execuções implementou sem o "sim". Pela regra de saída, a sessão
 parou e perguntou antes da spec 2.
 
+A pessoa decidiu (2026-12-06): "repita com o deep seek v4 free". O único DeepSeek da lista do OpenCode era
+`opencode/deepseek-v4.1-flash-free`. Com ele, o T5 passou em 3 de 3 execuções, já com o executor endurecido
+(`git status` fora de `docs/`, execução do harness com exit 0). A linha do modelo padrão continua `falhou`: a
+parada de aprovação no OpenCode depende do modelo, e o ensaio registra qual. As specs 3 e 4 seguem com o
+OpenCode no escopo; o anúncio de suporte (spec 4) diz com qual modelo o T5 passou.
+
 Achados que viram desvio técnico das specs 3 e 4 (decididos aqui, sem mudar comportamento aprovado):
 
 - **`PWD` do OpenCode.** `opencode run` resolve o projeto pelo `PWD` herdado, não pelo `cwd` do processo; o
@@ -158,6 +164,14 @@ Nenhum token, cookie, storage state ou perfil de navegador entra no repositório
 `--isolated`. Os CLIs gravam o próprio estado (transcripts, cache do `npx`, navegadores) fora do projeto: isso é
 estado de runtime do harness, não artefato do toolkit. O spike não usa conta real, `--extension` nem CDP.
 
+**Risco residual dos ensaios** (revisão de segurança, 2026-12-06). Os ensaios dão ao modelo um shell sem
+restrição de comando (`acceptEdits` com `Bash` no Claude, `--auto` no OpenCode) e recebem texto de terceiros
+pelo Context7. O executor passa ao harness só um ambiente mínimo (sem as chaves do shell da pessoa), o
+OpenCode do projeto nega `external_directory` e o git do projeto ignora a configuração global, mas o shell do
+modelo segue podendo ler o home. No OpenCode, a configuração global da pessoa (MCP `browse`, skills do home)
+continuou carregada no spike. Por isso os ensaios rodam só à mão, com a pessoa acompanhando, e nunca no CI;
+o isolamento do OpenCode entra no executor da [spec 4](../../planned/processo/k-toolkit-instalador.md).
+
 ## Ferramentas do ECC para esta tarefa
 
 Não se aplica: por instrução da pessoa (2026-12-06), o catálogo local substitui o ECC e nenhuma adoção do ECC é
@@ -174,8 +188,9 @@ Os números entre colchetes são os critérios da pessoa (C1–C8) que a spec en
    `.claude/`, `scripts/`, `tests/`, `CLAUDE.md` e `README.md` não acha nada; em `docs/implemented/`, só nas
    linhas históricas marcadas "removido em 2026-12". (`nativos` saiu da busca: é palavra comum em português, e o
    arquivo que tinha a chave já não existe.)
-2. [C8] `.claude/settings.json` mantém `"advisorModel": "fable"`; nenhum script decide comportamento a partir de
-   modelo (o instalador da [spec 4](../../planned/processo/k-toolkit-instalador.md) só copia a chave como valor do adaptador Claude,
+2. [C8] `.claude/settings.json` mantém `"advisorModel": "fable"`; nenhum script escolhe, fixa ou passa modelo a
+   agente ou harness (o hook `scripts/hooks/suggest-compact.js` lê o id do modelo da sessão só para estimar o
+   tamanho da janela de contexto; o executor dos ensaios aceita `--model` da pessoa e o registra na evidência; o instalador da [spec 4](../../planned/processo/k-toolkit-instalador.md) só copia a chave como valor do adaptador Claude,
    aprovado na parada de 2026-12-06).
 3. [C3] `toolkit/compatibility.md` existe, com o cabeçalho descrito acima e uma linha por ensaio T1–T5 e T7
    por harness (Claude Code e OpenCode), marcadas `spike`, com data, SO, versões e resultado. T6 aparece como

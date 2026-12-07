@@ -16,7 +16,9 @@ const PAGE = `<!doctype html>
   </script>
 </body></html>`;
 
-createServer((req, res) => {
+// PORT=0 pede uma porta livre ao sistema; a linha impressa traz a porta real, que quem sobe a fixture lê.
+const server = createServer((req, res) => {
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
   res.end(PAGE);
-}).listen(PORT, '127.0.0.1', () => console.log(`fixture em http://127.0.0.1:${PORT}`));
+});
+server.listen(PORT, '127.0.0.1', () => console.log(`fixture em http://127.0.0.1:${server.address().port}`));

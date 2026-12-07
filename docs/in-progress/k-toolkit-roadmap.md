@@ -57,7 +57,7 @@ da `k-task` (spec 3) e nos T2/T5; 8 nas specs 2 (`k-docs-lookup`) e 4 (nada no h
 | ✓ | Fase | Spec | Entrega | Commit |
 | --- | --- | --- | --- | --- |
 | ✅ | 1a | [spike](processo/k-toolkit-spike.md) | Remoção do roteamento de modelo; `package.json` e portões Teste, E2E e Auditoria | `5bfff4c` |
-| ⬜ | 1b | [spike](processo/k-toolkit-spike.md) | Protótipo, T1–T5 e T7 nos dois harnesses (`spike`), teste E2E versionado | |
+| ✅ | 1b | [spike](processo/k-toolkit-spike.md) | Protótipo, T1–T5 e T7 nos dois harnesses (`spike`), teste E2E versionado | `a4bbe8d` |
 | ⬜ | 2a | [biblioteca](../planned/processo/k-toolkit-biblioteca.md) | `toolkit/catalog.json`, `catalog-check`, 12 skills migradas para `.agents/skills/k-*` com links | |
 | ⬜ | 2b | [biblioteca](../planned/processo/k-toolkit-biblioteca.md) | `k-ui-design`, `k-ui-review`, `k-e2e`; stack em `toolkit/stack/`; candidatos e rejeitados | |
 | ⬜ | 3a | [task](../planned/processo/k-toolkit-task.md) | `AGENTS.md`, `CLAUDE.md` mínimo, `toolkit/rules/`, `toolkit/templates/`, `toolkit/lifecycle/`, `k-task`, `k-audit-docs` | |

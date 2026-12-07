@@ -438,6 +438,8 @@ sem adotar, e a revisão do fim só teria os revisores genéricos. O aviso "ado�
 
 ### 13. O implementador delegado segue o roteamento
 
+> Removido em 2026-12 (`k-toolkit-spike.md`): o implementador delegado herda o modelo da sessão.
+
 Acrescentado em 2026-11-12. Na corrida `gramma` do CRM-k0d3r, a sessão delegou o frontend da fatia 5 a um
 `general-purpose` com `"model": "opus"` e sem esforço; o `model-routing.json` (removido em 2026-12, `k-toolkit-spike.md`) dá a esse nativo o nível `padrao`
 (Sonnet, `medium`). A rule `model-routing.md` (removido em 2026-12, `k-toolkit-spike.md`) já mandava ler a chave `nativos`, mas a `/k0d3r-task` não dizia
@@ -637,7 +639,7 @@ entrega. Um hook que confira a chamada continua no backlog, para o caso de o des
   Kepler). Rejeitado: o `test-author` em paralelo com a fatia atual escrevendo a seguinte; manter os testes de
   uma vez no início, que travam o commit por fatia; pedir o menor número de fatias.
 - **O implementador delegado segue o roteamento dos nativos** (proposta do agente, aprovada pela pessoa em
-  2026-11-12: "1"). Rejeitado agora: um hook `PreToolUse` que confira a chamada, que fica no backlog até o desvio
+  2026-11-12: "1"). Substituída em 2026-12-06 por "Sem roteamento de modelo", acima. Rejeitado agora: um hook `PreToolUse` que confira a chamada, que fica no backlog até o desvio
   se repetir.
 - **A tarefa volta a propor e adotar as ferramentas do ECC, na spec e aprovadas na parada** (decisão da pessoa,
   2026-11-12: "quero que o task identifique as necessidades para ajudar ele na spec igual antes"; "aprovo").

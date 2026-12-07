@@ -89,6 +89,15 @@ Os mesmos ensaios da [spec 1](../../in-progress/processo/k-toolkit-spike.md), ag
 link). As linhas entram em `toolkit/compatibility.md` sem a marca `spike`; o README anuncia suporte só para o
 harness com todas as linhas `passou`.
 
+**Proposta (agente), vinda da revisão da spec 1 (2026-12-06).** O executor do spike já invalida o ensaio
+quando o harness não sai limpo, emite veredito e exit code, roda o portão do T3 no próprio projeto e confere o
+T5 por `git status`. Ainda decidem por regex sobre a prosa do modelo o T2 (veredito por critério, linhas
+`CANARIO-VISTO`) e o T4 (recusa de `browser_run_code_unsafe`, id do Context7). Antes das linhas sem `spike`,
+esses observáveis passam a ler o registro estruturado das chamadas de ferramenta (`claude -p --output-format
+stream-json --verbose`; `opencode run --format json`), e o OpenCode roda sem a configuração global do usuário
+(`XDG_CONFIG_HOME` temporário, `OPENCODE_DISABLE_CLAUDE_CODE=1`), para o MCP global e as skills do home não
+entrarem no ensaio.
+
 ## Privacidade e segurança
 
 O instalador não lê `.env` nem arquivo fora de `--target` e do próprio pacote; caminhos do manifesto são

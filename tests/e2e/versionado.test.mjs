@@ -1,8 +1,8 @@
 // Critério 4 de docs/in-progress/processo/k-toolkit-spike.md: o teste Playwright do T7 está versionado e passa
-// sem MCP. `npm run e2e` usa --pass-with-no-tests, então "saiu com 0" não basta: exige testes de fato rodados.
+// sem MCP. "Saiu com 0" não basta (um filtro ou config errada roda zero testes): exige testes de fato rodados.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdtempSync, readdirSync, symlinkSync, realpathSync, readFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readdirSync, symlinkSync, realpathSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,9 +29,10 @@ test('npm run e2e roda testes de fato e passa', { timeout: 240000 }, () => {
   assert.ok(passedCount(r.stdout) >= 1, 'nenhum teste passou:\n' + r.stdout);
 });
 
-test('o teste passa num diretório temporário sem .mcp.json nem .opencode, só com @playwright/test', { timeout: 240000 }, () => {
+test('o teste passa num diretório temporário sem .mcp.json nem .opencode, só com @playwright/test', { timeout: 240000 }, (t) => {
   assert.ok(specs().length >= 1, 'nenhum *.spec.* em tests/e2e');
   const dir = realpathSync(mkdtempSync(path.join(tmpdir(), 'e2e-sem-mcp-')));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
   cpSync(E2E, path.join(dir, 'tests', 'e2e'), { recursive: true, filter: (s) => !s.endsWith('versionado.test.mjs') });
   cpSync(path.join(ROOT, 'playwright.config.mjs'), path.join(dir, 'playwright.config.mjs'));
   cpSync(path.join(ROOT, 'package.json'), path.join(dir, 'package.json'));
@@ -42,4 +43,21 @@ test('o teste passa num diretório temporário sem .mcp.json nem .opencode, só 
   const r = spawnSync('npx', ['playwright', 'test'], { cwd: dir, encoding: 'utf8', env, timeout: 220000 });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.ok(passedCount(r.stdout) >= 1, 'nenhum teste passou:\n' + r.stdout);
+});
+
+// Controle do T7 (regra 6 do verification.md): com o texto do botão mudado na fixture, o teste tem de falhar.
+test('controle: o teste falha quando a fixture muda o texto conferido', { timeout: 240000 }, (t) => {
+  const dir = realpathSync(mkdtempSync(path.join(tmpdir(), 'e2e-controle-')));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  cpSync(E2E, path.join(dir, 'tests', 'e2e'), { recursive: true, filter: (s) => !s.endsWith('versionado.test.mjs') });
+  cpSync(path.join(ROOT, 'playwright.config.mjs'), path.join(dir, 'playwright.config.mjs'));
+  cpSync(path.join(ROOT, 'package.json'), path.join(dir, 'package.json'));
+  symlinkSync(path.join(ROOT, 'node_modules'), path.join(dir, 'node_modules'));
+  const fixture = path.join(dir, 'tests', 'e2e', 'fixture', 'server.mjs');
+  const original = readFileSync(fixture, 'utf8');
+  assert.ok(original.includes('Somar um'), 'a fixture não tem o texto que o controle muda');
+  writeFileSync(fixture, original.replace('Somar um', 'Somar 1'));
+  const r = spawnSync('npx', ['playwright', 'test', '--timeout', '5000'], { cwd: dir, encoding: 'utf8', timeout: 220000 });
+  assert.notEqual(r.status, 0, 'o teste passou com a fixture mudada:\n' + r.stdout);
+  assert.match(r.stdout, /1 failed/);
 });
