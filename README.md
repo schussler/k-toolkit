@@ -9,7 +9,7 @@ Ponto de partida para um projeto **docs-first** conduzido com o Claude Code, em 
 - um toolset `.claude/` curado do **ECC** (`affaan-m/ECC`), agnóstico de stack, com o mecanismo de sync e o
   catálogo de tudo que o ECC oferece ([`.claude/README.md`](.claude/README.md));
 - dois hooks: `guard-shell` (bloqueia portão com pipe, operação destrutiva, `--no-verify` e push em `main`) e
-  `strategic-compact` (sugere `/compact` nas fronteiras de fase);
+  `k-compact` (sugere `/compact` nas fronteiras de fase);
 - o MCP Context7, para documentação atual de bibliotecas.
 
 O modelo e o esforço são escolha da sessão (`/model`, `/effort`): nenhum agent fixa modelo. O
@@ -36,7 +36,7 @@ Estes são pré-requisitos **da máquina de quem usa o Claude Code**, não do pr
 ## MCP: Context7
 
 O [`.mcp.json`](.mcp.json) declara o Context7 (`@upstash/context7-mcp`, versão fixada). Na primeira sessão o
-Claude Code **pede aprovação** para o servidor do projeto; aprove para que `documentation-lookup` e
+Claude Code **pede aprovação** para o servidor do projeto; aprove para que `k-docs-lookup` e
 `docs-lookup` funcionem. Ele roda no **plano gratuito, sem chave de API**, que tem limite de requisições: se o
 limite estourar, as consultas falham até a janela renovar.
 
@@ -45,7 +45,7 @@ limite estourar, as consultas falham até a janela renovar.
 | Variável | Para quê |
 | --- | --- |
 | `ECC_CONTEXT_WINDOW_TOKENS` | Tamanho da janela de contexto, em tokens, para o hook de compact. Defina num modelo de janela grande cujo id não traz o marcador `[1m]`; sem ela, o hook presume 200k e sugere `/compact` cedo demais. |
-| `COMPACT_THRESHOLD`, `COMPACT_CONTEXT_THRESHOLD`, `COMPACT_CONTEXT_INTERVAL` | Ajustes finos do hook de compact (ver a skill `strategic-compact`). |
+| `COMPACT_THRESHOLD`, `COMPACT_CONTEXT_THRESHOLD`, `COMPACT_CONTEXT_INTERVAL` | Ajustes finos do hook de compact (ver a skill `k-compact`). |
 
 ## Como iniciar um projeto
 

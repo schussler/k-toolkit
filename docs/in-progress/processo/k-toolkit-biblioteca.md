@@ -1,4 +1,10 @@
 ---
+codigo:
+  - toolkit/catalog.json
+  - scripts/catalog/catalog-check.mjs
+  - .agents/skills/k-search/SKILL.md
+  - .agents/skills/k-docs-lookup/SKILL.md
+  - .agents/skills/k-compact/SKILL.md
 conferido-em: 2026-12-06
 ---
 
@@ -102,6 +108,9 @@ adaptado. O catálogo substitui o ECC como inventário e é o que o dia zero e a
   um symlink de `.claude/skills/k-*` está quebrado, não é relativo ou não aponta para `.agents/skills/k-*`;
   existe skill em `.agents/skills/` ou `toolkit/stack/` fora do catálogo. A varredura não segue symlinks: o
   link do Claude é conferido como link, e o conteúdo, só na cópia canônica.
+- **Origem das skills do ECC** (desvio técnico da fatia 2a): o item guarda `origem.fonte`, `origem.ref` e
+  `origem.nomeOriginal`, sem `origem.caminho`, que no ECC é sempre `skills/<nomeOriginal>`; assim o nome antigo
+  aparece no catálogo só em `nomeOriginal` (critério 4). O catálogo é uma lista JSON no topo.
 - O portão "Catálogo" (`node scripts/catalog/catalog-check.mjs`, "na iteração") entra na tabela do `CLAUDE.md`,
   e `catalog-check` entra no `VERIFY_GATES` do `guard-shell`.
 

@@ -1,0 +1,185 @@
+[
+  {
+    "id": "k-search",
+    "tipo": "skill",
+    "estado": "padrao",
+    "caminho": ".agents/skills/k-search",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "nomeOriginal": "search-first"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Subagent de pesquisa e locais de skills e MCPs por harness em references/claude.md e references/opencode.md; a busca de skill consulta toolkit/catalog.json em vez do catálogo do ECC. Renomeada para o ID k-*; caminhos e ferramentas de um harness só movidos para references/<harness>.md.",
+    "dependencias": []
+  },
+  {
+    "id": "k-docs-lookup",
+    "tipo": "skill",
+    "estado": "padrao",
+    "caminho": ".agents/skills/k-docs-lookup",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "nomeOriginal": "documentation-lookup"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Requer o MCP Context7 declarado no projeto, em vez da lista de harnesses do upstream. Renomeada para o ID k-*; caminhos e ferramentas de um harness só movidos para references/<harness>.md.",
+    "dependencias": []
+  },
+  {
+    "id": "k-tdd",
+    "tipo": "skill",
+    "estado": "padrao",
+    "caminho": ".agents/skills/k-tdd",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "nomeOriginal": "tdd-workflow"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "O runner vem do portão de teste da tabela \"Portões de verificação\" das instruções do projeto; sem o detector de gerenciador de pacotes do upstream; sem a pasta de artefatos de um harness só. Renomeada para o ID k-*; caminhos e ferramentas de um harness só movidos para references/<harness>.md.",
+    "dependencias": []
+  },
+  {
+    "id": "k-verify",
+    "tipo": "skill",
+    "estado": "padrao",
+    "caminho": ".agents/skills/k-verify",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "nomeOriginal": "verification-loop"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "As fases leem os comandos da tabela \"Portões de verificação\" das instruções do projeto, redirecionados para arquivo com o exit code impresso, sem pipe. Renomeada para o ID k-*; caminhos e ferramentas de um harness só movidos para references/<harness>.md.",
+    "dependencias": []
+  },
+  {
+    "id": "k-coding",
+    "tipo": "skill",
+    "estado": "padrao",
+    "caminho": ".agents/skills/k-coding",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "nomeOriginal": "coding-standards"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "As linhas que mandavam usar skills de frontend e backend fora do toolkit apontam para as skills de stack do catálogo e para k-api. Renomeada para o ID k-*; caminhos e ferramentas de um harness só movidos para references/<harness>.md.",
+    "dependencias": [
+      "k-api"
+    ]
+  },
+  {
+    "id": "k-errors",
+    "tipo": "skill",
+    "estado": "padrao",
+    "caminho": ".agents/skills/k-errors",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "nomeOriginal": "error-handling"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Sem mudança de conteúdo em relação ao upstream. Renomeada para o ID k-*; caminhos e ferramentas de um harness só movidos para references/<harness>.md.",
+    "dependencias": []
+  },
+  {
+    "id": "k-security",
+    "tipo": "skill",
+    "estado": "padrao",
+    "caminho": ".agents/skills/k-security",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "nomeOriginal": "security-review"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Sem mudança de conteúdo em relação ao upstream. Renomeada para o ID k-*; caminhos e ferramentas de um harness só movidos para references/<harness>.md.",
+    "dependencias": []
+  },
+  {
+    "id": "k-api",
+    "tipo": "skill",
+    "estado": "padrao",
+    "caminho": ".agents/skills/k-api",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "nomeOriginal": "api-design"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Sem mudança de conteúdo em relação ao upstream. Renomeada para o ID k-*; caminhos e ferramentas de um harness só movidos para references/<harness>.md.",
+    "dependencias": []
+  },
+  {
+    "id": "k-commit",
+    "tipo": "skill",
+    "estado": "padrao",
+    "caminho": ".agents/skills/k-commit",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "nomeOriginal": "conventional-commit-review"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Skills relacionadas: a skill de git workflow do upstream (ausente) aponta para a regra de git workflow do projeto. Renomeada para o ID k-*; caminhos e ferramentas de um harness só movidos para references/<harness>.md.",
+    "dependencias": []
+  },
+  {
+    "id": "k-pr",
+    "tipo": "skill",
+    "estado": "padrao",
+    "caminho": ".agents/skills/k-pr",
+    "origem": {
+      "fonte": "k0d3r-template (local)",
+      "ref": "412efae",
+      "nomeOriginal": "pr-body",
+      "base": "mattpocock/skills, skill pr; menu de resumo de humanlayer show-me"
+    },
+    "licenca": "MIT",
+    "atribuicao": "Matt Pocock (mattpocock/skills, MIT) e Dex Horthy (humanlayer, MIT); aviso em LICENSE.upstream",
+    "adaptacao": "Escrita no projeto a partir da skill pr: títulos em pt-BR, o que o deploy precisa, docs e de quem são as decisões, o que falta. Renomeada para o ID k-*; caminhos e ferramentas de um harness só movidos para references/<harness>.md.",
+    "dependencias": []
+  },
+  {
+    "id": "k-context",
+    "tipo": "skill",
+    "estado": "padrao",
+    "caminho": ".agents/skills/k-context",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "nomeOriginal": "context-budget"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Reescrita do upstream (contexto ao vivo pelo medidor nativo; auditoria estática só quando pedida), sem as linhas de Codex. Renomeada para o ID k-*; caminhos e ferramentas de um harness só movidos para references/<harness>.md.",
+    "dependencias": []
+  },
+  {
+    "id": "k-compact",
+    "tipo": "skill",
+    "estado": "padrao",
+    "caminho": ".agents/skills/k-compact",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "nomeOriginal": "strategic-compact"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Configuração do hook (scripts/hooks/suggest-compact.js, só no Claude Code) em references/claude.md; tabela de trigger com os IDs k-*. Renomeada para o ID k-*; caminhos e ferramentas de um harness só movidos para references/<harness>.md.",
+    "dependencias": []
+  }
+]

@@ -17,20 +17,24 @@ catálogo.
 
 ## Skills
 
+A cópia física de cada skill do toolkit fica em `.agents/skills/k-*` (lida também pelo OpenCode); o Claude a vê por
+um link relativo em `.claude/skills/k-*`. Origem, licença e adaptação de cada uma estão em
+[`toolkit/catalog.json`](../toolkit/catalog.json), conferido pelo portão "Catálogo".
+
 | Skill | Origem | Quando usar |
 |---|---|---|
-| `search-first` | ECC (adapt) | Antes de escrever código ou adotar dependência: existe pronto? |
-| `documentation-lookup` | ECC (adapt) | API atual de biblioteca/framework via Context7, em vez de memória de treino. |
-| `tdd-workflow` | ECC (adapt) | Construir: teste falhando primeiro, verde mínimo, refatorar. |
-| `verification-loop` | ECC (adapt) | Verificar: build, tipos, lint, testes, segurança e diff, com os portões do CLAUDE.md sem pipe. |
-| `coding-standards` | ECC (adapt) | Convenções de qualidade e nomes, sem framework específico. |
-| `error-handling` | ECC | Tipos de erro, retries, circuit breakers, mensagens de falha. |
-| `security-review` | ECC | Auth, entrada de usuário, segredos, endpoints, pagamentos. |
-| `api-design` | ECC | Desenho e revisão de endpoints REST. |
-| `conventional-commit-review` | ECC (adapt) | Mensagem de commit no padrão Conventional Commits. |
-| `pr-body` | local (de `mattpocock/skills`, MIT) | Corpo de PR em pt-BR, só quando a pessoa pede o PR. |
-| `context-budget` | ECC (adapt) | Contexto ao vivo: aponta para o `/context` nativo; auditoria estática dos componentes só quando pedida. |
-| `strategic-compact` | ECC (adapt) | Sessões longas: `/compact` nas fronteiras de fase (com hook). |
+| `k-search` | ECC (adapt) | Antes de escrever código ou adotar dependência: existe pronto? |
+| `k-docs-lookup` | ECC (adapt) | API atual de biblioteca/framework via Context7, em vez de memória de treino. |
+| `k-tdd` | ECC (adapt) | Construir: teste falhando primeiro, verde mínimo, refatorar. |
+| `k-verify` | ECC (adapt) | Verificar: build, tipos, lint, testes, segurança e diff, com os portões do CLAUDE.md sem pipe. |
+| `k-coding` | ECC (adapt) | Convenções de qualidade e nomes, sem framework específico. |
+| `k-errors` | ECC | Tipos de erro, retries, circuit breakers, mensagens de falha. |
+| `k-security` | ECC | Auth, entrada de usuário, segredos, endpoints, pagamentos. |
+| `k-api` | ECC | Desenho e revisão de endpoints REST. |
+| `k-commit` | ECC (adapt) | Mensagem de commit no padrão Conventional Commits. |
+| `k-pr` | local (de `mattpocock/skills`, MIT) | Corpo de PR em pt-BR, só quando a pessoa pede o PR. |
+| `k-context` | ECC (adapt) | Contexto ao vivo: aponta para o `/context` nativo; auditoria estática dos componentes só quando pedida. |
+| `k-compact` | ECC (adapt) | Sessões longas: `/compact` nas fronteiras de fase (com hook). |
 
 ## Agents
 
@@ -103,7 +107,7 @@ Para explorar o código, use o subagent nativo `Explore` do Claude Code.
 ## MCP
 
 `.mcp.json` declara só o **Context7** (`@upstash/context7-mcp@4.4.4`, plano gratuito, sem chave), usado por
-`documentation-lookup` e `docs-lookup`.
+`k-docs-lookup` e `docs-lookup`.
 
 ## Pacotes de stack (adicione quando precisar)
 

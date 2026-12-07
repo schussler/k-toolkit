@@ -9,7 +9,7 @@ codigo:
   - scripts/hooks/toolset-staleness.mjs
   - .claude/settings.json
   - .claude/commands/toolset-retro.md
-  - .claude/skills/search-first/SKILL.md
+  - .agents/skills/k-search/SKILL.md
 conferido-em: 2026-12-06
 ---
 
@@ -43,7 +43,8 @@ Claude aplica e registra. Adotar é sempre decisão humana.
   (skills, agents, commands, rules) no ref do manifest, com `name`, `type`, `description`, `source` e `adopted`.
   Ficam de fora só os itens da lista de exclusão por política (`POLICY_EXCLUSIONS` no `report.mjs`: hoje, os de
   saúde, healthcare/HIPAA); a mesma lista manda esses itens para a seção "Excluídos por política" do relatório. É o que o projeto sabe do ECC **sem clone**: o
-  `/sync-ecc-tools --adopt`, o `search-first` e o `/toolset-retro` consultam o catálogo. Ele é determinístico
+  `/sync-ecc-tools --adopt` e o `/toolset-retro` consultam o catálogo. A `k-search` (antes `search-first`) passou a
+  consultar o `toolkit/catalog.json` em 2026-12 ([`k-toolkit-biblioteca.md`](../../in-progress/processo/k-toolkit-biblioteca.md)). Ele é determinístico
   (ordenado, sem timestamp) e é regenerado sempre que o `targetRef` avança.
 
 - **Helper:** [`scripts/ecc-sync/report.mjs`](../../../scripts/ecc-sync/report.mjs), Node sem dependências, com

@@ -67,6 +67,7 @@ comandos. Marque `n/a` no portão que a stack não tem.
 | Auditoria de dependências | `npm audit --audit-level=high` | antes do commit | |
 | Docs ligados ao código alterado | `node scripts/docs-check/docs-check.mjs diff` | na iteração | todo doc listado resolvido ([`docs-writing.md`](.claude/rules/common/docs-writing.md)) |
 | Links e âncoras dos docs | `node scripts/docs-check/docs-check.mjs links` | na iteração | |
+| Catálogo | `node scripts/catalog/catalog-check.mjs` | na iteração | `toolkit/catalog.json` e as skills `k-*` dizem a mesma coisa ([`k-toolkit-biblioteca.md`](docs/in-progress/processo/k-toolkit-biblioteca.md)) |
 
 - **Quando rodar.** Enquanto itera numa mudança, rode só os portões "na iteração", que são rápidos. Antes de
   qualquer commit, rode **todos**, os "antes do commit" também. Ao preencher a tabela, marque como "antes do
@@ -77,7 +78,7 @@ comandos. Marque `n/a` no portão que a stack não tem.
 - **Commit só com todos os portões verdes**, condicionado ao código de saída de cada um, não à leitura do `echo`.
 - Rode os portões da **raiz** do repositório.
 - **Ao preencher esta tabela, ajuste o hook `guard-shell`** (`VERIFY_GATES` em `scripts/hooks/guard-shell.mjs`)
-  para reconhecer os nomes dos seus portões. O `docs-check`, o `e2e` e o `audit` já estão lá.
+  para reconhecer os nomes dos seus portões. O `docs-check`, o `catalog-check`, o `e2e` e o `audit` já estão lá.
 - Regras completas: [`.claude/rules/common/verification.md`](.claude/rules/common/verification.md).
 
 ## Convenções
@@ -122,18 +123,18 @@ ferramenta nem os arquivos abertos.
 | Etapa | O que acontece | Peça |
 | --- | --- | --- |
 | Dia zero | Stack detectada, `## Stack`, tabela de portões, idioma (pergunta da entrevista) e parágrafo do projeto (proposta) preenchidos pela primeira tarefa; os itens do ECC que ajudam na tarefa são propostos na spec e adotados depois da aprovação | gatilho do CLAUDE.md; `catalog.json` e o passo de adoção do `/sync-ecc-tools` |
-| Pesquisar | Antes de escrever código ou adotar dependência: existe pronto? qual a API atual? | `search-first`, `documentation-lookup`, agent `docs-lookup` |
+| Pesquisar | Antes de escrever código ou adotar dependência: existe pronto? qual a API atual? | `k-search`, `k-docs-lookup`, agent `docs-lookup` |
 | Especificar | Investigação, entrevista (uma pergunta por vez, só o que o repositório não responde) e spec nova em `docs/planned/<área>/` a partir do `feature-spec-template.md` | `/k0d3r-task`, agent `planner` (e `architect` se mexer na forma do sistema) |
 | Iniciar | `git mv` para `docs/in-progress/<área>/`; plano de build dentro da spec; aprovação humana antes do código; se a stack muda, `## Stack` no mesmo commit; adoção dos itens do ECC aprovados na spec | `planner`, `/feature-dev`; passo de adoção do `/sync-ecc-tools` |
-| Construir | Fatia por fatia até o fim. Em cada uma: testes primeiro, escritos por um agent de contexto limpo a partir só da spec, antes do código da fatia; só os portões "na iteração" enquanto ajusta; todos antes do commit, com commit e push por fatia | agent `test-author`, `tdd-workflow`, skills de stack adotadas; agent `tdd-guide` fora da `/k0d3r-task` |
-| Verificar | Portões do CLAUDE.md, sem mascarar exit code, incluindo o `docs-check diff` (docs ligados ao código alterado, resolvidos) e o `docs-check links`; depois, cada critério de aceite conferido por um agent de contexto limpo | `verification-loop`, `docs-check diff`, agent `acceptance-verifier` |
+| Construir | Fatia por fatia até o fim. Em cada uma: testes primeiro, escritos por um agent de contexto limpo a partir só da spec, antes do código da fatia; só os portões "na iteração" enquanto ajusta; todos antes do commit, com commit e push por fatia | agent `test-author`, `k-tdd`, skills de stack adotadas; agent `tdd-guide` fora da `/k0d3r-task` |
+| Verificar | Portões do CLAUDE.md, sem mascarar exit code, incluindo o `docs-check diff` (docs ligados ao código alterado, resolvidos) e o `docs-check links`; depois, cada critério de aceite conferido por um agent de contexto limpo | `k-verify`, `docs-check diff`, agent `acceptance-verifier` |
 | Revisar | Revisão do diff; segurança quando tocar auth, entrada de usuário ou segredo | `/code-review`, agents `code-reviewer`, `security-reviewer`, `silent-failure-hunter`, reviewers de stack adotados |
 | Graduar | Só com aprovação humana explícita na sessão: `git mv` para `docs/implemented/<área>/`, frontmatter com `conferido-em`, aparar as seções de plano, atualizar docs | agent `doc-updater`, `/update-docs` |
-| Encerrar | Commit, PR só se pedirem; retro do toolset, com o lembrete de sync e a consulta ao catálogo antes do backlog | `conventional-commit-review`, `pr-body`, `/toolset-retro` |
-| Manter o toolset | Atualizar os itens adotados, regenerar o catálogo, ver candidatos novos; podar o que pesa | `/sync-ecc-tools`, `context-budget`, `/security-scan` |
+| Encerrar | Commit, PR só se pedirem; retro do toolset, com o lembrete de sync e a consulta ao catálogo antes do backlog | `k-commit`, `k-pr`, `/toolset-retro` |
+| Manter o toolset | Atualizar os itens adotados, regenerar o catálogo, ver candidatos novos; podar o que pesa | `/sync-ecc-tools`, `k-context`, `/security-scan` |
 | Manter os docs | Conferir contra o código os docs desatualizados ou nunca conferidos | `/audit-docs`, `docs-check stale` |
 
-Sessões longas: `strategic-compact` (com hook) sugere `/compact` nas fronteiras de fase.
+Sessões longas: `k-compact` (com hook) sugere `/compact` nas fronteiras de fase.
 
 - **A `/k0d3r-task` é o caminho padrão para qualquer mudança de código**, de Especificar a Encerrar:
   investigação, entrevista (uma pergunta por vez, só o que o repositório não responde), spec, **uma parada
