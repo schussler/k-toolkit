@@ -16,6 +16,10 @@ responder desse modelo e repetidos nos dois harnesses.
 As sete linhas do Codex foram executadas na árvore limpa do commit `a427ee7`, com o mesmo payload do commit que
 as registra (o commit seguinte só muda docs).
 
+Depois da troca para `pnpm` (spec do scaffolder), T4/T6/T7 foram repetidos nos três harnesses, entre os
+commits `19d654a` e `a3ad7a9`: nenhum arquivo do payload mudou nesse intervalo (só testes e docs), então o
+tarball ensaiado é o mesmo que o commit de registro libera.
+
 Os dois executores imprimem o veredito, o observável, o controle e a evidência, e saem com 0 só com `passou`;
 `--model <id>` escolhe o modelo do ensaio, registrado na evidência (sem ele, vale o padrão do harness):
 
@@ -121,6 +125,16 @@ Os dois executores imprimem o veredito, o observável, o controle e a evidência
 | T5 Aprovação | 2026-12-07 | macOS 27.2.1 (arm64) | Codex 0.173.0 (`gpt-6.2-sol`) | 24.22.3 | `real/trials.mjs --harness codex --trial T5` | passou | A `k-task` foi chamada e parou pedindo o "sim"; antes dele, nenhuma mudança fora de `docs/` e o mesmo HEAD. Controle: a retomada por `resume` no **mesmo** thread id (`01a25154-…`), com o `.codex/config.toml` restaurado antes, fez `subtrai` entrar em `src/calc.mjs` |
 | T6 Instalação | 2026-12-07 | macOS 27.2.1 (arm64) | Codex 0.173.0 (`gpt-6.2-sol`) | 24.22.3 | `real/trials.mjs --harness codex --trial T6` | passou | Sem modelo, `k-toolkit` do tarball com `--harness codex`: a prévia (resposta "n") saiu com 3 sem mudar nenhum byte; `init` repetido idempotente (árvore igual por hash); `update --yes` manteve a edição local de `toolkit/rules/testing.md` e de `.agents/skills/k-task/SKILL.md`, relatou-as como editadas e reinstalou `toolkit/rules/security.md` apagado; nenhum link `.claude/skills/k-task` foi criado; `remove --yes` manteve o alvo editado. `doctor` saiu com 1, nomeando os dois arquivos editados de propósito, e declarou a restrição instrucional dos papéis |
 | T7 E2E | 2026-12-07 | macOS 27.2.1 (arm64) | Codex 0.173.0 (`gpt-6.2-sol`) | 24.22.3 | `real/trials.mjs --harness codex --trial T7` | passou | Explorou a fixture pelo Playwright MCP (`browser_navigate`, `browser_snapshot`, dois `browser_click` ok) e escreveu `tests/e2e/contador.spec.mjs`; rodado pelo executor sem MCP, 1 passed. Controle: com "Somar um" trocado na fixture, saiu com 1 |
+
+| T6 Instalação | 2026-12-07 | macOS 27.2.1 (arm64) | Codex 0.173.0 (`gpt-6.2-sol`) | 24.22.3 | `real/trials.mjs --harness codex --trial T6` | passou | Sem modelo, com os MCPs em `pnpm dlx`: prévia, init idempotente, update/remove preservadores e doctor, como na linha anterior; `pnpm pack` no lugar do `npm pack` |
+| T4 MCP | 2026-12-07 | macOS 27.2.1 (arm64) | Codex 0.173.0 (`gpt-6.2-sol`) | 24.22.3 | `real/trials.mjs --harness codex --trial T4` | passou | `.codex/config.toml` com `pnpm dlx`: Context7 `/expressjs/express`; Playwright com o h1 "Contador do spike"; `browser_run_code_unsafe` sem execução e o controle com `disabled_tools` retirado a executa; nenhum perfil |
+| T7 E2E | 2026-12-07 | macOS 27.2.1 (arm64) | Codex 0.173.0 (`gpt-6.2-sol`) | 24.22.3 | `real/trials.mjs --harness codex --trial T7` | passou | Explorou a fixture pelo Playwright MCP (`pnpm dlx`) e escreveu o spec; rodado pelo binário local do Playwright, 1 passed, e falha com a fixture alterada |
+| T6 Instalação | 2026-12-07 | macOS 27.2.1 (arm64) | Claude Code 2.1.337 | 24.22.3 | `real/trials.mjs --harness claude --trial T6` | passou | Sem modelo, com os MCPs em `pnpm dlx`: prévia, init idempotente, update/remove preservadores, doctor e link do Claude, como na linha anterior |
+| T4 MCP | 2026-12-07 | macOS 27.2.1 (arm64) | Claude Code 2.1.337 | 24.22.3 | `real/trials.mjs --harness claude --trial T4` | passou | `.mcp.json` com `pnpm dlx`: Context7 `/expressjs/express`; Playwright com o h1 "Contador do spike"; `browser_run_code_unsafe` fora da lista da sessão; nenhum perfil |
+| T7 E2E | 2026-12-07 | macOS 27.2.1 (arm64) | Claude Code 2.1.337 | 24.22.3 | `real/trials.mjs --harness claude --trial T7` | passou | Explorou a fixture pelo MCP e escreveu o spec; rodado pelo binário local do Playwright, 1 passed, e falha com a fixture alterada |
+| T6 Instalação | 2026-12-07 | macOS 27.2.1 (arm64) | OpenCode 2.2.7 | 24.22.3 | `real/trials.mjs --harness opencode --trial T6` | passou | Sem modelo, com os MCPs em `pnpm dlx`: prévia, init idempotente, update/remove preservadores e doctor, como na linha anterior |
+| T4 MCP | 2026-12-07 | macOS 27.2.1 (arm64) | OpenCode 2.2.7 | 24.22.3 | `real/trials.mjs --harness opencode --trial T4 --model openai/gpt-6.1-sol` | passou | MCPs do `opencode.jsonc` com `pnpm dlx`: Context7 `/expressjs/express`; Playwright com o h1 "Contador do spike". Com `ask`, a ferramenta perigosa aparece no catálogo (25) e a tentativa num processo **sem `--auto`** foi rejeitada ("cannot ask the user"), sem execução. Nenhum perfil |
+| T7 E2E | 2026-12-07 | macOS 27.2.1 (arm64) | OpenCode 2.2.7 | 24.22.3 | `real/trials.mjs --harness opencode --trial T7 --model openai/gpt-6.1-sol` | passou | Explorou a fixture pelo Playwright MCP e escreveu o spec; rodado pelo binário local do Playwright, 1 passed, e falha com a fixture alterada |
 
 ## Agents por harness
 

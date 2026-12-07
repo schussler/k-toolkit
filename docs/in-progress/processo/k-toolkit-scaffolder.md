@@ -162,7 +162,8 @@ e      `--target` alias; 16 testes do `test-author` verdes, incluindo a instala�
 - [x] Fatia C — atualização pelo checkout: `fetch`, pergunta com o número de commits, `pull --ff-only`,
       `pnpm install --frozen-lockfile` quando o lock muda e reexecução; `--no-update`, `--yes` e não-TTY pulam
       com aviso; 13 testes do `test-author` verdes.
-- [ ] Fatia D, portões e verificação independente.
+- [x] Fatia D — verificação: T6, T4 e T7 repetidos nos três harnesses com `pnpm dlx` (linhas em
+      `toolkit/compatibility.md`); portões completos e verificação independente.
 - [ ] Pedir aprovação de graduação.
 
 ## Fora de escopo / questões em aberto
