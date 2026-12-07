@@ -3,7 +3,6 @@ codigo:
   - scripts/render/plan.mjs
   - scripts/render/render.mjs
   - toolkit/catalog.json
-  - .claude/commands/k0d3r-task.md
   - scripts/hooks/docs-staleness.mjs
 conferido-em: 2026-12-07
 ---
@@ -194,8 +193,14 @@ Não se aplica (instrução da pessoa, 2026-12-06).
   `guarda-de-entrada-dos-scripts.md`; "if adopted from ECC" em `performance.md`; código morto no teste do
   critério 4 da spec 2; a linha das descrições dos agents no backlog. Foram ao backlog os dois achados anteriores
   no `docs-staleness` (erro engolido, subdiretório).
-- **README.** Reescrito como o do K Toolkit nesta parte; a nota de troca diz que `/k0d3r-task` e `/k-task`
-  convivem até os ensaios do OpenCode passarem.
+- **README.** Reescrito como o do K Toolkit na parte 1; a nota de troca dizia que `/k0d3r-task` e `/k-task`
+  conviviam até os ensaios do OpenCode passarem. Na parte 2, com a matriz completa, ele anuncia os dois harnesses
+  e a nota diz que a `/k0d3r-task` saiu.
+- **Saída de `/k0d3r-task` (parte 2, 2026-12-07).** Saiu no mesmo commit das linhas que completaram T1–T7
+  `passou` no OpenCode. Fora dos caminhos do critério 4, as menções de `docs/implemented/` e `docs/planned/` que
+  descrevem o presente passaram a `k-task`; em `tarefa-autonoma.md`, que registra o desenho e as decisões da
+  `/k0d3r-task`, a nota do topo diz que ela saiu e que as menções abaixo ficam como registro do fluxo que a
+  `k-task` porta, e só o link para o arquivo apagado virou texto. `.claude/commands/` ficou vazio e saiu.
 
 ### Definição de pronto
 

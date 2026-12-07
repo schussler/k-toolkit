@@ -34,7 +34,7 @@ um link relativo em `.claude/skills/k-*`. Origem, licença e adaptação de cada
 | `k-ui-design` | TLC (Impeccable, Apache-2.0) | Construir ou mudar interface dentro do design system existente. |
 | `k-ui-review` | toolkit + regras da Vercel (MIT) | Revisar código de UI com achados fundamentados. |
 | `k-e2e` | ECC (adapt) | Testes Playwright versionados; descoberta pelo MCP vira teste. |
-| `k-task` | local (da `/k0d3r-task`) | O contrato de tarefa multi-harness (vias, parada de aprovação, papéis independentes, portões); convive com a `/k0d3r-task` até ela sair. |
+| `k-task` | local | O contrato de tarefa multi-harness (vias, parada de aprovação, papéis independentes, portões): o caminho padrão para qualquer mudança de código. |
 | `k-feature` | ECC (adapt, do `/feature-dev`) | Feature guiada fora da `k-task`: descoberta, exploração, arquitetura, implementação, revisão. |
 | `k-review` | ECC (adapt, do `/code-review`) | Revisão local (sem argumento) ou de PR (exige o `gh`). |
 | `k-build-fix` | ECC (adapt, do `/build-fix`) | Build ou typecheck quebrado. |
@@ -56,7 +56,7 @@ OpenCode em `.opencode/agents/`: mude o contrato e rode o render, nunca edite o 
 | `planner` | ECC (adapt) | Especificar e planejar a build dentro da spec. |
 | `architect` | ECC (adapt) | Mudança na forma do sistema; decisões vão para a seção Decisões do doc. |
 | `code-architect` | ECC (adapt) | Blueprint de implementação a partir dos padrões do código existente. |
-| `tdd-guide` | ECC (adapt) | Conduzir o ciclo RED/GREEN/REFACTOR na própria sessão, fora da `/k0d3r-task`. |
+| `tdd-guide` | ECC (adapt) | Conduzir o ciclo RED/GREEN/REFACTOR na própria sessão, fora da `k-task`. |
 | `test-author` | local | Contexto limpo, antes do código (por fatia, quando há mais de uma, e a sessão espera por ele): escreve os testes que falham a partir só da spec aprovada. Não escreve implementação. |
 | `acceptance-verifier` | local | Contexto limpo, depois dos portões verdes, uma vez sobre a spec inteira: confere cada critério de aceite rodando, e lista o que o diff muda e a spec não cobre. Não edita. |
 | `code-reviewer` | ECC (adapt) | Revisar todo diff de código. |
@@ -73,9 +73,7 @@ Para explorar o código, use o subagent nativo `Explore` do Claude Code.
 
 ## Commands
 
-| Command | Origem | Quando usar |
-|---|---|---|
-| `/k0d3r-task` | local | O caminho padrão para qualquer mudança de código: investigação, entrevista (uma pergunta por vez), spec, uma parada para aprovação, testes pelo `test-author`, implementação até o fim, verificação (portões + `docs-check` + `acceptance-verifier`) e entrega. Antes, classifica a tarefa: sem spec, correção e ajuste pontual não escrevem spec nova. |
+Nenhum: os comandos viraram skills `k-*` da biblioteca, e o processo de tarefa é a skill `k-task`.
 
 ## Rules
 
@@ -93,7 +91,7 @@ As regras comuns aos dois harnesses ficam em [`toolkit/rules/`](../toolkit/rules
 | `agents.md` | ECC (adapt) | Quais agents existem, quando delegar vale o custo e como escrever o brief de um agent de contexto limpo. |
 | `code-review.md` | ECC (adapt) | Quando e como revisar. |
 | `performance.md` | ECC (adapt) | Modelo como escolha da sessão, janela de contexto, esforço da sessão, troubleshooting de build. |
-| `testing.md` | ECC (adapt) | Tipos de teste, cobertura e teste antes do código quando há critério de aceite; quem escreve os testes na `/k0d3r-task`. |
+| `testing.md` | ECC (adapt) | Tipos de teste, cobertura e teste antes do código quando há critério de aceite; quem escreve os testes na `k-task`. |
 | `coding-style.md`, `security.md`, `hooks.md`, `patterns.md` | ECC | Estilo, segurança, hooks e padrões genéricos. |
 
 ## Hooks (`scripts/hooks/`, registrados em `settings.json`)

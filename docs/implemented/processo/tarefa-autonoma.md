@@ -1,6 +1,5 @@
 ---
 codigo:
-  - .claude/commands/k0d3r-task.md
   - .claude/agents/test-author.md
   - .claude/agents/acceptance-verifier.md
   - toolkit/agents/test-author.md
@@ -16,8 +15,9 @@ conferido-em: 2026-12-07
 >
 > **Desde 2026-12** o contrato de tarefa dos dois harnesses é a skill `k-task`
 > ([`SKILL.md`](../../../.agents/skills/k-task/SKILL.md), com o contrato em `toolkit/lifecycle/`), que porta este
-> fluxo; a `/k0d3r-task` convive com ela no Claude Code até a fase 5c do K Toolkit
-> ([`k-toolkit-task.md`](../../in-progress/processo/k-toolkit-task.md)). O jeito de trabalhar (seção 1) mora
+> fluxo ([`k-toolkit-task.md`](../../in-progress/processo/k-toolkit-task.md)). A `/k0d3r-task`, que as seções
+> abaixo descrevem, saiu em 2026-12, sem shim (`k-toolkit-migracao.md`): as menções a ela ficam como registro do
+> fluxo que a `k-task` porta. O jeito de trabalhar (seção 1) mora
 > no `AGENTS.md`.
 
 ## Propósito
@@ -30,7 +30,7 @@ o gist com as dez dicas.
 
 ## Estado anterior e evidências (antes desta mudança)
 
-- A [`/k0d3r-task`](../../../.claude/commands/k0d3r-task.md) abre com "Atue como líder técnico sênior" e não diz
+- A `/k0d3r-task` abre com "Atue como líder técnico sênior" e não diz
   de quem é o código. O guia mediu que, sem a frase de propriedade, o modelo acrescenta ao lado do que existe em
   vez de consolidar.
 - Ela **não pergunta**: quando a pessoa não informa fluxo ou critérios, o command manda propô-los, e a dúvida só

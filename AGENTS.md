@@ -117,7 +117,6 @@ harnesses: investigação, entrevista (uma pergunta por vez, só o que o reposit
 parada para aprovação**, testes escritos pelo papel independente `test-author`, implementação até o fim,
 verificação pelo papel independente `acceptance-verifier` e entrega. Antes de tudo, ela põe a tarefa numa via
 (sem spec, correção, ajuste pontual, editar a spec, delta ou spec nova); o contrato está em `toolkit/lifecycle/`.
-No Claude Code, a `/k0d3r-task` convive com ela até a fase 5c do [roadmap](docs/in-progress/k-toolkit-roadmap.md).
 Se um pedido chegar fora da `k-task` e mudar comportamento ou contrato, sugira a `k-task` antes de implementar.
 Em qualquer caso, os portões valem, incluindo `docs-check diff` e `docs-check links`.
 

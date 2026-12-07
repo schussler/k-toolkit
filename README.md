@@ -25,13 +25,11 @@ sem isso, a sessão roda sem conselheiro e sem erro.
 
 ## Harnesses suportados
 
-O K Toolkit instalado pelo `k-toolkit` é suportado no Claude Code 2.1.337, em macOS: os ensaios T1–T7 sobre a
-instalação real saíram `passou` com o executor reforçado em 2026-12-07, com data, versões e evidência em
-[`toolkit/compatibility.md`](toolkit/compatibility.md).
-
-O OpenCode 2.2.7 ainda não é anunciado. Com o executor reforçado, o T2 dele falhou no controle e T3, T4, T5 e T7
-não rodaram porque o limite gratuito do OpenCode esgotou; o anúncio espera a matriz inteira com `passou`. Linux e
-outras versões dos harnesses ainda não foram ensaiados.
+O K Toolkit instalado pelo `k-toolkit` é suportado no Claude Code 2.1.337 e no OpenCode 2.2.7, em macOS: a linha
+mais recente de cada ensaio T1–T7 sobre a instalação real saiu `passou` nos dois em 2026-12-07, com data, versões,
+modelo e evidência em [`toolkit/compatibility.md`](toolkit/compatibility.md). No OpenCode, os ensaios que dependem
+de modelo rodaram com `openai/gpt-6.1-sol` (e o T5 também com `opencode/deepseek-v4.1-flash-free`). Linux e outras
+versões dos harnesses ainda não foram ensaiados.
 
 **Windows não é suportado:** o instalador depende de links simbólicos relativos e recusa outro sistema
 operacional com uma mensagem, sem copiar nada.
@@ -74,7 +72,8 @@ para o home nem para a configuração global dos harnesses, e o manifesto com ha
 projeto. O contrato completo está em
 [`k-toolkit-instalador.md`](docs/in-progress/processo/k-toolkit-instalador.md).
 
-**De `/k0d3r-task` para `/k-task`:** a `k-task` é o processo de tarefa nos dois harnesses e substitui a `/k0d3r-task`, que convive com ela neste repositório até os ensaios do OpenCode passarem.
+**De `/k0d3r-task` para `/k-task`:** a `k-task` é o processo de tarefa nos dois harnesses e substituiu a `/k0d3r-task`,
+que saiu em 2026-12, sem shim, depois que os ensaios T1–T7 passaram nos dois harnesses.
 
 ## MCP: Context7 e Playwright
 

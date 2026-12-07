@@ -14,9 +14,9 @@ proposes candidates from the external sources, and nothing is adopted without th
 | planner | Implementation planning | Complex features, refactoring |
 | architect | System design | Architectural decisions |
 | code-architect | Implementation blueprint from existing patterns | Designing a feature in an existing codebase |
-| tdd-guide | Test-driven development, driven by the session | The red/green/refactor cycle outside `/k0d3r-task` |
-| test-author | Failing tests written from the approved spec alone, with a clean context | In `/k0d3r-task`, after the spec is approved and before the code it covers (per slice when there is more than one) |
-| acceptance-verifier | Checks each acceptance criterion by running, with a clean context; never edits | In `/k0d3r-task`, after the gates are green, once over the whole spec |
+| tdd-guide | Test-driven development, driven by the session | The red/green/refactor cycle outside `k-task` |
+| test-author | Failing tests written from the approved spec alone, with a clean context | In `k-task`, after the spec is approved and before the code it covers (per slice when there is more than one) |
+| acceptance-verifier | Checks each acceptance criterion by running, with a clean context; never edits | In `k-task`, after the gates are green, once over the whole spec |
 | code-reviewer | Code review | After writing code |
 | security-reviewer | Security analysis | Before commits |
 | silent-failure-hunter | Swallowed errors and bad fallbacks | Reviewing error paths |
@@ -40,7 +40,7 @@ part of what a session costs. Delegate when that buys something:
 
 Do the work yourself when it fits in a handful of tool calls or when you already know where to look.
 
-Which agents run at each step of a task is decided by the `/k0d3r-task` command, not by this rule:
+Which agents run at each step of a task is decided by the `k-task` skill, not by this rule:
 `test-author` before the code it covers, `acceptance-verifier` with the reviewers after the gates are green. Outside the
 command, `planner` and `architect` fit a change that reshapes the system, and `code-reviewer` fits a code diff
 before it is committed.

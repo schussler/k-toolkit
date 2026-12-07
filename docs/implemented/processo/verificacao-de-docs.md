@@ -46,8 +46,8 @@ comentário (`//`, `#`, `--`, `*`, `/* … */`) são ignoradas. O `stale` lê a 
 ## Onde cada peça age
 
 - **Gate:** `docs-check diff` e `docs-check links` estão na tabela de portões do `AGENTS.md`. A sessão que
-  mexe no código resolve os docs ligados a ele no mesmo PR, e a `k-task` (como a `/k0d3r-task`, enquanto ela
-  existir) exige os dois com exit 0.
+  mexe no código resolve os docs ligados a ele no mesmo PR, e a `k-task` exige os dois com
+  exit 0.
 - **Hook de abertura:** `scripts/hooks/docs-staleness.mjs` imprime uma linha
   "docs: X com código alterado desde a última conferência, Y nunca conferidos (k-audit-docs)" quando há o que
   dizer. Com erro, sem git ou acima de 2 s, fica calado; nunca bloqueia a sessão.
@@ -62,4 +62,4 @@ comentário (`//`, `#`, `--`, `*`, `/* … */`) são ignoradas. O `stale` lê a 
 | A sessão que mexe no código resolve os docs ligados a ele, no mesmo PR | Que a conferência foi bem feita |
 | Todo doc tem uma data de última conferência visível | Detectar doc que não cita o código e não tem `codigo:` |
 | O desatualizado aparece na abertura da sessão e entra na auditoria | Que alguém rode a auditoria |
-| | Mudanças de código feitas no mesmo dia da conferência de um doc não são detectadas, nem pelo `diff` nem pelo `stale`; a defesa é a busca de docs da `/k0d3r-task` e a tabela de docs do PR |
+| | Mudanças de código feitas no mesmo dia da conferência de um doc não são detectadas, nem pelo `diff` nem pelo `stale`; a defesa é a busca de docs da `k-task` e a tabela de docs do PR |

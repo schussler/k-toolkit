@@ -414,6 +414,15 @@ Tudo em diretório temporário, com `HOME` falso. T1–T7 rodam à mão e viram 
   que passou, numa linha depois dela, a supera. Por quê: com "todas as linhas `passou`", registrar uma falha
   bloquearia o harness para sempre, e a falha do T2 do OpenCode com o executor reforçado ficou fora da tabela para
   não bloquear. Rejeitado: todas as linhas ao pé da letra; manter a falha só em prosa.
+- **Ensaios do OpenCode com `openai/gpt-6.1-sol`** (decisão da pessoa, 2026-12-07): os ensaios com modelo rodam
+  pela assinatura do ChatGPT no OpenCode, registrado em cada linha, em vez de esperar o limite gratuito voltar; o T5
+  também, no lugar do `opencode/deepseek-v4.1-flash-free`. Rejeitado: esperar até a noite pelo modelo gratuito.
+- **T2, T4 e T7 leem a forma de responder do modelo** (decisão da pessoa, 2026-12-07, executor `baf7424`): com o
+  `gpt-6.1-sol`, o toolkit fez o certo e o executor não soube ler, duas vezes seguidas. O T2 aceita o veredito
+  pelo número ou pela função do critério; o T4 aceita, no OpenCode, a listagem completa do catálogo do playwright
+  no modo código sem a ferramenta negada (controle à mão: sem a linha `deny`, a mesma listagem a traz); o pedido
+  do T7 já é a aprovação, porque a parada é do T5. T2, T4 e T7 rodaram de novo nos dois harnesses. As falhas ficam
+  na tabela. Rejeitado: entregar com o OpenCode sem anúncio; esperar o modelo gratuito, que passou antes.
 - **`jsonc-parser` como dependência** (proposta do agente): editar JSONC sem perder comentários exige um parser
   com edição; escrever um à mão é mais código para manter. Rejeitado: reescrever o arquivo como JSON.
 
