@@ -220,4 +220,4 @@ confere que `.claude/commands/` não tem mais comando que o catálogo declara co
 
 ## Fora de escopo / questões em aberto
 
-Publicação no npm; Codex ([`k-toolkit-codex.md`](../../planned/processo/k-toolkit-codex.md)).
+Publicação no npm; Codex ([`k-toolkit-codex.md`](../../in-progress/processo/k-toolkit-codex.md)).

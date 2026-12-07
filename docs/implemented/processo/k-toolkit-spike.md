@@ -229,5 +229,5 @@ Os números entre colchetes são os critérios da pessoa (C1–C8) que a spec en
 
 ## Fora de escopo / questões em aberto
 
-- Codex: [`k-toolkit-codex.md`](../../planned/processo/k-toolkit-codex.md).
+- Codex: [`k-toolkit-codex.md`](../../in-progress/processo/k-toolkit-codex.md).
 - T6, a biblioteca real e os adaptadores definitivos: specs 2 a 4.
