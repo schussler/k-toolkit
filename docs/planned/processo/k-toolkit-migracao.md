@@ -64,7 +64,7 @@ históricas de tabela ficam, com a nota "removido em 2026-12 (`k-toolkit-migraca
 
 ### Saída de `/k0d3r-task`
 
-Só depois de `/k-task` ter T1–T7 `passou` nos dois harnesses ([spec 4](k-toolkit-instalador.md)): sai
+Só depois de `/k-task` ter T1–T7 `passou` nos dois harnesses ([spec 4](../../in-progress/processo/k-toolkit-instalador.md)): sai
 `.claude/commands/k0d3r-task.md`, sem shim, e todas as referências (README, `AGENTS.md`, regras, docs de
 `implemented/`, [`tarefa-autonoma.md`](../../implemented/processo/tarefa-autonoma.md)) passam a `/k-task`. Se
 algum ensaio da spec 4 não passou, esta parte não roda e a sessão pergunta.

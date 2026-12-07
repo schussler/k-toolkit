@@ -1,5 +1,5 @@
 ---
-# gerado por scripts/render/render.mjs; edite a fonte em toolkit/ e rode o render
+# gerado pelo K Toolkit a partir de toolkit/; não edite à mão
 description: "Confere, com contexto novo, se o trabalho feito cumpre cada critério de aceite da spec, e lista o que o diff muda e a spec não cobre. Usado pela k-task depois dos portões verdes. Só lê e executa; não edita."
 mode: subagent
 permission:

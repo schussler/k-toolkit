@@ -234,12 +234,6 @@ export function describe(text) {
 }
 
 /**
- * The project's stack as written in the `## Stack` section of AGENTS.md, with everything that is not
- * stack content removed: blockquotes (notes and triggers), HTML comments, `<placeholder>` spans,
- * lines left with only a label, and the `Label:` prefix of each line.
- * Returns '' when the section is missing or holds only placeholders.
- */
-/**
  * Texto da `## Stack` do arquivo de instruções (`--stack-file`, antes `--claude-md`; padrão `AGENTS.md`).
  * Arquivo ausente é erro, não stack vazia: o relatório sem filtro esconderia o caminho errado.
  */
@@ -249,6 +243,12 @@ export function readStack(opts) {
   return extractStackSection(fs.readFileSync(file, 'utf8'));
 }
 
+/**
+ * The project's stack as written in the `## Stack` section of AGENTS.md, with everything that is not
+ * stack content removed: blockquotes (notes and triggers), HTML comments, `<placeholder>` spans,
+ * lines left with only a label, and the `Label:` prefix of each line.
+ * Returns '' when the section is missing or holds only placeholders.
+ */
 export function extractStackSection(claudeMd) {
   if (typeof claudeMd !== 'string') return '';
   const src = claudeMd.replace(/\r\n/g, '\n').replace(/<!--[\s\S]*?-->/g, '');

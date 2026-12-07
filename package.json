@@ -13,5 +13,8 @@
   },
   "devDependencies": {
     "@playwright/test": "1.65.2"
+  },
+  "dependencies": {
+    "jsonc-parser": "3.3.1"
   }
 }

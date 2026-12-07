@@ -1,7 +1,14 @@
+---
+codigo:
+  - scripts/render/plan.mjs
+  - package.json
+conferido-em: 2026-12-07
+---
+
 # K Toolkit 4/5 — instalador `k-toolkit` (init, doctor, update, remove) e ensaios T1–T7
 
-> Spec 4 de 5 do K Toolkit ([roadmap](../../in-progress/k-toolkit-roadmap.md)). Decisões comuns em
-> [`k-toolkit-biblioteca.md` › Decisões](../../in-progress/processo/k-toolkit-biblioteca.md#decisões).
+> Spec 4 de 5 do K Toolkit ([roadmap](../k-toolkit-roadmap.md)). Decisões comuns em
+> [`k-toolkit-biblioteca.md` › Decisões](k-toolkit-biblioteca.md#decisões).
 
 ## Propósito
 
@@ -84,7 +91,7 @@ falha". Sai com ≠ 0 quando há problema e diz qual. Estado por harness: `suppo
 
 ### Ensaios T1–T7 sobre a instalação real
 
-Os mesmos ensaios da [spec 1](../../in-progress/processo/k-toolkit-spike.md), agora num projeto descartável instalado pelo tarball do
+Os mesmos ensaios da [spec 1](k-toolkit-spike.md), agora num projeto descartável instalado pelo tarball do
 `npm pack`, com `/k-task` real, e T6 (prévia, idempotência, update preservando edição, remove sem apagar alvo de
 link). As linhas entram em `toolkit/compatibility.md` sem a marca `spike`; o README anuncia suporte só para o
 harness com todas as linhas `passou`.
@@ -139,13 +146,89 @@ Não se aplica (instrução da pessoa, 2026-12-06).
 | 4a — instalador | `scripts/install/`, manifesto, posse por arquivo/link/chave/bloco, init/doctor/update/remove, `jsonc-parser`, testes de escotilha primeiro | 1, 2, 3, 4, 5, 6, 9, 10 |
 | 4b — ensaios reais | `npm pack`, projeto descartável instalado, T1–T7 nos dois harnesses, `compatibility.md`, README com suporte | 7, 8 |
 
+### Desvios técnicos decididos antes dos testes da 4a
+
+Decisões do agente sobre o que a spec deixava aberto, dentro do escopo aprovado; a entrega as relata.
+
+- **Sondas de 2026-12-07 (antes dos testes).** Os adaptadores da spec 3 carregam nos dois harnesses: no OpenCode
+  2.2.7, `opencode debug agents` (config isolada em `XDG_*` temporário) lista `test-author` e
+  `acceptance-verifier` com descrição, corpo e as permissões traduzidas (`edit`, `shell`, `webfetch`,
+  `websearch`, a negação do Playwright e `external_directory`); no Claude Code, `claude -p --setting-sources
+  project,local` lista os dois. Controle: com o frontmatter de `test-author` quebrado, ele some nos dois. O
+  OpenCode 2.2.7 converte o formato V1 que o render escreve (`permission`, `bash`) para o V2 (`permissions`,
+  `shell`); o instalador escreve o mesmo V1.
+- **Uma fonte para render e instalador.** A leitura de `toolkit/agents/`, `toolkit/mcp.json` e `toolkit/rules/`
+  sai de `scripts/render/render.mjs` para `scripts/render/plan.mjs` (raiz como parâmetro, sem efeito ao
+  importar); o render e o instalador montam o que escrevem a partir dela. O render continua escrevendo os
+  arquivos inteiros neste repositório; o instalador escreve no alvo por chave, por entrada e por bloco. O
+  marcador dos agents gerados passa a ser `# gerado pelo K Toolkit a partir de toolkit/; não edite à mão`,
+  verdadeiro nos dois lugares. `scripts/render/` não vai para o alvo: lá, quem regenera é o `update`.
+- **Interface.** `node scripts/install/k-toolkit.mjs <init|doctor|update|remove> [--target <dir>]
+  [--harness claude,opencode] [--with <id>,…] [--yes]`; `--target` padrão é o diretório atual, `--harness`
+  padrão é os dois, `--with` aceita só ids `stack` do `toolkit/catalog.json`. O `package.json` ganha `bin`
+  (`k-toolkit`) e `files` (só o payload e o instalador).
+- **Saída.** 0 feito (inclusive "nada a fazer" e itens editados mantidos); 1 o `doctor` achou problema; 2
+  recusa (argumento inválido, SO sem suporte, sistema de arquivos sem symlink, JSONC inválido, caminho fora do
+  alvo, falha de escrita) com a mensagem e sem stack trace; 3 cancelado na prévia, nada escrito.
+- **Prévia sem TTY.** O comando imprime a prévia na saída padrão e lê uma linha da entrada: `s`, `sim`, `y` ou
+  `yes` (sem diferença de caixa) confirma; qualquer outra coisa ou fim da entrada cancela. Sem nada a fazer, não
+  pergunta. Decisão por item editado (`update`): uma linha por item, `manter` (o arquivo fica como está e sai do
+  manifesto: passa a ser do projeto), `substituir` (escreve a versão nova) ou `pular` (nada agora; pergunta de
+  novo no próximo `update`). Fim da entrada e `--yes` valem `pular`: **`--yes` nunca substitui edição local**.
+  Artefato gerenciado ausente: o `update` o reinstala (com `--yes` ou com a confirmação da prévia). Artefato que
+  saiu do pacote: removido se o hash confere, mantido e relatado se não.
+- **Arquivo preexistente.** Caminho que o `init` escreveria e que já existe no alvo sem estar no manifesto é
+  conflito: a prévia o lista, o `init` não o escreve nem o registra, e relata. Exceção: o diário da falha
+  parcial (abaixo). `AGENTS.md` e `CLAUDE.md` presentes recebem o bloco no fim, e a confirmação da prévia é a
+  resolução da pessoa.
+- **Manifesto `toolkit/manifest.json`.** `{ "versao": 1, "pacote": { "nome", "versao" }, "harness": [...],
+  "stack": [...], "itens": [...], "diretoriosCriados": [...] }`. Item: `{ "tipo": "arquivo", "caminho",
+  "sha256" }`; `{ "tipo": "link", "caminho", "alvo" }`; `{ "tipo": "chave", "arquivo", "chave": [caminho],
+  "sha256" }` (valor de uma chave de objeto) ou, com `"entrada": <valor>`, um elemento de lista
+  (`permissions.deny`, `instructions`, os hooks), com `sha256` do valor canônico; `{ "tipo": "bloco",
+  "arquivo", "sha256" }`. Arquivo de configuração e `AGENTS.md`/`CLAUDE.md` criados pelo instalador levam
+  `"criouArquivo": true`: o `remove` apaga o arquivo só se ele ficou vazio (`{}` sem chaves, ou só espaços).
+  JSON canônico: chaves ordenadas, sem espaço. Diretórios que o instalador criou vão em `diretoriosCriados` e
+  saem no `remove`, do mais fundo ao mais raso, só se vazios.
+- **Falha parcial.** Cada escrita vai por temporário no mesmo diretório e rename. Antes do manifesto, o
+  instalador mantém o diário `toolkit/manifest.pending.json` com cada artefato confirmado; o `init` seguinte
+  adota um caminho existente só se o diário o registra com o mesmo hash, e trata o resto como conflito. No
+  fim, grava o manifesto (temporário e rename) e apaga o diário. Para o teste, `K_TOOLKIT_FAIL_AFTER=<n>`
+  faz o comando falhar depois de `n` artefatos escritos, com saída 2.
+- **Contenção.** Todo caminho do manifesto, do diário e do payload é relativo, sem `..` e sem raiz, e o
+  `realpath` do diretório pai mais próximo que existe fica dentro do `realpath` do alvo (um diretório do alvo
+  que é link para fora é recusado). A conferência vem antes de qualquer escrita ou remoção.
+- **Payload.** Skills `padrao` de `.agents/skills/` e as `stack` escolhidas (de `toolkit/stack/<id>/` para
+  `.agents/skills/<id>/`), com link relativo em `.claude/skills/<id>` quando o Claude é harness;
+  `toolkit/{lifecycle,agents,rules,templates}/`, `toolkit/mcp.json`, `toolkit/catalog.json`;
+  `scripts/docs-check/docs-check.mjs`; os adaptadores dos harnesses escolhidos (agents, `.mcp.json`, chaves e
+  entradas do `.claude/settings.json` e do `.opencode/opencode.jsonc`, `.opencode/commands/k-task.md`); no
+  Claude, os três hooks e o registro deles; o esqueleto de `docs/`. **`scripts/catalog/` fica fora**: o
+  `catalog-check` confere a biblioteca contra `toolkit/stack/`, que não vai para o alvo, e falharia lá; o
+  template do `AGENTS.md` não tem o portão Catálogo.
+- **Blocos.** No `CLAUDE.md`, o bloco traz `@AGENTS.md` e um `@toolkit/rules/<regra>.md` por regra; sem
+  `CLAUDE.md`, o arquivo nasce só com o bloco. No `AGENTS.md`, o bloco diz onde estão as regras comuns e que a
+  `k-task` é o processo de tarefa; sem `AGENTS.md`, o arquivo nasce de `toolkit/templates/AGENTS.md` mais o
+  bloco.
+- **JSONC.** Edição com `jsonc-parser` 3.3.1 (`modify` e `applyEdits`, conferido sob ESM no Node 22): os
+  comentários ficam, mas um comentário de fim de linha junto de uma chave alterada pode mudar de linha.
+- **doctor.** Lê o manifesto e, por harness dele: versão do CLI (`claude --version`, `opencode --version`,
+  primeiro `x.y.z` da saída; OpenCode < 2.0 é problema), `node --version` do `PATH` (o que os hooks e os
+  portões usam; < 22 é problema), links, hashes, versões exatas e negações. Não sobe os servidores MCP (pediria
+  rede): confere a declaração, e diz que o E2E se confere com o portão E2E. Playwright ou navegadores ausentes
+  no projeto são **aviso** (estado `limited`, com o comando de preparação), não problema; a saída é 1 só
+  com problema.
+- **Pacote real nos testes.** Um teste da 4a roda `npm pack` (cache do npm em diretório temporário), extrai o
+  tarball e roda o `init` a partir da cópia extraída: o `files` do `package.json` e a falta dos links no
+  tarball (o `npm pack` não leva os links de `.claude/skills/`) ficam cobertos antes dos ensaios da 4b.
+
 ### Definição de pronto
 
 Portões verdes; T1–T7 registrados sem `spike`.
 
 ### Feito vs pendente
 
-Ver o [roadmap](../../in-progress/k-toolkit-roadmap.md).
+Ver o [roadmap](../k-toolkit-roadmap.md).
 
 ## Estratégia de testes e verificação
 

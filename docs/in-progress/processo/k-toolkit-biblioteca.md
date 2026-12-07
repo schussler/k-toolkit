@@ -74,7 +74,7 @@ adaptado. O catálogo substitui o ECC como inventário e é o que o dia zero e a
 - **Catálogo por stack** (empacotado, instalado só por escolha): `k-go` (`golang-patterns`), `k-go-test`
   (`golang-testing`), `k-vue` (`vue-patterns`), `k-react` (`react-patterns`), `k-react-test`
   (`react-testing`). Ficam fisicamente em `toolkit/stack/k-*/`, fora de `.agents/skills/`, para não entrarem em
-  toda sessão deste repositório; a instalação por stack é da [spec 4](../../planned/processo/k-toolkit-instalador.md). O
+  toda sessão deste repositório; a instalação por stack é da [spec 4](k-toolkit-instalador.md). O
   `react-performance` da MN-Clinic adapta o `react-best-practices` da Vercel: entra como **referência** de
   `k-react` (`references/performance.md`), não como skill própria, para não duplicar orientação.
 - **Candidatos por demanda** (só no catálogo, sem conteúdo): `browser-qa`, `design-system`,
@@ -193,7 +193,7 @@ Ver o [roadmap](../k-toolkit-roadmap.md).
 ## Estratégia de testes e verificação
 
 `tests/library/catalog-check.test.mjs` com fixtures de cada defeito (o `test-author` escreve os testes a partir
-desta spec). A descoberta em harness real é reconferida no T1 da [spec 4](../../planned/processo/k-toolkit-instalador.md).
+desta spec). A descoberta em harness real é reconferida no T1 da [spec 4](k-toolkit-instalador.md).
 
 ## Decisões
 
@@ -220,5 +220,5 @@ desta spec). A descoberta em harness real é reconferida no T1 da [spec 4](../..
 
 ## Fora de escopo / questões em aberto
 
-- Instalação por stack e em outros projetos: [spec 4](../../planned/processo/k-toolkit-instalador.md).
+- Instalação por stack e em outros projetos: [spec 4](k-toolkit-instalador.md).
 - Pesquisa em fontes externas (TLC, Matt Pocock, ECC) na retro: [spec 5](../../planned/processo/k-toolkit-migracao.md) (`/k-retro`).

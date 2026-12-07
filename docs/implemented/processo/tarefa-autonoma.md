@@ -425,7 +425,7 @@ A `/k0d3r-task` passa a pôr a tarefa numa via logo depois de entender o estado 
   ajuste pontual, a seção editada.
 - A sobra de feature e o defeito fora do caminho viram uma linha em
   [`docs/planned/backlog.md`](../../planned/backlog.md), novo. Vira spec em `planned/` só a sobra cujo desenho já
-  foi escrito e aprovado. A `/audit-docs` também passa a mandar divergência para o backlog.
+  foi escrito e aprovado. A `k-audit-docs` (antes `/audit-docs`) também passa a mandar divergência para o backlog.
 
 ### 12. A tarefa propõe e adota as ferramentas do ECC que ajudam nela
 
@@ -573,7 +573,7 @@ entrega. Um hook que confira a chamada continua no backlog, para o caso de o des
     de correção e de ajuste pontual.
 34. A regra de feature parcial, igual em sentido no `CLAUDE.md` e no `feature-lifecycle.md`, manda a sobra para
     `docs/planned/backlog.md` e só a sobra com desenho aprovado para `planned/`; a Etapa 3 da `/k0d3r-task` e a
-    `/audit-docs` mandam defeito e divergência para o backlog, e o arquivo existe.
+    `k-audit-docs` mandam defeito e divergência para o backlog, e o arquivo existe.
 35. A busca por "vira spec em `planned/`" e por "passa por ela sem spec" em `.claude/` e no `CLAUDE.md` não
     acha nada.
 36. A `/k0d3r-task` manda, nas vias com spec, escrever a seção "Ferramentas do ECC para esta tarefa" a partir do
