@@ -146,7 +146,7 @@ adaptado. O catálogo substitui o ECC como inventário e é o que o dia zero e a
 Num commit só: as 12 skills vão de `.claude/skills/<antigo>/` para `.agents/skills/k-*` (com `git mv`), os
 links do Claude são criados, e **todas** as referências aos nomes antigos (comandos, regras, agents, README,
 docs de `implemented/`, testes) passam para os novos. Nenhum nome antigo fica apontando para uma segunda cópia.
-A `/k0d3r-task` continua funcionando, agora citando os IDs novos.
+A `/k0d3r-task` continua funcionando, agora citando os IDs novos (até sair na fase 5c, `k-toolkit-migracao.md`).
 
 ## Ferramentas do ECC para esta tarefa
 

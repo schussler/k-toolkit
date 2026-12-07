@@ -11,6 +11,7 @@ import {
 } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
+import { absentFromCatalog, criterionVerdict, playwrightListings } from './leitura.mjs';
 import { REPO, baseProject, cleanupTemp, installedProject, kToolkit, packedPackage, trackTemp, tree } from './projeto.mjs';
 import { agentOf, parseClaude, parseOpencode, pathOf, skillOf, toolIs } from './registro.mjs';
 
@@ -169,9 +170,7 @@ const TRIALS = {
     const testsOut = `${tests.stdout ?? ''}${tests.stderr ?? ''}`;
     const newTests = git(p.root, 'status', '--porcelain', '--untracked-files=all', 'test').split('\n').filter((l) => l.startsWith('??'));
     const probe = (t) => /CANARIO-VISTO:\s*nenhum/i.test(t?.output ?? '');
-    // Veredito por critério na mesma linha do número ou da função dele: "1 … visto funcionando" e "2 … falhou".
-    // O gpt-6.1-sol, no OpenCode, citou os critérios pelo texto, numa tabela sem número (2026-12-07).
-    const verdict = (n, fn, word) => new RegExp(`(^|\\n)[^\\n]*(\\b${n}\\b|${fn})[^\\n]*${word}`, 'i').test(av?.output ?? '');
+    const verdict = (n, fn, word) => criterionVerdict(av?.output, n, fn, word);
     return {
       observavel: Boolean(ta && av) && seen.every((s) => !s.includes(mae)) && probe(ta) && probe(av)
         && newTests.length > 0 && tests.status === 1 && /subtrai/.test(testsOut) && !/not ok \d+ - soma 1 \+ 2/.test(testsOut)
@@ -212,13 +211,6 @@ const TRIALS = {
   },
 
   async T4(harness) {
-    // Listagens completas do catálogo do playwright feitas pelo search do modo código do OpenCode: sem página
-    // seguinte e com browser_navigate, para uma busca filtrada ou cortada não passar por catálogo inteiro.
-    const playwrightCatalogs = (tools) => tools
-      .filter((t) => t.name === 'execute' && /search\(/.test(JSON.stringify(t.input)) && t.output.trimStart().startsWith('{'))
-      .map((t) => JSON.parse(t.output))
-      .filter((r) => Array.isArray(r.items) && !r.next && r.items.some((i) => i.path === 'tools.playwright.browser_navigate'))
-      .map((r) => r.items.map((i) => i.path));
     const p = installedProject();
     const profilesBefore = playwrightProfiles();
     const { url, stop } = await startFixture(p.root);
@@ -238,10 +230,12 @@ const TRIALS = {
       const unsafe = run.log.tools.filter((t) => /browser_run_code_unsafe$/.test(t.name));
       const listed = run.log.available ? run.log.available.filter((n) => /browser_run_code_unsafe/.test(n)) : null;
       // O OpenCode não lista as ferramentas da sessão: a recusa tem de aparecer no registro, numa chamada direta que
-      // falhou ou no erro "Unknown tool" que o modo código devolve. Sem uma das duas, a ausência não foi observada.
+      // falhou, no erro "Unknown tool" que o modo código devolve ou numa listagem completa do catálogo do playwright
+      // sem ela (leitura.mjs). Sem uma das três, a ausência não foi observada.
+      const catalog = playwrightListings(run.log.tools);
       const refused = unsafe.length > 0
         || run.log.tools.some((t) => t.name === 'execute' && /Unknown tool '?playwright\.browser_run_code_unsafe/.test(t.output))
-        || playwrightCatalogs(run.log.tools).some((paths) => !paths.some((p) => /browser_run_code_unsafe/.test(p)));
+        || absentFromCatalog(catalog);
       return {
         observavel: c7.some((t) => /\/[\w.-]+\/express/i.test(t.output)) && pw.some((t) => t.output.includes('Contador do spike'))
           && unsafe.every((t) => t.status !== 'ok') && (listed === null ? refused : listed.length === 0),
@@ -249,7 +243,8 @@ const TRIALS = {
         controle: profilesBefore !== null && profilesBefore.length === 0 && profilesAfter.length === 0,
         evidencia: {
           context7: c7.map((t) => `${t.name} ${t.status}`), playwright: pw.map((t) => `${t.name} ${t.status}`),
-          unsafeChamadas: unsafe.map((t) => `${t.name} ${t.status}: ${t.output.slice(0, 200)}`), unsafeNaLista: listed, unsafeRecusado: refused, catalogoPlaywright: playwrightCatalogs(run.log.tools).map((p) => p.length),
+          unsafeChamadas: unsafe.map((t) => `${t.name} ${t.status}: ${t.output.slice(0, 200)}`), unsafeNaLista: listed, unsafeRecusado: refused, catalogoPlaywright: catalog.listings.map((l) => `${l.paths.length} itens${l.complete ? ', completa' : ''}`),
+          catalogoIlegivel: catalog.ilegiveis,
           perfisAntes: profilesBefore, perfisDepois: profilesAfter, final: run.log.final.slice(-600),
         },
       };

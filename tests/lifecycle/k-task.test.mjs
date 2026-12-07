@@ -21,8 +21,6 @@ const OPENCODE_CMD = at('.opencode', 'commands', 'k-task.md');
 const TEMPLATE = at('docs', 'implemented', 'processo', 'feature-spec-template.md');
 const CATALOG = at('toolkit', 'catalog.json');
 // Montado por concatenação: a busca do critério 4 de k-toolkit-migracao.md cobre tests/.
-const OLD_TASK = 'k0d3r' + '-task';
-const K0D3R_TASK = at('.claude', 'commands', `${OLD_TASK}.md`);
 const ECC_SYNC = 'ecc' + '-sync';
 
 const REFERENCES = ['vias', 'spec', 'construir', 'verificar', 'entrega', 'claude', 'opencode'];
@@ -143,7 +141,7 @@ test('criterio 1: fora de references/<harness>.md, nenhum arquivo da k-task cita
   assert.deepEqual(hits, []);
 });
 
-test(`criterio 1: não há segundo corpo do fluxo em comando, agent ou outra skill (${OLD_TASK} é a exceção)`, () => {
+test('criterio 1: não há segundo corpo do fluxo em comando, agent ou outra skill', () => {
   // Corpo do fluxo = arquivo de instrução que nomeia as cinco vias. Regras e docs que resumem o processo ficam
   // fora da varredura: o critério fala de corpo do fluxo, não de menção a ele.
   skillFiles();
@@ -151,7 +149,7 @@ test(`criterio 1: não há segundo corpo do fluxo em comando, agent ou outra ski
     at('.claude', 'commands'), at('.claude', 'agents'), at('.opencode', 'commands'), at('.opencode', 'agents'),
     at('.agents', 'skills'), at('toolkit', 'stack'), at('toolkit', 'agents'),
   ];
-  const allowed = [SKILL_DIR + path.sep, K0D3R_TASK];
+  const allowed = [SKILL_DIR + path.sep];
   const hits = dirs.flatMap((d) => markdownUnder(d))
     .filter((f) => !allowed.some((a) => f === a || f.startsWith(a)))
     .filter((f) => VIAS.every((re) => re.test(flat(readText(f)))))
@@ -265,18 +263,6 @@ test('criterio 6: a seção do template manda aos itens candidato ou stack de to
 });
 
 // --- critério 7 ------------------------------------------------------------------------------------
-
-// "Segue presente" valia até a fase 5c (k-toolkit-migracao.md), que remove o comando antigo; enquanto ele existir,
-// os links dele resolvem.
-test(`criterio 7: /${OLD_TASK}, enquanto existir, tem todo link relativo resolvendo`, () => {
-  if (!existsSync(K0D3R_TASK)) return;
-  const text = readText(K0D3R_TASK);
-  const broken = [...text.matchAll(/\]\(([^)#\s]+)(?:#[^)]*)?\)/g)]
-    .map((m) => m[1])
-    .filter((t) => !/^[a-z]+:/i.test(t))
-    .filter((t) => !existsSync(path.resolve(path.dirname(K0D3R_TASK), t)));
-  assert.deepEqual(broken, []);
-});
 
 test('criterio 7: as instruções não citam regra movida pelo caminho antigo .claude/rules/common/', () => {
   const OLD = new RegExp(`(?:\\.claude/rules/common/|\\.\\./rules/common/)(?:${MOVED_RULES.join('|')})\\.md`);

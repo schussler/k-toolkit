@@ -343,7 +343,9 @@ Desvios técnicos decididos na implementação dos ensaios reais:
   O primeiro T7 e o primeiro T2 do OpenCode foram decididos sem essas formas e repetidos depois do ajuste.
 - **Recusa do `browser_run_code_unsafe` observada, não presumida.** O OpenCode não lista as ferramentas da
   sessão; o T4 dele só passa se o registro mostrar a recusa (chamada direta que falhou ou o erro "Unknown tool"
-  do modo código). Antes, a ausência de chamada contava como recusa.
+  do modo código) ou, desde `baf7424`, uma listagem completa do catálogo do playwright sem a ferramenta (ver
+  Decisões; a leitura e os testes dela em `tests/multiharness/real/leitura.mjs`). Antes, a ausência de chamada
+  contava como recusa.
 - **Tempo limite por execução configurável** (`--timeout-min`, padrão 15). Os modelos gratuitos do OpenCode
   têm fila: no primeiro T2, o `test-author` levou 8,6 min e o verificador não respondeu até o limite; no
   primeiro T3, a sessão de controle ficou 15 min sem resposta depois do primeiro passo. As repetições rodaram

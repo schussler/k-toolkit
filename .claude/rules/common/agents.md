@@ -42,7 +42,7 @@ Do the work yourself when it fits in a handful of tool calls or when you already
 
 Which agents run at each step of a task is decided by the `k-task` skill, not by this rule:
 `test-author` before the code it covers, `acceptance-verifier` with the reviewers after the gates are green. Outside the
-command, `planner` and `architect` fit a change that reshapes the system, and `code-reviewer` fits a code diff
+skill, `planner` and `architect` fit a change that reshapes the system, and `code-reviewer` fits a code diff
 before it is committed.
 
 Agents carry no model of their own: they inherit the session's model and effort, which the person chooses.

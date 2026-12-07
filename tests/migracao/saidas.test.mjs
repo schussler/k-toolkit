@@ -202,7 +202,9 @@ test(`critério 4: com T1–T7 "passou" nos dois harnesses, a busca por ${OLD_TA
 // linhas de reconferência "entram" no compatibility.md: são as que passam desta contagem, na ordem da tabela.
 const BEFORE_5C = {
   T1: { 'Claude Code': 2, OpenCode: 2 },
-  T2: { 'Claude Code': 2, OpenCode: 1 },
+  // A falha do T2 do OpenCode com o executor a6eacac é de antes da 5c: era prosa ao fim da 5b e entrou na tabela,
+  // no lugar dela, em 272b153.
+  T2: { 'Claude Code': 2, OpenCode: 2 },
   T6: { 'Claude Code': 2, OpenCode: 2 },
 };
 
