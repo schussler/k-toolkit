@@ -45,10 +45,12 @@ let packed;
 export function packedPackage() {
   if (packed) return packed;
   const dir = tmp('k-pack-');
-  const file = sh('pnpm', ['pack', '--silent', '--pack-destination', dir, REPO], {
+  // `pnpm pack` imprime o caminho absoluto do tarball (o npm imprimia só o nome): aceita as duas formas.
+  const printed = sh('pnpm', ['pack', '--silent', '--pack-destination', dir, REPO], {
     cwd: REPO, env: { ...process.env, npm_config_cache: path.join(dir, '.npm') },
-  }).split('\n').at(-1);
-  sh('tar', ['-xzf', path.join(dir, file), '-C', dir]);
+  }).split('\n').at(-1).trim();
+  const tarball = path.isAbsolute(printed) ? printed : path.join(dir, printed);
+  sh('tar', ['-xzf', tarball, '-C', dir]);
   const root = path.join(dir, 'package');
   mkdirSync(path.join(root, 'node_modules'), { recursive: true });
   // Toda dependência de runtime, não só jsonc-parser: dependência nova sem link quebraria o instalador do tarball.
@@ -58,7 +60,7 @@ export function packedPackage() {
     mkdirSync(path.dirname(to), { recursive: true });
     symlinkSync(path.join(REPO, 'node_modules', dep), to);
   }
-  packed = { root, tarball: file, installer: path.join(root, 'scripts', 'install', 'k-toolkit.mjs') };
+  packed = { root, tarball: path.basename(tarball), installer: path.join(root, 'scripts', 'install', 'k-toolkit.mjs') };
   return packed;
 }
 
