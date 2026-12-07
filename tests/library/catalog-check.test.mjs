@@ -4,9 +4,9 @@
 // O checador é exercitado só pela linha de comando que a spec nomeia, `node scripts/catalog/catalog-check.mjs`,
 // rodada na raiz da fixture (cópia de scripts/ dentro dela, git init), para valer com a raiz vinda do cwd, do
 // git ou da posição do próprio script.
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -86,8 +86,14 @@ const withoutFiles = (fx, prefix) => ({
 const withLinks = (fx, links) => ({ ...fx, links: { ...fx.links, ...links } });
 const editItem = (fx, id, edit) => withCatalog(fx, fx.catalog.map((it) => (it.id === id ? edit(it) : it)));
 
+const ROOTS = [];
+after(() => {
+  for (const root of ROOTS) rmSync(root, { recursive: true, force: true });
+});
+
 function materialize(fx) {
   const root = mkdtempSync(path.join(tmpdir(), 'catalog-check-'));
+  ROOTS.push(root);
   for (const [rel, text] of Object.entries(fx.files)) {
     mkdirSync(path.join(root, path.dirname(rel)), { recursive: true });
     writeFileSync(path.join(root, rel), text);
@@ -97,7 +103,8 @@ function materialize(fx) {
     symlinkSync(typeof target === 'function' ? target(root) : target, path.join(root, rel), 'dir');
   }
   mkdirSync(path.join(root, 'toolkit'), { recursive: true });
-  writeFileSync(path.join(root, 'toolkit', 'catalog.json'), catalogText(fx.catalog));
+  const catalog = typeof fx.catalog === 'string' ? fx.catalog : catalogText(fx.catalog);
+  writeFileSync(path.join(root, 'toolkit', 'catalog.json'), catalog);
   cpSync(path.join(ROOT, 'scripts'), path.join(root, 'scripts'), { recursive: true });
   const git = (args) =>
     spawnSync('git', ['-C', root, ...args], {
@@ -122,7 +129,8 @@ function assertPasses(fx, label) {
   assert.equal(r.status, 0, `${label}: deveria sair com 0\n${r.out}`);
 }
 
-function assertRefuses(fx, id) {
+/** `reason`, quando dado, prova que a recusa veio do defeito montado, e não de outro que a fixture também tenha. */
+function assertRefuses(fx, id, reason) {
   assertPasses(baseline(), 'fixture-base');
   const r = runCheck(fx);
   assert.equal(r.signal, null, `morto por sinal ${r.signal}`);
@@ -130,6 +138,7 @@ function assertRefuses(fx, id) {
   assert.notEqual(r.status, 0, `deveria sair com ≠ 0 nomeando ${id}\n${r.out}`);
   assert.doesNotMatch(r.out, CRASH, `quebrou em vez de recusar:\n${r.out}`);
   assert.ok(r.out.includes(id), `a saída não nomeia ${id}:\n${r.out}`);
+  if (reason) assert.match(r.out, reason, `a recusa não é pelo defeito montado:\n${r.out}`);
 }
 
 // --- controles: o que tem de passar ---------------------------------------------------------------
@@ -290,4 +299,177 @@ test('criterio 2: o guard-shell barra o portão Catálogo com pipe e deixa passa
   assert.equal(evaluate('node scripts/catalog/catalog-check.mjs 2>&1 | grep k-')?.id, 'verification-pipe');
   const safe = 'node scripts/catalog/catalog-check.mjs > "$TMPDIR/c.log" 2>&1; echo "EXIT: $?"; tail -20 "$TMPDIR/c.log"';
   assert.equal(evaluate(safe), null);
+});
+
+// --- conferências da revisão da fatia 2b: cada recusa confere o motivo -------------------------------
+
+for (const [label, text] of [
+  ['chamada Agent(...)', 'Delegue com `Agent(subagent_type="Explore", prompt="...")`.'],
+  ['chamada Task(...)', 'Delegue com Task(description="buscar").'],
+  ['ferramenta `Task` em prosa', 'Use the `Task` tool to launch a subagent.'],
+  ['ferramenta Agent em prosa', 'Chame a ferramenta Agent para delegar a busca.'],
+]) {
+  test(`criterio 2: SKILL.md que cita a ${label} é recusado`, () => {
+    const fx = withFiles(baseline(), { '.agents/skills/k-beta/SKILL.md': skillMd('k-beta', text) });
+    assertRefuses(fx, 'k-beta', /Agent`\/`Task/);
+  });
+}
+
+test('criterio 2: palavra "task" comum em prosa não é marcador de harness', () => {
+  const fx = withFiles(baseline(), { '.agents/skills/k-beta/SKILL.md': skillMd('k-beta', 'Each task gets a spec. An agent reads it.') });
+  assertPasses(fx, 'prosa com task/agent');
+});
+
+test('criterio 2: marcador de harness dentro de bloco de código também é recusado', () => {
+  const body = 'Instale assim:\n\n```bash\ncp -r x .claude/skills/k-beta\n```\n';
+  const fx = withFiles(baseline(), { '.agents/skills/k-beta/SKILL.md': skillMd('k-beta', body) });
+  assertRefuses(fx, 'k-beta', /\.claude\//);
+});
+
+test('criterio 2: cerca recuada não esconde o marcador nem o link que vêm depois dela', () => {
+  const body = '   ```bash\n   echo oi\n```\n\nDepois copie para `.claude/skills/k-beta` e leia [x](references/nao-existe.md).';
+  const fx = withFiles(baseline(), { '.agents/skills/k-beta/SKILL.md': skillMd('k-beta', body) });
+  assertRefuses(fx, 'k-beta', /\.claude\//);
+  assertRefuses(fx, 'k-beta', /link quebrado/);
+});
+
+test('criterio 2: marcador de harness em references/guia.md é recusado', () => {
+  const fx = withFiles(baseline(), { '.agents/skills/k-beta/references/guia.md': '# Guia\n\nVeja o `CLAUDE.md`.\n' });
+  assertRefuses(fx, 'k-beta', /references\/guia\.md cita `CLAUDE\.md`/);
+});
+
+test('criterio 2: link quebrado em references/guia.md é recusado', () => {
+  const fx = withFiles(baseline(), { '.agents/skills/k-beta/references/guia.md': '# Guia\n\n[x](nao-existe.md)\n' });
+  assertRefuses(fx, 'k-beta', /references\/guia\.md: link quebrado/);
+});
+
+test('criterio 2: SKILL.md sem name: é recusado', () => {
+  const md = skillMd('k-beta').replace(/^name: .*\n/m, '');
+  const fx = withFiles(baseline(), { '.agents/skills/k-beta/SKILL.md': md });
+  assertRefuses(fx, 'k-beta', /sem `name:`/);
+});
+
+test('criterio 2: description em branco é recusada', () => {
+  const md = skillMd('k-beta').replace(/^description: .*$/m, 'description: "   "');
+  const fx = withFiles(baseline(), { '.agents/skills/k-beta/SKILL.md': md });
+  assertRefuses(fx, 'k-beta', /sem `description:`/);
+});
+
+test('criterio 2: SKILL.md com CRLF é lida como as outras', () => {
+  const fx = withFiles(baseline(), { '.agents/skills/k-beta/SKILL.md': skillMd('k-beta').replace(/\n/g, '\r\n') });
+  assertPasses(fx, 'CRLF');
+});
+
+for (const [label, body] of [
+  ['estilo referência', 'Veja o [guia][g].\n\n[g]: references/nao-existe.md'],
+  ['entre <...>', 'Veja o [guia](<references/nao existe.md>).'],
+  ["com título entre aspas simples", "Veja o [guia](references/nao-existe.md 'Guia')."],
+]) {
+  test(`criterio 2: link quebrado ${label} é recusado`, () => {
+    const fx = withFiles(baseline(), { '.agents/skills/k-beta/SKILL.md': skillMd('k-beta', body) });
+    assertRefuses(fx, 'k-beta', /link quebrado/);
+  });
+}
+
+test('criterio 2: link com % malformado é recusado sem quebrar', () => {
+  const fx = withFiles(baseline(), { '.agents/skills/k-beta/SKILL.md': skillMd('k-beta', 'Veja [x](references/100%.md).') });
+  assertRefuses(fx, 'k-beta', /link/);
+});
+
+test('criterio 2: link que sai do diretório da skill é recusado', () => {
+  const fx = withFiles(baseline(), {
+    'README.md': '# fixture\n',
+    '.agents/skills/k-beta/SKILL.md': skillMd('k-beta', 'Veja o [readme](../../../README.md).'),
+  });
+  assertRefuses(fx, 'k-beta', /fora da skill/);
+});
+
+test('criterio 2: link absoluto é recusado', () => {
+  const fx = withFiles(baseline(), { '.agents/skills/k-beta/SKILL.md': skillMd('k-beta', 'Veja [h](/etc/hosts).') });
+  assertRefuses(fx, 'k-beta', /fora da skill/);
+});
+
+test('criterio 2: link para outra skill só passa se ela estiver em dependencias', () => {
+  const body = 'Veja a [alfa](../k-alfa/SKILL.md).';
+  const semDep = withFiles(baseline(), { '.agents/skills/k-beta/SKILL.md': skillMd('k-beta', body) });
+  assertRefuses(semDep, 'k-beta', /fora da skill/);
+  assertPasses(editItem(semDep, 'k-beta', (it) => ({ ...it, dependencias: ['k-alfa'] })), 'link para dependência declarada');
+});
+
+test('criterio 2: arquivo .md symlink dentro da cópia canônica é recusado', () => {
+  const fx = withLinks(baseline(), { '.agents/skills/k-beta/references/extra.md': '../../k-alfa/references/guia.md' });
+  assertRefuses(fx, 'k-beta', /symlink/);
+});
+
+test('criterio 2: arquivo oculto (.DS_Store) nas pastas da biblioteca não é órfão', () => {
+  const fx = withFiles(baseline(), { '.agents/skills/.DS_Store': 'x', 'toolkit/stack/.DS_Store': 'x' });
+  assertPasses(fx, '.DS_Store');
+});
+
+test('criterio 2: item padrao de tipo sem conferência de conteúdo é recusado', () => {
+  const fx = editItem(baseline(), 'k-beta', (it) => ({ ...it, tipo: 'agent' }));
+  assertRefuses(fx, 'k-beta', /tipo agent/);
+});
+
+test('criterio 2: id duplicado é recusado', () => {
+  const base = baseline();
+  const fx = withCatalog(base, [...base.catalog, item('k-beta', 'rejeitado', null, { motivo: 'cópia', licenca: 'GPL' })]);
+  assertRefuses(fx, 'k-beta', /duplicado/);
+});
+
+for (const [label, licenca] of [['em branco', '   '], ['não texto', true]]) {
+  test(`criterio 2: licenca ${label} é recusada`, () => {
+    assertRefuses(editItem(baseline(), 'k-beta', (it) => ({ ...it, licenca })), 'k-beta', /`licenca`/);
+  });
+}
+
+test('criterio 3: candidato e rejeitado sem licenca ou atribuicao são recusados', () => {
+  assertRefuses(editItem(baseline(), 'k-delta', ({ licenca, ...rest }) => rest), 'k-delta', /`licenca`/);
+  assertRefuses(editItem(baseline(), 'k-epsilon', ({ atribuicao, ...rest }) => rest), 'k-epsilon', /`atribuicao`/);
+  assertRefuses(editItem(baseline(), 'k-beta', (it) => ({ ...it, atribuicao: ' ' })), 'k-beta', /`atribuicao`/);
+});
+
+test('criterio 2: dependência que é candidato, rejeitado ou o próprio item é recusada', () => {
+  assertRefuses(editItem(baseline(), 'k-beta', (it) => ({ ...it, dependencias: ['k-delta'] })), 'k-beta', /dependência k-delta/);
+  assertRefuses(editItem(baseline(), 'k-beta', (it) => ({ ...it, dependencias: ['k-beta'] })), 'k-beta', /dependência k-beta/);
+});
+
+test('criterio 2: dependencias que não é lista é recusada sem quebrar', () => {
+  assertRefuses(editItem(baseline(), 'k-beta', (it) => ({ ...it, dependencias: {} })), 'k-beta', /dependencias/);
+});
+
+test('criterio 2: tipo, estado, motivo, id e caminho inválidos são recusados', () => {
+  assertRefuses(editItem(baseline(), 'k-delta', (it) => ({ ...it, tipo: 'plugin' })), 'k-delta', /tipo inválido/);
+  assertRefuses(editItem(baseline(), 'k-delta', (it) => ({ ...it, estado: 'talvez' })), 'k-delta', /estado inválido/);
+  assertRefuses(editItem(baseline(), 'k-epsilon', (it) => ({ ...it, motivo: '  ' })), 'k-epsilon', /sem `motivo`/);
+  assertRefuses(editItem(baseline(), 'k-delta', ({ id, ...rest }) => rest), '(sem id)', /sem `id`/);
+  assertRefuses(editItem(baseline(), 'k-gama', (it) => ({ ...it, caminho: 'toolkit/outro/k-gama' })), 'k-gama', /caminho deveria ser/);
+});
+
+test('criterio 3: candidato com conteúdo copiado é recusado, onde quer que esteja', () => {
+  const base = baseline();
+  const cand = item('delta-orig', 'candidato', null, { motivo: 'por demanda' });
+  const fx = withCatalog(base, [...base.catalog, cand]);
+  for (const dir of ['.claude/skills', '.opencode/skills', '.agents/skills']) {
+    assertRefuses(withFiles(fx, { [`${dir}/delta-orig/SKILL.md`]: skillMd('delta-orig') }), 'delta-orig', /conteúdo/);
+  }
+  assertRefuses(withCatalog(withFiles(base, canonicalSkill('.agents/skills', 'k-delta')),
+    base.catalog.map((it) => (it.id === 'k-delta' ? { ...it, caminho: '.agents/skills/k-delta' } : it))), 'k-delta', /conteúdo/);
+});
+
+test('criterio 2: cópia em .claude/skills/k-* (não symlink) é recusada', () => {
+  const fx = withFiles(baseline(), { '.claude/skills/k-gama/SKILL.md': skillMd('k-gama') });
+  assertRefuses(fx, 'k-gama', /cópia, não symlink/);
+});
+
+test('criterio 2: item padrao sem link do Claude é recusado', () => {
+  const fx = { ...baseline(), links: { '.claude/skills/k-alfa': '../../.agents/skills/k-alfa' } };
+  assertRefuses(fx, 'k-beta', /sem link/);
+});
+
+test('criterio 2: catálogo vazio ou fora de uma lista no topo é recusado', () => {
+  const empty = { catalog: [], files: {}, links: {} };
+  assertRefuses(empty, 'toolkit/catalog.json', /vazio/);
+  const wrapped = { ...baseline(), catalog: `${JSON.stringify({ items: baseline().catalog })}\n` };
+  assertRefuses(wrapped, 'toolkit/catalog.json', /lista/);
 });

@@ -112,6 +112,18 @@ adaptado. O catálogo substitui o ECC como inventário e é o que o dia zero e a
   um symlink de `.claude/skills/k-*` está quebrado, não é relativo ou não aponta para `.agents/skills/k-*`;
   existe skill em `.agents/skills/` ou `toolkit/stack/` fora do catálogo. A varredura não segue symlinks: o
   link do Claude é conferido como link, e o conteúdo, só na cópia canônica.
+- **Conferências acrescentadas pela revisão da fatia 2b** (desvio técnico, sem mudar o que a skill faz): o
+  marcador "ferramenta `Agent`/`Task`" pega a chamada (`Agent(`), o nome entre crases e "`Task` tool" /
+  "ferramenta Agent" em prosa; os marcadores valem também dentro de bloco de código, porque um comando de
+  exemplo é instrução da skill; links em estilo referência, entre `<...>` e com título entre aspas simples são
+  conferidos, e a caixa do nome tem de bater; um link não sai do diretório da skill, a não ser para uma skill
+  listada em `dependencias`; arquivo symlink dentro da cópia canônica é recusado. No catálogo: `id` duplicado,
+  campo de texto em branco, `licenca` e `atribuicao` ausentes em **qualquer** item (critério 3), dependência que
+  é candidato, rejeitado ou o próprio item, `dependencias` que não é lista, item `padrao`/`stack` de tipo que
+  ainda não tem conferência de conteúdo (só `skill`, até a spec 3), cópia de candidato ou rejeitado em
+  `.agents/skills/`, `toolkit/stack/`, `.claude/skills/` ou `.opencode/skills/`, e catálogo vazio. Arquivo oculto
+  (`.DS_Store`) não conta como skill fora do catálogo. Candidatos e rejeitados sem licença confirmada registram
+  `licenca` como "não confirmada (…)".
 - **Origem das skills do ECC** (desvio técnico da fatia 2a): o item guarda `origem.fonte`, `origem.ref` e
   `origem.nomeOriginal`, sem `origem.caminho`, que no ECC é sempre `skills/<nomeOriginal>`; assim o nome antigo
   aparece no catálogo só em `nomeOriginal` (critério 4). O catálogo é uma lista JSON no topo.

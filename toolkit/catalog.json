@@ -26,7 +26,7 @@
     },
     "licenca": "MIT",
     "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
-    "adaptacao": "Requer o MCP Context7 declarado no projeto, em vez da lista de harnesses do upstream. Renomeada para o ID k-*; caminhos e ferramentas de um harness só movidos para references/<harness>.md.",
+    "adaptacao": "Requer o MCP Context7 declarado no projeto, em vez da lista de harnesses do upstream. Renomeada para o ID k-*.",
     "dependencias": []
   },
   {
@@ -41,7 +41,7 @@
     },
     "licenca": "MIT",
     "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
-    "adaptacao": "O runner vem do portão de teste da tabela \"Portões de verificação\" das instruções do projeto; sem o detector de gerenciador de pacotes do upstream; sem a pasta de artefatos de um harness só. Renomeada para o ID k-*; caminhos e ferramentas de um harness só movidos para references/<harness>.md.",
+    "adaptacao": "O runner vem do portão de teste da tabela \"Portões de verificação\" das instruções do projeto; sem o detector de gerenciador de pacotes do upstream; sem a pasta de artefatos de um harness só. Renomeada para o ID k-*.",
     "dependencias": []
   },
   {
@@ -56,7 +56,7 @@
     },
     "licenca": "MIT",
     "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
-    "adaptacao": "As fases leem os comandos da tabela \"Portões de verificação\" das instruções do projeto, redirecionados para arquivo com o exit code impresso, sem pipe. Renomeada para o ID k-*; caminhos e ferramentas de um harness só movidos para references/<harness>.md.",
+    "adaptacao": "As fases leem os comandos da tabela \"Portões de verificação\" das instruções do projeto, redirecionados para arquivo com o exit code impresso, sem pipe. Renomeada para o ID k-*. Texto de \"sessão do Claude Code\" generalizado para sessão de agente.",
     "dependencias": []
   },
   {
@@ -71,7 +71,7 @@
     },
     "licenca": "MIT",
     "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
-    "adaptacao": "As linhas que mandavam usar skills de frontend e backend fora do toolkit apontam para as skills de stack do catálogo e para k-api. Renomeada para o ID k-*; caminhos e ferramentas de um harness só movidos para references/<harness>.md.",
+    "adaptacao": "As linhas que mandavam usar skills de frontend e backend fora do toolkit apontam para as skills de stack do catálogo e para k-api. Renomeada para o ID k-*.",
     "dependencias": [
       "k-api"
     ]
@@ -88,7 +88,7 @@
     },
     "licenca": "MIT",
     "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
-    "adaptacao": "Sem mudança de conteúdo em relação ao upstream. Renomeada para o ID k-*; caminhos e ferramentas de um harness só movidos para references/<harness>.md.",
+    "adaptacao": "Renomeada para o ID k-*; conteúdo sem mudança em relação ao upstream.",
     "dependencias": []
   },
   {
@@ -103,7 +103,7 @@
     },
     "licenca": "MIT",
     "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
-    "adaptacao": "Sem mudança de conteúdo em relação ao upstream. Renomeada para o ID k-*; caminhos e ferramentas de um harness só movidos para references/<harness>.md.",
+    "adaptacao": "Renomeada para o ID k-*; conteúdo sem mudança em relação ao upstream.",
     "dependencias": []
   },
   {
@@ -118,7 +118,7 @@
     },
     "licenca": "MIT",
     "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
-    "adaptacao": "Sem mudança de conteúdo em relação ao upstream. Renomeada para o ID k-*; caminhos e ferramentas de um harness só movidos para references/<harness>.md.",
+    "adaptacao": "Renomeada para o ID k-*; conteúdo sem mudança em relação ao upstream.",
     "dependencias": []
   },
   {
@@ -133,7 +133,7 @@
     },
     "licenca": "MIT",
     "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
-    "adaptacao": "Skills relacionadas: a skill de git workflow do upstream (ausente) aponta para a regra de git workflow do projeto. Renomeada para o ID k-*; caminhos e ferramentas de um harness só movidos para references/<harness>.md.",
+    "adaptacao": "Skills relacionadas: a skill de git workflow do upstream (ausente) aponta para a regra de git workflow do projeto. Renomeada para o ID k-*.",
     "dependencias": []
   },
   {
@@ -149,7 +149,7 @@
     },
     "licenca": "MIT",
     "atribuicao": "Matt Pocock (mattpocock/skills, MIT) e Dex Horthy (humanlayer, MIT); aviso em LICENSE.upstream",
-    "adaptacao": "Escrita no projeto a partir da skill pr: títulos em pt-BR, o que o deploy precisa, docs e de quem são as decisões, o que falta. Renomeada para o ID k-*; caminhos e ferramentas de um harness só movidos para references/<harness>.md.",
+    "adaptacao": "Escrita no projeto a partir da skill pr: títulos em pt-BR, o que o deploy precisa, docs e de quem são as decisões, o que falta. Renomeada para o ID k-*.",
     "dependencias": []
   },
   {
@@ -164,7 +164,7 @@
     },
     "licenca": "MIT",
     "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
-    "adaptacao": "Reescrita do upstream (contexto ao vivo pelo medidor nativo; auditoria estática só quando pedida), sem as linhas de Codex. Renomeada para o ID k-*; caminhos e ferramentas de um harness só movidos para references/<harness>.md.",
+    "adaptacao": "Reescrita do upstream (contexto ao vivo pelo medidor nativo; auditoria estática só quando pedida), sem as linhas de Codex. Renomeada para o ID k-*. O comando nativo do Claude Code fica em references/claude.md.",
     "dependencias": []
   },
   {
@@ -179,7 +179,7 @@
     },
     "licenca": "MIT",
     "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
-    "adaptacao": "Configuração do hook (scripts/hooks/suggest-compact.js, só no Claude Code) em references/claude.md; tabela de trigger com os IDs k-*. Renomeada para o ID k-*; caminhos e ferramentas de um harness só movidos para references/<harness>.md.",
+    "adaptacao": "Configuração do hook (scripts/hooks/suggest-compact.js, só no Claude Code) em references/claude.md; tabela de trigger com os IDs k-*. Renomeada para o ID k-*; caminhos e ferramentas de um harness só movidos para references/<harness>.md. O override de janela e as ferramentas de tarefa do Claude Code também estão em references/claude.md.",
     "dependencias": []
   },
   {
@@ -214,7 +214,7 @@
     },
     "licenca": "MIT",
     "atribuicao": "Vercel Labs (vercel-labs/web-interface-guidelines, MIT) nas regras de references/guideline.md, na cópia do Tech Leads Club; aviso em LICENSE.upstream",
-    "adaptacao": "Só as regras (references/guideline.md) foram copiadas; o SKILL.md da Vercel (vercel-labs/agent-skills, sem licença) não foi copiado, e o SKILL.md é texto do toolkit: achado fundamentado (arquivo:linha, regra citada, motivo, correção), severidade em vez de veredito, \"não conferido\" para o que o código não mostra.",
+    "adaptacao": "Só as regras (references/guideline.md) foram copiadas; o SKILL.md da Vercel (vercel-labs/agent-skills, sem licença) não foi copiado, e o SKILL.md é texto do toolkit: achado fundamentado (arquivo:linha, regra citada, motivo, correção), severidade em vez de veredito, \"não conferido\" para o que o código não mostra. O preâmbulo de comando do upstream ($ARGUMENTS, saída telegráfica) saiu de references/guideline.md.",
     "dependencias": []
   },
   {
@@ -278,7 +278,7 @@
     },
     "licenca": "MIT",
     "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
-    "adaptacao": "Renomeada para o ID k-*. Do CRM-v0: saiu a referência à skill frontend-patterns (não adotada) da seção Related.",
+    "adaptacao": "Renomeada para o ID k-*. Do CRM-v0: saiu a referência à skill frontend-patterns (não adotada) da seção Related. Related Skills aponta para k-ui-review e k-coding em vez de skills ausentes.",
     "dependencias": []
   },
   {
@@ -312,7 +312,9 @@
     "licenca": "MIT",
     "atribuicao": "affaan-m/ECC (MIT), via MN-Clinic",
     "adaptacao": "Renomeada para o ID k-*.",
-    "dependencias": []
+    "dependencias": [
+      "k-react"
+    ]
   },
   {
     "id": "browser-qa",
@@ -324,6 +326,8 @@
       "caminho": "skills/browser-qa",
       "nomeOriginal": "browser-qa"
     },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT; conteúdo não copiado",
     "motivo": "Por demanda: QA pós-deploy num navegador real. Não instalado em todo projeto; adotar exige conferir conteúdo, caminhos e licença."
   },
   {
@@ -336,6 +340,8 @@
       "caminho": "skills/design-system",
       "nomeOriginal": "design-system"
     },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT; conteúdo não copiado",
     "motivo": "Por demanda: Criar ou auditar um sistema visual. Não instalado em todo projeto; adotar exige conferir conteúdo, caminhos e licença."
   },
   {
@@ -348,6 +354,8 @@
       "caminho": "skills/accessibility",
       "nomeOriginal": "accessibility"
     },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT; conteúdo não copiado",
     "motivo": "Por demanda: Auditoria de acessibilidade além da k-ui-review. Não instalado em todo projeto; adotar exige conferir conteúdo, caminhos e licença."
   },
   {
@@ -360,6 +368,8 @@
       "caminho": "skills/make-interfaces-feel-better",
       "nomeOriginal": "make-interfaces-feel-better"
     },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT; conteúdo não copiado",
     "motivo": "Por demanda: Polimento de interação e microinterações. Não instalado em todo projeto; adotar exige conferir conteúdo, caminhos e licença."
   },
   {
@@ -372,6 +382,8 @@
       "caminho": "agents/a11y-architect.md",
       "nomeOriginal": "a11y-architect"
     },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT; conteúdo não copiado",
     "motivo": "Só com um critério de aceite que exija auditoria especializada de acessibilidade; a k-ui-review e o acceptance-verifier cobrem os critérios declarados."
   },
   {
@@ -384,6 +396,8 @@
       "ref": "dfcc75e",
       "nomeOriginal": "security-threat-model"
     },
+    "licenca": "não confirmada (o repositório é MIT; o conteúdo é CC-BY-4.0 só quando escrito pelos mantenedores)",
+    "atribuicao": "Tech Leads Club (tech-leads-club/agent-skills); conteúdo não copiado",
     "motivo": "Por demanda: Modelagem de ameaças, complemento da k-security. Licença efetiva por skill ainda não conferida."
   },
   {
@@ -396,6 +410,8 @@
       "ref": "dfcc75e",
       "nomeOriginal": "harness-eval"
     },
+    "licenca": "não confirmada (o repositório é MIT; o conteúdo é CC-BY-4.0 só quando escrito pelos mantenedores)",
+    "atribuicao": "Tech Leads Club (tech-leads-club/agent-skills); conteúdo não copiado",
     "motivo": "Por demanda: Auditoria opt-in do próprio toolkit. Licença efetiva por skill ainda não conferida."
   },
   {
@@ -408,6 +424,8 @@
       "ref": "dfcc75e",
       "nomeOriginal": "playwright-skill"
     },
+    "licenca": "não confirmada (o repositório é MIT; o conteúdo é CC-BY-4.0 só quando escrito pelos mantenedores)",
+    "atribuicao": "Tech Leads Club (tech-leads-club/agent-skills); conteúdo não copiado",
     "motivo": "Por demanda: Automação avulsa de navegador; não substitui a k-e2e. Licença efetiva por skill ainda não conferida."
   },
   {
@@ -420,6 +438,8 @@
       "caminho": "agents/e2e-runner.md",
       "nomeOriginal": "e2e-runner"
     },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT; conteúdo não copiado",
     "motivo": "Agente só do Claude que prefere Agent Browser e traz instalação global nos exemplos; a k-e2e cobre a autoria dos testes e o Playwright MCP, a exploração."
   },
   {
@@ -431,6 +451,8 @@
       "ref": "sem ref (cópia local sem git utilizável)",
       "nomeOriginal": "ux-checklist"
     },
+    "licenca": "não confirmada (código privado da MN-Clinic)",
+    "atribuicao": "MN-Clinic; conteúdo não copiado",
     "motivo": "Cita componentes, hooks e regras próprios da MN-Clinic; não serve como requisito genérico."
   }
 ]

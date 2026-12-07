@@ -45,16 +45,19 @@ function walk(dir, out = []) {
   return out;
 }
 
-/** Itens do catálogo: a spec mostra só a entrada; aceita lista no topo ou objeto com a lista em items/itens. */
+/** Itens do catálogo: lista JSON no topo (spec, seção Catálogo). */
 function catalogItems() {
   assert.ok(existsSync(CATALOG), 'toolkit/catalog.json não existe');
-  const raw = JSON.parse(readFileSync(CATALOG, 'utf8'));
-  const items = Array.isArray(raw) ? raw : raw.items ?? raw.itens;
-  assert.ok(Array.isArray(items), 'toolkit/catalog.json sem lista de itens');
+  const items = JSON.parse(readFileSync(CATALOG, 'utf8'));
+  assert.ok(Array.isArray(items), 'toolkit/catalog.json não é uma lista no topo');
   return items;
 }
 
-const frontmatterName = (text) => text.match(/^---\n[\s\S]*?^name:\s*["']?([^"'\n]+?)["']?\s*$/m)?.[1] ?? null;
+// Só o bloco de frontmatter conta (CRLF aceito, comentário YAML descartado): um `name:` no corpo não é o nome.
+const frontmatterName = (text) => {
+  const block = text.replace(/\r\n/g, '\n').match(/^---\n([\s\S]*?)\n---(?:\n|$)/)?.[1];
+  return block?.match(/^name:[ \t]*["']?([^"'#\n]+?)["']?[ \t]*(?:#.*)?$/m)?.[1] ?? null;
+};
 
 function oldNameHits(files) {
   const hits = [];

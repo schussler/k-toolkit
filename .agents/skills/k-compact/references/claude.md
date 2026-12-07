@@ -22,3 +22,11 @@ it needs no install step. Do not also register it in `~/.claude/settings.json`: 
 it twice.
 
 O que sobrevive ao `/compact` no Claude Code: o `CLAUDE.md` e os arquivos de memória (`~/.claude/memory/`).
+
+## Janela de contexto e lista de tarefas no Claude Code
+
+- `CLAUDE_CODE_AUTO_COMPACT_WINDOW` é o override nativo do tamanho da janela, em tokens; o hook o usa quando
+  `ECC_CONTEXT_WINDOW_TOKENS` não está definido.
+- O Claude Code **2.1.233 tirou as ferramentas de todo/tarefa por padrão** no Opus 4.8, Sonnet 5, Fable 5,
+  Mythos 5 e modelos mais novos (`TodoWrite`, `TaskCreate/Get/Update/List`). `CLAUDE_CODE_ENABLE_TODO_TOOLS=1`
+  as traz de volta, mas é configuração da máquina: escreva o plano num arquivo antes do `/compact`.

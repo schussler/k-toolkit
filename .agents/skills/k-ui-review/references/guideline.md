@@ -1,8 +1,7 @@
 # Web Interface Guidelines
 
-Review these files for compliance: $ARGUMENTS
-
-Read files, check against rules below. Output concise but comprehensive—sacrifice grammar for brevity. High signal-to-noise.
+> Rules only. How to review and the output format are in [`../SKILL.md`](../SKILL.md); the upstream command
+> preamble (`$ARGUMENTS`, terse output) was removed.
 
 ## Rules
 

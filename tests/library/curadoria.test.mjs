@@ -45,7 +45,11 @@ const byId = (items, id) => items.find((x) => x.id === id);
 // A spec nomeia candidatos e rejeitados pelo nome de origem sem dizer se ele é o id ou o origem.nomeOriginal.
 const byName = (items, name) => items.filter((x) => x.id === name || x.origem?.nomeOriginal === name);
 
-const frontmatterName = (text) => text.match(/^---\n[\s\S]*?^name:\s*["']?([^"'\n]+?)["']?\s*$/m)?.[1] ?? null;
+// Só o bloco de frontmatter conta (CRLF aceito, comentário YAML descartado): um `name:` no corpo não é o nome.
+const frontmatterName = (text) => {
+  const block = text.replace(/\r\n/g, '\n').match(/^---\n([\s\S]*?)\n---(?:\n|$)/)?.[1];
+  return block?.match(/^name:[ \t]*["']?([^"'#\n]+?)["']?[ \t]*(?:#.*)?$/m)?.[1] ?? null;
+};
 const nonEmpty = (v) => typeof v === 'string' && v.trim().length > 0;
 
 const exists = (rel) => {

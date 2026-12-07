@@ -305,14 +305,14 @@
       "lastSyncedRef": null
     },
     {
-      "downstream": ".claude/skills/api-design",
+      "downstream": ".agents/skills/k-api",
       "source": "skills/api-design",
       "type": "dir",
       "policy": "track",
       "lastSyncedRef": "76aaa77df6adc5b889e689007bf99b9a4f74af34"
     },
     {
-      "downstream": ".claude/skills/coding-standards",
+      "downstream": ".agents/skills/k-coding",
       "source": "skills/coding-standards",
       "type": "dir",
       "policy": "adapt",
@@ -320,7 +320,7 @@
       "adaptation": "As duas linhas que mandavam usar `frontend-patterns`/`backend-patterns` (fora do template) apontam para as skills de stack adotadas do ECC e para `api-design`."
     },
     {
-      "downstream": ".claude/skills/context-budget",
+      "downstream": ".agents/skills/k-context",
       "source": "skills/context-budget",
       "type": "dir",
       "policy": "adapt",
@@ -328,7 +328,7 @@
       "adaptation": "Reescrita do upstream (roteia o contexto ao vivo para o medidor nativo `/context`; auditoria estática só quando pedida) portada sem as duas linhas do Codex na tabela de harness, sem o link da referência de comandos do Codex e com a descrição falando só do medidor do Claude Code."
     },
     {
-      "downstream": ".claude/skills/conventional-commit-review",
+      "downstream": ".agents/skills/k-commit",
       "source": "skills/conventional-commit-review",
       "type": "dir",
       "policy": "adapt",
@@ -336,7 +336,7 @@
       "adaptation": "Related Skills: `git-workflow` (skill do ECC, ausente) aponta para a rule `.claude/rules/common/git-workflow.md`."
     },
     {
-      "downstream": ".claude/skills/documentation-lookup",
+      "downstream": ".agents/skills/k-docs-lookup",
       "source": "skills/documentation-lookup",
       "type": "dir",
       "policy": "adapt",
@@ -344,21 +344,21 @@
       "adaptation": "Frase \"Applies across harnesses ... (Claude Code, Cursor, Codex)\" trocada por \"requer o MCP Context7 declarado em `.mcp.json`\"."
     },
     {
-      "downstream": ".claude/skills/error-handling",
+      "downstream": ".agents/skills/k-errors",
       "source": "skills/error-handling",
       "type": "dir",
       "policy": "track",
       "lastSyncedRef": "76aaa77df6adc5b889e689007bf99b9a4f74af34"
     },
     {
-      "downstream": ".claude/skills/pr-body",
+      "downstream": ".agents/skills/k-pr",
       "source": null,
       "type": "dir",
       "policy": "local",
       "lastSyncedRef": null
     },
     {
-      "downstream": ".claude/skills/search-first",
+      "downstream": ".agents/skills/k-search",
       "source": "skills/search-first",
       "type": "dir",
       "policy": "adapt",
@@ -366,14 +366,14 @@
       "adaptation": "Agent `researcher` (inexistente) trocado pelos subagents nativos `general-purpose`/`Explore`; `~/.codex/skills` saiu; a busca por skill inclui `.claude/skills/` e `.claude/ecc-sync/catalog.json` (+ `/sync-ecc-tools --adopt`); removida a seção da skill ausente `iterative-retrieval`."
     },
     {
-      "downstream": ".claude/skills/security-review",
+      "downstream": ".agents/skills/k-security",
       "source": "skills/security-review",
       "type": "dir",
       "policy": "track",
       "lastSyncedRef": "76aaa77df6adc5b889e689007bf99b9a4f74af34"
     },
     {
-      "downstream": ".claude/skills/strategic-compact",
+      "downstream": ".agents/skills/k-compact",
       "source": "skills/strategic-compact",
       "type": "dir",
       "policy": "adapt",
@@ -381,7 +381,7 @@
       "adaptation": "Seção \"Hook Setup\" reescrita para o template (hook em `scripts/hooks/suggest-compact.js`, registrado em `.claude/settings.json`, sem caminho de plugin nem `~/.claude/scripts`). Linha da tabela de trigger com `deployment-patterns` (ausente) trocada por `api-design`; removida a citação à skill `continuous-learning`."
     },
     {
-      "downstream": ".claude/skills/tdd-workflow",
+      "downstream": ".agents/skills/k-tdd",
       "source": "skills/tdd-workflow",
       "type": "dir",
       "policy": "adapt",
@@ -389,7 +389,7 @@
       "adaptation": "Passo 0 reescrito: o runner vem do portão de teste da tabela \"Portões de verificação\" do CLAUDE.md (sem o detector `scripts/setup-package-manager.js`, que não vem, e sem a matriz npm/pnpm/yarn/bun). Trocada a menção a `/plan` por \"build plan escrito na spec in-progress\". Removida a citação à skill `bun-runtime`. Exemplos de código mantidos."
     },
     {
-      "downstream": ".claude/skills/verification-loop",
+      "downstream": ".agents/skills/k-verify",
       "source": "skills/verification-loop",
       "type": "dir",
       "policy": "adapt",

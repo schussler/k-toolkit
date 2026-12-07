@@ -465,6 +465,5 @@ const AsyncComp = defineAsyncComponent({
 
 ## Related Skills
 
-- `accessibility` — ARIA, semantic HTML, focus management
-- `typescript` — TypeScript best practices applied to Vue projects
-- `coding-standards` — General code quality standards
+- `k-ui-review` — accessibility and UI review (ARIA, semantic HTML, focus management)
+- `k-coding` — general code quality standards

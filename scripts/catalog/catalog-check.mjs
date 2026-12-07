@@ -14,39 +14,81 @@ const CATALOG = 'toolkit/catalog.json';
 const LIBRARY = '.agents/skills';
 const STACK = 'toolkit/stack';
 const CLAUDE_LINKS = '.claude/skills';
+// Onde uma cópia de skill de candidato ou rejeitado apareceria (critério 3: sem licença confirmada, sem conteúdo).
+const SKILL_DIRS = [LIBRARY, STACK, CLAUDE_LINKS, '.opencode/skills'];
 const ESTADOS = new Set(['padrao', 'stack', 'candidato', 'rejeitado']);
 const TIPOS = new Set(['skill', 'agent', 'mcp', 'regra', 'hook']);
 const WITH_CONTENT = new Set(['padrao', 'stack']);
 // O que é só de um harness vive num arquivo de referência com o nome dele, carregado sob demanda.
 const HARNESS_REFERENCE = /^references\/(claude|opencode|codex)\.md$/;
+// Valem também dentro de bloco de código: um exemplo de comando é instrução da skill.
 const HARNESS_MARKERS = [
   [/\.claude\//, '`.claude/`'],
   [/\.opencode\//, '`.opencode/`'],
   [/CLAUDE\.md/, '`CLAUDE.md`'],
-  [/\b(?:Agent|Task)\(/, 'ferramenta `Agent`/`Task`'],
+  [/\b(?:Agent|Task)\(|`(?:Agent|Task)`|\b(?:Agent|Task) tool\b|\bferramenta `?(?:Agent|Task)\b/, 'ferramenta `Agent`/`Task`'],
 ];
-const MD_LINK = /\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
+const INLINE_LINK = /\[(?:[^[\]]|\[[^\]]*\])*\]\(\s*(<[^>]*>|[^)\s]+)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)/g;
+const REFERENCE_LINK = /^ {0,3}\[[^\]]+\]:\s*(<[^>]*>|\S+)/gm;
+const HTML_LINK = /<a\s[^>]*href="([^"]+)"/g;
+const URL_SCHEME = /^[a-z][a-z0-9+.-]*:/i;
 
 const abs = (rel) => path.join(ROOT, rel);
 const isDir = (p) => existsSync(p) && lstatSync(p).isDirectory();
+const isText = (v) => typeof v === 'string' && v.trim() !== '';
+const isInside = (p, dir) => p === dir || p.startsWith(dir + path.sep);
 
-/** Arquivos .md sob `dir`, sem seguir symlink. */
-function markdownFiles(dir, out = []) {
+/** Arquivos .md sob `dir`, sem seguir symlink; os symlinks vão para `links`. */
+function walkSkill(dir, out = { markdown: [], links: [] }) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) markdownFiles(full, out);
-    else if (entry.isFile() && entry.name.endsWith('.md')) out.push(full);
+    if (entry.isSymbolicLink()) out.links.push(full);
+    else if (entry.isDirectory()) walkSkill(full, out);
+    else if (entry.isFile() && /\.md$/i.test(entry.name)) out.markdown.push(full);
   }
   return out;
 }
 
-/** Texto fora de blocos de código cercados: exemplo de código não é link nem instrução da skill. */
-const outsideFences = (text) => text.split(/^```.*$/m).filter((_, i) => i % 2 === 0).join('\n');
+/** O texto com o conteúdo dos blocos cercados apagado (cerca de ``` ou ~~~, recuo de até 3 espaços, CommonMark). */
+function prose(text) {
+  let fence = null;
+  return text.split('\n').map((line) => {
+    const m = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
+    if (!fence) {
+      if (!m || (m[1][0] === '`' && m[2].includes('`'))) return line;
+      fence = m[1];
+      return '';
+    }
+    if (m && m[1][0] === fence[0] && m[1].length >= fence.length && !m[2].trim()) fence = null;
+    return '';
+  }).join('\n');
+}
+
+function linkTargets(text) {
+  const visible = prose(text).replace(/`[^`\n]*`/g, '');
+  return [INLINE_LINK, REFERENCE_LINK, HTML_LINK]
+    .flatMap((re) => [...visible.matchAll(re)].map((m) => m[1].replace(/^<|>$/g, '')));
+}
 
 function frontmatter(text) {
-  const m = text.match(/^---\n([\s\S]*?)\n---/);
+  const m = text.replace(/\r\n/g, '\n').match(/^---\n([\s\S]*?)\n---(?:\n|$)/);
   if (!m) return null;
-  const field = (key) => m[1].match(new RegExp(`^${key}:[ \\t]*(.*)$`, 'm'))?.[1].trim().replace(/^["']|["']$/g, '');
+  const lines = m[1].split('\n');
+  const field = (key) => {
+    const i = lines.findIndex((l) => l.startsWith(`${key}:`));
+    if (i < 0) return '';
+    let value = lines[i].slice(key.length + 1).trim();
+    if (/^[|>][+-]?$/.test(value)) {
+      const body = [];
+      for (const l of lines.slice(i + 1)) {
+        if (l !== '' && !/^\s/.test(l)) break;
+        body.push(l.trim());
+      }
+      value = body.join(' ').trim();
+    }
+    value = value.replace(/^(["'])(.*)\1$/, '$2').trim();
+    return value === '~' || value === 'null' ? '' : value;
+  };
   return { name: field('name'), description: field('description') };
 }
 
@@ -55,22 +97,42 @@ function loadCatalog(problems) {
     problems.push(`${CATALOG}: não existe`);
     return [];
   }
-  let raw;
+  let items;
   try {
-    raw = JSON.parse(readFileSync(abs(CATALOG), 'utf8'));
+    items = JSON.parse(readFileSync(abs(CATALOG), 'utf8'));
   } catch (e) {
     problems.push(`${CATALOG}: JSON inválido (${e.message})`);
     return [];
   }
-  const items = Array.isArray(raw) ? raw : raw?.items;
   if (!Array.isArray(items)) {
-    problems.push(`${CATALOG}: esperava uma lista de itens`);
+    problems.push(`${CATALOG}: esperava uma lista de itens no topo`);
     return [];
   }
+  if (!items.length) problems.push(`${CATALOG}: catálogo vazio`);
   return items;
 }
 
-function checkSkillContent(item, problems) {
+function checkLink(target, file, ctx) {
+  if (URL_SCHEME.test(target) || target.startsWith('#')) return;
+  const rel = ctx.rel(file);
+  let local;
+  try {
+    local = decodeURIComponent(target.split('#')[0]);
+  } catch {
+    return ctx.say(`${rel}: link com escape inválido (${target})`);
+  }
+  if (!local) return;
+  const resolved = path.resolve(path.dirname(file), local);
+  const allowed = [ctx.dir, ...ctx.depDirs];
+  if (path.isAbsolute(local) || !allowed.some((d) => isInside(resolved, d))) {
+    return ctx.say(`${rel}: link ${target} aponta fora da skill (só vale para uma skill em \`dependencias\`)`);
+  }
+  // Compara a caixa do nome: no APFS o arquivo existe com outra caixa e quebra no Linux.
+  const exists = existsSync(resolved) && readdirSync(path.dirname(resolved)).includes(path.basename(resolved));
+  if (!exists) ctx.say(`${rel}: link quebrado para ${target}`);
+}
+
+function checkSkillContent(item, byId, problems) {
   const dir = abs(item.caminho);
   const say = (msg) => problems.push(`${item.id}: ${msg}`);
   if (!isDir(dir)) return say(`diretório ${item.caminho} não existe`);
@@ -81,42 +143,57 @@ function checkSkillContent(item, problems) {
   else if (fm.name !== path.basename(item.caminho)) say(`\`name: ${fm.name}\` diferente do diretório ${path.basename(item.caminho)}`);
   if (!fm?.description) say('SKILL.md sem `description:`');
 
-  for (const file of markdownFiles(dir)) {
-    const rel = path.relative(dir, file).split(path.sep).join('/');
-    const text = outsideFences(readFileSync(file, 'utf8'));
-    if (!HARNESS_REFERENCE.test(rel)) {
+  const depDirs = (Array.isArray(item.dependencias) ? item.dependencias : [])
+    .map((dep) => byId.get(dep)?.caminho).filter(isText).map(abs);
+  const ctx = { dir, depDirs, say, rel: (f) => path.relative(dir, f).split(path.sep).join('/') };
+  const { markdown, links } = walkSkill(dir);
+  for (const link of links) say(`${ctx.rel(link)} é symlink; a cópia canônica tem só arquivos`);
+  for (const file of markdown) {
+    const text = readFileSync(file, 'utf8');
+    if (!HARNESS_REFERENCE.test(ctx.rel(file))) {
       for (const [re, label] of HARNESS_MARKERS) {
-        if (re.test(text)) say(`${rel} cita ${label} fora de references/<harness>.md`);
+        if (re.test(text)) say(`${ctx.rel(file)} cita ${label} fora de references/<harness>.md`);
       }
     }
-    for (const [, target] of text.matchAll(MD_LINK)) {
-      if (/^(https?:|mailto:|#)/.test(target)) continue;
-      const local = decodeURIComponent(target.split('#')[0]);
-      if (local && !existsSync(path.resolve(path.dirname(file), local))) say(`${rel}: link quebrado para ${target}`);
-    }
+    for (const target of linkTargets(text)) checkLink(target, file, ctx);
   }
 }
 
-function checkItem(item, ids, problems) {
-  const id = item?.id ?? '(sem id)';
+function checkDependencies(item, byId, say) {
+  if (item.dependencias === undefined) return;
+  if (!Array.isArray(item.dependencias)) return say('`dependencias` não é uma lista');
+  for (const dep of item.dependencias) {
+    const target = byId.get(dep);
+    if (dep === item.id) say(`dependência ${dep} é o próprio item`);
+    else if (!target) say(`dependência ${dep} não está no catálogo`);
+    else if (!WITH_CONTENT.has(target.estado)) say(`dependência ${dep} é ${target.estado}, sem conteúdo`);
+  }
+}
+
+function checkItem(item, byId, problems) {
+  const id = isText(item?.id) ? item.id : '(sem id)';
   const say = (msg) => problems.push(`${id}: ${msg}`);
-  if (!item?.id) say('item sem `id`');
+  if (!isText(item?.id)) say('item sem `id`');
   if (!TIPOS.has(item?.tipo)) say(`tipo inválido: ${item?.tipo}`);
   if (!ESTADOS.has(item?.estado)) say(`estado inválido: ${item?.estado}`);
-  if (item?.estado === 'rejeitado' && !item.motivo) say('rejeitado sem `motivo`');
-  for (const dep of item?.dependencias ?? []) if (!ids.has(dep)) say(`dependência ${dep} não está no catálogo`);
+  if (item?.estado === 'rejeitado' && !isText(item.motivo)) say('rejeitado sem `motivo`');
+  if (!isText(item?.licenca)) say('sem `licenca`');
+  if (!isText(item?.atribuicao)) say('sem `atribuicao`');
+  checkDependencies(item ?? {}, byId, say);
 
   if (!WITH_CONTENT.has(item?.estado)) {
     // Candidato e rejeitado não têm conteúdo copiado (licença não confirmada, ou fora do toolkit).
-    if (item?.caminho && existsSync(abs(item.caminho))) say(`${item.estado} com conteúdo em ${item.caminho}`);
+    const copies = [item?.caminho, ...(isText(item?.id) ? SKILL_DIRS.map((d) => `${d}/${item.id}`) : [])];
+    for (const copy of new Set(copies.filter(isText))) {
+      if (existsSync(abs(copy))) say(`${item.estado} com conteúdo em ${copy}`);
+    }
     return;
   }
-  if (!item.licenca) say('sem `licenca`');
-  if (!item.origem?.ref) say('sem `origem.ref`');
-  if (item.tipo !== 'skill') return;
+  if (!isText(item.origem?.ref)) say('sem `origem.ref`');
+  if (item.tipo !== 'skill') return say(`tipo ${item.tipo} ainda sem conferência de conteúdo; só skill pode ser ${item.estado}`);
   const base = item.estado === 'padrao' ? LIBRARY : STACK;
   if (item.caminho !== `${base}/${item.id}`) return say(`caminho deveria ser ${base}/${item.id}, não ${item.caminho}`);
-  checkSkillContent(item, problems);
+  checkSkillContent(item, byId, problems);
 }
 
 function checkClaudeLinks(items, problems) {
@@ -129,6 +206,7 @@ function checkClaudeLinks(items, problems) {
     if (!lstatSync(link).isSymbolicLink()) { say('é cópia, não symlink para a biblioteca'); continue; }
     const target = readlinkSync(link);
     if (path.isAbsolute(target)) { say(`é symlink absoluto (${target}); use caminho relativo`); continue; }
+    if (target !== `../../${LIBRARY}/${name}`) { say(`aponta para ${target}, não para ../../${LIBRARY}/${name}`); continue; }
     if (!existsSync(link)) { say(`é symlink quebrado (${target})`); continue; }
     if (!existsSync(canonical) || realpathSync(link) !== realpathSync(canonical)) say(`aponta para ${target}, não para ${LIBRARY}/${name}`);
   }
@@ -138,10 +216,11 @@ function checkClaudeLinks(items, problems) {
 }
 
 function checkOrphans(items, problems) {
-  const cataloged = new Set(items.map((i) => i?.caminho).filter(Boolean));
+  const cataloged = new Set(items.map((i) => i?.caminho).filter(isText));
   for (const base of [LIBRARY, STACK]) {
     if (!isDir(abs(base))) continue;
-    for (const name of readdirSync(abs(base))) {
+    // Arquivo oculto (.DS_Store do Finder) não é skill.
+    for (const name of readdirSync(abs(base)).filter((n) => !n.startsWith('.'))) {
       if (!cataloged.has(`${base}/${name}`)) problems.push(`${name}: ${base}/${name} está fora do catálogo`);
     }
   }
@@ -150,8 +229,13 @@ function checkOrphans(items, problems) {
 function main() {
   const problems = [];
   const items = loadCatalog(problems);
-  const ids = new Set(items.map((i) => i?.id).filter(Boolean));
-  for (const item of items) checkItem(item, ids, problems);
+  const byId = new Map();
+  for (const item of items) {
+    if (!isText(item?.id)) continue;
+    if (byId.has(item.id)) problems.push(`${item.id}: id duplicado no catálogo`);
+    else byId.set(item.id, item);
+  }
+  for (const item of items) checkItem(item, byId, problems);
   checkClaudeLinks(items, problems);
   checkOrphans(items, problems);
   if (problems.length) {

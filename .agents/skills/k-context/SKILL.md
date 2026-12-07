@@ -1,6 +1,6 @@
 ---
 name: k-context
-description: Routes live context checks to the native Claude Code meter without scanning files, and performs a bounded static component audit only when explicitly requested. Use when asked how much context is left or what the installed tooling costs in context.
+description: Routes live context checks to the harness's native meter without scanning files, and performs a bounded static component audit only when explicitly requested. Use when asked how much context is left or what the installed tooling costs in context.
 metadata:
   origin: ECC
 ---
@@ -23,14 +23,9 @@ For this default path:
 - Do not run shell commands, provider CLIs, debug logging, or MCP discovery.
 - Reply with only the native command and one short explanation.
 
-Route by the active harness:
-
-| Harness | Native command | Guidance |
-| --- | --- | --- |
-| Claude Code | `/context` | Shows the live context breakdown. Use `/context all` for expanded items. |
-| Other or unknown | None verified | State that ECC cannot read live provider state and ask which harness is active. |
-
-These commands are documented in the [Claude Code command reference](https://code.claude.com/docs/en/commands).
+Route by the active harness: the native command for Claude Code is in
+[references/claude.md](references/claude.md). For any other or unknown harness, no command is verified:
+say that the skill cannot read live provider state and ask which harness is active.
 
 A skill cannot invoke a TUI slash command on the user's behalf. Never replace
 the native command with an estimated scan and never infer an audit request from
@@ -127,5 +122,5 @@ values, missing or non-string types, and blank lines are unclassified. Neither c
 "conversation," and the percentage is only a share of persisted bytes.
 
 These counts do not establish active context, remaining room, token usage, billing, or what a
-reconnect loads. For current harness-reported context and usage, use the version-appropriate
-[`/context` and `/usage` commands (`/cost` is an alias)](https://code.claude.com/docs/en/commands).
+reconnect loads. For current harness-reported context and usage, use the harness's native commands
+([references/claude.md](references/claude.md)).
