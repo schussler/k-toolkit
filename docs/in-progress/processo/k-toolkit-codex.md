@@ -182,7 +182,10 @@ sessão; sem PR não solicitado. Graduação pede aprovação separada.
 - [x] Entrevistar sobre permissões dos subagentes; decisão humana registrada.
 - [x] Aprovar esta spec e propostas antes de código/testes/configuração (2026-12-07).
 - [x] Corrigir primeiro a referência de revisores OpenCode, conforme pedido na aprovação (`90d2927`, enviado).
-- [ ] Conferir CLI/isolamento e API versionada do parser.
+- [x] Conferir CLI, descoberta de skill e de agent, contexto do filho e isolamento (sonda de 2026-12-07; a
+      chamada de modelo ficou bloqueada pelo limite de uso da conta).
+- [ ] Chamada de modelo real (T1–T7 dependem dela).
+- [ ] Conferir a API versionada do parser TOML.
 - [ ] Fatia 1.
 - [ ] Fatia 2.
 - [ ] Fatia 3.
@@ -223,6 +226,35 @@ esperado, e verdes depois de `scripts/render/plan.mjs#opencodePermission`, `scri
 `scripts/install/sync.mjs` e do render. O Claude Code permanece com `permissions.deny` para a mesma ferramenta.
 Consequência registrada em Decisões: o T4 passa a provar recusa sem aprovação, e o ensaio real precisa ser
 repetido nessa política antes de qualquer anúncio de suporte.
+
+### Sonda isolada do CLI (2026-12-07)
+
+Tudo abaixo foi observado no `codex-cli 0.173.0` instalado, com `HOME`, `CODEX_HOME` e projeto descartáveis em
+`/private/var/folders/80/9rw6bjhj23z5y_9ly80cmdsw0000gn/T/opencode/codex-resume-Y93Hu5`. A autenticação foi
+copiada de `~/.codex/auth.json` só para o `CODEX_HOME` temporário (modo 600) e apagada no fim; nenhum conteúdo
+de credencial foi lido, impresso ou versionado.
+
+- **Descoberta de skill**: `<skills_instructions>` lista os roots e, entre eles, o `.agents/skills` do projeto
+  (`r1`); a skill local apareceu como `probe-local: <description> (file: r1/probe-local/SKILL.md)`. Não há
+  ferramenta de skill: o modelo leu `SKILL.md` e `references/codex.md` com `command_execution` (`cat`) e
+  respondeu citando o token da referência. Reutilizar `.agents/skills` funciona sem cópia.
+- **Descoberta de agent**: `.codex/agents/<nome>.toml` com `name`, `description` e `developer_instructions`
+  aparece em `spawn_agent.agent_type` como `probe-reader: {descrição}`. Duas condições medidas por controle:
+  projeto nunca confiado não lista o agent (o `--trust` do `exec` persiste a confiança no `CODEX_HOME`), e um
+  TOML inválido é **ignorado em silêncio** — o agent válido ao lado continua listado, sem erro. O adaptador e o
+  `doctor` precisam validar o TOML por conta própria.
+- **Contexto do filho**: `fork_turns` aceita só `all` (padrão) e `none`; o padrão herda a conversa da mãe. A
+  referência da `k-task` no Codex tem de mandar `none` e o brief mínimo, senão o contexto limpo não acontece.
+- **Eventos de `exec --json`**: `thread.started`, `turn.started`, `item.started`/`item.completed` com
+  `agent_message`, `command_execution` e `collab_tool_call` (`tool: wait|spawn_agent`), e `error`/`turn.failed`.
+  Serve de base para o normalizador; `--ephemeral`, `--sandbox`, `--trust` e `--json` foram aceitos.
+- **Prova estática sem modelo**: `codex debug prompt-input` monta o prompt do modelo em JSON, sem chamada de
+  modelo; foi com ele que skill, agent e `AGENTS.md` foram conferidos. O normalizador dos ensaios não pode
+  depender dele para o veredito, mas ele serve ao `doctor`/diagnóstico.
+- **Bloqueio da sessão**: a chamada real falhou com `turn.failed` e a mensagem "You've hit your usage limit" da
+  conta autenticada. O prompt chegou ao modelo (a skill foi lida e um `spawn_agent` chegou a ser tentado), então
+  autenticação e isolamento funcionam; falta cota. Nada foi relaxado nem simulado. T1–T7 continuam sem prova e
+  Codex segue sem suporte anunciado.
 
 ## Fora de escopo / riscos
 
