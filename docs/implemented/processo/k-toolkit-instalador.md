@@ -40,9 +40,13 @@ instalado. Depois, repetir T1–T7 sobre um projeto instalado de verdade e só e
   `node <caminho>/scripts/install/k-toolkit.mjs <comando>` ou pelo `k-toolkit` instalado globalmente com
   `pnpm add -g ./k-toolkit-<versão>.tgz` (ou `pnpm add -g .` no clone); nada gerenciado vai ao home. O alvo é o
   destino posicional do `init` ou `--target <dir>` (padrão: diretório atual).
-- Comandos: `init [<destino>] [--harness claude,opencode,codex] [--with k-go,…] [--yes]`, `doctor`,
-  `update [--yes]`, `remove [--yes]`. No `init`, destino inexistente é criado com os pais e ganha `git init`;
-  destino existente não ganha repositório. Sem `--yes`, todo comando que escreve mostra a **prévia** (caminhos, dependências, MCPs com
+- Comandos: `init [<destino>] [--harness claude,opencode,codex] [--with k-go,…] [--yes] [--no-update]`,
+  `doctor`, `update [--yes]`, `remove [--yes]`. No `init`, destino inexistente é criado com os pais e ganha
+  `git init`; destino existente não ganha repositório.
+- Antes da prévia, o `init` confere o checkout do toolkit (`git fetch`, comparação com o upstream) e, com
+  "sim", faz `pull --ff-only` + `pnpm install --frozen-lockfile` quando o lock muda, reexecutando o comando.
+  `--yes`, `--no-update` e entrada não interativa pulam a checagem com aviso; falha de rede ou de pull não
+  bloqueia a instalação. Sem `--yes`, todo comando que escreve mostra a **prévia** (caminhos, dependências, MCPs com
   versão, requisitos e permissões, conflitos) e pergunta; responder "não" ou fechar a entrada não escreve nada.
 - macOS e Linux. Em outro SO, ou num sistema de arquivos sem symlink, falha com mensagem explícita, sem cópia.
 - O payload vem do próprio pacote e é o mínimo para `/k-task` rodar no alvo:

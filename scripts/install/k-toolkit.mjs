@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // CLI do instalador (spec docs/implemented/processo/k-toolkit-instalador.md, "Interface"):
 //   k-toolkit init [<destino>] | doctor | update | remove  [--target <dir>] [--harness claude,opencode,codex]
-//   [--with <ids>] [--yes]  (o init cria a pasta e roda git init quando o destino não existe)
+//   [--with <ids>] [--yes] [--no-update]  (o init cria a pasta e roda git init quando o destino não existe)
 // Saídas: 0 feito; 1 o doctor achou problema; 2 recusa ou falha; 3 cancelado na prévia.
 import { readFileSync, realpathSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -10,26 +10,27 @@ import { fileURLToPath } from 'node:url';
 import { doctor } from './doctor.mjs';
 import { InstallError, isInside } from './fsutil.mjs';
 import { HARNESSES, DEFAULT_HARNESSES } from './payload.mjs';
+import { checkUpdate } from './self-update.mjs';
 import { Cancelled, remove, sync } from './sync.mjs';
 import { PlanError } from '../render/plan.mjs';
 
 const COMMANDS = ['init', 'doctor', 'update', 'remove'];
 // O update e o remove leem harness e stack do manifesto: aceitar a opção e ignorá-la diria que fez o que não fez.
 const ALLOWED = {
-  init: ['--target', '--harness', '--with', '--yes'],
+  init: ['--target', '--harness', '--with', '--yes', '--no-update'],
   update: ['--target', '--yes'],
   remove: ['--target', '--yes'],
   doctor: ['--target'],
 };
 const PKG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const USAGE = 'uso: k-toolkit <init [<destino>]|doctor|update|remove> [--target <dir>] [--harness claude,opencode,codex] [--with <ids>] [--yes]';
+const USAGE = 'uso: k-toolkit <init [<destino>]|doctor|update|remove> [--target <dir>] [--harness claude,opencode,codex] [--with <ids>] [--yes] [--no-update]';
 
 const list = (v) => v.split(',').map((x) => x.trim()).filter(Boolean);
 
 function parseArgs(argv) {
   const [command, ...rest] = argv;
   if (!COMMANDS.includes(command)) throw new InstallError(`comando desconhecido: ${command ?? '(nenhum)'}\n${USAGE}`);
-  const opts = { command, target: process.cwd(), harness: [...DEFAULT_HARNESSES], stack: [], yes: false };
+  const opts = { command, target: process.cwd(), harness: [...DEFAULT_HARNESSES], stack: [], yes: false, noUpdate: false };
   let destino = null;
   let targetFlag = false;
   for (let i = 0; i < rest.length; i += 1) {
@@ -44,6 +45,7 @@ function parseArgs(argv) {
       return v;
     };
     if (arg === '--yes') opts.yes = true;
+    else if (arg === '--no-update') opts.noUpdate = true;
     else if (arg === '--target') {
       if (destino !== null) throw new InstallError('init aceita o destino posicional ou --target, não os dois');
       targetFlag = true;
@@ -93,6 +95,11 @@ function resolveTarget(target, { create = false } = {}) {
 function main(argv) {
   if (!['darwin', 'linux'].includes(process.platform)) throw new InstallError(`sistema ${process.platform} fora do escopo (só macOS e Linux)`);
   const opts = parseArgs(argv);
+  // Só o init checa atualização; com --yes ou sem TTY a checagem é pulada, nunca fica esperando entrada.
+  if (opts.command === 'init') {
+    const update = checkUpdate(PKG, process.argv.slice(2), { noUpdate: opts.noUpdate, yes: opts.yes });
+    if (update.reexec) return update.status;
+  }
   const { target, create } = resolveTarget(opts.target, { create: opts.command === 'init' });
   const pkgJson = JSON.parse(readFileSync(path.join(PKG, 'package.json'), 'utf8'));
   const pkgInfo = { nome: pkgJson.name, versao: pkgJson.version };

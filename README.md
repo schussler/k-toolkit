@@ -56,7 +56,7 @@ dele, na raiz do projeto alvo:
 pnpm pack                                  # gera k-toolkit-0.1.0.tgz
 cd <projeto>
 pnpm add -g ./k-toolkit-0.1.0.tgz          # instala o k-toolkit na máquina
-k-toolkit init ~/projetos/novo             # cria a pasta, git init e o toolkit
+k-toolkit init ~/projetos/novo             # cria a pasta, git init e o toolkit; antes, checa atualização do checkout
 ```
 
 Uso: `k-toolkit <init|doctor|update|remove> [--target <dir>] [--harness claude,opencode,codex] [--with <ids>] [--yes]`.

@@ -159,7 +159,9 @@ uma instalação antiga migrando `npx` → `pnpm dlx` sem perder configuração 
       nos três harnesses, `doctor` conferindo pnpm/dlx e migração de `npx` no `update`; 545 testes verdes.
 - [x] Fatia B — scaffolder e `init`: destino posicional, criação de pasta com `git init`, guardas, prévia
 e      `--target` alias; 16 testes do `test-author` verdes, incluindo a instalação global por `pnpm add -g`.
-- [ ] Fatia C.
+- [x] Fatia C — atualização pelo checkout: `fetch`, pergunta com o número de commits, `pull --ff-only`,
+      `pnpm install --frozen-lockfile` quando o lock muda e reexecução; `--no-update`, `--yes` e não-TTY pulam
+      com aviso; 13 testes do `test-author` verdes.
 - [ ] Fatia D, portões e verificação independente.
 - [ ] Pedir aprovação de graduação.
 
