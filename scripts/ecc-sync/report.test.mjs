@@ -7,6 +7,8 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import path from 'node:path';
+import { readFileSync } from 'node:fs';
 import {
   normalize,
   contentsMatch,
@@ -17,6 +19,7 @@ import {
   parseFrontmatter,
   describe,
   extractStackSection,
+  DEFAULT_STACK_FILE,
   stackKeywords,
   splitCandidatesByStack,
   renderCandidates,
@@ -438,4 +441,9 @@ test('report.mjs só importado, com a linha de comando apontando para um caminho
   assert.equal(r.stderr, '', 'o main() do módulo importado não pode ter escrito nada');
   assert.equal(r.stdout, 'RETORNOU', 'o import tem de voltar sem o main() encerrar o processo');
   assert.equal(r.status, 0);
+});
+
+test('a ## Stack é lida do AGENTS.md da raiz, onde ela mora desde a spec 3 do K Toolkit', () => {
+  assert.equal(path.basename(DEFAULT_STACK_FILE), 'AGENTS.md');
+  assert.notEqual(extractStackSection(readFileSync(DEFAULT_STACK_FILE, 'utf8')), '');
 });

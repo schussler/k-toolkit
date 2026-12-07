@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 // Palavras que identificam um portão de verificação no comando antes do pipe, como token inteiro
 // (`test`, `test:unit`, `check`, `lint:fix`...) ou como nome de script sem a extensão
 // (`scripts/docs-check/docs-check.mjs` → `docs-check`). AJUSTE ao preencher a tabela "Portões de
-// verificação" do CLAUDE.md: acrescente os nomes dos seus portões (ex.: `pytest`, `clippy`, `vet`).
+// verificação" do AGENTS.md: acrescente os nomes dos seus portões (ex.: `pytest`, `clippy`, `vet`).
 const VERIFY_GATES = ['test', 'lint', 'typecheck', 'build', 'check', 'docs-check', 'catalog-check', 'e2e', 'audit'];
 
 // Comandos de leitura/busca: um `grep test x | head` procura o texto "test", não roda portão.

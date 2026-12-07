@@ -78,7 +78,7 @@ function gitRepo(files, date) {
 }
 
 test('docsMessage is one line with both counts, and null when there is nothing to say', () => {
-  assert.equal(docsMessage({ stale: 2, never: 3 }), 'docs: 2 com código alterado desde a última conferência, 3 nunca conferidos (/audit-docs)');
+  assert.equal(docsMessage({ stale: 2, never: 3 }), 'docs: 2 com código alterado desde a última conferência, 3 nunca conferidos (k-audit-docs)');
   assert.equal(docsMessage({ stale: 0, never: 0 }), null);
   assert.equal(docsMessage(null), null);
 });
@@ -93,7 +93,7 @@ test('the hook prints the docs line after the sync line, and nothing for docs th
   const lines = out.split('\n').filter(Boolean);
   assert.equal(lines.length, 2);
   assert.match(lines[0], /^\[toolset\] último sync com o ECC há/);
-  assert.equal(lines[1], 'docs: 0 com código alterado desde a última conferência, 1 nunca conferidos (/audit-docs)');
+  assert.equal(lines[1], 'docs: 0 com código alterado desde a última conferência, 1 nunca conferidos (k-audit-docs)');
 
   const current = gitRepo({
     'src/a.js': 'v1\n',

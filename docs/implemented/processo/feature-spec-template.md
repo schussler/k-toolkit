@@ -9,7 +9,7 @@ docs-check: ignore   # só o template: a spec copiada daqui NÃO mantém esta ch
 
 <!-- Ao copiar este template, apague a chave `docs-check: ignore` do frontmatter acima: ela vale só para o
      template. Na graduação para implemented/, o frontmatter da spec passa a ser o abaixo, sem este comentário.
-     Regras: .claude/rules/common/docs-writing.md.
+     Regras: toolkit/rules/docs-writing.md.
 ---
 codigo:                    # opcional: os arquivos que esta spec descreve, um por linha
   - caminho/relativo/arquivo.ext
@@ -36,12 +36,12 @@ conferido-em: AAAA-MM-DD   # a data da graduação: "o código citado não mudou
 <dados pessoais ou sensíveis que a feature toca; quem pode ler e escrever; segredos envolvidos; retenção e
 exclusão; o que nunca pode ir para log, URL ou mensagem de erro.>
 
-## Ferramentas do ECC para esta tarefa
+## Ferramentas do catálogo para esta tarefa
 
-<Itens do `.claude/ecc-sync/catalog.json` com `adopted: false` que ajudariam nesta tarefa, como **Proposta
+<Itens `candidato` ou `stack` do `toolkit/catalog.json` que ajudariam nesta tarefa, como **Proposta
 (agente)**: uma linha por item, com o que faz, por que ajuda aqui e em qual etapa entra (revisão, testes,
-código). Regras de linguagem em lista separada, desmarcada. Se nada serve, diga isso e onde procurou. A
-aprovação da spec aprova a adoção do que ficar.>
+código). Fontes externas só quando o catálogo tem uma lacuna, também como proposta. Se nada serve, diga isso e
+onde procurou. A aprovação da spec aprova a adoção do que ficar.>
 
 ## Decisões
 <o quê / por quê / alternativa rejeitada, 2–6 linhas cada. Decisão ainda não aprovada pela pessoa é

@@ -76,10 +76,14 @@ test('criterio 1: há agents e nenhum tem model: ou effort: no frontmatter', () 
   }
 });
 
-test('criterio 1: a tabela de portões do CLAUDE.md não tem a linha de modelo e esforço', () => {
-  const claude = read('CLAUDE.md');
-  assert.ok(!claude.includes('Modelo e esforço dos agents'));
-  assert.ok(!claude.includes(T_ROUTING));
+// Spec 3 (k-toolkit-task.md, fatia 3a): a tabela de portões mora no AGENTS.md; o CLAUDE.md fica mínimo.
+test('criterio 1: nem o AGENTS.md nem o CLAUDE.md têm a linha de modelo e esforço', () => {
+  assert.ok(existsSync(at('AGENTS.md')), 'AGENTS.md não existe');
+  for (const f of ['AGENTS.md', 'CLAUDE.md']) {
+    const text = read(f);
+    assert.ok(!text.includes('Modelo e esforço dos agents'), f);
+    assert.ok(!text.includes(T_ROUTING), f);
+  }
 });
 
 test('criterio 1: VERIFY_GATES do guard-shell não cita o roteamento', () => {
@@ -89,10 +93,10 @@ test('criterio 1: VERIFY_GATES do guard-shell não cita o roteamento', () => {
   assert.ok(!decl[1].includes(T_ROUTING));
 });
 
-test('criterio 1: busca pelos termos removidos em .claude, scripts, tests, CLAUDE.md e README.md não acha nada', () => {
+test('criterio 1: busca pelos termos removidos em .claude, .agents, scripts, tests, toolkit, AGENTS.md, CLAUDE.md e README.md não acha nada', () => {
   const files = [
-    ...walk(at('.claude')), ...walk(at('scripts')), ...walk(at('tests')),
-    at('CLAUDE.md'), at('README.md'),
+    ...walk(at('.claude')), ...walk(at('.agents')), ...walk(at('scripts')), ...walk(at('tests')), ...walk(at('toolkit')),
+    at('CLAUDE.md'), at('README.md'), ...(existsSync(at('AGENTS.md')) ? [at('AGENTS.md')] : []),
   ].filter((f) => f !== SELF);
   const hits = linesWith(files, [T_ROUTING, T_GUARD], SELF);
   assert.deepEqual(hits.map((h) => `${h.file}:${h.line}`), []);
@@ -127,8 +131,9 @@ test('criterio 7: package.json da raiz declara o projeto e o comando de teste', 
   assert.match(pkg.scripts?.e2e ?? '', /playwright test/);
 });
 
-test('criterio 7: a tabela de portões do CLAUDE.md tem Teste, E2E e Auditoria com os comandos da spec', () => {
-  const rows = read('CLAUDE.md').split('\n').filter((l) => l.startsWith('|'));
+test('criterio 7: a tabela de portões do AGENTS.md tem Teste, E2E e Auditoria com os comandos da spec', () => {
+  assert.ok(existsSync(at('AGENTS.md')), 'AGENTS.md não existe');
+  const rows = read('AGENTS.md').split('\n').filter((l) => l.startsWith('|'));
   const row = (name) => rows.find((l) => l.split('|')[1].trim() === name);
   assert.match(row('Teste') ?? '', /`npm test`/);
   assert.match(row('Teste') ?? '', /na iteração/);

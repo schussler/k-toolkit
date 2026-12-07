@@ -1,4 +1,16 @@
 ---
+codigo:
+  - AGENTS.md
+  - CLAUDE.md
+  - toolkit/templates/AGENTS.md
+  - toolkit/lifecycle/vias.md
+  - toolkit/lifecycle/aprovacao.md
+  - toolkit/lifecycle/papeis.md
+  - toolkit/lifecycle/portoes.md
+  - toolkit/lifecycle/entrega.md
+  - .agents/skills/k-task/SKILL.md
+  - .agents/skills/k-audit-docs/SKILL.md
+  - .opencode/commands/k-task.md
 conferido-em: 2026-12-06
 ---
 
@@ -150,8 +162,51 @@ Não se aplica (instrução da pessoa, 2026-12-06).
 
 | Fatia | Entrega | Critérios |
 | --- | --- | --- |
-| 3a — instruções e `k-task` | `AGENTS.md`, `CLAUDE.md` mínimo, `toolkit/rules/`, `toolkit/templates/AGENTS.md`, `toolkit/lifecycle/`, `k-task` com referências, `k-audit-docs`, template de spec, docs de `implemented/` | 1, 5, 6, 7, 8, 9, 10 |
-| 3b — papéis e MCP | `toolkit/agents/` dos dois papéis, `toolkit/adapters/`, `scripts/render/render.mjs` e portão "Adaptadores", `toolkit/mcp.json`, `.mcp.json`, `.opencode/opencode.jsonc`, `.opencode/agents/`, `.opencode/commands/k-task.md`, negações | 2, 3, 4, 7 |
+| 3a — instruções e `k-task` | `AGENTS.md`, `CLAUDE.md` mínimo, `toolkit/rules/`, `toolkit/templates/AGENTS.md`, `toolkit/lifecycle/`, `k-task` com referências, `.opencode/commands/k-task.md`, `k-audit-docs`, template de spec, docs de `implemented/` | 1, 5, 6, 7, 8, 9, 10 |
+| 3b — papéis e MCP | `toolkit/agents/` dos dois papéis, `toolkit/adapters/`, `scripts/render/render.mjs` e portão "Adaptadores", `toolkit/mcp.json`, `.mcp.json`, `.opencode/opencode.jsonc`, `.opencode/agents/`, negações | 2, 3, 4, 7 |
+
+### Desvios técnicos decididos antes dos testes da 3a
+
+- **`.opencode/commands/k-task.md` entra na 3a**: o critério 1, que é da 3a, exige o arquivo.
+- **Como o Claude carrega as regras** (provado em 2026-12-06): o `CLAUDE.md` importa `@AGENTS.md` e uma linha
+  `@toolkit/rules/<regra>.md` por regra comum; nada de link em `.claude/rules/`. Prova: num projeto descartável,
+  `claude -p` sem ferramentas citou a palavra-canário de uma regra importada pelo `CLAUDE.md` e a de outra
+  importada de dentro do `AGENTS.md`; com os imports removidos, respondeu que não havia nenhuma. O `AGENTS.md`
+  não importa regra (o OpenCode não processa `@`); o OpenCode recebe as regras pelo `instructions` (3b).
+- **Regras que vão para `toolkit/rules/`**: `code-review`, `coding-style`, `development-workflow`,
+  `docs-writing`, `feature-lifecycle`, `git-workflow`, `patterns`, `security`, `testing` e `verification`. Ficam
+  em `.claude/rules/common/`, por serem só do Claude: `agents` (ferramenta Agent e subagentes), `hooks` (hooks e
+  ferramentas de tarefa) e `performance` (modelo e esforço do Claude Code). As regras movidas trocam "o
+  `CLAUDE.md`" por "o `AGENTS.md`" onde falam de stack, portões e acordo de trabalho.
+- **Referências da `k-task` e da `k-audit-docs` ao contrato** citam `toolkit/lifecycle/<arquivo>.md` como
+  caminho em texto, não como link: o portão Catálogo recusa link que sai da skill. Texto de um harness só
+  (`CLAUDE.md`, `.claude/`, ferramenta Agent/Task) fica em `references/claude.md` e `references/opencode.md`.
+- **Catálogo**: `k-task` e `k-audit-docs` entram como `padrao`, com origem local (`k0d3r-template`,
+  `nomeOriginal` `k0d3r-task` e `audit-docs`) e link `.claude/skills/k-*`. `.claude/commands/audit-docs.md` sai
+  (a skill a substitui no Claude pelo link); `.claude/commands/k0d3r-task.md` fica até a 5c.
+- **Quem lia o `CLAUDE.md` passa a ler o `AGENTS.md`**: o `## Stack` do `scripts/ecc-sync/report.mjs`, a tabela
+  de portões nos testes, e as varreduras de termos removidos e de nomes antigos passam a incluir `AGENTS.md` e
+  `toolkit/`. O manifest do ECC aponta as regras movidas para `toolkit/rules/` e a `audit-docs` para
+  `.agents/skills/k-audit-docs`.
+
+### Desvios técnicos da implementação da 3a
+
+- **Contrato em cinco arquivos**: `toolkit/lifecycle/{vias,aprovacao,papeis,portoes,entrega}.md`, curtos e
+  normativos; as referências da `k-task` dizem como executar e citam esses caminhos.
+- **"Em primeiro plano" por harness**: no Claude, o papel é chamado sem segundo plano; no OpenCode, a ferramenta
+  de subagente sempre roda em segundo plano (documentação consultada no Context7), e a tradução é não escrever
+  código da fatia antes da mensagem de volta do subagente, sem laço de `sleep`. A regra neutra do contrato é
+  "nenhum código da fatia antes de o papel devolver". Não conferido no OpenCode 2.2.7 instalado: fica para o T2 e
+  o T5 da [spec 4](../../planned/processo/k-toolkit-instalador.md).
+- **Sem imitação de papel**: a `k-task` não porta o caminho da `/k0d3r-task` de chamar um `general-purpose`
+  mandado seguir o arquivo do papel; papel indisponível pelo nome é bloqueio declarado, porque a imitação não tem
+  as restrições de ferramenta do papel.
+- **Revisores no OpenCode**: nesta versão só os dois papéis existem como subagentes do OpenCode; a entrega diz
+  que as revisões de qualidade, segurança e erros engolidos não aconteceram ali.
+- **Risco registrado**: no macOS (sistema de arquivos sem diferença de caixa), o Claude Code carregou
+  `references/claude.md` de uma skill como se fosse um `CLAUDE.md` aninhado ao ler arquivos daquela pasta. O
+  conteúdo é o do próprio Claude, então o efeito é de contexto, não de comportamento errado; o nome fica porque o
+  portão Catálogo o exige.
 
 ### Definição de pronto
 

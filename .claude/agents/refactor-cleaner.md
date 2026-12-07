@@ -26,7 +26,7 @@ You are an expert refactoring specialist focused on code cleanup and consolidati
 
 ## Detection Commands
 
-Use the dead-code tool that matches the project's stack (see the `## Stack` section of `CLAUDE.md`),
+Use the dead-code tool that matches the project's stack (see the `## Stack` section of `AGENTS.md`),
 for example:
 
 | Stack | Tool | What it finds |

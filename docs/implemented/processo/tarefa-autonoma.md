@@ -3,6 +3,7 @@ codigo:
   - .claude/commands/k0d3r-task.md
   - .claude/agents/test-author.md
   - .claude/agents/acceptance-verifier.md
+  - .agents/skills/k-task/SKILL.md
 conferido-em: 2026-12-06
 ---
 
@@ -10,6 +11,12 @@ conferido-em: 2026-12-06
 
 > Spec 2 de 2 desta mudança. Dependia de `roteamento-de-modelos.md` (removido em 2026-12), que dava modelo e
 > esforço aos dois agents criados aqui; hoje eles herdam os da sessão.
+>
+> **Desde 2026-12** o contrato de tarefa dos dois harnesses é a skill `k-task`
+> ([`SKILL.md`](../../../.agents/skills/k-task/SKILL.md), com o contrato em `toolkit/lifecycle/`), que porta este
+> fluxo; a `/k0d3r-task` convive com ela no Claude Code até a fase 5c do K Toolkit
+> ([`k-toolkit-task.md`](../../in-progress/processo/k-toolkit-task.md)). O jeito de trabalhar (seção 1) mora
+> no `AGENTS.md`.
 
 ## Propósito
 
@@ -33,8 +40,8 @@ o gist com as dez dicas.
 - A entrega final começa por "O que mudou", com cinco itens de mesmo peso.
 - Três rules contradizem o comportamento desejado:
   [`agents.md`](../../../.claude/rules/common/agents.md) ("No user prompt needed", "ALWAYS use parallel Task
-  execution"), [`testing.md`](../../../.claude/rules/common/testing.md) ("MANDATORY workflow", "ALL required")
-  e [`development-workflow.md`](../../../.claude/rules/common/development-workflow.md) (passo 2 manda usar o
+  execution"), [`testing.md`](../../../toolkit/rules/testing.md) ("MANDATORY workflow", "ALL required")
+  e [`development-workflow.md`](../../../toolkit/rules/development-workflow.md) (passo 2 manda usar o
   `tdd-guide`). O guia avisa que o Fable 5.2 trata instrução absoluta ao pé da letra e que ordens fixas de
   delegar aumentam o custo.
 
@@ -43,7 +50,7 @@ o gist com as dez dicas.
 ### 1. Jeito de trabalhar, no `CLAUDE.md`
 
 Seção nova, "Como trabalhar", que vale em toda sessão. O texto entregue está no
-[`CLAUDE.md`](../../../CLAUDE.md#como-trabalhar). Ela diz:
+[`AGENTS.md`](../../../AGENTS.md#como-trabalhar). Ela diz:
 
 - **De quem é o código.** O agente é dono e mantenedor do código que a tarefa toca. Pode reorganizar o que está
   no caminho da tarefa quando o resultado fica mais simples que um remendo. Problema fora do caminho é
@@ -456,7 +463,7 @@ entrega. Um hook que confira a chamada continua no backlog, para o caso de o des
 | `.claude/agents/test-author.md`, `acceptance-verifier.md` | novos, `local` no manifest |
 | `.claude/model-routing.json` (removido em 2026-12, `k-toolkit-spike.md`) | os dois agents novos |
 | `.claude/rules/common/agents.md`, `testing.md`, `development-workflow.md` | a tabela da seção 4 |
-| `.claude/rules/common/feature-lifecycle.md` | as mesmas três linhas da tabela de etapas, e as seções 1, 3 e 4 |
+| `toolkit/rules/feature-lifecycle.md` | as mesmas três linhas da tabela de etapas, e as seções 1, 3 e 4 |
 | `.claude/ecc-sync/manifest.json` | entradas novas; `testing.md` vira `adapt`; notas `adaptation` |
 | `.claude/README.md` | inventário |
 | [`ecc-sync.md`](../../implemented/processo/ecc-sync.md), [`verificacao-de-docs.md`](../../implemented/processo/verificacao-de-docs.md) | conferidos pelo `docs-check diff`; atualizados onde citam o fluxo da tarefa |

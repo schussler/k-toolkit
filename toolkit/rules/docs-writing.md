@@ -5,8 +5,8 @@ paths:
 
 # Escrita de docs — regras locais (obrigatórias)
 
-> Regra local do projeto. O mecanismo (frontmatter, `docs-check`, hook, `/audit-docs`) está em
-> [`verificacao-de-docs.md`](../../../docs/implemented/processo/verificacao-de-docs.md); aqui ficam só as
+> Regra local do projeto. O mecanismo (frontmatter, `docs-check`, hook, `k-audit-docs`) está em
+> [`verificacao-de-docs.md`](../../docs/implemented/processo/verificacao-de-docs.md); aqui ficam só as
 > regras de quem escreve.
 
 ## Frontmatter: o que `codigo:` e `conferido-em:` querem dizer

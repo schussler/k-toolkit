@@ -44,7 +44,7 @@ export function staleMessage(manifest, now = new Date()) {
 /** A linha de docs, ou null quando não há doc desatualizado nem nunca conferido. */
 export function docsMessage(counts) {
   if (!counts || (!counts.stale && !counts.never)) return null;
-  return `docs: ${counts.stale} com código alterado desde a última conferência, ${counts.never} nunca conferidos (/audit-docs)`;
+  return `docs: ${counts.stale} com código alterado desde a última conferência, ${counts.never} nunca conferidos (k-audit-docs)`;
 }
 
 /** Conta os docs dentro do teto de tempo; null em qualquer erro ou estouro. */

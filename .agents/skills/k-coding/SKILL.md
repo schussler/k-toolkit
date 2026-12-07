@@ -13,7 +13,7 @@ This skill is the shared floor, not the detailed framework playbook.
 
 - Use a stack skill from the toolkit catalog (`toolkit/catalog.json`, items with `"estado": "stack"`) for framework-specific UI, state, rendering, and server patterns.
 - Use `k-api` for endpoint design and validation concerns.
-- Use `rules/common/coding-style.md` when you need the shortest reusable rule layer instead of a full skill walkthrough.
+- Use `toolkit/rules/coding-style.md` when you need the shortest reusable rule layer instead of a full skill walkthrough.
 
 ## When to Activate
 

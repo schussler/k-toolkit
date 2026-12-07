@@ -28,7 +28,7 @@ You are an expert security specialist focused on identifying and remediating vul
 
 ## Analysis Commands
 
-Use the gates declared in the **Portões de verificação** table of `CLAUDE.md`:
+Use the gates declared in the **Portões de verificação** table of `AGENTS.md`:
 
 ```bash
 <auditoria de dependências>   # dependency audit gate

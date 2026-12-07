@@ -406,7 +406,7 @@ function main() {
     const open = r.rows.filter((x) => !x.resolved);
     process.stdout.write(`docs-check diff (base ${r.base}${r.onBase ? ', só o working tree' : ''}): ${r.changedCode.length} arquivo(s) de código alterado(s), ${r.rows.length} doc(s) ligado(s), ${open.length} sem resolver\n`);
     for (const x of r.rows) process.stdout.write(`- [${x.resolved ? 'resolvido' : 'SEM RESOLVER'}] ${x.doc} ← ${x.by.join(', ')}\n`);
-    if (open.length) process.stdout.write('Resolva cada doc: atualize-o ou confira-o e mude o `conferido-em` (.claude/rules/common/docs-writing.md).\n');
+    if (open.length) process.stdout.write('Resolva cada doc: atualize-o ou confira-o e mude o `conferido-em` (toolkit/rules/docs-writing.md).\n');
     process.exit(open.length ? 1 : 0);
   }
   if (mode === 'stale') {

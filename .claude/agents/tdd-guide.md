@@ -30,7 +30,7 @@ Write a failing test that describes the expected behavior.
 
 ### 2. Run Test -- Verify it FAILS
 ```bash
-<comando de teste>   # the test gate from the CLAUDE.md "Portões de verificação" table
+<comando de teste>   # the test gate from the AGENTS.md "Portões de verificação" table
 ```
 
 ### 3. Write Minimal Implementation (GREEN)

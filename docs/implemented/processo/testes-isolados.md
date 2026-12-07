@@ -1,6 +1,6 @@
 ---
 codigo:
-  - .claude/rules/common/testing.md
+  - toolkit/rules/testing.md
 conferido-em: 2026-12-06
 ---
 
@@ -18,7 +18,7 @@ do navegador continuam dela.
   o Context7. O harness de E2E do jogo abre o Chrome do sistema pelo Playwright, em modo headless, e o jogo pede
   Pointer Lock. A causa provável é o Pointer Lock agindo sobre o cursor real no macOS. **Não confirmada**: na
   hora da conferência não havia E2E rodando.
-- A [`testing.md`](../../../.claude/rules/common/testing.md) não diz nada sobre isolamento: a sessão desenha o
+- A [`testing.md`](../../../toolkit/rules/testing.md) não diz nada sobre isolamento: a sessão desenha o
   harness sem essa restrição.
 
 ## Comportamento desejado
@@ -35,7 +35,7 @@ O detalhe da Estação Kepler (Pointer Lock no Chrome do sistema) fica no projet
 
 | Arquivo | Mudança |
 | --- | --- |
-| `.claude/rules/common/testing.md` | seção nova "Isolation" com a regra |
+| `toolkit/rules/testing.md` | seção nova "Isolation" com a regra |
 | `.claude/ecc-sync/manifest.json` | a nota `adaptation` do `testing.md` cita a regra |
 
 ## Critérios de aceite

@@ -8,7 +8,7 @@ Incrementally fix build and type errors with minimal, safe changes.
 
 ## Step 1: Detect Build System
 
-If the **Portões de verificação** table in `CLAUDE.md` declares the build and typecheck gates, run those.
+If the **Portões de verificação** table in `AGENTS.md` declares the build and typecheck gates, run those.
 Otherwise identify the project's build tool and run the build:
 
 | Indicator | Build Command |

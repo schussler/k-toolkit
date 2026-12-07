@@ -9,7 +9,7 @@ argument-hint: "[optional: a focus area, e.g. 'rules' or 'the code-reviewer agen
 
 A short, honest review of how the repo's **`.claude/` AI toolset** served *this* session, so the
 toolbox improves over time instead of drifting. Run it at the end of a substantive session (the
-CLAUDE.md Workflow points here). Keep it grounded in what actually happened — cite specific
+AGENTS.md Workflow points here). Keep it grounded in what actually happened — cite specific
 tools and files; do not invent praise.
 
 ## 0. Is the ECC sync stale?

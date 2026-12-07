@@ -30,7 +30,7 @@ Two modes, one rule: **adopting or overwriting anything is a human decision.** Y
   `alsoTracks` lists extra ECC files whose code was pasted into the item (e.g. the compact hook).
 - **Catalog**: `.claude/ecc-sync/catalog.json` — every ECC item at the manifest's ref (`name`, `type`,
   `description`, `source`, `adopted`). It is what the project knows about ECC without a clone.
-- **Stack**: the `## Stack` section of `CLAUDE.md`.
+- **Stack**: the `## Stack` section of `AGENTS.md`.
 - **Helper (read-only for `.claude/` content)**: `scripts/ecc-sync/report.mjs`; tests in
   `scripts/ecc-sync/report.test.mjs`.
 - **Process doc and run log**: `docs/implemented/processo/ecc-sync.md`.
@@ -72,7 +72,7 @@ language makes the matching ECC items relevant before the stack section says so)
 item. The full candidate list stays in the report. **Do not edit anything until the human confirms.**
 
 ### 4. Land the approved changes
-- Stay on the session's branch (one branch per session, `.claude/rules/common/git-workflow.md`).
+- Stay on the session's branch (one branch per session, `toolkit/rules/git-workflow.md`).
 - **Updates**: copy each from the ECC clone verbatim (`git -C <ecc> show <target>:<source> > <downstream>`
   for files; for skill dirs copy the whole tree). Files are byte-identical mirrors — never hand-retype. Bump
   that item's `lastSyncedRef` to `<target>`.
@@ -110,7 +110,7 @@ The code delivers the catalog; **you** choose, by reading descriptions; **the hu
 keyword match in code.
 
 ### 1. Know the stack
-- Read the `## Stack` section of `CLAUDE.md`. If it is empty or contradicts the repo, **detect the stack from the
+- Read the `## Stack` section of `AGENTS.md`. If it is empty or contradicts the repo, **detect the stack from the
   files**: `package.json` (and its dependencies), `go.mod`, `pyproject.toml` / `requirements*.txt`,
   `Cargo.toml`, `pom.xml` / `build.gradle*`, `*.csproj`, `Gemfile`, `composer.json`, `pubspec.yaml`,
   `Package.swift`, `Dockerfile`, `docker-compose*.yml`, CI workflows, database migrations, and the specs in
@@ -149,7 +149,7 @@ keyword match in code.
 - Regenerate the catalog (`node scripts/ecc-sync/report.mjs catalog --ecc <ecc>`) so the items read
   `adopted: true`.
 - Update `.claude/README.md` (the inventory tables) and, if the human confirmed it, the `## Stack` section and the
-  gates table of `CLAUDE.md`.
+  gates table of `AGENTS.md`.
 - Commit (`chore(toolset): adopt <items> from ECC`) with every gate green, and push.
 
 ## Guardrails

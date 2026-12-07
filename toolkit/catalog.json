@@ -41,7 +41,7 @@
     },
     "licenca": "MIT",
     "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
-    "adaptacao": "O runner vem do portão de teste da tabela \"Portões de verificação\" das instruções do projeto; sem o detector de gerenciador de pacotes do upstream; sem a pasta de artefatos de um harness só. Renomeada para o ID k-*.",
+    "adaptacao": "O runner vem do portão de teste da tabela \"Portões de verificação\" das instruções do projeto; sem o detector de gerenciador de pacotes do upstream; a pasta de artefatos do Claude (.claude/tdd/) em references/claude.md. Renomeada para o ID k-*.",
     "dependencias": []
   },
   {
@@ -231,6 +231,36 @@
     "licenca": "MIT",
     "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
     "adaptacao": "Seção nova: exploração pelo Playwright MCP é descoberta, não evidência de aceite; toda descoberta vira teste @playwright/test versionado que roda sem MCP e é visto falhando uma vez. Descrição reescrita; sem metadata.origin.",
+    "dependencias": []
+  },
+  {
+    "id": "k-task",
+    "tipo": "skill",
+    "estado": "padrao",
+    "caminho": ".agents/skills/k-task",
+    "origem": {
+      "fonte": "k0d3r-template (local)",
+      "ref": "040b344",
+      "nomeOriginal": "k0d3r-task"
+    },
+    "licenca": "própria do k0d3r-template (o repositório não tem arquivo LICENSE)",
+    "atribuicao": "k0d3r-template (local)",
+    "adaptacao": "Comando do Claude reescrito como skill dos dois harnesses: fluxo no SKILL.md e nas referências por fase, contrato em toolkit/lifecycle/, tradução por harness em references/claude.md e references/opencode.md; consulta toolkit/catalog.json em vez do catálogo do ECC; sem recomendação de modelo.",
+    "dependencias": []
+  },
+  {
+    "id": "k-audit-docs",
+    "tipo": "skill",
+    "estado": "padrao",
+    "caminho": ".agents/skills/k-audit-docs",
+    "origem": {
+      "fonte": "k0d3r-template (local)",
+      "ref": "040b344",
+      "nomeOriginal": "audit-docs"
+    },
+    "licenca": "própria do k0d3r-template (o repositório não tem arquivo LICENSE)",
+    "atribuicao": "k0d3r-template (local)",
+    "adaptacao": "Comando do Claude reescrito como skill dos dois harnesses, com a mesma parada de aprovação antes de corrigir; o subagente por doc traduzido nas referências de harness.",
     "dependencias": []
   },
   {
@@ -448,11 +478,11 @@
     "estado": "rejeitado",
     "origem": {
       "fonte": "MN-Clinic refactor-ui (.claude/skills/ux-checklist)",
-      "ref": "sem ref (cópia local sem git utilizável)",
+      "ref": "sha256:7f753dc405a205d7e7b4f7263c63860f92d0e589ef97fe6f52ecb82992e63be0",
       "nomeOriginal": "ux-checklist"
     },
-    "licenca": "não confirmada (código privado da MN-Clinic)",
-    "atribuicao": "MN-Clinic; conteúdo não copiado",
+    "licenca": "MIT (LICENSE.upstream da origem: Copyright (c) 2024 Next Level Builder)",
+    "atribuicao": "MN-Clinic, subconjunto curado de nextlevelbuilder/ui-ux-pro-max-skill (MIT, commit dcc40ff); conteúdo não copiado",
     "motivo": "Cita componentes, hooks e regras próprios da MN-Clinic; não serve como requisito genérico."
   }
 ]

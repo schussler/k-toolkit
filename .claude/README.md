@@ -11,7 +11,7 @@ catálogo.
   com `description` e `adopted`. É o que o projeto sabe do ECC sem clonar nada.
 - **Processo:** [`../docs/implemented/processo/ecc-sync.md`](../docs/implemented/processo/ecc-sync.md).
 - **Comandos de verificação:** nenhum item repete comando de stack; todos apontam para a tabela **Portões de
-  verificação** do [`../CLAUDE.md`](../CLAUDE.md).
+  verificação** do [`../AGENTS.md`](../AGENTS.md).
 - **Modelo e esforço:** escolha da sessão. Nenhum agent tem `model:` ou `effort:` no frontmatter; o
   `advisorModel` do `settings.json` liga o conselheiro quando a conta tem o Fable.
 
@@ -26,7 +26,7 @@ um link relativo em `.claude/skills/k-*`. Origem, licença e adaptação de cada
 | `k-search` | ECC (adapt) | Antes de escrever código ou adotar dependência: existe pronto? |
 | `k-docs-lookup` | ECC (adapt) | API atual de biblioteca/framework via Context7, em vez de memória de treino. |
 | `k-tdd` | ECC (adapt) | Construir: teste falhando primeiro, verde mínimo, refatorar. |
-| `k-verify` | ECC (adapt) | Verificar: build, tipos, lint, testes, segurança e diff, com os portões do CLAUDE.md sem pipe. |
+| `k-verify` | ECC (adapt) | Verificar: build, tipos, lint, testes, segurança e diff, com os portões do AGENTS.md sem pipe. |
 | `k-coding` | ECC (adapt) | Convenções de qualidade e nomes, sem framework específico. |
 | `k-errors` | ECC | Tipos de erro, retries, circuit breakers, mensagens de falha. |
 | `k-security` | ECC | Auth, entrada de usuário, segredos, endpoints, pagamentos. |
@@ -35,6 +35,11 @@ um link relativo em `.claude/skills/k-*`. Origem, licença e adaptação de cada
 | `k-pr` | local (de `mattpocock/skills`, MIT) | Corpo de PR em pt-BR, só quando a pessoa pede o PR. |
 | `k-context` | ECC (adapt) | Contexto ao vivo: aponta para o `/context` nativo; auditoria estática dos componentes só quando pedida. |
 | `k-compact` | ECC (adapt) | Sessões longas: `/compact` nas fronteiras de fase (com hook). |
+| `k-ui-design` | TLC (Impeccable, Apache-2.0) | Construir ou mudar interface dentro do design system existente. |
+| `k-ui-review` | toolkit + regras da Vercel (MIT) | Revisar código de UI com achados fundamentados. |
+| `k-e2e` | ECC (adapt) | Testes Playwright versionados; descoberta pelo MCP vira teste. |
+| `k-task` | local (da `/k0d3r-task`) | O contrato de tarefa multi-harness (vias, parada de aprovação, papéis independentes, portões); convive com a `/k0d3r-task` até ela sair. |
+| `k-audit-docs` | local (da `/audit-docs`) | Auditoria dos docs desatualizados ou nunca conferidos: um subagente por doc, amostra relida, parada para aprovação, correção e `conferido-em`. |
 
 ## Agents
 
@@ -72,9 +77,12 @@ Para explorar o código, use o subagent nativo `Explore` do Claude Code.
 | `/sync-ecc-tools` | local | Atualizar do ECC; `--adopt` para adotar itens da stack. |
 | `/toolset-retro` | local | Retro do toolset no fim da sessão. |
 | `/k0d3r-task` | local | O caminho padrão para qualquer mudança de código: investigação, entrevista (uma pergunta por vez), spec, uma parada para aprovação, testes pelo `test-author`, implementação até o fim, verificação (portões + `docs-check` + `acceptance-verifier`) e entrega. Antes, classifica a tarefa: sem spec, correção e ajuste pontual não escrevem spec nova. |
-| `/audit-docs` | local | Auditoria dos docs desatualizados ou nunca conferidos: um subagente por doc, amostra relida, parada para aprovação, correção e `conferido-em`. |
 
-## Rules (`rules/common/`)
+## Rules
+
+As regras comuns aos dois harnesses ficam em [`toolkit/rules/`](../toolkit/rules/): o Claude as recebe por
+`@toolkit/rules/<regra>.md` no `CLAUDE.md`. Ficam em `rules/common/` só as do Claude: `agents.md`, `hooks.md` e
+`performance.md`.
 
 | Rule | Origem | O que cobre |
 |---|---|---|

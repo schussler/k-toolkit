@@ -64,7 +64,7 @@ Their brief carries:
 
 Leave out your plan, your summary of what was done and the conclusion you expect: an agent handed your
 conclusion tends to return it confirmed. Read the diff an agent produced before relying on it
-([verification.md](./verification.md), rule 9).
+([verification.md](../../../toolkit/rules/verification.md), rule 9).
 
 ## Delegation Completion Contract
 

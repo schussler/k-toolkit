@@ -27,7 +27,7 @@ You are a documentation specialist focused on keeping codemaps and documentation
 
 ## Analysis Commands
 
-Use the stack's own tooling (see the `## Stack` section of `CLAUDE.md`), for example a dependency-graph
+Use the stack's own tooling (see the `## Stack` section of `AGENTS.md`), for example a dependency-graph
 generator and the language's doc-comment extractor. Never document a command you have not run.
 
 ## Codemap Workflow
@@ -81,7 +81,7 @@ Links to other codemaps
 ## Documentation Update Workflow
 
 1. **Extract** — Read JSDoc/TSDoc, README sections, env vars, API endpoints
-2. **Update** — README.md, the lifecycle docs under docs/ (see .claude/rules/common/feature-lifecycle.md), API docs
+2. **Update** — README.md, the lifecycle docs under docs/ (see toolkit/rules/feature-lifecycle.md), API docs
 3. **Validate** — Verify files exist, links work, examples run, snippets compile
 
 ## Key Principles

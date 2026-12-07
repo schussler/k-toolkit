@@ -28,7 +28,8 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, '..', '..'); // scripts/ecc-sync -> repo root
 const DEFAULT_MANIFEST = path.join(REPO_ROOT, '.claude', 'ecc-sync', 'manifest.json');
 const DEFAULT_CATALOG = path.join(REPO_ROOT, '.claude', 'ecc-sync', 'catalog.json');
-const DEFAULT_CLAUDE_MD = path.join(REPO_ROOT, 'CLAUDE.md');
+// A `## Stack` mora no AGENTS.md, a instrução comum dos harnesses (spec 3 do K Toolkit).
+export const DEFAULT_STACK_FILE = path.join(REPO_ROOT, 'AGENTS.md');
 const CLAUDE_DIR = path.join(REPO_ROOT, '.claude');
 const ECC_REPO = 'affaan-m/ECC';
 
@@ -233,7 +234,7 @@ export function describe(text) {
 }
 
 /**
- * The project's stack as written in the `## Stack` section of CLAUDE.md, with everything that is not
+ * The project's stack as written in the `## Stack` section of AGENTS.md, with everything that is not
  * stack content removed: blockquotes (notes and triggers), HTML comments, `<placeholder>` spans,
  * lines left with only a label, and the `Label:` prefix of each line.
  * Returns '' when the section is missing or holds only placeholders.
@@ -377,9 +378,9 @@ export function renderCandidates(newUpstream, stackText) {
   L(`## New upstream candidates (${newUpstream.length}) - NOT adopted automatically`);
   L('');
   if (keywords.size === 0) {
-    L('**A `## Stack` do CLAUDE.md está vazia: preencha `## Stack` e use `/sync-ecc-tools --adopt`; abaixo está o catálogo completo.**');
+    L('**A `## Stack` do AGENTS.md está vazia: preencha `## Stack` e use `/sync-ecc-tools --adopt`; abaixo está o catálogo completo.**');
   } else {
-    L(`_Palavras da \`## Stack\` do CLAUDE.md: ${[...keywords].sort().map((k) => `\`${k}\``).join(', ')}._`);
+    L(`_Palavras da \`## Stack\` do AGENTS.md: ${[...keywords].sort().map((k) => `\`${k}\``).join(', ')}._`);
   }
   L('');
   group('Ligados à sua stack', related);
@@ -676,7 +677,7 @@ function report(opts) {
   const newUpstream = withDescriptions(ecc, target, findNewUpstream(sources, upstreamInventory(ecc, target)))
     .map(({ kind, source, name, description, citesOtherTools: terms }) => ({ kind, source, name, description, citesOtherTools: terms }));
   const changelog = (gitOrNull(ecc, ['log', '--oneline', `${manifest.baselineRef}..${target}`, '--', ...allSources]) || '').trim();
-  const claudeMdPath = opts['claude-md'] || DEFAULT_CLAUDE_MD;
+  const claudeMdPath = opts['claude-md'] || DEFAULT_STACK_FILE;
   const stackText = fs.existsSync(claudeMdPath) ? extractStackSection(fs.readFileSync(claudeMdPath, 'utf8')) : '';
 
   const result = {
@@ -828,7 +829,7 @@ function renderInventory({ manifest, target, available, discarded, discardedSour
   for (const e of available) av[e.kind] = (av[e.kind] || 0) + 1;
   w(`## Available - upstream, not adopted, not explicitly rejected (${available.length})`);
   w('');
-  w('Not individually decided. The project adopts what fits the `## Stack` section of its CLAUDE.md;');
+  w('Not individually decided. The project adopts what fits the `## Stack` section of its AGENTS.md;');
   w('`.claude/ecc-sync/catalog.json` describes every item, and `/sync-ecc-tools --adopt` adopts them.');
   w('');
   w(`- agents: ${av.agent} | skills: ${av.skill} | commands: ${av.command} | rules: ${av.rule}`);

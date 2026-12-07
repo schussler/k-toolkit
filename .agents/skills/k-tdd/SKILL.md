@@ -216,7 +216,8 @@ docs/releases/<version>/<plan-or-task-name>.tdd.md
 .github/tdd/<plan-or-task-name>.tdd.md
 ```
 
-Include:
+A harness-local location is also acceptable when the repository already keeps such artifacts
+([Claude Code](references/claude.md)). Include:
 
 1. **Source plan** - link the `*.plan.md` file if one was used, or state that journeys were derived during this TDD run.
 2. **User journeys** - list the journeys from the plan or the ones written in Step 1.

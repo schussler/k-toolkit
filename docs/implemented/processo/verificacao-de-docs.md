@@ -2,8 +2,8 @@
 codigo:
   - scripts/docs-check/docs-check.mjs
   - scripts/hooks/toolset-staleness.mjs
-  - .claude/commands/audit-docs.md
-  - .claude/rules/common/docs-writing.md
+  - .agents/skills/k-audit-docs/SKILL.md
+  - toolkit/rules/docs-writing.md
 conferido-em: 2026-12-06
 ---
 
@@ -11,7 +11,7 @@ conferido-em: 2026-12-06
 
 Como o projeto mantém os docs de `docs/implemented/` ligados ao código que descrevem e acha os que
 ficaram para trás. As regras de quem escreve estão em
-[`docs-writing.md`](../../../.claude/rules/common/docs-writing.md).
+[`docs-writing.md`](../../../toolkit/rules/docs-writing.md).
 
 ## Frontmatter
 
@@ -45,14 +45,15 @@ comentário (`//`, `#`, `--`, `*`, `/* … */`) são ignoradas. O `stale` lê a 
 
 ## Onde cada peça age
 
-- **Gate:** `docs-check diff` e `docs-check links` estão na tabela de portões do `CLAUDE.md`. A sessão que
-  mexe no código resolve os docs ligados a ele no mesmo PR, e a `/k0d3r-task` exige os dois com exit 0.
+- **Gate:** `docs-check diff` e `docs-check links` estão na tabela de portões do `AGENTS.md`. A sessão que
+  mexe no código resolve os docs ligados a ele no mesmo PR, e a `k-task` (como a `/k0d3r-task`, enquanto ela
+  existir) exige os dois com exit 0.
 - **Hook de abertura:** `scripts/hooks/toolset-staleness.mjs` imprime, depois da linha do sync, uma linha
-  "docs: X com código alterado desde a última conferência, Y nunca conferidos (/audit-docs)" quando há o que
+  "docs: X com código alterado desde a última conferência, Y nunca conferidos (k-audit-docs)" quando há o que
   dizer. Com erro, sem git ou acima de 2 s, fica calado; nunca bloqueia a sessão.
-- **`/audit-docs`:** a auditoria intencional. Escolhe os alvos pelo `stale`, confere cada doc com um
-  subagente, relê uma amostra, para para aprovação e só então corrige e atualiza o `conferido-em`
-  ([`audit-docs.md`](../../../.claude/commands/audit-docs.md)).
+- **`k-audit-docs`:** a auditoria intencional, uma skill dos dois harnesses. Escolhe os alvos pelo `stale`,
+  confere cada doc com um subagente, relê uma amostra, para para aprovação e só então corrige e atualiza o
+  `conferido-em` ([`SKILL.md`](../../../.agents/skills/k-audit-docs/SKILL.md)).
 
 ## O que garante × o que não garante
 

@@ -20,7 +20,7 @@ A change that has an acceptance criterion gets its test before its code:
 A change with no behaviour effect (refactor, dependency, typo, rename) needs no new test: the existing tests
 staying green is the evidence.
 
-In a `/k0d3r-task` with a spec, the failing tests are written by the **test-author** agent from the approved
+In a `k-task` with a spec, the failing tests are written by the **test-author** agent from the approved
 spec alone, before the session writes the code they cover: all at once in a one-slice task, slice by slice
 otherwise. Outside the command, the session drives the cycle itself.
 
@@ -39,8 +39,8 @@ one of these, it fakes that capability in test mode.
 
 ## Agent Support
 
-- **test-author** - writes the failing tests from the approved spec, with a clean context, in `/k0d3r-task`
-- **tdd-guide** - drives the red/green/refactor cycle in the session, outside `/k0d3r-task`
+- **test-author** - writes the failing tests from the approved spec, with a clean context, in `k-task`
+- **tdd-guide** - drives the red/green/refactor cycle in the session, outside `k-task`
 
 ## Test Structure (AAA Pattern)
 

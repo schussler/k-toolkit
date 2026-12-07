@@ -280,8 +280,10 @@ test('criterio 2: skill em toolkit/stack fora do catálogo é recusada', () => {
 
 // --- o portão "Catálogo" ----------------------------------------------------------------------------
 
-test('criterio 2: a tabela de portões do CLAUDE.md tem a linha Catálogo, na iteração', () => {
-  const rows = readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8').split('\n').filter((l) => l.startsWith('|'));
+// Spec 3 (k-toolkit-task.md, fatia 3a): a tabela de portões mora no AGENTS.md.
+test('criterio 2: a tabela de portões do AGENTS.md tem a linha Catálogo, na iteração', () => {
+  assert.ok(existsSync(path.join(ROOT, 'AGENTS.md')), 'AGENTS.md não existe');
+  const rows = readFileSync(path.join(ROOT, 'AGENTS.md'), 'utf8').split('\n').filter((l) => l.startsWith('|'));
   const row = rows.find((l) => l.split('|')[1].trim() === 'Catálogo');
   assert.ok(row, 'sem linha "Catálogo" na tabela de portões');
   assert.match(row, /`node scripts\/catalog\/catalog-check\.mjs`/);
@@ -472,4 +474,29 @@ test('criterio 2: catálogo vazio ou fora de uma lista no topo é recusado', () 
   assertRefuses(empty, 'toolkit/catalog.json', /vazio/);
   const wrapped = { ...baseline(), catalog: `${JSON.stringify({ items: baseline().catalog })}\n` };
   assertRefuses(wrapped, 'toolkit/catalog.json', /lista/);
+});
+
+// --- segunda conferência da spec 2: os três defeitos listados que ainda não tinham fixture ------------
+
+test('criterio 2: link cujo nome difere do arquivo só na caixa é recusado', () => {
+  const fx = withFiles(baseline(), { '.agents/skills/k-beta/SKILL.md': skillMd('k-beta', 'Veja o [guia](references/GUIA.md).') });
+  assertRefuses(fx, 'k-beta', /link quebrado para references\/GUIA\.md/);
+});
+
+test('criterio 2: dependência que é rejeitado é recusada', () => {
+  const fx = editItem(baseline(), 'k-beta', (it) => ({ ...it, dependencias: ['k-epsilon'] }));
+  assertRefuses(fx, 'k-beta', /dependência k-epsilon é rejeitado/);
+});
+
+test('criterio 3: cópia de rejeitado, ou de candidato em toolkit/stack, é recusada', () => {
+  const base = baseline();
+  const fx = withCatalog(base, [
+    ...base.catalog,
+    item('delta-orig', 'candidato', null, { motivo: 'por demanda' }),
+    item('eps-orig', 'rejeitado', null, { motivo: 'fora do toolkit' }),
+  ]);
+  assertRefuses(withFiles(fx, { 'toolkit/stack/delta-orig/SKILL.md': skillMd('delta-orig') }), 'delta-orig', /candidato com conteúdo em toolkit\/stack\/delta-orig/);
+  for (const dir of ['.agents/skills', 'toolkit/stack', '.claude/skills', '.opencode/skills']) {
+    assertRefuses(withFiles(fx, { [`${dir}/eps-orig/SKILL.md`]: skillMd('eps-orig') }), 'eps-orig', new RegExp(`rejeitado com conteúdo em ${dir.replace(/\./g, '\\.')}/eps-orig`));
+  }
 });

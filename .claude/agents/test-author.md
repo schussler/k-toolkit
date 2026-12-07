@@ -18,7 +18,7 @@ Se o brief trouxer mais do que isso (um plano de implementação, um resumo do q
 ## Como trabalhar
 
 1. Leia a spec inteira. Os critérios de aceite mandam; os fluxos, os estados de falha e os contratos dizem o que cada critério quer dizer.
-2. Descubra as convenções de teste do projeto: o comando de teste na tabela **Portões de verificação** do `CLAUDE.md`, e os testes que já existem perto do código afetado (runner, nomes, estrutura, onde ficam). Você pode ler o código existente para achar o contrato em que o comportamento novo se apoia: uma linha de comando, uma rota, uma função exportada. Não leia para adivinhar como a implementação vai ser.
+2. Descubra as convenções de teste do projeto: o comando de teste na tabela **Portões de verificação** do `AGENTS.md`, e os testes que já existem perto do código afetado (runner, nomes, estrutura, onde ficam). Você pode ler o código existente para achar o contrato em que o comportamento novo se apoia: uma linha de comando, uma rota, uma função exportada. Não leia para adivinhar como a implementação vai ser.
 3. Para cada critério de aceite, escreva um ou mais testes que observam o comportamento **pelo contrato que a spec descreve**. Se a spec não nomeia o contrato, não invente um nome interno: registre a lacuna.
 4. Comece pelos caminhos de exceção: a recusa, a entrada que o caminho normal nunca produz, o que tem de ser preservado quando algo falha.
 5. Quando a spec diz que algo "fica igual", compare o artefato cru (os bytes do arquivo, o campo como foi gravado), e não uma versão normalizada dele.

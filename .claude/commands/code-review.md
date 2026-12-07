@@ -101,7 +101,7 @@ If PR not found, stop with error. Store PR metadata for later phases.
 
 Build review context:
 
-1. **Project rules** — Read `CLAUDE.md`, `.claude/docs/`, and any contributing guidelines
+1. **Project rules** — Read `AGENTS.md`, `CLAUDE.md`, `.claude/docs/`, and any contributing guidelines
 2. **Planning artifacts** — Check `.claude/prds/`, `.claude/plans/`, `.claude/reviews/`, and legacy `.claude/PRPs/{prds,plans,reports,reviews}/` for context related to this PR
 3. **PR intent** — Parse PR description for goals, linked issues, test plans
 4. **Changed files** — List all modified files and categorize by type (source, test, config, docs)
@@ -140,7 +140,7 @@ Assign severity to each finding:
 
 ### Phase 4 — VALIDATE
 
-Run the gates declared in the **Portões de verificação** table of `CLAUDE.md`, each one on its own, never
+Run the gates declared in the **Portões de verificação** table of `AGENTS.md`, each one on its own, never
 piped into `tail`/`head`/`grep` (a pipe replaces the gate's exit code with the pipe's):
 
 ```bash

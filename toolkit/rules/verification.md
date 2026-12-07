@@ -1,7 +1,7 @@
 # Portões de verificação — regras de uso (obrigatórias)
 
 > Regra local do projeto. Os comandos ficam na tabela **Portões de verificação** do
-> [`CLAUDE.md`](../../../CLAUDE.md); aqui está **como** usá-los e como não se enganar com o resultado. Onde esta
+> [`AGENTS.md`](../../AGENTS.md); aqui está **como** usá-los e como não se enganar com o resultado. Onde esta
 > regra e uma skill vendorizada discordarem, esta regra vence.
 
 ## 1. Nunca mascare o código de saída
@@ -15,7 +15,7 @@ verde. O único idioma seguro é não usar pipe:
 
 Não confie em variáveis de status de pipe como saída de emergência: o nome e a indexação mudam de um shell para
 outro, e a grafia errada expande para vazio, o que lê como sucesso. O hook `guard-shell` bloqueia portão com
-pipe; ajuste os padrões dele (`VERIFY_GATES`) ao preencher a tabela do `CLAUDE.md`.
+pipe; ajuste os padrões dele (`VERIFY_GATES`) ao preencher a tabela do `AGENTS.md`.
 
 ## 2. O commit depende do código de saída, não de você ter lido o `echo`
 
@@ -58,7 +58,7 @@ de cada branch antes do merge não é evidência do verde depois dele.
 
 ## 5. A regra que vale é a do disco, não a do contexto
 
-O conteúdo de `CLAUDE.md` e de `.claude/rules/**` entra no contexto no início da sessão, a partir do checkout
+O conteúdo das instruções do projeto (`AGENTS.md` e o arquivo do harness) e das regras entra no contexto no início da sessão, a partir do checkout
 daquele instante. Se a sessão troca de base (`git checkout -B <branch> origin/<outra>`), o disco passa a ser
 outro e nada avisa. **Antes de citar uma regra como razão para agir, e sempre antes de "corrigi-la", leia o
 arquivo do disco.** O texto no contexto é plausível e já esteve certo, e é isso que torna o erro traiçoeiro.

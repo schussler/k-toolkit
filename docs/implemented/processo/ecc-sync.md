@@ -5,7 +5,7 @@ codigo:
   - .claude/commands/sync-ecc-tools.md
   - .claude/ecc-sync/manifest.json
   - .claude/ecc-sync/catalog.json
-  - CLAUDE.md
+  - AGENTS.md
   - scripts/hooks/toolset-staleness.mjs
   - .claude/settings.json
   - .claude/commands/toolset-retro.md
@@ -52,7 +52,7 @@ Claude aplica e registra. Adotar é sempre decisão humana.
 
   | Subcomando | O que faz | Escreve |
   |---|---|---|
-  | `report` | Classifica cada item (`update` / `review` / `drifted` / `unchanged` / `local` / `removed-upstream` / `missing-downstream`), mostra o diff de cada origem que mudou nos itens em revisão e lista **todos** os candidatos novos, separados entre "Ligados à sua stack" (casam com a `## Stack` do `CLAUDE.md`), "Outros" e "Excluídos por política" | nada (`--json` opcional) |
+  | `report` | Classifica cada item (`update` / `review` / `drifted` / `unchanged` / `local` / `removed-upstream` / `missing-downstream`), mostra o diff de cada origem que mudou nos itens em revisão e lista **todos** os candidatos novos, separados entre "Ligados à sua stack" (casam com a `## Stack` do `AGENTS.md`), "Outros" e "Excluídos por política" | nada (`--json` opcional) |
   | `catalog` | Gera o `catalog.json` a partir do clone do ECC no `targetRef` do manifest | o catálogo |
   | `inventory` | Resumo adotados × descartados × disponíveis | stdout, ou `--out` |
   | `bootstrap` | Recria o manifest a partir do `.claude/` (preserva `adaptation`, `alsoTracks` e itens fora do `.claude/`) | o manifest |

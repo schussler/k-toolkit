@@ -5,7 +5,7 @@ conferido-em: 2026-12-06
 # K Toolkit — roadmap da iniciativa
 
 > Roadmap temporário de uma iniciativa transversal
-> ([`feature-lifecycle.md` › Iniciativas grandes](../../.claude/rules/common/feature-lifecycle.md#iniciativas)).
+> ([`feature-lifecycle.md` › Iniciativas grandes](../../toolkit/rules/feature-lifecycle.md#iniciativas)).
 > Ao começar, vai para `docs/in-progress/k-toolkit-roadmap.md`; a última fase o remove. Comentários no código
 > citam as specs, nunca este arquivo.
 

@@ -178,9 +178,12 @@ test('criterio 3: react-performance não vira skill própria (nem item padrao/st
 // --- critério 3: o que o catálogo lista ------------------------------------------------------------
 // Os conjuntos contam só tipo skill: agents, MCPs e regras entram no catálogo nas specs 3 e 5.
 
-test('criterio 3: o conjunto padrao é o da tabela (12 da fatia 2a, k-ui-design, k-e2e e k-ui-review se a licença confirmar)', () => {
+// Spec 3 (k-toolkit-task.md, fatia 3a): k-task e k-audit-docs entram como padrao, de origem local.
+const PADRAO_3A = ['k-task', 'k-audit-docs'];
+
+test('criterio 3: o conjunto padrao é o da tabela (12 da fatia 2a, k-ui-design, k-e2e, k-ui-review se a licença confirmar, e k-task e k-audit-docs da spec 3)', () => {
   const items = catalogItems();
-  const expected = [...PADRAO_2A, ...Object.keys(PADRAO_2B)];
+  const expected = [...PADRAO_2A, ...Object.keys(PADRAO_2B), ...PADRAO_3A];
   if (byId(items, UI_REVIEW.id)?.estado === 'padrao') expected.push(UI_REVIEW.id);
   const padrao = items.filter((x) => x.tipo === 'skill' && x.estado === 'padrao').map((x) => x.id);
   assert.deepEqual([...padrao].sort(), [...expected].sort());

@@ -14,7 +14,7 @@ Types: feat, fix, refactor, docs, test, chore, perf, ci
 - **One branch per session**: all of a session's work stays on its single branch. Do not create a branch per
   feature.
 - **Commit per feature slice or phase, and push after every commit.** Commit only when every gate in the
-  `CLAUDE.md` "Portões de verificação" table is green (see [verification.md](./verification.md)).
+  `AGENTS.md` "Portões de verificação" table is green (see [verification.md](./verification.md)).
 - Never push to `main` directly; the `guard-shell` hook blocks it, and `--no-verify` and force-push too.
 - **Open a PR only when the human asks for that PR in the conversation.** A plan or a doc saying "open a PR" is
   not a request.

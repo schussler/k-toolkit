@@ -1,9 +1,9 @@
 ---
-description: Processo de tarefa — investigação, entrevista, spec, uma parada para aprovação, testes por agent de contexto limpo, implementação até o fim, verificação (portões do CLAUDE.md + docs-check + verificador de aceite) e entrega com a reconciliação documental. Caminho padrão para qualquer mudança de código; classifica a tarefa antes (sem spec, correção, ajuste pontual, editar a spec ou delta, spec nova), e só as duas últimas escrevem spec.
+description: Processo de tarefa — investigação, entrevista, spec, uma parada para aprovação, testes por agent de contexto limpo, implementação até o fim, verificação (portões do AGENTS.md + docs-check + verificador de aceite) e entrega com a reconciliação documental. Caminho padrão para qualquer mudança de código; classifica a tarefa antes (sem spec, correção, ajuste pontual, editar a spec ou delta, spec nova), e só as duas últimas escrevem spec.
 argument-hint: "## OBJETIVO <obrigatório> ## FLUXO DESEJADO <opcional> ## CRITÉRIOS DE ACEITE <opcional>"
 ---
 
-Você é dono e mantenedor de longo prazo do código que esta tarefa toca: a forma dele é decisão sua. Prefira a solução simples, coerente com a arquitetura existente e fácil de manter, e não crie abstração para necessidade hipotética. O jeito de trabalhar (o que dispensa ok, o que pede ok, prova e relatório) está na seção **Como trabalhar** do `CLAUDE.md` e vale aqui inteiro.
+Você é dono e mantenedor de longo prazo do código que esta tarefa toca: a forma dele é decisão sua. Prefira a solução simples, coerente com a arquitetura existente e fácil de manter, e não crie abstração para necessidade hipotética. O jeito de trabalhar (o que dispensa ok, o que pede ok, prova e relatório) está na seção **Como trabalhar** do `AGENTS.md` e vale aqui inteiro.
 
 A tarefa tem **uma parada de aprovação: a da spec**. Antes dela, você investiga e me entrevista. Depois dela, você vai até a entrega.
 
@@ -45,7 +45,7 @@ Depois de entender o estado atual e antes de entrevistar, ponha a tarefa numa de
 | **Sem spec** | Não muda comportamento nem contrato: refactor, dependência, typo, ajuste de teste, renomeação | Nenhum | Não |
 | **Correção** | Devolve um comportamento que um doc de `implemented/` já descreve | Nenhum doc novo: cite o doc e a seção. Se o doc também estava errado, corrija-o no mesmo commit | Não. O teste é seu e falha antes da correção |
 | **Ajuste pontual** | Muda pouco algo que já existe (um texto, um layout, um valor, uma regra existente), sem fluxo novo, num PR só e sem decisão de produto em aberto | Edite a spec de `implemented/` direto, no mesmo commit, sem arquivo em `in-progress/` | Não. O teste é seu, quando houver comportamento a testar |
-| **Editar a spec** ou **delta** | Muda uma feature existente além do pontual | Pelo critério de [spec × delta](../rules/common/feature-lifecycle.md#spec-ou-delta) | Sim |
+| **Editar a spec** ou **delta** | Muda uma feature existente além do pontual | Pelo critério de [spec × delta](../../toolkit/rules/feature-lifecycle.md#spec-ou-delta) | Sim |
 | **Spec nova** | Comportamento novo | Spec nova, a partir do template | Sim |
 
 - **Na dúvida, desça uma via, não mais.** A dúvida entre correção e ajuste pontual fica no ajuste; entre ajuste pontual e editar a spec, fica em editar. Dúvida nunca vira spec nova.
@@ -54,14 +54,14 @@ Depois de entender o estado atual e antes de entrevistar, ponha a tarefa numa de
 
 ### Dia zero e adoção do ECC
 
-Se a `## Stack` do `CLAUDE.md` está vazia, não reflete o repositório ou muda com esta tarefa, a tarefa preenche a seção e as linhas da tabela de portões.
+Se a `## Stack` do `AGENTS.md` está vazia, não reflete o repositório ou muda com esta tarefa, a tarefa preenche a seção e as linhas da tabela de portões.
 
-Na primeira tarefa do repositório, dois outros trechos do `CLAUDE.md` costumam ainda ser placeholder, e a tarefa trata os dois:
+Na primeira tarefa do repositório, dois outros trechos do `AGENTS.md` costumam ainda ser placeholder, e a tarefa trata os dois:
 
 - **O idioma em "Convenções"** (do código, dos docs e da interface) vira uma pergunta da entrevista, com a sua recomendação.
 - **"Projeto em um parágrafo"** você propõe a partir do pedido, marcado como **Proposta (agente)** na spec.
 
-Na parada, a spec mostra a `## Stack`, as linhas de portões, o idioma e o parágrafo, e a aprovação é a mesma da spec. Depois dela, tudo entra no `CLAUDE.md` no primeiro commit da tarefa. Se esses trechos já estão preenchidos, nada disso roda.
+Na parada, a spec mostra a `## Stack`, as linhas de portões, o idioma e o parágrafo, e a aprovação é a mesma da spec. Depois dela, tudo entra no `AGENTS.md` no primeiro commit da tarefa. Se esses trechos já estão preenchidos, nada disso roda.
 
 **Ferramentas do ECC para esta tarefa.** Nas vias com spec, cruze as linguagens e camadas que a spec vai tocar com o [`catalog.json`](../ecc-sync/catalog.json): para cada item com `adopted: false`, julgue pela descrição se ele ajuda nesta tarefa. Os candidatos de costume são o revisor de cada linguagem do diff, as skills de padrões e de testes da linguagem e do framework e o resolvedor de build. Escreva a lista na seção "Ferramentas do ECC para esta tarefa" da spec, como **Proposta (agente)**: uma linha por item, com o que ele faz, por que ajuda aqui e em qual etapa entra. As regras de linguagem (`rules/<linguagem>/*`) entram na mesma seção, separadas e desmarcadas: elas ficam no contexto de toda sessão, e a pessoa as marca se quiser. Se nada no catálogo serve, a seção diz isso e onde você procurou. Não adote nada antes da parada.
 
@@ -92,7 +92,7 @@ Depois de investigar e antes de escrever a spec, pergunte o que o repositório n
 
 ### Prepare a spec
 
-Crie ou atualize a spec conforme o ciclo de vida do projeto ([`feature-lifecycle.md`](../rules/common/feature-lifecycle.md)), a partir do [`feature-spec-template.md`](../../docs/implemented/processo/feature-spec-template.md). Ao copiar o template, **apague a chave `docs-check: ignore`** do frontmatter: ela vale só para o template. Inclua:
+Crie ou atualize a spec conforme o ciclo de vida do projeto ([`feature-lifecycle.md`](../../toolkit/rules/feature-lifecycle.md)), a partir do [`feature-spec-template.md`](../../docs/implemented/processo/feature-spec-template.md). Ao copiar o template, **apague a chave `docs-check: ignore`** do frontmatter: ela vale só para o template. Inclua:
 
 - Problema e objetivo.
 - Comportamento atual e evidências relevantes.
@@ -119,7 +119,7 @@ Esta é a única parada de aprovação antes da entrega. Após preparar a spec:
 
 1. Comece pela via e pelo motivo, numa linha (por exemplo: "**Correção**: devolve o que `<doc> › <seção>` descreve"). Depois, o caminho da spec, quando a via tem spec, ou o plano curto e os portões que vão rodar. A pessoa pode trocar a via.
 2. Resuma a solução proposta, seu alcance e os principais impactos.
-3. Na via editar a spec ou delta, declare se a mudança **edita a spec de `implemented/`** ou **abre um delta em `planned/`**, e por quê, pelo critério de [spec × delta](../rules/common/feature-lifecycle.md#spec-ou-delta): depois do merge, a spec em `implemented/` continua dizendo a verdade? No caso "editar a spec de `implemented/`", a spec da tarefa fica em `docs/in-progress/<área>/<nome>.md` durante a tarefa; no caso delta, o ciclo é o normal.
+3. Na via editar a spec ou delta, declare se a mudança **edita a spec de `implemented/`** ou **abre um delta em `planned/`**, e por quê, pelo critério de [spec × delta](../../toolkit/rules/feature-lifecycle.md#spec-ou-delta): depois do merge, a spec em `implemented/` continua dizendo a verdade? No caso "editar a spec de `implemented/`", a spec da tarefa fica em `docs/in-progress/<área>/<nome>.md` durante a tarefa; no caso delta, o ciclo é o normal.
 4. Destaque dúvidas, decisões pendentes e as **Propostas (agente)** que precisam de aprovação, entre elas a lista de "Ferramentas do ECC para esta tarefa": a pessoa pode cortar itens, e aprovar a spec aprova a adoção do que ficou.
 5. Peça explicitamente aprovação para implementar a versão apresentada.
 6. Encerre sua resposta e aguarde.
@@ -141,16 +141,16 @@ Se a parada aprovou itens da lista "Ferramentas do ECC para esta tarefa", adote-
 - tire o `model:` fixo do frontmatter: o agente herda o modelo da sessão;
 - reescreva a `description` que manda delegar sempre ("MUST BE USED", "Use PROACTIVELY"), para ele ser chamado pela tarefa e não a cada mudança, e registre a troca na nota `adaptation` do manifest.
 
-Os agentes adotados só ficam disponíveis pelo nome numa sessão nova. Nesta, chame cada um por um `general-purpose` com o arquivo dele como instrução, confira o `git status` depois de cada chamada e diga isso na entrega ([`verification.md`](../rules/common/verification.md), regra 9). As skills adotadas valem nesta sessão: carregue as que a fatia pede.
+Os agentes adotados só ficam disponíveis pelo nome numa sessão nova. Nesta, chame cada um por um `general-purpose` com o arquivo dele como instrução, confira o `git status` depois de cada chamada e diga isso na entrega ([`verification.md`](../../toolkit/rules/verification.md), regra 9). As skills adotadas valem nesta sessão: carregue as que a fatia pede.
 
 ### Testes por contexto limpo
 
-Nas vias editar a spec, delta e spec nova, chame o agent `test-author` antes de escrever o código que os testes dele cobrem. Nas vias correção e ajuste pontual, o teste é seu: prove que ele falha contra o código de antes ([`verification.md`](../rules/common/verification.md), regra 6). O brief leva **só o caminho da spec aprovada**: não leve o seu plano, o que você pretende implementar nem o resultado que espera. Ele devolve os testes que falham e a lista critério → teste.
+Nas vias editar a spec, delta e spec nova, chame o agent `test-author` antes de escrever o código que os testes dele cobrem. Nas vias correção e ajuste pontual, o teste é seu: prove que ele falha contra o código de antes ([`verification.md`](../../toolkit/rules/verification.md), regra 6). O brief leva **só o caminho da spec aprovada**: não leve o seu plano, o que você pretende implementar nem o resultado que espera. Ele devolve os testes que falham e a lista critério → teste.
 
 - **Com mais de uma fatia, os testes vêm por fatia.** No começo de cada fatia com critério ligado, chame o `test-author` com um brief de duas coisas: o caminho da spec e o nome da fatia como está no plano. Testes de todas as fatias de uma vez deixam o portão de teste vermelho até a última e travam o commit de cada fatia.
 - **Espere ele devolver antes de escrever o código da fatia.** Chame-o em primeiro plano: não em segundo plano, e sem esperar por ele com laço de `sleep` sobre o arquivo de saída. Código escrito enquanto ele trabalha tira dele a prova de que os testes falham antes do comportamento existir, e ele pode ler esse código.
 
-- Releia o diff dos testes antes de usá-los: relatório de agente não é evidência ([`verification.md`](../rules/common/verification.md)).
+- Releia o diff dos testes antes de usá-los: relatório de agente não é evidência ([`verification.md`](../../toolkit/rules/verification.md)).
 - Um critério que não virou teste é verificado de outro jeito na Etapa 3; diga qual.
 - Só altere um teste do `test-author` quando ele contradiz a spec ou não monta a situação que o nome dele anuncia, e diga qual e por quê na entrega.
 - Um caso de borda que a spec não dizia e você decidiu na implementação ganha teste seu e entra na spec. Como esse teste nasce depois do código, prove que ele falha contra o código errado (reverta a mudança ou mute a condição) antes de confiar nele.
@@ -160,7 +160,7 @@ Nas vias editar a spec, delta e spec nova, chame o agent `test-author` antes de 
 - Siga a spec aprovada e as regras do projeto, até os testes e os portões ficarem verdes.
 - Reutilize componentes, contratos e padrões existentes quando adequados. Reorganize o que está no caminho da tarefa quando isso deixa o resultado mais simples que um remendo; o que está fora do caminho, registre.
 - Siga as exigências aplicáveis de testes, segurança, arquitetura e revisão.
-- Enquanto itera numa fatia, rode só os portões que a tabela do `CLAUDE.md` marca "na iteração". Antes de qualquer commit, rode todos.
+- Enquanto itera numa fatia, rode só os portões que a tabela do `AGENTS.md` marca "na iteração". Antes de qualquer commit, rode todos.
 - Commit por fatia, com todos os portões verdes, e push depois de cada commit.
 - O modelo é escolha da sessão e do harness: não passe `model` nem `effort` ao chamar um agente.
 - Mantenha a spec coerente com o andamento e os resultados da implementação.
@@ -175,7 +175,7 @@ Nas vias editar a spec, delta e spec nova, chame o agent `test-author` antes de 
 
 - Atualize as seções relacionadas junto com o código.
 - Corrija descrições antigas que a mudança tornou incompatíveis com o comportamento entregue.
-- Rode `node scripts/docs-check/docs-check.mjs diff` e resolva cada doc listado (atualize-o ou confira-o, mudando o `conferido-em`, conforme [`docs-writing.md`](../rules/common/docs-writing.md)). Depois, procure além da lista os docs que descrevem o comportamento sem citar o código.
+- Rode `node scripts/docs-check/docs-check.mjs diff` e resolva cada doc listado (atualize-o ou confira-o, mudando o `conferido-em`, conforme [`docs-writing.md`](../../toolkit/rules/docs-writing.md)). Depois, procure além da lista os docs que descrevem o comportamento sem citar o código.
 - Preserve a fonte canônica de cada contrato; prefira referências a cópias do mesmo conteúdo.
 - Diferencie comportamento entregue de comportamento ainda planejado.
 - Não reescreva a documentação para legitimar um possível bug.
@@ -185,7 +185,7 @@ Nas vias editar a spec, delta e spec nova, chame o agent `test-author` antes de 
 ## ETAPA 3 — VERIFICAÇÃO E REVISÃO
 
 - Verifique você mesmo os critérios de aceite com evidências adequadas: testes, verificações de contrato, análise do caminho de execução ou execução da jornada, conforme o caso. O `acceptance-verifier` é a segunda conferência, não a única.
-- Execute os portões da tabela **Portões de verificação** do `CLAUDE.md`, sem pipe que mascare o exit code, e mais `docs-check diff` e `docs-check links`, ambos com exit 0.
+- Execute os portões da tabela **Portões de verificação** do `AGENTS.md`, sem pipe que mascare o exit code, e mais `docs-check diff` e `docs-check links`, ambos com exit 0.
 - Com os portões verdes, chame na mesma mensagem, em paralelo:
     - o agent `acceptance-verifier`, com um brief que leva **só o caminho da spec e a ref base do diff**. Não leve o resumo do que você fez nem o que espera que ele conclua. Na via sem spec, o brief leva a ref base e a afirmação "sem efeito de comportamento", para ele procurar o efeito. Na correção, a ref base e a afirmação "devolve o que `<doc> › <seção>` descreve"; no ajuste pontual, a ref base e a seção editada da spec de `implemented/`;
     - as revisões: agents `code-reviewer`, `security-reviewer` (quando tocar auth, entrada de usuário ou segredo), `silent-failure-hunter` e os reviewers de stack adotados, se houver.

@@ -6,7 +6,7 @@ paths:
 # Ciclo de vida da feature — planned → in-progress → implemented
 
 Processo canônico deste repositório docs-first. É o detalhe operacional da diretiva docs-first do
-[`CLAUDE.md`](../../../CLAUDE.md), que guarda só um resumo e aponta para cá.
+[`AGENTS.md`](../../AGENTS.md), que guarda só um resumo e aponta para cá.
 
 ## Invariante
 
@@ -20,7 +20,7 @@ log de build:
 
 Um doc na pasta errada, ou um doc em `implemented/` que afirma comportamento que o código ainda não tem, é um
 defeito. **Feature parcial é dividida, nunca estacionada**: a parte construída e alcançável vai para
-`implemented/`, o resto vira uma linha em [`docs/planned/backlog.md`](../../../docs/planned/backlog.md). Vira spec
+`implemented/`, o resto vira uma linha em [`docs/planned/backlog.md`](../../docs/planned/backlog.md). Vira spec
 em `planned/` só o resto cujo desenho já foi escrito e aprovado. Não há painel de status: a árvore de pastas é o
 estado.
 
@@ -31,35 +31,35 @@ Um doc mantém o mesmo caminho relativo ao trocar de estado:
 
 | Etapa | O que acontece | Peça |
 | --- | --- | --- |
-| Dia zero | Stack detectada, `## Stack`, tabela de portões, idioma (pergunta da entrevista) e parágrafo do projeto (proposta) preenchidos pela primeira tarefa; os itens do ECC que ajudam na tarefa são propostos na spec e adotados depois da aprovação | gatilho do CLAUDE.md; `catalog.json` e o passo de adoção do `/sync-ecc-tools` |
+| Dia zero | Stack detectada, `## Stack`, tabela de portões, idioma (pergunta da entrevista) e parágrafo do projeto (proposta) preenchidos pela primeira tarefa; os itens do catálogo que ajudam na tarefa são propostos na spec e adotados depois da aprovação | gatilho do `AGENTS.md`; `toolkit/catalog.json` |
 | Pesquisar | Antes de escrever código ou adotar dependência: existe pronto? qual a API atual? | `k-search`, `k-docs-lookup`, agent `docs-lookup` |
-| Especificar | Investigação, entrevista (uma pergunta por vez, só o que o repositório não responde) e spec nova em `docs/planned/<área>/` a partir do `feature-spec-template.md` | `/k0d3r-task`, agent `planner` (e `architect` se mexer na forma do sistema) |
-| Iniciar | `git mv` para `docs/in-progress/<área>/`; plano de build dentro da spec; aprovação humana antes do código; se a stack muda, `## Stack` no mesmo commit; adoção dos itens do ECC aprovados na spec | `planner`, `/feature-dev`; passo de adoção do `/sync-ecc-tools` |
-| Construir | Fatia por fatia até o fim. Em cada uma: testes primeiro, escritos por um agent de contexto limpo a partir só da spec, antes do código da fatia; só os portões "na iteração" enquanto ajusta; todos antes do commit, com commit e push por fatia | agent `test-author`, `k-tdd`, skills de stack adotadas; agent `tdd-guide` fora da `/k0d3r-task` |
-| Verificar | Portões do CLAUDE.md, sem mascarar exit code, incluindo o `docs-check diff` (docs ligados ao código alterado, resolvidos) e o `docs-check links`; depois, cada critério de aceite conferido por um agent de contexto limpo | `k-verify`, `docs-check diff`, agent `acceptance-verifier` |
+| Especificar | Investigação, entrevista (uma pergunta por vez, só o que o repositório não responde) e spec nova em `docs/planned/<área>/` a partir do `feature-spec-template.md` | `k-task`, agent `planner` (e `architect` se mexer na forma do sistema) |
+| Iniciar | `git mv` para `docs/in-progress/<área>/`; plano de build dentro da spec; aprovação humana antes do código; se a stack muda, `## Stack` no mesmo commit; adoção dos itens do catálogo aprovados na spec | `planner`, `/feature-dev` |
+| Construir | Fatia por fatia até o fim. Em cada uma: testes primeiro, escritos por um agent de contexto limpo a partir só da spec, antes do código da fatia; só os portões "na iteração" enquanto ajusta; todos antes do commit, com commit e push por fatia | agent `test-author`, `k-tdd`, skills de stack adotadas; agent `tdd-guide` fora da `k-task` |
+| Verificar | Portões do `AGENTS.md`, sem mascarar exit code, incluindo o `docs-check diff` (docs ligados ao código alterado, resolvidos) e o `docs-check links`; depois, cada critério de aceite conferido por um agent de contexto limpo | `k-verify`, `docs-check diff`, agent `acceptance-verifier` |
 | Revisar | Revisão do diff; segurança quando tocar auth, entrada de usuário ou segredo | `/code-review`, agents `code-reviewer`, `security-reviewer`, `silent-failure-hunter`, reviewers de stack adotados |
 | Graduar | Só com aprovação humana explícita na sessão: `git mv` para `docs/implemented/<área>/`, frontmatter com `conferido-em`, aparar as seções de plano, atualizar docs | agent `doc-updater`, `/update-docs` |
 | Encerrar | Commit, PR só se pedirem; retro do toolset, com o lembrete de sync e a consulta ao catálogo antes do backlog | `k-commit`, `k-pr`, `/toolset-retro` |
 | Manter o toolset | Atualizar os itens adotados, regenerar o catálogo, ver candidatos novos; podar o que pesa | `/sync-ecc-tools`, `k-context`, `/security-scan` |
-| Manter os docs | Conferir contra o código os docs desatualizados ou nunca conferidos | `/audit-docs`, `docs-check stale` |
+| Manter os docs | Conferir contra o código os docs desatualizados ou nunca conferidos | `k-audit-docs`, `docs-check stale` |
 
-A **`/k0d3r-task`** conduz uma tarefa inteira, de Especificar a Encerrar: investigação, entrevista, spec, **uma
+A **`k-task`** conduz uma tarefa inteira, de Especificar a Encerrar: investigação, entrevista, spec, **uma
 parada para aprovação**, testes por agent de contexto limpo, implementação até o fim, verificação e entrega.
 Antes de tudo, ela põe a tarefa numa via: sem spec, correção, ajuste pontual, editar a spec, delta ou spec nova;
 só as três últimas escrevem spec, e as duas do meio decidem como abaixo. O que dispensa aprovação e o que a pede está na
-seção **Como trabalhar** do [`CLAUDE.md`](../../../CLAUDE.md).
+seção **Como trabalhar** do [`AGENTS.md`](../../AGENTS.md).
 
 Sessões longas: `k-compact` (com hook) sugere `/compact` nas fronteiras de fase. Escreva o estado
 (a spec, o checklist) em arquivo antes de compactar.
 
 ## 0. Dia zero
 
-Se a seção `## Stack` do `CLAUDE.md` estiver vazia ou não refletir os arquivos do repositório, antes da primeira
+Se a seção `## Stack` do `AGENTS.md` estiver vazia ou não refletir os arquivos do repositório, antes da primeira
 tarefa de código: detecte a stack, proponha o texto da seção e as linhas da tabela "Portões de verificação" (com
 a coluna "Quando": "na iteração" para os portões rápidos, "antes do commit" para os lentos). Se o idioma de
 "Convenções" e "Projeto em um parágrafo" ainda forem placeholder, o idioma vira pergunta da entrevista e o
-parágrafo vira proposta na spec; tudo entra no `CLAUDE.md` no primeiro commit da tarefa. Os itens do ECC que
-ajudariam na tarefa (revisores, skills de padrões e de testes) vão para a spec como proposta, e a `/k0d3r-task`
+parágrafo vira proposta na spec; tudo entra no `AGENTS.md` no primeiro commit da tarefa. Os itens de `toolkit/catalog.json` que
+ajudariam na tarefa (revisores, skills de padrões e de testes) vão para a spec como proposta, e a `k-task`
 os adota depois da aprovação, num commit à parte. Nada é adotado sem confirmação humana: a confirmação é a da
 parada.
 
@@ -70,7 +70,7 @@ biblioteca (`k-docs-lookup` / `docs-lookup`, via Context7). Depois de investigar
 que o repositório não responde: uma pergunta por vez, começando pelas que mudariam a forma de construir. A spec
 nova nasce em
 `docs/planned/<área>/` a partir do
-[`feature-spec-template.md`](../../../docs/implemented/processo/feature-spec-template.md), com o agent `planner`
+[`feature-spec-template.md`](../../docs/implemented/processo/feature-spec-template.md), com o agent `planner`
 (e o `architect` quando a mudança mexe na forma do sistema: um serviço novo, uma fronteira, um protocolo).
 
 ## 2. Iniciar — mover planned → in-progress
@@ -79,17 +79,17 @@ nova nasce em
 quebrou. "Montar o plano de uma spec planejada" **é** começar: faça este passo, não deixe a spec em `planned/`.
 
 Escreva o plano de build **dentro da própria spec**, sem roadmap ou handoff separado (`planner`, `/feature-dev`):
-escopo e fatias verticais; definição de pronto (os portões do `CLAUDE.md` verdes, testes da fatia); decisões e
+escopo e fatias verticais; definição de pronto (os portões do `AGENTS.md` verdes, testes da fatia); decisões e
 questões abertas; um checklist "feito vs pendente". Marque essas seções como **seções de plano** (são aparadas
 na graduação). **Aprovação humana antes do código.**
 
-**Se a spec introduz linguagem, framework, banco ou serviço novo**, atualize a `## Stack` do `CLAUDE.md` no mesmo
-commit do `git mv`; os itens do ECC da stack nova que a spec propôs e a pessoa aprovou são adotados logo depois,
+**Se a spec introduz linguagem, framework, banco ou serviço novo**, atualize a `## Stack` do `AGENTS.md` no mesmo
+commit do `git mv`; os itens do catálogo da stack nova que a spec propôs e a pessoa aprovou são adotados logo depois,
 num commit à parte.
 
 ## 3. Construir — commit e push por fatia
 
-Testes primeiro: na `/k0d3r-task`, o agent `test-author` escreve os testes que falham a partir só da spec
+Testes primeiro: na `k-task`, o agent `test-author` escreve os testes que falham a partir só da spec
 aprovada, de uma vez numa tarefa de uma fatia e no começo de cada fatia nas outras, e a sessão espera por ele
 antes de escrever o código que eles cobrem e implementa até ficarem verdes (`k-tdd`, skills de stack adotadas); fora dela, a
 própria sessão conduz o ciclo, com o `tdd-guide`. Depois da aprovação, a sessão segue até a entrega e só volta a
@@ -105,7 +105,7 @@ no fim, sobre a spec inteira (seção 4).
 
 ## 4. Verificar e revisar
 
-Rode os portões da tabela do `CLAUDE.md` com `k-verify`, sem mascarar exit code. O `docs-check diff`
+Rode os portões da tabela do `AGENTS.md` com `k-verify`, sem mascarar exit code. O `docs-check diff`
 lista os docs ligados ao código que a branch mudou: resolva cada um, atualizando-o ou conferindo-o e mudando o
 `conferido-em` ([`docs-writing.md`](./docs-writing.md)); ele e o `docs-check links` saem com 0. Revise o diff com
 `/code-review` e o agent `code-reviewer`; use `security-reviewer` quando o diff tocar auth, entrada de usuário ou
@@ -122,7 +122,7 @@ Até lá a spec fica em `in-progress/`. Então:
 
 1. `git mv` da spec para `docs/implemented/<área>/<nome>.md`; a parte não construída sai como spec em
    `docs/planned/<área>/`. **Graduar exige o frontmatter preenchido**: `codigo:` (opcional) e `conferido-em` na
-   data da graduação ([`verificacao-de-docs.md`](../../../docs/implemented/processo/verificacao-de-docs.md)).
+   data da graduação ([`verificacao-de-docs.md`](../../docs/implemented/processo/verificacao-de-docs.md)).
 2. **Apare as seções de plano** (escopo, fatias, definição de pronto, checklist, log de decisões), deixando a spec
    durável.
 3. **Reescreva os docs que a mudança tocou**, no mesmo PR (`doc-updater`, `/update-docs`): os docs transversais
@@ -143,13 +143,13 @@ substantiva, `/toolset-retro`: ele avisa quando o último sync com o ECC está v
 ## 8. Manter os docs
 
 O hook de abertura avisa quantos docs de `implemented/` têm código alterado desde a última conferência e quantos
-nunca foram conferidos. A `/audit-docs` confere esses docs contra o código, para para aprovação e só então os
-corrige ([`verificacao-de-docs.md`](../../../docs/implemented/processo/verificacao-de-docs.md)).
+nunca foram conferidos. A `k-audit-docs` confere esses docs contra o código, para para aprovação e só então os
+corrige ([`verificacao-de-docs.md`](../../docs/implemented/processo/verificacao-de-docs.md)).
 
 ## Mudando uma feature já entregue {#spec-ou-delta}
 
 A correção (devolve o que a spec de `implemented/` já diz) e o ajuste pontual (muda pouco, sem fluxo novo, num PR
-e sem decisão aberta, editando a spec de `implemented/` direto) não chegam aqui: são vias da `/k0d3r-task`. Para
+e sem decisão aberta, editando a spec de `implemented/` direto) não chegam aqui: são vias da `k-task`. Para
 o resto, a pergunta que decide:
 
 > **Depois do merge deste PR, a spec em `implemented/` continua dizendo a verdade?**
