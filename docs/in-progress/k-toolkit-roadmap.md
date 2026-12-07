@@ -65,5 +65,5 @@ da `k-task` (spec 3) e nos T2/T5; 8 nas specs 2 (`k-docs-lookup`) e 4 (nada no h
 | ✅ | 4a | [instalador](processo/k-toolkit-instalador.md) | Manifesto, posse, init/doctor/update/remove, escotilhas primeiro | `b450aad` (achados da revisão no commit seguinte) |
 | ✅ | 4b | [instalador](processo/k-toolkit-instalador.md) | `npm pack`, T1–T7 sobre a instalação real nos dois harnesses | `88fd9c7` |
 | ✅ | 5a | [migração](processo/k-toolkit-migracao.md) | 13 agents com contrato e adaptadores | `77b2e96` |
-| ⬜ | 5b | [migração](processo/k-toolkit-migracao.md) | 8 comandos viram skills `k-*` (com `k-retro`) | |
+| ✅ | 5b | [migração](processo/k-toolkit-migracao.md) | 8 comandos viram skills `k-*` (com `k-retro`) | `6d897c8` |
 | ⬜ | 5c | [migração](processo/k-toolkit-migracao.md) | Saída do ECC e de `/k0d3r-task`, README, reconferência T1/T2/T6, remoção deste roadmap | |
