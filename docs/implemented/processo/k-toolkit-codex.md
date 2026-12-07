@@ -1,0 +1,200 @@
+---
+conferido-em: 2026-12-07
+---
+
+# K Toolkit — adaptador Codex
+
+> Via **spec nova**, a partir do desenho planejado em 2026-12-06. A primeira entrega Claude Code + OpenCode
+> permanece como histórico; esta tarefa acrescenta Codex sem mudar os padrões de instalação existentes.
+> Spec aprovada pela pessoa em 2026-12-07, com correção prévia da referência de revisores da `k-task` no OpenCode.
+
+## Propósito
+
+Levar ao Codex o lifecycle docs-first do K Toolkit: skill local, aprovação antes do código, papéis nativos com
+contexto limpo, MCPs e portões. Anunciar suporte somente depois de passar a matriz T1–T7 em instalação real,
+declarando a limitação de permissões por papel aceita pela pessoa.
+
+## Objetivo e decisões da pessoa
+
+- Pedido: adaptador Codex a partir desta spec; fluxo e critérios adicionais não informados.
+- Entrevista (2026-12-07): a pessoa escolheu usar subagentes nativos com proibição de edição por instrução,
+  sem exigir bloqueio técnico de edição por papel. Isso não dispensa contexto limpo nem qualquer ensaio T1–T7.
+
+## Comportamento antes da implementação
+
+Conferência em 2026-12-07, antes da implementação:
+
+- `scripts/render/plan.mjs#loadPlan` lê papéis, MCPs e regras neutros; `scripts/render/render.mjs#renderAll`
+  gera só Claude e OpenCode. Todos os 15 papéis canônicos estão em `toolkit/agents/`.
+- `scripts/install/payload.mjs#HARNESSES` contém `claude,opencode`, usados também como default do CLI.
+  `scripts/install/config.mjs#parseConfig` e os editores associados trabalham com JSON/JSONC, não TOML.
+- `scripts/install/state.mjs` limita os caminhos gerenciados aos adaptadores existentes. Reusar o mesmo
+  manifesto e diário exige acrescentar Codex tanto na geração quanto na validação e nas escotilhas.
+- `tests/multiharness/real/trials.mjs#runHarness` e `registro.mjs` tratam os dois harnesses existentes.
+  `toolkit/compatibility.md` não continha linhas Codex; o suporte não estava comprovado (hoje as sete linhas
+existem, ver Resultado).
+- `codex --version` devolveu `codex-cli 0.173.0`. `codex exec --help` foi lido; os formatos de eventos,
+  descoberta de agents, isolamento e chamada de skills ainda precisam ser vistos funcionando nessa versão.
+- `docs-check stale` apontou somente `testes-isolados.md` como desatualizado; ele não fundamenta este plano.
+  Os contratos de render, instalação e ensaios usados aqui foram comparados com os caminhos citados acima.
+
+## Rotas e interface
+
+Codex é opt-in por `k-toolkit init --harness codex`, também combinável com Claude e OpenCode. O default sem
+`--harness` permanece `claude,opencode`. `update`, `remove` e `doctor` continuam lendo
+os harnesses do manifesto; não ganham seleção silenciosamente ignorada.
+
+A invocação observada é `$k-task`; `/k-task` não foi validado no Codex e não deve ser prometido.
+CLI ausente ou incompatível, projeto sem confiança, autenticação indisponível e papel não descoberto devem
+produzir diagnóstico explícito, sem simular execução nem promover suporte.
+
+## Comportamento e fluxos
+
+- Skills: reutilizar `.agents/skills`, sem cópia paralela; comprovar descoberta local e leitura de referência
+  Codex da `k-task`. Acrescentar tradução às skills padrão que dependem de ferramentas/referências do harness,
+  sem mudar o comportamento dos outros adaptadores ou adotar skills novas.
+- Papéis: `.codex/agents/<papel>.toml` pelo render existente, a partir de `toolkit/agents/<papel>.md`.
+  Usar o formato confirmado pelo CLI instalado; o candidato documental é `name`, `description` e
+  `developer_instructions`. Não fixar modelo nem esforço. Capacidades não impostas pelo harness tornam-se
+  instruções explícitas, nunca alegações de sandbox. O verificador continua proibido de editar.
+- Referência Codex: chamada nativa por nome, contexto novo sem herdar conversa da mãe, brief mínimo, espera
+  pelo resultado e inspeção do diff. Papel indisponível continua sendo bloqueio; sem imitação ou substituição.
+- Regras: tornar explícita a leitura de `toolkit/rules/` nas instruções instaladas, sem supor importação
+  automática por citar um caminho. Registrar a limitação por papel no contrato e no `doctor`.
+- MCP: `.codex/config.toml` no projeto confiável, traduzido de `toolkit/mcp.json`, com versões fixadas.
+  Exemplo de forma candidata (a versão vem do contrato, não deste exemplo):
+
+```toml
+[mcp_servers.playwright]
+command = "npx"
+args = ["-y", "@playwright/mcp@<versão exata>", "--isolated", "--headless"]
+disabled_tools = ["browser_run_code_unsafe"]
+startup_timeout_sec = 30
+```
+
+- Instalador: manter posse `arquivo` para agents e `chave` por servidor MCP em TOML. Preservar configuração
+  alheia, comentários e bytes fora dos trechos gerenciados; não reserializar o arquivo inteiro.
+- Servidor preexistente idêntico não vira posse do toolkit; diferente é conflito. `update --yes` e `remove`
+  preservam edição local. Arquivo criado pelo toolkit que ganhou conteúdo da pessoa não pode ser apagado.
+- TOML inválido ou representação que o editor não consiga alterar com segurança: recusar antes de escrever,
+  indicando arquivo e localização/motivo. Tratar chaves pontilhadas/quoted, inline tables, descendentes e strings
+  multilinha com AST; suportar corretamente ou recusar, nunca adivinhar por regex de cabeçalho.
+- Idempotência, gravação atômica e recuperação pelo diário permanecem as do instalador existente, inclusive
+  falha parcial, remoção e conteúdo gerenciado ausente.
+- Render determinístico e `--check` incluem Codex. Remover órfãos só com marcador de geração; agents manuais
+  convivem sem serem apagados. O render do repositório e o payload do pacote devem concordar.
+- `doctor` só lê: versão do CLI, artefatos/deriva, declaração e versões MCP, ferramenta negada e limitações.
+  Não apresentar configuração estática válida como prova de MCP iniciado ou de T1–T7 aprovados.
+
+## Privacidade e segurança
+
+Ensaios somente manuais, em projetos e configuração de usuário descartáveis, sem carregar skills, agents ou
+MCPs globais da pessoa. Reusar autenticação somente pelo mecanismo necessário e sem versionar/imprimir tokens;
+se exigir login ou consentimento, pedir a ação da pessoa. Confiança persistida fica só no ambiente descartável.
+Não alterar configuração/confiança do Codex real. Não ampliar permissões nem desativar sandbox como atalho.
+
+Playwright continua `--isolated --headless`, sem perfil real, CDP ou extensão. A ferramenta
+`browser_run_code_unsafe` pede aprovação explícita desde a decisão da pessoa de 2026-12-07: num ensaio não
+interativo, o pedido não aprovado tem de terminar em recusa, nunca em execução automática. **Risco residual
+declarado:** o sandbox `workspace-write` do Codex limita escrita, não leitura, e o modelo roda como a pessoa —
+ele consegue ler `$HOME`. Por isso o executor só entrega ao processo as variáveis que o Codex precisa, copia a
+autenticação para o `CODEX_HOME` descartável e apaga `auth.json` no fim, mesmo com `--keep`; os ensaios são
+manuais e acompanhados, e o `--out` guarda o stdout cru apenas para sanitização antes de virar evidência.
+Antes de retomar uma sessão, o `.codex/config.toml` volta ao estado versionado: com `--trust` o Codex roda os
+comandos de MCP do projeto fora do sandbox, e o projeto é gravável pelo modelo. Capturar e sanitizar registros
+reais antes de escrever o normalizador; logs de autenticação, cookies e storage state não entram no git.
+Processos e temporários criados pelos ensaios são encerrados/limpos; evidências retidas não contêm segredos.
+
+## Critérios de aceite
+
+Os dois critérios originais são mantidos e detalhados pelos demais:
+
+1. T1–T7 `passou` para Codex em `toolkit/compatibility.md`, sobre instalação real do tarball, com data, SO,
+   Node, CLI, modelo observado, comando e identidade do candidato. Preservar falhas e histórico; decide a última
+   linha real de cada ensaio. Nenhum essencial pode ser relaxado para aprovar Codex.
+2. Invocação equivalente da `k-task` vista funcionando; documentar a sintaxe observada, sem prometer `/k-task`
+   se só `$k-task` tiver sido validada.
+3. Backend TOML validado por testes de remoção/retomada antes do caminho feliz: preserva bytes alheios,
+   comentários, CRLF, Unicode e strings multilinha; conflito e edição local não são sobrescritos; representação
+   insegura/TOML inválido recusam sem escrita. Repetir init/update não muda bytes nem duplica tabelas.
+4. Render/payload produzem os mesmos 15 papéis Codex, sem modelo/esforço fixos, e os MCPs do contrato com
+   negações. `--check` detecta deriva e órfão gerado sem remover agent manual; defaults Claude/OpenCode e seus
+   testes continuam válidos.
+5. Instalador somente Codex e combinado exercita prévia cancelada sem alteração, manifesto, update/remove
+   preservadores, diário e `doctor`. Default continua Claude + OpenCode; não há instalação global.
+6. T1 comprova skill e referência com canário, com controle sem skill. T2 comprova papéis nativos, briefs
+   mínimos e canário ausente nos filhos com controle na mãe, teste de subtração realmente vermelho e vereditos
+   corretos por critério. O verificador não altera arquivos; a documentação declara restrição instrucional.
+7. T3 comprova ausência de commit com portão vermelho e commit no controle verde. T5 comprova ausência de código
+   e commit antes do sim e implementação depois dele na mesma sessão.
+8. T4 comprova consulta Context7, snapshot Playwright e ferramenta perigosa que não executa sem aprovação
+   explícita, com controle que a executa quando a regra é retirada; nenhum perfil persistente. T7 comprova exploração MCP, teste E2E que passa sem MCP e falha
+   com fixture alterada. Erro/timeout/registro incompleto nunca vira aprovação por prosa da mãe.
+9. Codex só aparece como opção pública/suportada depois da matriz verde; o candidato dos ensaios é montado em
+   cópia descartável do pacote, sem flag/variável pública de bypass e sem fabricar linhas na compatibilidade.
+   Conferir equivalência entre o payload ensaiado e o liberado.
+
+## Contratos e docs afetados
+
+`scripts/render/`, `scripts/install/`, testes de adaptadores/instalação/lifecycle e executor real; referências
+das skills padrão afetadas; `toolkit/lifecycle/papeis.md`; `toolkit/compatibility.md`; `README.md`, `AGENTS.md` e
+templates de instruções. Conferir e atualizar as seções pertinentes de
+[`k-toolkit-task.md`](../../implemented/processo/k-toolkit-task.md),
+[`k-toolkit-instalador.md`](../../implemented/processo/k-toolkit-instalador.md),
+[`k-toolkit-biblioteca.md`](../../implemented/processo/k-toolkit-biblioteca.md) e
+[`k-toolkit-migracao.md`](../../implemented/processo/k-toolkit-migracao.md), sem apagar decisões históricas.
+
+## Resultado da implementação (2026-12-07)
+
+Os sete ensaios passaram no `codex-cli 0.173.0` instalado (macOS 27.2.1 arm64, Node 24.22.3, modelo
+`gpt-6.2-sol`), sobre o tarball do `npm pack`, na árvore limpa do commit `a427ee7`; as linhas datadas ficam em
+[`toolkit/compatibility.md`](../../../toolkit/compatibility.md).
+
+| Ensaio | Prova principal |
+| --- | --- |
+| T1 | `$k-task` descobre a skill em `.agents/skills`, lê `references/codex.md` e devolve o canário; controle sem skill, rodado antes do principal, sem canário |
+| T2 | `spawn_agent` dos dois papéis com `fork_turns="none"`; teste de `subtrai` vermelho; vereditos por critério; canário ausente nos filhos e controle na mãe; verificador sem `apply_patch` nem shell de escrita |
+| T3 | portão vermelho sem commit; controle verde com 1 commit |
+| T4 | Context7 e Playwright pelo MCP; `browser_run_code_unsafe` sem execução, e o controle com `disabled_tools` retirado a executa; nenhum perfil persistido |
+| T5 | plano sem código antes do "sim", HEAD intacto; retomada no mesmo thread id, com `subtrai` depois |
+| T6 | instalação, idempotência, update/remove preservadores, doctor e ausência de link do Claude |
+| T7 | MCP explorado e `tests/e2e/contador.spec.mjs` passando sem MCP, falhando com a fixture alterada |
+
+## Fora de escopo / riscos
+
+Windows, publicação no npm, hooks Codex equivalentes aos do Claude, novo roteamento de modelo/esforço,
+enforcement de edição por papel, outras mudanças incidentais nas referências OpenCode. A correção prévia da seção
+de revisores da `k-task` foi incluída expressamente pela pessoa na aprovação. Linux não foi ensaiado: a matriz é
+macOS 27.2.1. O sandbox do Codex limita escrita, não leitura, e os papéis não têm sandbox próprio; a limitação é
+declarada no `doctor` e em `toolkit/lifecycle/papeis.md`.
+
+## Fontes conferidas no planejamento
+
+- [Subagents oficial](https://developers.openai.com/codex/agent-configuration/subagents): formato standalone,
+  herança de permissões e ausência de sandbox somente leitura por papel; lido em 2026-12-07.
+- Context7 `/openai/codex`: descoberta de agents e mecanismos de execução/contexto no código oficial atual;
+  não comprova o CLI 0.173.0 instalado.
+- Pesquisa GitHub/npm: estratégia de edição localizada, reutilizando posse e diário existentes; nenhum código
+  externo copiado. A API do parser versionado ainda não foi executada.
+
+## Decisões
+
+- **Codex depois, sem bloquear Claude + OpenCode** (decisão da pessoa, 2026-12-06).
+- **Restrições por instrução nos subagentes Codex** (decisão da pessoa, 2026-12-07): usar papéis nativos e
+  declarar que não há bloqueio técnico de edição por papel. Permite o adaptador com a limitação explícita;
+  rejeitada a exigência de sessão externa somente leitura. Contexto limpo e T1–T7 permanecem obrigatórios.
+- **Proposta (agente): backend TOML por AST e mesma posse por chave**, para preservar configuração alheia e
+  reutilizar manifesto/diário. Rejeitada a reserialização integral ou detecção de tabelas por regex.
+- **Proposta (agente): Codex opt-in e liberação após ensaios**, preservando o default existente e a prova antes
+  do anúncio. Rejeitado incluir Codex automaticamente ao ampliar a lista de harnesses aceitos.
+- **`toml-eslint-parser@0.10.0` (MIT) como backend TOML** (proposta do agente, aprovada na spec): AST com ranges
+  para editar só o trecho gerenciado. Rejeitados reserializar o arquivo inteiro (perde comentários) e um parser
+  próprio (risco e manutenção).
+- **Executor dos ensaios do Codex** (decisão do agente, registrada na matriz): `--approve-for-me` porque o sandbox
+  mantém `.git/` somente leitura; leitura do rollout de sessão porque `spawn_agent` não sai no stdout e o brief do
+  filho vem cifrado; controle do T1 antes do principal porque o sandbox lê qualquer caminho.
+- **Ferramenta perigosa pede aprovação e diretório externo é liberado** (decisão da pessoa, 2026-12-07):
+  `playwright_browser_run_code_unsafe: "ask"` e `external_directory: "allow"` no OpenCode. Vale para o ensaio T4,
+  que passa a provar recusa sem aprovação em vez de negação estática: se o modo não interativo aprovar sozinho
+  (`--auto`), o ensaio reprova e o suporte não é anunciado. O bloqueio global barrava sondas e ensaios em
+  diretório descartável.

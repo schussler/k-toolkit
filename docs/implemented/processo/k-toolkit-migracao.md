@@ -220,4 +220,4 @@ confere que `.claude/commands/` não tem mais comando que o catálogo declara co
 
 ## Fora de escopo / questões em aberto
 
-Publicação no npm. Codex saiu daqui: o adaptador está em [`k-toolkit-codex.md`](../../in-progress/processo/k-toolkit-codex.md), com a matriz T1–T7 verde.
+Publicação no npm. Codex saiu daqui: o adaptador está em [`k-toolkit-codex.md`](./k-toolkit-codex.md), com a matriz T1–T7 verde.
