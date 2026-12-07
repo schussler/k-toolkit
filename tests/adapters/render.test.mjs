@@ -1,4 +1,4 @@
-// Critérios 2, 3 e 7 da fatia 3b de docs/in-progress/processo/k-toolkit-task.md: contrato neutro dos papéis em
+// Critérios 2, 3 e 7 da fatia 3b de docs/implemented/processo/k-toolkit-task.md: contrato neutro dos papéis em
 // toolkit/agents/, render por harness (scripts/render/render.mjs), deriva acusada pelo `--check` e o portão
 // "Adaptadores". O render só roda em cópias do repositório (helpers.mjs); o repositório real só é lido.
 import { test, after } from 'node:test';

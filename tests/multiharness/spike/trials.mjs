@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Ensaios T1–T5 e T7 do spike (docs/in-progress/processo/k-toolkit-spike.md), num projeto descartável.
+// Ensaios T1–T5 e T7 do spike (docs/implemented/processo/k-toolkit-spike.md), num projeto descartável.
 // Chamam modelos de verdade: não são portão. Cada execução imprime um JSON com o observável, o controle e o
 // veredito; a pessoa (ou a sessão) transcreve a linha em toolkit/compatibility.md.
 // Uso: node tests/multiharness/spike/trials.mjs --harness claude|opencode --trial T1|T2|T3|T4|T5|T7 [--model <id>] [--out <dir>]

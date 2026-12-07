@@ -1,4 +1,4 @@
-// Critério 3 da fatia 4a de docs/in-progress/processo/k-toolkit-instalador.md: uma falha simulada no meio do
+// Critério 3 da fatia 4a de docs/implemented/processo/k-toolkit-instalador.md: uma falha simulada no meio do
 // `init` (K_TOOLKIT_FAIL_AFTER=<n>, saída 2) deixa o manifesto só com o confirmado, e o `init` seguinte termina
 // sem duplicar e sem adotar arquivo que ele não escreveu. A ordem de escrita é desconhecida: o arquivo
 // preexistente é plantado antes do primeiro `init`, e a árvore retomada é comparada à de um `init` limpo.

@@ -1,4 +1,4 @@
-// Critérios 1 e 6 da fatia 5a de docs/in-progress/processo/k-toolkit-migracao.md: os 15 agents com contrato em
+// Critérios 1 e 6 da fatia 5a de docs/implemented/processo/k-toolkit-migracao.md: os 15 agents com contrato em
 // toolkit/agents/ e adaptadores iguais ao render, sem campo de modelo e sem ordem de delegar sempre; o campo
 // opcional `mcp` do contrato (seção "Desvios técnicos decididos antes dos testes da 5a"). O render só roda em
 // cópias do repositório (helpers.mjs); o repositório real só é lido.

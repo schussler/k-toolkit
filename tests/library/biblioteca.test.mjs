@@ -1,4 +1,4 @@
-// Critérios 1, 4 e 5 de docs/in-progress/processo/k-toolkit-biblioteca.md, fatia 2a.
+// Critérios 1, 4 e 5 de docs/implemented/processo/k-toolkit-biblioteca.md, fatia 2a.
 // Este é o arquivo de teste que faz a busca do critério 4: os nomes antigos são montados em tempo de execução,
 // como em tests/lifecycle/sem-roteamento.test.mjs, para não aparecerem literais em nenhum arquivo do escopo.
 import { test } from 'node:test';

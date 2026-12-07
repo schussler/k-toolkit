@@ -1,4 +1,4 @@
-// Critério 4 da fatia 3b de docs/in-progress/processo/k-toolkit-task.md: toolkit/mcp.json como fonte única dos
+// Critério 4 da fatia 3b de docs/implemented/processo/k-toolkit-task.md: toolkit/mcp.json como fonte única dos
 // MCPs, com versão exata; Playwright isolado e headless nos dois harnesses; browser_run_code_unsafe negado nos
 // dois. As versões esperadas são as que a spec fixa (`VERSIONS` do spike). A spec não nomeia as chaves de
 // toolkit/mcp.json, então ele é lido como texto cru.

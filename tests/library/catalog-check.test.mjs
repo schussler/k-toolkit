@@ -1,4 +1,4 @@
-// Critério 2 (e o portão "Catálogo") de docs/in-progress/processo/k-toolkit-biblioteca.md, fatia 2a.
+// Critério 2 (e o portão "Catálogo") de docs/implemented/processo/k-toolkit-biblioteca.md, fatia 2a.
 // Cada fixture é um repositório descartável montado em tempo de execução, com ids fictícios (k-alfa…): uma
 // SKILL.md estática sob tests/ seria uma segunda cópia com o mesmo name: e quebraria o critério 1.
 // O checador é exercitado só pela linha de comando que a spec nomeia, `node scripts/catalog/catalog-check.mjs`,
@@ -414,7 +414,7 @@ test('criterio 2: item padrao de tipo sem conferência de conteúdo é recusado'
   assertRefuses(fx, 'k-beta', /tipo hook/);
 });
 
-// --- agents (fatia 5a de docs/in-progress/processo/k-toolkit-migracao.md) ---------------------------
+// --- agents (fatia 5a de docs/implemented/processo/k-toolkit-migracao.md) ---------------------------
 
 const agentMd = (name) => `---\nname: ${name}\ndescription: Use quando o teste pedir o agent ${name}.\ncapacidades:\n  ler: true\n---\n\nCorpo.\n`;
 const agentItem = (id, extra = {}) => item(id, 'padrao', `toolkit/agents/${id}.md`, { tipo: 'agent', ...extra });

@@ -1,4 +1,4 @@
-// Critérios 3, 6 e 7 de docs/in-progress/processo/k-toolkit-biblioteca.md, fatia 2b (design, E2E e stack).
+// Critérios 3, 6 e 7 de docs/implemented/processo/k-toolkit-biblioteca.md, fatia 2b (design, E2E e stack).
 // Lê só o repositório real: uma SKILL.md estática sob tests/ seria uma segunda cópia com o mesmo name: e
 // quebraria o critério 1. Os IDs da fatia 2a aparecem só pelo ID novo, porque este arquivo entra na busca do
 // critério 4 (tests/library/biblioteca.test.mjs).

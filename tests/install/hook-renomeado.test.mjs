@@ -1,5 +1,5 @@
 // Hook gerenciado que muda de caminho entre versões do pacote (o caso da troca de toolset-staleness.mjs por
-// docs-staleness.mjs, docs/in-progress/processo/k-toolkit-migracao.md): o `update` troca o script e a entrada do
+// docs-staleness.mjs, docs/implemented/processo/k-toolkit-migracao.md): o `update` troca o script e a entrada do
 // `SessionStart` juntos; se a entrada antiga foi editada no projeto e fica, o script que ela chama fica também,
 // em vez de virar um hook que aponta para um arquivo apagado.
 import { test, before, after } from 'node:test';

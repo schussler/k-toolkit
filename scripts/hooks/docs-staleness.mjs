@@ -2,7 +2,7 @@
 // SessionStart do Claude Code: avisa, numa linha, quantos docs de docs/implemented/ têm código alterado desde a
 // última conferência e quantos nunca foram conferidos, contados pela mesma lógica do `docs-check stale`
 // (importada, não duplicada). Sem nada a dizer, sem git, com erro ou acima de DOCS_BUDGET_MS: nada. Este hook
-// nunca bloqueia a sessão e não usa rede. Até a spec docs/in-progress/processo/k-toolkit-migracao.md, ele se
+// nunca bloqueia a sessão e não usa rede. Até a spec docs/implemented/processo/k-toolkit-migracao.md, ele se
 // chamava toolset-staleness e avisava também do sync com o ECC, que saiu.
 
 import { realpathSync } from 'node:fs';

@@ -1,4 +1,4 @@
-// Fatia 3a de docs/in-progress/processo/k-toolkit-task.md: a skill k-task, o contrato toolkit/lifecycle/,
+// Fatia 3a de docs/implemented/processo/k-toolkit-task.md: a skill k-task, o contrato toolkit/lifecycle/,
 // o comando fino do OpenCode, a k-audit-docs e o template de spec (critérios 1, 6, 7, 8, 9 e 10).
 // Lê só o repositório real: uma SKILL.md de fixture sob tests/ seria segunda cópia com o mesmo name: e quebraria
 // o critério 1 da biblioteca (tests/library/biblioteca.test.mjs). Os termos de roteamento são montados em tempo

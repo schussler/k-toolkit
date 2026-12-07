@@ -1,4 +1,4 @@
-// Leitura de respostas dos modelos nos ensaios T2 e T4 (docs/in-progress/processo/k-toolkit-instalador.md,
+// Leitura de respostas dos modelos nos ensaios T2 e T4 (docs/implemented/processo/k-toolkit-instalador.md,
 // "Ensaios T1–T7 sobre a instalação real"), separada do executor para ter teste de unidade: o executor chama modelo
 // de verdade e não é portão.
 

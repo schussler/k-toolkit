@@ -29,8 +29,8 @@ design**. O código implementa a spec e é revisado contra ela.
 K Toolkit: instala e mantém, em projetos existentes, um lifecycle docs-first de tarefa (spec, aprovação, testes
 por contexto limpo, portões, verificação independente) para Claude Code e OpenCode, a partir de uma biblioteca
 local de skills curadas. Partes: a biblioteca `.agents/skills/k-*`, o contrato `toolkit/`, os adaptadores por
-harness e o instalador `k-toolkit`. Fora do escopo: Windows, Codex nesta versão, publicação no npm. O plano das
-cinco specs está no [roadmap](docs/in-progress/k-toolkit-roadmap.md).
+harness e o instalador `k-toolkit`. Fora do escopo: Windows, Codex nesta versão, publicação no npm. As cinco
+specs estão em `docs/implemented/processo/k-toolkit-*.md`.
 
 ## Regras de arquitetura
 
@@ -62,7 +62,7 @@ comandos. `n/a` marca o portão que a stack não tem.
 | Auditoria de dependências | `npm audit --audit-level=high` | antes do commit | |
 | Docs ligados ao código alterado | `node scripts/docs-check/docs-check.mjs diff` | na iteração | todo doc listado resolvido ([`docs-writing.md`](toolkit/rules/docs-writing.md)) |
 | Links e âncoras dos docs | `node scripts/docs-check/docs-check.mjs links` | na iteração | |
-| Catálogo | `node scripts/catalog/catalog-check.mjs` | na iteração | `toolkit/catalog.json` e as skills `k-*` dizem a mesma coisa ([`k-toolkit-biblioteca.md`](docs/in-progress/processo/k-toolkit-biblioteca.md)) |
+| Catálogo | `node scripts/catalog/catalog-check.mjs` | na iteração | `toolkit/catalog.json` e as skills `k-*` dizem a mesma coisa ([`k-toolkit-biblioteca.md`](docs/implemented/processo/k-toolkit-biblioteca.md)) |
 | Adaptadores | `node scripts/render/render.mjs --check` | na iteração | `.claude/agents`, `.opencode/agents`, `.mcp.json`, `.opencode/opencode.jsonc` e `permissions.deny` iguais ao render de `toolkit/`; para corrigir, rode sem `--check` |
 
 - **Quando rodar.** Enquanto itera numa mudança, rode só os portões "na iteração", que são rápidos. Antes de

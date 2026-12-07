@@ -1,4 +1,4 @@
-// Fatia 1a de docs/in-progress/processo/k-toolkit-spike.md: o toolkit não roteia modelo.
+// Fatia 1a de docs/implemented/processo/k-toolkit-spike.md: o toolkit não roteia modelo.
 // Os termos removidos são montados em tempo de execução para este arquivo não se achar na própria busca.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -103,7 +103,9 @@ test('criterio 1: busca pelos termos removidos em .claude, .agents, scripts, tes
 });
 
 test('criterio 1: em docs/implemented os termos removidos só aparecem em linhas marcadas "removido em 2026-12"', () => {
+  // As specs do K Toolkit descrevem a remoção e ficam fora desde a graduação (2026-12-07).
   const hits = linesWith(walk(at('docs', 'implemented')), [T_ROUTING, T_GUARD], SELF)
+    .filter((h) => !/k-toolkit-[^/]*\.md$/.test(h.file))
     .filter((h) => !h.text.includes(HISTORIC_MARK));
   assert.deepEqual(hits.map((h) => `${h.file}:${h.line}`), []);
 });

@@ -1,4 +1,4 @@
-// Critérios 3, 5 e 6 de docs/in-progress/processo/k-toolkit-spike.md, lidos do artefato cru toolkit/compatibility.md.
+// Critérios 3, 5 e 6 de docs/implemented/processo/k-toolkit-spike.md, lidos do artefato cru toolkit/compatibility.md.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, lstatSync, readFileSync } from 'node:fs';

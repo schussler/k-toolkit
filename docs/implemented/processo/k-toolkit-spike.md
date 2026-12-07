@@ -15,8 +15,7 @@ conferido-em: 2026-12-07
 
 # K Toolkit 1/5 — remoção do roteamento de modelo e spike T1–T7
 
-> Spec 1 de 5 do K Toolkit. A ordem e o estado das fases estão no
-> [roadmap](../k-toolkit-roadmap.md). As decisões comuns às cinco specs (nome público, harnesses, plataformas)
+> Spec 1 de 5 do K Toolkit. As decisões comuns às cinco specs (nome público, harnesses, plataformas)
 > estão em [`k-toolkit-biblioteca.md` › Decisões](k-toolkit-biblioteca.md#decisões).
 
 ## Propósito
@@ -176,11 +175,6 @@ modelo segue podendo ler o home. No OpenCode, a configuração global da pessoa 
 continuou carregada no spike. Por isso os ensaios rodam só à mão, com a pessoa acompanhando, e nunca no CI;
 o isolamento do OpenCode entra no executor da [spec 4](k-toolkit-instalador.md).
 
-## Ferramentas do ECC para esta tarefa
-
-Não se aplica: por instrução da pessoa (2026-12-06), o catálogo local substitui o ECC e nenhuma adoção do ECC é
-proposta.
-
 ## Critérios de aceite
 
 Os números entre colchetes são os critérios da pessoa (C1–C8) que a spec entrega em parte.
@@ -189,8 +183,9 @@ Os números entre colchetes são os critérios da pessoa (C1–C8) que a spec en
    `scripts/model-routing/` nem `scripts/hooks/routing-guard.mjs`; nenhum hook está registrado para
    `Agent|Task`; nenhum arquivo de `.claude/agents/` tem `model:` ou `effort:`; a tabela de portões e
    `VERIFY_GATES` não citam `model-routing`. Uma busca por `model-routing` e `routing-guard` em
-   `.claude/`, `scripts/`, `tests/`, `CLAUDE.md` e `README.md` não acha nada; em `docs/implemented/`, só nas
-   linhas históricas marcadas "removido em 2026-12". (`nativos` saiu da busca: é palavra comum em português, e o
+   `.claude/`, `scripts/`, `tests/`, `CLAUDE.md` e `README.md` não acha nada; em `docs/implemented/`, fora das specs
+   do K Toolkit (que descrevem a remoção), só nas linhas históricas marcadas "removido em 2026-12". (Até a
+   graduação, em 2026-12-07, o critério não tinha a exceção: as specs ainda estavam em `in-progress/`.) (`nativos` saiu da busca: é palavra comum em português, e o
    arquivo que tinha a chave já não existe.)
 2. [C8] `.claude/settings.json` mantém `"advisorModel": "fable"`; nenhum agent, comando ou script escolhe, fixa ou
    recomenda modelo. Duas exceções, que não escolhem modelo: o hook `scripts/hooks/suggest-compact.js` lê o id
@@ -208,23 +203,6 @@ Os números entre colchetes são os critérios da pessoa (C1–C8) que a spec en
    cobre `test-results/`, `playwright-report/` e `.auth/`.
 7. [C7] Todos os portões saem com 0 em cada commit da spec, e (até a fase 5c) `/k0d3r-task` segue presente e
    sem referência quebrada.
-
-## Plano de build
-
-### Escopo e fatias
-
-| Fatia | Entrega | Critérios |
-| --- | --- | --- |
-| 1a — sem roteamento | Remoções, frontmatter dos agents, `package.json`, portões Teste/E2E/Auditoria, docs | 1, 2, 7 |
-| 1b — spike | `tests/multiharness/spike/`, ensaios T1–T5 e T7, `toolkit/compatibility.md`, `tests/e2e/`, `.gitignore` | 3, 4, 5, 6, 7 |
-
-### Definição de pronto
-
-Portões verdes; linhas do spike no `compatibility.md`; regra de saída aplicada.
-
-### Feito vs pendente
-
-Ver o [roadmap](../k-toolkit-roadmap.md).
 
 ## Estratégia de testes e verificação
 

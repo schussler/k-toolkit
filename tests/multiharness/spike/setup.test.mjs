@@ -1,4 +1,4 @@
-// Fatia 1b de docs/in-progress/processo/k-toolkit-spike.md: setup.mjs monta o projeto descartável, offline.
+// Fatia 1b de docs/implemented/processo/k-toolkit-spike.md: setup.mjs monta o projeto descartável, offline.
 // O contrato de linha de comando do script não está na spec: o teste o roda sem argumentos, com TMPDIR e HOME
 // próprios, e descobre o projeto pelo que apareceu em TMPDIR.
 import { test, before, after } from 'node:test';

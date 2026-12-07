@@ -1,4 +1,4 @@
-// Apoio dos testes da fatia 3b de docs/in-progress/processo/k-toolkit-task.md (papéis e MCP).
+// Apoio dos testes da fatia 3b de docs/implemented/processo/k-toolkit-task.md (papéis e MCP).
 // O render só roda numa cópia do repositório em os.tmpdir(), com HOME próprio: o modo de escrita nunca toca a
 // raiz real. A spec não diz como o render acha a raiz; a cópia fica com o script no mesmo caminho relativo e o
 // cwd na própria cópia, para valer tanto a raiz pelo cwd quanto a raiz pelo caminho do script.
@@ -16,7 +16,7 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 export const at = (...p) => path.join(ROOT, ...p);
 
 export const ROLES = ['test-author', 'acceptance-verifier'];
-/** Os 15 agents de docs/in-progress/processo/k-toolkit-migracao.md (fatia 5a): os dois papéis e os 13 migrados. */
+/** Os 15 agents de docs/implemented/processo/k-toolkit-migracao.md (fatia 5a): os dois papéis e os 13 migrados. */
 export const AGENTS = [
   'acceptance-verifier', 'architect', 'code-architect', 'code-reviewer', 'code-simplifier', 'doc-updater',
   'docs-lookup', 'planner', 'pr-test-analyzer', 'refactor-cleaner', 'security-reviewer', 'silent-failure-hunter',

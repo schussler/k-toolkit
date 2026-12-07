@@ -1,4 +1,4 @@
-// Projeto descartável dos ensaios T1–T7 sobre a instalação real (docs/in-progress/processo/k-toolkit-instalador.md,
+// Projeto descartável dos ensaios T1–T7 sobre a instalação real (docs/implemented/processo/k-toolkit-instalador.md,
 // "Ensaios T1–T7 sobre a instalação real"): o pacote vem do tarball do `npm pack`, e o projeto recebe o toolkit
 // pelo `k-toolkit init` do pacote extraído. Escreve só em diretórios novos de os.tmpdir().
 import { spawnSync } from 'node:child_process';

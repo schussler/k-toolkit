@@ -1,4 +1,4 @@
-// E2E headless e isolado: sem perfil persistente, sem MCP. Ver docs/in-progress/processo/k-toolkit-spike.md.
+// E2E headless e isolado: sem perfil persistente, sem MCP. Ver docs/implemented/processo/k-toolkit-spike.md.
 import { defineConfig } from '@playwright/test';
 
 export default defineConfig({

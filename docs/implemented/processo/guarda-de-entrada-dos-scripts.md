@@ -81,7 +81,7 @@ pode sair com 0 nem quebrar.
 
 ## Critérios de aceite
 
-Em 2026-12 ([`k-toolkit-migracao.md`](../../in-progress/processo/k-toolkit-migracao.md)) o `report.mjs` saiu e o
+Em 2026-12 ([`k-toolkit-migracao.md`](k-toolkit-migracao.md)) o `report.mjs` saiu e o
 `toolset-staleness.mjs` virou `docs-staleness.mjs`, só com a linha de docs: os critérios 2, 4, 5, 6 e 7 foram
 reescritos para os scripts que ficaram.
 

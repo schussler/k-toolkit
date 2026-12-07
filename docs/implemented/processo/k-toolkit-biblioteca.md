@@ -9,12 +9,12 @@ codigo:
   - .agents/skills/k-ui-review/SKILL.md
   - .agents/skills/k-e2e/SKILL.md
   - toolkit/stack/k-react/SKILL.md
-conferido-em: 2026-12-06
+conferido-em: 2026-12-07
 ---
 
 # K Toolkit 2/5 — biblioteca `.agents/skills/k-*` e catálogo local
 
-> Spec 2 de 5 do K Toolkit ([roadmap](../k-toolkit-roadmap.md)). Esta spec guarda também as **Decisões comuns**
+> Spec 2 de 5 do K Toolkit. Esta spec guarda também as **Decisões comuns**
 > às cinco specs.
 
 ## Propósito
@@ -120,9 +120,11 @@ adaptado. O catálogo substitui o ECC como inventário e é o que o dia zero e a
   listada em `dependencias`; arquivo symlink dentro da cópia canônica é recusado. No catálogo: `id` duplicado,
   campo de texto em branco, `licenca` e `atribuicao` ausentes em **qualquer** item (critério 3), dependência que
   é candidato, rejeitado ou o próprio item, `dependencias` que não é lista, item `padrao`/`stack` de tipo que
-  ainda não tem conferência de conteúdo (só `skill`, até a spec 3), cópia de candidato ou rejeitado em
+  ainda não tem conferência de conteúdo (só `skill`, até a spec 3; `agent` também, desde a fatia 5a), cópia de candidato ou rejeitado em
   `.agents/skills/`, `toolkit/stack/`, `.claude/skills/` ou `.opencode/skills/`, e catálogo vazio. Arquivo oculto
-  (`.DS_Store`) não conta como skill fora do catálogo. Candidatos e rejeitados sem licença confirmada registram
+  (`.DS_Store`) não conta como skill fora do catálogo. Desde a fatia 5a ([spec 5](k-toolkit-migracao.md)), um `agent` é conferido pelo
+  contrato em `toolkit/agents/<id>.md`: só `padrao`, `caminho` igual a esse arquivo, `name` igual ao `id` e
+  `description`; contrato em `toolkit/agents/` fora do catálogo também falha. Candidatos e rejeitados sem licença confirmada registram
   `licenca` como "não confirmada (…)".
 - **Origem das skills do ECC** (desvio técnico da fatia 2a): o item guarda `origem.fonte`, `origem.ref` e
   `origem.nomeOriginal`, sem `origem.caminho`, que no ECC é sempre `skills/<nomeOriginal>`; assim o nome antigo
@@ -148,10 +150,6 @@ links do Claude são criados, e **todas** as referências aos nomes antigos (com
 docs de `implemented/`, testes) passam para os novos. Nenhum nome antigo fica apontando para uma segunda cópia.
 A `/k0d3r-task` continua funcionando, agora citando os IDs novos (até sair na fase 5c, `k-toolkit-migracao.md`).
 
-## Ferramentas do ECC para esta tarefa
-
-Não se aplica: o catálogo local substitui o ECC (instrução da pessoa, 2026-12-06).
-
 ## Critérios de aceite
 
 1. [C2] Claude Code e OpenCode veem as skills `k-*` a partir de uma única cópia física: para cada item
@@ -173,27 +171,33 @@ Não se aplica: o catálogo local substitui o ECC (instrução da pessoa, 2026-1
 7. `k-ui-design` diz que respeita design system, tokens e marca existentes e não impõe estética ou fonte;
    `k-ui-review` pede achado fundamentado com referência, não reprovação automática.
 
-## Plano de build
-
-### Escopo e fatias
-
-| Fatia | Entrega | Critérios |
-| --- | --- | --- |
-| 2a — catálogo e 12 skills | `toolkit/catalog.json` (12 itens + procedência do manifest do ECC), `scripts/catalog/catalog-check.mjs` e portão "Catálogo", `git mv` das 12 skills, links do Claude, referências migradas | 1, 2, 4, 5 |
-| 2b — design, E2E e stack | `k-ui-design`, `k-ui-review` (se a licença confirmar), `k-e2e`, `toolkit/stack/k-*`, candidatos e rejeitados | 3, 6, 7 |
-
-### Definição de pronto
-
-Portões verdes (com o novo "Catálogo"); nenhuma skill fora do catálogo.
-
-### Feito vs pendente
-
-Ver o [roadmap](../k-toolkit-roadmap.md).
-
 ## Estratégia de testes e verificação
 
 `tests/library/catalog-check.test.mjs` com fixtures de cada defeito (o `test-author` escreve os testes a partir
 desta spec). A descoberta em harness real é reconferida no T1 da [spec 4](k-toolkit-instalador.md).
+
+## Objetivo e critérios da pessoa (comuns às cinco specs)
+
+Entregar o K Toolkit funcionando e testado para Claude Code e OpenCode (Codex fora), substituindo o ECC pelo
+catálogo local e removendo o roteamento de modelo. Critérios de aceite da pessoa (2026-12-06), que as cinco
+specs distribuem:
+
+| # | Critério | Specs que o entregam |
+| --- | --- | --- |
+| C1 | O instalador roda init, doctor, update e remove em projeto descartável, é idempotente, preserva edição local e remove só o que comprova gerenciar | 4 |
+| C2 | Claude e OpenCode descobrem `/k-task` e carregam um arquivo de referência; `test-author` e `acceptance-verifier` executam em contexto limpo | 1 (protótipo), 2, 3, 4 (real), 5 |
+| C3 | T1–T7 registrados com data, SO, versões e resultado; sem entrada, não há anúncio de suporte | 1 (`spike`), 4, 5 |
+| C4 | Um teste versionado originado da exploração MCP passa com o MCP desligado | 1 |
+| C5 | Testes automatizados do instalador e dos adaptadores passam; `docs-check diff` e `links` saem com 0 | 2, 3, 4, 5 |
+| C6 | Nenhum segredo, cookie ou storage state no repositório | 1 (e cada commit) |
+| C7 | O repositório atual continua funcionando durante toda a migração | todas: portões verdes em cada commit, `/k0d3r-task` presente até a fase 5c |
+| C8 | Nenhum arquivo ou regra de roteamento de modelo permanece; nenhum agente, comando ou script depende de modelo fixo | 1, 5 |
+
+**Mapa do rascunho.** Os 15 critérios do rascunho `toolkit-multiharness-curado.md` (substituído por estas specs)
+foram absorvidos assim: 1, 9, 11 e 13 nas specs 3 a 5 só para Claude e OpenCode, com a parte Codex na
+[`k-toolkit-codex.md`](../../planned/processo/k-toolkit-codex.md); 2 e 12 na spec 3; 3 e 10 na spec 2; 4 na spec 5 (`k-retro`); 5, 14 e
+15 na spec 4 (15 menos "sem instalação global", que vale, e `/k0d3r-task`, que sai na spec 5); 6 e 7 no contrato
+da `k-task` (spec 3) e nos T2/T5; 8 nas specs 2 (`k-docs-lookup`) e 4 (nada no home).
 
 ## Decisões
 

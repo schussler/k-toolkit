@@ -17,7 +17,7 @@ conferido-em: 2026-12-07
 
 # K Toolkit 4/5 — instalador `k-toolkit` (init, doctor, update, remove) e ensaios T1–T7
 
-> Spec 4 de 5 do K Toolkit ([roadmap](../k-toolkit-roadmap.md)). Decisões comuns em
+> Spec 4 de 5 do K Toolkit. Decisões comuns em
 > [`k-toolkit-biblioteca.md` › Decisões](k-toolkit-biblioteca.md#decisões).
 
 ## Propósito
@@ -126,10 +126,6 @@ instalador escreve, nunca `.git/`. Mesmo assim, um manifesto adulterado ainda fa
 tirarem dessas pastas um arquivo ou uma chave cujo conteúdo o atacante conhece; a prévia lista o que sai, e
 `--yes` a dispensa. O `doctor` lê a pasta de navegadores do Playwright no home (só listagem), além do alvo.
 
-## Ferramentas do ECC para esta tarefa
-
-Não se aplica (instrução da pessoa, 2026-12-06).
-
 ## Critérios de aceite
 
 1. [C1] Num projeto descartável, `init`, `doctor`, `update` e `remove` rodam e saem com 0; `init` repetido não
@@ -154,14 +150,7 @@ Não se aplica (instrução da pessoa, 2026-12-06).
 10. Num projeto recém-instalado, `node scripts/docs-check/docs-check.mjs links` sai com 0 e `/k-task` acha o
     template de spec, o backlog e as pastas de estado que cita.
 
-## Plano de build
-
-### Escopo e fatias
-
-| Fatia | Entrega | Critérios |
-| --- | --- | --- |
-| 4a — instalador | `scripts/install/`, manifesto, posse por arquivo/link/chave/bloco, init/doctor/update/remove, `jsonc-parser`, testes de escotilha primeiro | 1, 2, 3, 4, 5, 6, 9, 10 |
-| 4b — ensaios reais | `npm pack`, projeto descartável instalado, T1–T7 nos dois harnesses, `compatibility.md`, README com suporte | 7, 8 |
+## Notas de implementação
 
 ### Desvios técnicos decididos antes dos testes da 4a
 
@@ -386,14 +375,6 @@ O `acceptance-verifier` da spec inteira e a revisão do executor dos ensaios ach
   - os diretórios temporários são apagados no fim (`--keep` os mantém).
 - **Fica para a entrega:** os harnesses gravam as próprias sessões (`~/.claude/projects`,
   `~/.local/share/opencode`); o executor não as apaga.
-
-### Definição de pronto
-
-Portões verdes; T1–T7 registrados sem `spike`.
-
-### Feito vs pendente
-
-Ver o [roadmap](../k-toolkit-roadmap.md).
 
 ## Estratégia de testes e verificação
 

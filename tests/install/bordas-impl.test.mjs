@@ -1,4 +1,4 @@
-// Casos de borda decididos na implementação da fatia 4a (docs/in-progress/processo/k-toolkit-instalador.md,
+// Casos de borda decididos na implementação da fatia 4a (docs/implemented/processo/k-toolkit-instalador.md,
 // "Notas da implementação da 4a"): escritos depois do código, cada um provado contra o código errado antes de
 // entrar.
 import { test, before, after } from 'node:test';

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Render dos adaptadores deste repositório (spec docs/in-progress/processo/k-toolkit-task.md, fatia 3b): monta
+// Render dos adaptadores deste repositório (spec docs/implemented/processo/k-toolkit-task.md, fatia 3b): monta
 // de plan.mjs o que cada harness lê e escreve os arquivos inteiros. `--check` não escreve: lista o que difere e
 // sai com 1; fonte inválida ou erro de disco sai com 2. Num projeto instalado, quem escreve é o instalador.
 import { existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';

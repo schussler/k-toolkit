@@ -1,4 +1,4 @@
-// Casos de borda decididos na implementação da fatia 3b (docs/in-progress/processo/k-toolkit-task.md, seção
+// Casos de borda decididos na implementação da fatia 3b (docs/implemented/processo/k-toolkit-task.md, seção
 // "Desvios técnicos da implementação da 3b"): o render preserva as negações da pessoa e recusa fonte inválida
 // sem escrever nada. Escritos depois do código e provados por mutação.
 import { test, after } from 'node:test';
@@ -135,7 +135,7 @@ test('description com indicador de YAML sai entre aspas e volta igual', () => {
   }
 });
 
-// Bordas do campo `mcp` decididas na implementação da 5a (docs/in-progress/processo/k-toolkit-migracao.md):
+// Bordas do campo `mcp` decididas na implementação da 5a (docs/implemented/processo/k-toolkit-migracao.md):
 // escritas depois do código e provadas por mutação.
 for (const [label, value, pattern] of [
   ['vazio (vira mapa)', '', /mcp não é texto/],

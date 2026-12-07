@@ -1,4 +1,4 @@
-// Critério 2 da fatia 4a de docs/in-progress/processo/k-toolkit-instalador.md: arquivo e chave gerenciados
+// Critério 2 da fatia 4a de docs/implemented/processo/k-toolkit-instalador.md: arquivo e chave gerenciados
 // editados sobrevivem a `update` e a `remove` e são relatados; arquivo do projeto fora do manifesto nunca é
 // apagado; `remove` apaga o link e mantém o alvo. Escotilhas primeiro (regra 10 do verification.md).
 //

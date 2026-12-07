@@ -1,4 +1,4 @@
-// Os quatro tipos de posse da spec (docs/in-progress/processo/k-toolkit-instalador.md, "Posse"): como cada artefato
+// Os quatro tipos de posse da spec (docs/implemented/processo/k-toolkit-instalador.md, "Posse"): como cada artefato
 // é lido no alvo, comparado com o registrado, escrito e removido, e como vira item do manifesto.
 import { lstatSync, readFileSync, readlinkSync, symlinkSync, unlinkSync } from 'node:fs';
 import path from 'node:path';

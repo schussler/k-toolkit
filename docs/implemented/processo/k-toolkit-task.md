@@ -21,7 +21,7 @@ conferido-em: 2026-12-07
 
 # K Toolkit 3/5 — `/k-task`, contrato do lifecycle e adaptadores Claude e OpenCode
 
-> Spec 3 de 5 do K Toolkit ([roadmap](../k-toolkit-roadmap.md)). Decisões comuns em
+> Spec 3 de 5 do K Toolkit. Decisões comuns em
 > [`k-toolkit-biblioteca.md` › Decisões](k-toolkit-biblioteca.md#decisões).
 
 ## Propósito
@@ -129,10 +129,6 @@ apontar para `k-task` como o contrato multi-harness.
 
 `browser_run_code_unsafe` negado nos dois harnesses. Nenhum segredo, cookie ou storage state versionado.
 
-## Ferramentas do ECC para esta tarefa
-
-Não se aplica (instrução da pessoa, 2026-12-06).
-
 ## Critérios de aceite
 
 1. [C2] `.agents/skills/k-task/` existe com `SKILL.md` e referências; `.claude/skills/k-task` é link relativo para
@@ -161,14 +157,7 @@ Não se aplica (instrução da pessoa, 2026-12-06).
     alcança, `diff` e `links` com 0, e uma linha por doc ("atualizado" ou "conferido, sem mudança"); `stale` e
     `k-audit-docs` seguem disponíveis fora da tarefa.
 
-## Plano de build
-
-### Escopo e fatias
-
-| Fatia | Entrega | Critérios |
-| --- | --- | --- |
-| 3a — instruções e `k-task` | `AGENTS.md`, `CLAUDE.md` mínimo, `toolkit/rules/`, `toolkit/templates/AGENTS.md`, `toolkit/lifecycle/`, `k-task` com referências, `.opencode/commands/k-task.md`, `k-audit-docs`, template de spec, docs de `implemented/` | 1, 5, 6, 7, 8, 9, 10 |
-| 3b — papéis e MCP | `toolkit/agents/` dos dois papéis, `scripts/render/render.mjs` e portão "Adaptadores", `toolkit/mcp.json`, `.mcp.json`, `.opencode/opencode.jsonc`, `.opencode/agents/`, negações | 2, 3, 4, 7 |
+## Notas de implementação
 
 ### Desvios técnicos decididos antes dos testes da 3a
 
@@ -282,14 +271,6 @@ Não se aplica (instrução da pessoa, 2026-12-06).
   2.2.7 aceitou no spike; a documentação atual descreve o V2 (`permissions` em regras, `shell`, `subagent`) e
   uma migração do V1. A linha de comentário no frontmatter dos agents também não foi vista num harness: os T1 e
   T2 da spec 4 rodam sobre estes adaptadores e confirmam as duas coisas.
-
-### Definição de pronto
-
-Portões verdes (com o novo "Adaptadores"); `k-task` e `/k0d3r-task` coexistindo.
-
-### Feito vs pendente
-
-Ver o [roadmap](../k-toolkit-roadmap.md).
 
 ## Estratégia de testes e verificação
 

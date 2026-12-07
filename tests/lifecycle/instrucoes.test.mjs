@@ -1,4 +1,4 @@
-// Critério 5 da fatia 3a de docs/in-progress/processo/k-toolkit-task.md: AGENTS.md como instrução comum,
+// Critério 5 da fatia 3a de docs/implemented/processo/k-toolkit-task.md: AGENTS.md como instrução comum,
 // CLAUDE.md mínimo que importa @AGENTS.md e as regras de toolkit/rules/, e o template de AGENTS.md com os
 // placeholders. Lê os arquivos crus; a seção `## Stack` passa pelo extractStackSection (abaixo), que
 // decide se a stack está preenchida.
@@ -8,7 +8,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Veio do relatório do sync com o ECC, que saiu na spec docs/in-progress/processo/k-toolkit-migracao.md; só
+// Veio do relatório do sync com o ECC, que saiu na spec docs/implemented/processo/k-toolkit-migracao.md; só
 // este teste o usa.
 /**
  * The project's stack as written in the `## Stack` section of AGENTS.md, with everything that is not

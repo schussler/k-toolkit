@@ -70,7 +70,7 @@ Uso: `k-toolkit <init|doctor|update|remove> [--target <dir>] [--harness claude,o
 Sem `--yes`, todo comando que escreve mostra uma prévia e pergunta; responder "não" não escreve nada. Nada vai
 para o home nem para a configuração global dos harnesses, e o manifesto com hash de cada artefato fica no
 projeto. O contrato completo está em
-[`k-toolkit-instalador.md`](docs/in-progress/processo/k-toolkit-instalador.md).
+[`k-toolkit-instalador.md`](docs/implemented/processo/k-toolkit-instalador.md).
 
 **De `/k0d3r-task` para `/k-task`:** a `k-task` é o processo de tarefa nos dois harnesses e substituiu a `/k0d3r-task`,
 que saiu em 2026-12, sem shim, depois que os ensaios T1–T7 passaram nos dois harnesses.

@@ -1,4 +1,4 @@
-// Fatia 5c de docs/in-progress/processo/k-toolkit-migracao.md (saídas e README): critérios 3, 4 e 5, lidos do
+// Fatia 5c de docs/implemented/processo/k-toolkit-migracao.md (saídas e README): critérios 3, 4 e 5, lidos do
 // artefato cru (árvore de arquivos, bytes de cada linha, tabela de toolkit/compatibility.md).
 //
 // Os nomes procurados são montados por concatenação: a varredura dos critérios 3 e 4 cobre tests/, e um literal
@@ -100,7 +100,8 @@ test(`critério 3: a busca por ${ECC_SYNC} e ${SYNC_CMD} nos arquivos não ignor
 });
 
 test(`critério 3: em docs/implemented/, ${ECC_SYNC} e ${SYNC_CMD} só aparecem em linhas históricas de tabela com a nota de remoção`, () => {
-  const found = hits(listFiles(['docs/implemented']), [ECC_SYNC, SYNC_CMD]);
+  // As specs do K Toolkit descrevem a remoção e ficam fora desde a graduação (2026-12-07).
+  const found = hits(listFiles(['docs/implemented']), [ECC_SYNC, SYNC_CMD]).filter(([f]) => !/k-toolkit-[^/]*\.md$/.test(f));
   const unmarked = found.filter(([, , line]) => !(line.trim().startsWith('|') && line.includes(HISTORY_NOTE)));
   assert.deepEqual(show(unmarked), [], `linha fora de tabela ou sem a nota "${HISTORY_NOTE}"`);
 });
@@ -184,11 +185,11 @@ test(`critério 4: sem /${OLD_TASK}, compatibility.md tem T1–T7 sem spike com 
   }
 });
 
-test(`critério 4: com T1–T7 "passou" nos dois harnesses, a busca por ${OLD_TASK} nos arquivos não ignorados de ${SEARCH_PATHS.join(', ')} só acha a nota de troca do README`, () => {
+test(`critério 4: com T1–T7 "passou" nos dois harnesses, a busca por ${OLD_TASK} nos arquivos não ignorados de ${SEARCH_PATHS.join(', ')} só acha a nota de troca do README e a procedência da k-task`, () => {
   if (!allTrialsPassed()) return;
   const found = hits(listFiles(SEARCH_PATHS), [OLD_TASK]);
-  // Exceção provisória: a procedência da k-task em toolkit/catalog.json (origem.nomeOriginal) e o teste da spec 3
-  // que a confere. A spec não trata esse campo; o conflito está no relatório do test-author.
+  // Exceção do critério 4 (decisão da pessoa, 2026-12-07): a procedência da k-task em toolkit/catalog.json
+  // (origem.nomeOriginal) e o teste da spec 3 que a confere.
   const provenance = ([f, , line]) => line.includes('nomeOriginal')
     && (f === 'toolkit/catalog.json' || f === 'tests/lifecycle/k-task.test.mjs');
   const note = ([f, , line]) => f === 'README.md' && line.includes(NEW_TASK);

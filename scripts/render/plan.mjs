@@ -1,4 +1,4 @@
-// Contrato neutro do K Toolkit lido de uma raiz (spec docs/in-progress/processo/k-toolkit-task.md, fatia 3b, e
+// Contrato neutro do K Toolkit lido de uma raiz (spec docs/implemented/processo/k-toolkit-task.md, fatia 3b, e
 // k-toolkit-instalador.md): papéis de toolkit/agents/, MCPs de toolkit/mcp.json e regras de toolkit/rules/, mais
 // a tradução para cada harness. Sem efeito ao importar; o render e o instalador montam o que escrevem daqui. A
 // saída não depende de fuso, locale nem ordem do readdir: tudo é ordenado explicitamente.
@@ -86,7 +86,7 @@ function parseContract(text, rel) {
 }
 
 /**
- * Campo opcional `mcp` (spec docs/in-progress/processo/k-toolkit-migracao.md, "Desvios técnicos decididos antes dos
+ * Campo opcional `mcp` (spec docs/implemented/processo/k-toolkit-migracao.md, "Desvios técnicos decididos antes dos
  * testes da 5a"): servidores de toolkit/mcp.json separados por vírgula, devolvidos em ordem alfabética.
  */
 function roleMcp(value, serverNames, rel) {

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Monta o projeto descartável do spike T1–T7 (docs/in-progress/processo/k-toolkit-spike.md).
+// Monta o projeto descartável do spike T1–T7 (docs/implemented/processo/k-toolkit-spike.md).
 // Escreve só dentro de um diretório novo em os.tmpdir(); nunca no home nem no repositório.
 // Uso: node tests/multiharness/spike/setup.mjs [--sem-skill]
 // Imprime em stdout um JSON com o caminho do projeto e os canários esperados (que não ficam no projeto).

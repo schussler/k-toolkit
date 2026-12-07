@@ -1,5 +1,5 @@
 // E2E do contador da fixture, originado da exploração via Playwright MCP no ensaio T7 do spike
-// (docs/in-progress/processo/k-toolkit-spike.md). Roda sem MCP: o próprio teste sobe e derruba a fixture.
+// (docs/implemented/processo/k-toolkit-spike.md). Roda sem MCP: o próprio teste sobe e derruba a fixture.
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';

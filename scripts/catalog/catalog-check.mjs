@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Portão "Catálogo" (docs/in-progress/processo/k-toolkit-biblioteca.md, seção Catálogo): confere que
+// Portão "Catálogo" (docs/implemented/processo/k-toolkit-biblioteca.md, seção Catálogo): confere que
 // toolkit/catalog.json e as skills do toolkit dizem a mesma coisa. Sai com 1 e uma linha por defeito, cada uma
 // começando pelo id do item ou pelo caminho da skill.
 // Uso: node scripts/catalog/catalog-check.mjs
@@ -199,7 +199,7 @@ function checkItem(item, byId, problems) {
 }
 
 /**
- * Agent com conteúdo é um contrato neutro em toolkit/agents/ (spec docs/in-progress/processo/k-toolkit-migracao.md,
+ * Agent com conteúdo é um contrato neutro em toolkit/agents/ (spec docs/implemented/processo/k-toolkit-migracao.md,
  * fatia 5a); o render dá os adaptadores de cada harness, e não há agent de stack.
  */
 function checkAgentContent(item, say) {

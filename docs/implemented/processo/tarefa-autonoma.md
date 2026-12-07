@@ -14,11 +14,11 @@ conferido-em: 2026-12-07
 > esforço aos dois agents criados aqui; hoje eles herdam os da sessão.
 >
 > **Desde 2026-12** o contrato de tarefa dos dois harnesses é a skill `k-task`
-> ([`SKILL.md`](../../../.agents/skills/k-task/SKILL.md), com o contrato em `toolkit/lifecycle/`), que porta este
-> fluxo ([`k-toolkit-task.md`](../../in-progress/processo/k-toolkit-task.md)). A `/k0d3r-task`, que as seções
-> abaixo descrevem, saiu em 2026-12, sem shim (`k-toolkit-migracao.md`): as menções a ela ficam como registro do
-> fluxo que a `k-task` porta. O jeito de trabalhar (seção 1) mora
-> no `AGENTS.md`.
+> ([`SKILL.md`](../../../.agents/skills/k-task/SKILL.md), com as referências em `.agents/skills/k-task/references/`
+> e o contrato em `toolkit/lifecycle/`), que porta este fluxo ([`k-toolkit-task.md`](k-toolkit-task.md)). A
+> `/k0d3r-task` saiu em 2026-12, sem shim ([`k-toolkit-migracao.md`](k-toolkit-migracao.md)), e este doc descreve
+> o fluxo na `k-task`. Onde uma frase ainda cita a `/k0d3r-task`, ela registra o estado anterior a esta mudança,
+> um fato da época (uma conferência, um ensaio) ou algo que era só dela e saiu. O jeito de trabalhar (seção 1) mora no `AGENTS.md`.
 
 ## Propósito
 
@@ -30,7 +30,8 @@ o gist com as dez dicas.
 
 ## Estado anterior e evidências (antes desta mudança)
 
-- A `/k0d3r-task` abre com "Atue como líder técnico sênior" e não diz
+- A `/k0d3r-task` (a antecessora da `k-task`, que saiu em 2026-12, `k-toolkit-migracao.md`) abre com
+  "Atue como líder técnico sênior" e não diz
   de quem é o código. O guia mediu que, sem a frase de propriedade, o modelo acrescenta ao lado do que existe em
   vez de consolidar.
 - Ela **não pergunta**: quando a pessoa não informa fluxo ou critérios, o command manda propô-los, e a dúvida só
@@ -64,7 +65,7 @@ Seção nova, "Como trabalhar", que vale em toda sessão. O texto entregue está
 - **Prova.** Só afirma que funciona o que viu funcionar.
 - **Relatório.** Começa pelo resultado.
 
-### 2. Fluxo da `/k0d3r-task`
+### 2. Fluxo da `k-task`
 
 | Passo | O que acontece | Para e espera a pessoa? |
 | --- | --- | --- |
@@ -144,26 +145,26 @@ Na mudança sem spec (proposta do agente, aprovada pela pessoa em 2026-11-11), o
 comportamento", e procura o efeito de comportamento. É a afirmação que mais custa quando está errada.
 
 O `tdd-guide` continua no toolset para o ciclo vermelho, verde, refatorar conduzido pela própria sessão, fora
-da `/k0d3r-task`.
+da `k-task`.
 
 ### 4. Rules que contradizem
 
 | Rule | Hoje | Passa a dizer |
 | --- | --- | --- |
-| `agents.md` | "No user prompt needed": planner, code-reviewer, tdd-guide e architect automáticos | Quando delegar vale o custo e quando não vale; a `/k0d3r-task` diz quais agents entram em cada passo |
+| `agents.md` | "No user prompt needed": planner, code-reviewer, tdd-guide e architect automáticos | Quando delegar vale o custo e quando não vale; a `k-task` diz quais agents entram em cada passo |
 | `agents.md` | "ALWAYS use parallel Task execution" | Chamadas independentes saem na mesma mensagem; não se cria agent para o que cabe em poucas chamadas de ferramenta |
 | `agents.md` | — | Os dois agents novos na tabela; como escrever o brief de um agent de contexto limpo; ponteiro para o roteamento |
-| `testing.md` | "MANDATORY workflow", "ALL required" | Testes primeiro quando há critério de aceite; a exceção (mudança sem efeito de comportamento) dentro da regra; `test-author` na `/k0d3r-task`. Passa de `track` a `adapt` no manifest |
-| `development-workflow.md` | Passo 2: "Use tdd-guide agent" | Na `/k0d3r-task`, os testes vêm do `test-author`; fora dela, `tdd-guide` |
-| `development-workflow.md` | Passo 3: só o `code-reviewer` | Ganha uma linha: na `/k0d3r-task`, o `acceptance-verifier` confere os critérios de aceite |
+| `testing.md` | "MANDATORY workflow", "ALL required" | Testes primeiro quando há critério de aceite; a exceção (mudança sem efeito de comportamento) dentro da regra; `test-author` na `k-task`. Passa de `track` a `adapt` no manifest |
+| `development-workflow.md` | Passo 2: "Use tdd-guide agent" | Na `k-task`, os testes vêm do `test-author`; fora dela, `tdd-guide` |
+| `development-workflow.md` | Passo 3: só o `code-reviewer` | Ganha uma linha: na `k-task`, o `acceptance-verifier` confere os critérios de aceite |
 | `testing.md` | "Test Types (ALL required)" | "Test types, each where the system has that layer" |
 | `testing.md` | "Run test - it should FAIL" | "…and for the reason you expect" |
 | `testing.md` | "Troubleshooting": `tdd-guide` como primeiro passo | `tdd-guide` como último passo, "if the cycle is stuck" |
-| `testing.md` | "Agent Support": `tdd-guide`, "Use PROACTIVELY" | `test-author` na `/k0d3r-task` e `tdd-guide` fora dela, sem o "PROACTIVELY" |
+| `testing.md` | "Agent Support": `tdd-guide`, "Use PROACTIVELY" | `test-author` na `k-task` e `tdd-guide` fora dela, sem o "PROACTIVELY" |
 
 A meta de 80% de cobertura e as demais rules ficam como estão.
 
-A segunda conferência por contexto limpo listou o que a `/k0d3r-task` traz e esta spec não dizia. Ficou
+A segunda conferência por contexto limpo listou o que a `/k0d3r-task` (hoje a `k-task`) trazia e esta spec não dizia. Ficou
 registrado aqui:
 
 - Etapa 2 repete a regra de commit por fatia com os portões verdes e push depois de cada commit, que já estava
@@ -176,7 +177,7 @@ registrado aqui:
   com a reprodução. É a regra "problema fora do caminho é registrado", com o destino dito.
 - Etapa 3: o que a sessão faz quando um **falhou** aponta um critério mal escrito, e não um trabalho errado
   (ver a decisão "correção de critério" abaixo).
-- O `README.md` da raiz descreve a `/k0d3r-task` nova no checklist da primeira sessão.
+- O `README.md` da raiz descreve a `k-task` no checklist da primeira sessão.
 
 A terceira conferência achou mais três frases do command que esta spec não dizia:
 
@@ -209,17 +210,20 @@ Nesta tarefa a sessão corrigiu dois critérios sem perguntar, o 3 e o 6, antes 
 atual, as duas correções são permitidas e aparecem nesta spec com o porquê. Os textos antigos estão no histórico
 do git desta spec.
 
-Na `/k0d3r-task`, duas linhas antigas mudaram por consequência das decisões desta spec. "Faça mudanças
+Na `/k0d3r-task` (saiu em 2026-12, `k-toolkit-migracao.md`), duas linhas antigas mudaram por consequência das
+decisões desta spec. "Faça mudanças
 proporcionais ao problema" deu lugar à regra de reorganizar o que está no caminho da tarefa (decisão "dono
 dentro do escopo"). A linha em que a própria sessão verifica os critérios de aceite continua, agora dizendo que
-o `acceptance-verifier` é a segunda conferência e não a única.
+o `acceptance-verifier` é a segunda conferência e não a única. Na `k-task`, as duas estão em
+`references/construir.md` ("Implemente até o fim") e em `references/verificar.md` ("Sua conferência").
 
 ### 5. Conferência ao fim de cada fatia
 
 > **Substituída pela seção 9 em 2026-11-12:** na branch `harness-meio-termo`, não há verificador por fatia. O
 > texto abaixo fica como registro do que a corrida `novo2` exercitou.
 
-Acrescentado em 2026-11-11, depois de comparar a `/k0d3r-task` com o prompt "jeito certo" do gist, que manda
+Acrescentado em 2026-11-11, depois de comparar a `/k0d3r-task` (saiu em 2026-12, `k-toolkit-migracao.md`; a
+conferência por fatia não passou para a `k-task`) com o prompt "jeito certo" do gist, que manda
 conferir o trabalho por subagente em pontos de controle, e não só no fim.
 
 Numa tarefa com spec e **mais de uma fatia**:
@@ -306,7 +310,8 @@ Fora de escopo: o `test-author` escrever os testes da fatia seguinte enquanto a 
 ### 7. A adoção do ECC sai da tarefa
 
 > **Removido em 2026-12 (`k-toolkit-migracao.md`):** a máquina de sync com o ECC saiu, e a retro (`k-retro`) propõe
-> candidatos a partir do `toolkit/catalog.json` e das fontes externas. O texto abaixo fica como registro.
+> candidatos a partir do `toolkit/catalog.json` e das fontes externas. A `/k0d3r-task` citada abaixo também saiu
+> em 2026-12. O texto abaixo fica como registro.
 
 > **Substituída em parte pela seção 12 em 2026-11-12:** a tarefa volta a propor e adotar itens do ECC, agora
 > dentro da spec e aprovados na parada única. O texto abaixo fica como registro.
@@ -413,7 +418,8 @@ precisava: só "sem efeito de comportamento" escapava da spec, então uma corre�
 (`bottombar-migracao-dos-editores.md`, nascida num commit `fix`); e um defeito de revisão virava spec
 (`sair-da-conta-fila-e-chave.md`: "este documento registra o defeito para a correção ter uma spec própria").
 
-A `/k0d3r-task` passa a pôr a tarefa numa via logo depois de entender o estado atual, de cima para baixo:
+A `k-task` põe a tarefa numa via logo depois de entender o estado atual, de cima para baixo
+(`toolkit/lifecycle/vias.md`; `references/vias.md`, "Classifique"):
 
 | Via | Quando | Doc | Entrevista e `test-author` |
 | --- | --- | --- | --- |
@@ -457,7 +463,9 @@ sem adotar, e a revisão do fim só teria os revisores genéricos. O aviso "ado�
 
 ### 13. O implementador delegado segue o roteamento
 
-> Removido em 2026-12 (`k-toolkit-spike.md`): o implementador delegado herda o modelo da sessão.
+> Removido em 2026-12 (`k-toolkit-spike.md`): o implementador delegado herda o modelo da sessão. A `/k0d3r-task`
+> citada abaixo saiu em 2026-12 (`k-toolkit-migracao.md`), e o "Implemente até o fim" da `k-task`
+> (`references/construir.md`) não fala de implementador delegado.
 
 Acrescentado em 2026-11-12. Na corrida `gramma` do CRM-k0d3r, a sessão delegou o frontend da fatia 5 a um
 `general-purpose` com `"model": "opus"` e sem esforço; o `model-routing.json` (removido em 2026-12, `k-toolkit-spike.md`) dá a esse nativo o nível `padrao`
@@ -470,8 +478,8 @@ entrega. Um hook que confira a chamada continua no backlog, para o caso de o des
 
 | Arquivo | Mudança |
 | --- | --- |
-| `CLAUDE.md` | seção "Como trabalhar"; linhas Especificar, Construir e Verificar da tabela de Workflow; o parágrafo da `/k0d3r-task` |
-| `.claude/commands/k0d3r-task.md` | abertura, entrevista, parada única, passos de teste e verificação, entrega |
+| `CLAUDE.md` | seção "Como trabalhar"; linhas Especificar, Construir e Verificar da tabela de Workflow; o parágrafo da `k-task` |
+| `.claude/commands/k0d3r-task.md`, que saiu em 2026-12 (`k-toolkit-migracao.md`); hoje a `k-task`: [`SKILL.md`](../../../.agents/skills/k-task/SKILL.md), `references/` e `toolkit/lifecycle/` | abertura (`SKILL.md`), entrevista e parada única (`references/spec.md`), passos de teste (`references/construir.md`) e verificação (`references/verificar.md`), entrega (`references/entrega.md`) |
 | `.claude/agents/test-author.md`, `acceptance-verifier.md` | novos, `local` no manifest |
 | `.claude/model-routing.json` (removido em 2026-12, `k-toolkit-spike.md`) | os dois agents novos |
 | `.claude/rules/common/agents.md`, `testing.md`, `development-workflow.md` | a tabela da seção 4 |
@@ -479,27 +487,27 @@ entrega. Um hook que confira a chamada continua no backlog, para o caso de o des
 | `.claude/ecc-sync/manifest.json`, removido em 2026-12 (`k-toolkit-migracao.md`) | entradas novas; `testing.md` vira `adapt`; notas `adaptation` |
 | `.claude/README.md` | inventário |
 | `ecc-sync.md` (removido em 2026-12 (`k-toolkit-migracao.md`)), [`verificacao-de-docs.md`](../../implemented/processo/verificacao-de-docs.md) | conferidos pelo `docs-check diff`; atualizados onde citam o fluxo da tarefa |
-| Seção 5 (conferência por fatia) | `k0d3r-task.md` (plano e Etapa 2), `acceptance-verifier.md` (brief de fatia), `agents.md` (brief e quando usar), linha Construir do `CLAUDE.md` e do `feature-lifecycle.md` e a seção 3 deste, comentário de "Escopo e fatias" no [`feature-spec-template.md`](../../implemented/processo/feature-spec-template.md), linha do agent no inventário do `.claude/README.md`, nota `adaptation` do `agents.md` no manifest |
-| Seção 6 (portões rápidos e lentos) | `CLAUDE.md` (coluna "Quando" e a linha sobre quando rodar), `verification.md` (rodar só os rápidos na iteração, todos antes do commit), `k0d3r-task.md` ("Implemente até o fim"), seções 0 e 3 do `feature-lifecycle.md` e a linha Construir das duas tabelas, item do checklist do `README.md` da raiz |
-| Seção 6 (testes por fatia) | `k0d3r-task.md` ("Testes por contexto limpo"), `test-author.md` (brief de fatia), `agents.md` (brief), `testing.md` e `development-workflow.md` ("antes do código"), linha Construir do `CLAUDE.md` e do `feature-lifecycle.md` e a seção 3 deste, inventário do `.claude/README.md`, notas `adaptation` do manifest |
-| Seção 8 (cortes de custo) | `k0d3r-task.md` (conferência ao fim de cada fatia), seção 3 do `feature-lifecycle.md` e a linha Construir das duas tabelas, "O que devolver" do `acceptance-verifier.md` e do `test-author.md`, nível do `acceptance-verifier` no `model-routing.json` (removido em 2026-12, `k-toolkit-spike.md`) e o frontmatter dele, linha da compactação no [`toolset-backlog.md`](../../planned/processo/toolset-backlog.md) |
-| Seção 9 (sem verificador por fatia) | `k0d3r-task.md` (sai a "Conferência ao fim de cada fatia"), `acceptance-verifier.md` (sai o brief de fatia), `agents.md` (tabela, ordem dos agents e brief), seção 3 do `feature-lifecycle.md` e a linha Construir das duas tabelas, inventário do `.claude/README.md`, comentário de "Escopo e fatias" no [`feature-spec-template.md`](../../implemented/processo/feature-spec-template.md), nota `adaptation` do `agents.md` no manifest |
-| Seção 10 (dia zero completo) | `k0d3r-task.md` ("Dia zero e adoção do ECC"), gatilho da `## Stack` no `CLAUDE.md`, linha Dia zero das duas tabelas, seção 0 do `feature-lifecycle.md`, checklist do `README.md` da raiz |
-| Seção 11 (classificar a tarefa) | `k0d3r-task.md` ("Classifique a tarefa", item 1 e 3 da parada, testes, brief do verificador, defeito na Etapa 3), `acceptance-verifier.md` (briefs de correção e ajuste), `agents.md` (brief), `audit-docs.md`, regra de feature parcial no `CLAUDE.md` e no `feature-lifecycle.md`, parágrafo da `/k0d3r-task` nos dois, "spec × delta" do `feature-lifecycle.md`, [`docs/planned/backlog.md`](../../planned/backlog.md) (novo) e o `README.md` de `planned/` |
-| Seção 12 (ferramentas do ECC na spec), removido em 2026-12 (`k-toolkit-migracao.md`) | `k0d3r-task.md` (seção do dia zero, item 4 da parada, "Adote as ferramentas aprovadas", item 5 da entrega), `sync-ecc-tools.md` (chamada pela tarefa), gatilho da `## Stack` no `CLAUDE.md`, linhas Dia zero e Iniciar das duas tabelas, seções 0 e 2 do `feature-lifecycle.md`, `README.md` da raiz, `.claude/README.md`, "Quando rodar" do `ecc-sync.md`, [`feature-spec-template.md`](../../implemented/processo/feature-spec-template.md) |
-| Seção 13 (implementador delegado) | `k0d3r-task.md` ("Implemente até o fim") |
-| Seção 7 (adoção fora da tarefa), removido em 2026-12 (`k-toolkit-migracao.md`) | `k0d3r-task.md` (a linha da parada e da entrega), gatilho da `## Stack` no `CLAUDE.md`, linhas Dia zero e Iniciar das duas tabelas, seções 0 e 2 do `feature-lifecycle.md`, "Quando rodar" do `ecc-sync.md`, checklist e tabela de gatilhos do `README.md` da raiz |
+| Seção 5 (conferência por fatia) | `k0d3r-task.md` (plano e Etapa 2; saiu em 2026-12, `k-toolkit-migracao.md`: o plano por fatia está hoje em `references/spec.md` da `k-task`, "Escreva a spec", e a conferência por fatia não passou para ela), `acceptance-verifier.md` (brief de fatia), `agents.md` (brief e quando usar), linha Construir do `CLAUDE.md` e do `feature-lifecycle.md` e a seção 3 deste, comentário de "Escopo e fatias" no [`feature-spec-template.md`](../../implemented/processo/feature-spec-template.md), linha do agent no inventário do `.claude/README.md`, nota `adaptation` do `agents.md` no manifest |
+| Seção 6 (portões rápidos e lentos) | `CLAUDE.md` (coluna "Quando" e a linha sobre quando rodar), `verification.md` (rodar só os rápidos na iteração, todos antes do commit), `references/construir.md` da `k-task` ("Implemente até o fim"), seções 0 e 3 do `feature-lifecycle.md` e a linha Construir das duas tabelas, item do checklist do `README.md` da raiz |
+| Seção 6 (testes por fatia) | `references/construir.md` da `k-task` ("Testes por papel independente", antes "Testes por contexto limpo") e `toolkit/lifecycle/papeis.md`, `test-author.md` (brief de fatia), `agents.md` (brief), `testing.md` e `development-workflow.md` ("antes do código"), linha Construir do `CLAUDE.md` e do `feature-lifecycle.md` e a seção 3 deste, inventário do `.claude/README.md`, notas `adaptation` do manifest |
+| Seção 8 (cortes de custo) | `k0d3r-task.md` (conferência ao fim de cada fatia; saiu com a seção 9 e com a `/k0d3r-task` em 2026-12, `k-toolkit-migracao.md`), seção 3 do `feature-lifecycle.md` e a linha Construir das duas tabelas, "O que devolver" do `acceptance-verifier.md` e do `test-author.md`, nível do `acceptance-verifier` no `model-routing.json` (removido em 2026-12, `k-toolkit-spike.md`) e o frontmatter dele, linha da compactação no [`toolset-backlog.md`](../../planned/processo/toolset-backlog.md) |
+| Seção 9 (sem verificador por fatia) | `references/verificar.md` da `k-task` e `toolkit/lifecycle/papeis.md` (sem a "Conferência ao fim de cada fatia" da `k0d3r-task.md`: o `acceptance-verifier` roda uma vez, sobre a spec inteira), `acceptance-verifier.md` (sai o brief de fatia), `agents.md` (tabela, ordem dos agents e brief), seção 3 do `feature-lifecycle.md` e a linha Construir das duas tabelas, inventário do `.claude/README.md`, comentário de "Escopo e fatias" no [`feature-spec-template.md`](../../implemented/processo/feature-spec-template.md), nota `adaptation` do `agents.md` no manifest |
+| Seção 10 (dia zero completo) | `references/spec.md` da `k-task` ("Dia zero"; antes "Dia zero e adoção do ECC"), gatilho da `## Stack` no `CLAUDE.md`, linha Dia zero das duas tabelas, seção 0 do `feature-lifecycle.md`, checklist do `README.md` da raiz |
+| Seção 11 (classificar a tarefa) | na `k-task`: `references/vias.md` ("Classifique", antes "Classifique a tarefa") e `toolkit/lifecycle/vias.md`, itens 1 e 3 da "Parada" de `references/spec.md`, testes em `references/construir.md`, brief do verificador em `toolkit/lifecycle/papeis.md`, defeito na fase 4 (`references/verificar.md`, "Depois dos vereditos"), `acceptance-verifier.md` (briefs de correção e ajuste), `agents.md` (brief), `audit-docs.md`, regra de feature parcial no `CLAUDE.md` e no `feature-lifecycle.md`, parágrafo da `k-task` nos dois, "spec × delta" do `feature-lifecycle.md`, [`docs/planned/backlog.md`](../../planned/backlog.md) (novo) e o `README.md` de `planned/` |
+| Seção 12 (ferramentas do ECC na spec), removido em 2026-12 (`k-toolkit-migracao.md`) | na `k-task`, com o catálogo no lugar do ECC: `references/spec.md` ("Ferramentas do catálogo para esta tarefa", antes na seção do dia zero da `k0d3r-task.md`, e item 4 da "Parada"), `references/construir.md` ("Adote as ferramentas aprovadas") e item 5 de `references/entrega.md`, `sync-ecc-tools.md` (chamada pela tarefa), gatilho da `## Stack` no `CLAUDE.md`, linhas Dia zero e Iniciar das duas tabelas, seções 0 e 2 do `feature-lifecycle.md`, `README.md` da raiz, `.claude/README.md`, "Quando rodar" do `ecc-sync.md`, [`feature-spec-template.md`](../../implemented/processo/feature-spec-template.md) |
+| Seção 13 (implementador delegado) | `k0d3r-task.md` ("Implemente até o fim"; saiu em 2026-12, `k-toolkit-migracao.md`, e o "Implemente até o fim" da `k-task`, em `references/construir.md`, não fala de implementador delegado) |
+| Seção 7 (adoção fora da tarefa), removido em 2026-12 (`k-toolkit-migracao.md`) | `k0d3r-task.md` (a linha da parada e da entrega; saiu em 2026-12, `k-toolkit-migracao.md`), gatilho da `## Stack` no `CLAUDE.md`, linhas Dia zero e Iniciar das duas tabelas, seções 0 e 2 do `feature-lifecycle.md`, "Quando rodar" do `ecc-sync.md`, checklist e tabela de gatilhos do `README.md` da raiz |
 
 ## Critérios de aceite
 
-1. A `/k0d3r-task` descreve a entrevista com as cinco regras da seção 2, e a entrevista vem depois da
-   investigação e antes da spec.
-2. A `/k0d3r-task` tem uma única parada de aprovação antes da entrega, e diz em que caso a implementação volta
+1. A `k-task` descreve a entrevista com as cinco regras da seção 2 (`references/spec.md`, "Entreviste"), e a
+   entrevista vem depois da investigação e antes da spec.
+2. A `k-task` tem uma única parada de aprovação antes da entrega, e diz em que caso a implementação volta
    a parar.
 3. O `CLAUDE.md` tem a seção "Como trabalhar" com as duas listas, e todo item da lista "peça ok" corresponde a
    uma aprovação ou a um bloqueio que já existia no projeto antes desta mudança. Cinco vêm do `CLAUDE.md` e de
    `.claude/rules/`: spec não aprovada, graduação, PR, regra de arquitetura e item do ECC. "Mudar comportamento
-   ou escopo aprovados" vem da `/k0d3r-task` anterior. "Operação destrutiva ou difícil de desfazer" vem do hook
+   ou escopo aprovados" vem da `/k0d3r-task` anterior (saiu em 2026-12, `k-toolkit-migracao.md`). "Operação destrutiva ou difícil de desfazer" vem do hook
    `guard-shell`, que já a bloqueava. A única palavra sem precedente é "contrato", no item da mudança de
    comportamento ou escopo; ela está no texto que a pessoa aprovou.
 4. `acceptance-verifier.md` não lista `Edit` nem `Write` em `tools:`. `test-author.md` proíbe código de
@@ -513,28 +521,30 @@ entrega. Um hook que confira a chamada continua no backlog, para o caso de o des
 8. O manifest tem os dois agents como `local` e o `testing.md` como `adapt`, com nota.
 9. Um subagente de contexto novo, que recebe só esta spec e o command, confere os critérios 1 a 8 e não
    devolve nenhum **falhou**.
-10. Num ensaio da `/k0d3r-task` sobre o item do
+10. Num ensaio da `/k0d3r-task` (saiu em 2026-12, `k-toolkit-migracao.md`) sobre o item do
     [`toolset-backlog.md`](../../planned/processo/toolset-backlog.md) (o `parseArgs` do `report.mjs`), o agente não escreve código nem
     spec antes de perguntar, e faz uma pergunta só.
-11. A `/k0d3r-task` deixa a sessão corrigir sozinha a redação de um critério quando o comportamento entregue é o
+11. A `k-task` deixa a sessão corrigir sozinha a redação de um critério quando o comportamento entregue é o
     aprovado, manda parar quando o que teria de mudar é o comportamento, e manda a entrega mostrar, para cada
     critério corrigido, o texto antigo, o novo e o porquê. (Critério acrescentado em 2026-11-11 e reescrito no
     mesmo dia com a troca de decisão.)
-12. (Substituído pela seção 9 em 2026-11-12; ver o critério 28.) A `/k0d3r-task` manda, numa tarefa com spec e mais de uma fatia, chamar um `acceptance-verifier` novo ao
+12. (Substituído pela seção 9 em 2026-11-12; ver o critério 28.) A `/k0d3r-task` (saiu em 2026-12,
+    `k-toolkit-migracao.md`) manda, numa tarefa com spec e mais de uma fatia, chamar um `acceptance-verifier` novo ao
     fim de cada fatia com critério ligado, menos a última, com um brief de três itens: o caminho da spec, a ref
     base da fatia e o nome da fatia. E manda a fatia seguinte esperar a conferência, em no máximo duas rodadas
     (redação de 2026-11-12, com o limite da seção 8; antes: "não começar a fatia seguinte enquanto houver um
     **falhou**").
-13. A `/k0d3r-task` e o comentário de "Escopo e fatias" do `feature-spec-template.md` pedem que o plano diga
+13. A `k-task` (`references/spec.md`, "Escreva a spec") e o comentário de "Escopo e fatias" do `feature-spec-template.md` pedem que o plano diga
     quais critérios cada fatia entrega, quando há mais de uma fatia.
 14. (Substituído pela seção 9 em 2026-11-12; ver o critério 28.) `acceptance-verifier.md` descreve o brief de fatia: confere só os critérios ligados à fatia, com o diff a
     partir da ref base da fatia, e lista o que esse diff muda e a spec não cobre.
 15. (Substituído pela seção 9 em 2026-11-12; ver o critério 28.) `agents.md` descreve o brief do verificador de fatia, e a linha Construir, igual no `CLAUDE.md` e no
     `feature-lifecycle.md`, cita a conferência por fatia.
-16. A `/k0d3r-task` manda, numa tarefa com mais de uma fatia, chamar o `test-author` no começo de cada fatia
+16. A `k-task` manda, numa tarefa com mais de uma fatia, chamar o `test-author` no começo de cada fatia
     com critério ligado, com um brief de dois itens (o caminho da spec e o nome da fatia), em primeiro plano, e
-    não escrever código da fatia antes de ele devolver. Ela proíbe chamá-lo em segundo plano e esperar por ele
-    com laço de espera. Numa tarefa de uma fatia, o brief continua sendo só o caminho da spec.
+    não escrever código da fatia antes de ele devolver. No Claude Code, ela proíbe chamá-lo em segundo plano e esperar
+    por ele com laço de espera (`references/claude.md`); no OpenCode, onde o `subagent` sempre roda em segundo
+    plano, a sessão não escreve o código da fatia até a resposta dele chegar (`references/opencode.md`). Numa tarefa de uma fatia, o brief continua sendo só o caminho da spec.
 17. `test-author.md` descreve o brief de fatia: testes só dos critérios que o plano liga à fatia; se o plano
     não tem a fatia ou não liga critério a ela, ele diz isso e para.
 18. `agents.md` traz o brief de fatia do `test-author`. A linha Construir, igual no `CLAUDE.md` e no
@@ -544,16 +554,16 @@ entrega. Um hook que confira a chamada continua no backlog, para o caso de o des
 19. A tabela **Portões de verificação** do `CLAUDE.md` tem a coluna "Quando" preenchida em toda linha, com
     "na iteração" ou "antes do commit", e o texto abaixo dela diz que na iteração rodam só os "na iteração" e
     que antes de qualquer commit rodam todos. A frase "Commit só com todos os portões verdes" continua lá.
-20. `verification.md` e a `/k0d3r-task` dizem o mesmo que o critério 19 sobre quando rodar cada portão, e a
+20. `verification.md` e a `k-task` dizem o mesmo que o critério 19 sobre quando rodar cada portão, e a
     seção 0 do `feature-lifecycle.md` pede a coluna "Quando" ao preencher a tabela.
-21. (Substituído pela seção 12 em 2026-11-12; ver os critérios 36 a 39.) A `/k0d3r-task` diz que não propõe nem roda adoção do ECC, e que, quando a tarefa preenche ou muda a
+21. (Substituído pela seção 12 em 2026-11-12; ver os critérios 36 a 39.) A `/k0d3r-task` (saiu em 2026-12, `k-toolkit-migracao.md`) diz que não propõe nem roda adoção do ECC, e que, quando a tarefa preenche ou muda a
     `## Stack`, a parada e a entrega trazem uma linha com a adoção pendente e o modo de adoção do sync com o ECC.
 22. (Substituído pela seção 12 em 2026-11-12; ver os critérios 36 a 39.) O gatilho da `## Stack` no `CLAUDE.md`, as seções 0 e 2 do `feature-lifecycle.md` e as linhas Dia zero e
     Iniciar (iguais nas duas tabelas) dizem que a adoção é um passo da pessoa, fora da tarefa. Nenhum desses
     lugares manda a tarefa rodar o `--adopt`.
 23. (Substituído pela seção 12 em 2026-11-12; ver os critérios 36 a 39.) A seção "Quando rodar" do doc do sync com o ECC e o checklist e a tabela de gatilhos do `README.md` da raiz dizem o
     mesmo que o critério 22.
-24. (Substituído pela seção 9 em 2026-11-12; ver o critério 28.) A `/k0d3r-task` limita a conferência de cada fatia a duas rodadas: com um **falhou** na segunda, a sessão
+24. (Substituído pela seção 9 em 2026-11-12; ver o critério 28.) A `/k0d3r-task` (saiu em 2026-12, `k-toolkit-migracao.md`) limita a conferência de cada fatia a duas rodadas: com um **falhou** na segunda, a sessão
     corrige, commita, anota no plano os critérios corrigidos sem nova conferência e segue, sem terceira rodada; a
     Etapa 3 continua exigindo nenhum **falhou**. A seção 3 do `feature-lifecycle.md` diz o mesmo, e a linha
     Construir, igual no `CLAUDE.md` e no `feature-lifecycle.md`, diz "em até duas rodadas".
@@ -561,29 +571,32 @@ entrega. Um hook que confira a chamada continua no backlog, para o caso de o des
     conferido**, o que viu, o que a spec pedia e como reproduzir. `test-author.md` pede uma linha por critério →
     teste e mantém a lista de lacunas da spec.
 26. A busca por "só começa sem nenhum" em `.claude/` e no `CLAUDE.md` não acha nada.
-27. A `/k0d3r-task` não tem verificador por fatia: o `acceptance-verifier` é chamado só na Etapa 3, sobre a
-    spec inteira. O `test-author` continua no começo de cada fatia.
+27. A `k-task` não tem verificador por fatia: o `acceptance-verifier` é chamado só na fase 4
+    (`references/verificar.md`), sobre a spec inteira. O `test-author` continua no começo de cada fatia.
 28. A busca por "fim de cada fatia", "Fim de uma fatia", "end of each slice", "end of a slice", "duas rodadas" e
     "verificador da fatia" em `.claude/` (sem o `catalog.json`), no `CLAUDE.md` e no `feature-spec-template.md`
     não acha nada.
 29. A linha Construir é igual no `CLAUDE.md` e no `feature-lifecycle.md` e não cita o `acceptance-verifier`;
     o `acceptance-verifier.md` tem dois tipos de brief, com spec e sem spec.
-30. A `/k0d3r-task` manda, quando o idioma de "Convenções" ainda é placeholder, fazer dele uma pergunta da
+30. A `k-task` (`references/spec.md`, "Dia zero") manda, quando o idioma de "Convenções" ainda é placeholder, fazer dele uma pergunta da
     entrevista e, quando "Projeto em um parágrafo" ainda é placeholder, propô-lo na spec como **Proposta
-    (agente)**; e manda os dois entrarem no `CLAUDE.md` no primeiro commit da tarefa, sem parada nova.
+    (agente)**; e manda os dois entrarem no `AGENTS.md` (antes, no `CLAUDE.md`) no primeiro commit da tarefa, sem
+    parada nova.
 31. A linha Dia zero é igual no `CLAUDE.md` e no `feature-lifecycle.md` e cita o idioma e o parágrafo do
     projeto; o gatilho da `## Stack` e a seção 0 do `feature-lifecycle.md` dizem o mesmo que o command.
-32. A `/k0d3r-task` tem a seção "Classifique a tarefa" com as cinco vias na ordem (sem spec, correção, ajuste
+32. A `k-task` tem a classificação em vias (`SKILL.md`, "Vias"; `references/vias.md`, "Classifique";
+    `toolkit/lifecycle/vias.md`) com as cinco vias na ordem (sem spec, correção, ajuste
     pontual, editar a spec ou delta, spec nova), a regra "desça uma via, não mais" e, nas três primeiras, sem
     entrevista, sem spec e sem `test-author`, com o teste da sessão provado contra o código de antes.
 33. O item 1 da parada começa pela via e pelo motivo; o `acceptance-verifier.md` e o `agents.md` têm os briefs
     de correção e de ajuste pontual.
 34. A regra de feature parcial, igual em sentido no `CLAUDE.md` e no `feature-lifecycle.md`, manda a sobra para
-    `docs/planned/backlog.md` e só a sobra com desenho aprovado para `planned/`; a Etapa 3 da `/k0d3r-task` e a
-    `k-audit-docs` mandam defeito e divergência para o backlog, e o arquivo existe.
+    `docs/planned/backlog.md` e só a sobra com desenho aprovado para `planned/`; a fase 4 da `k-task`
+    (`references/verificar.md`, "Depois dos vereditos") e a `k-audit-docs` mandam defeito e divergência para o backlog, e o arquivo existe.
 35. A busca por "vira spec em `planned/`" e por "passa por ela sem spec" em `.claude/` e no `CLAUDE.md` não
     acha nada.
-36. A `/k0d3r-task` manda, nas vias com spec, escrever a seção "Ferramentas do ECC para esta tarefa" a partir do
+36. A `/k0d3r-task` (saiu em 2026-12, `k-toolkit-migracao.md`; a `k-task` escreve a seção
+    "Ferramentas do catálogo para esta tarefa", em `references/spec.md`) manda, nas vias com spec, escrever a seção "Ferramentas do ECC para esta tarefa" a partir do
     `catalog.json`, como **Proposta (agente)**, com as regras de linguagem separadas e desmarcadas; e o
     `feature-spec-template.md` tem essa seção.
 37. A parada diz que aprovar a spec aprova a adoção do que ficou na lista; a Etapa 2 tem "Adote as ferramentas
@@ -593,7 +606,7 @@ entrega. Um hook que confira a chamada continua no backlog, para o caso de o des
 38. A entrega diz o que foi adotado, o que foi cortado e qual linguagem do diff ficou sem revisor.
 39. A busca por "fora da tarefa" no `CLAUDE.md`, em `.claude/commands`, `.claude/rules`, nos dois READMEs e em
     `docs/implemented` não acha nada; as linhas Dia zero e Iniciar são iguais nas duas tabelas.
-40. "Implemente até o fim", na `/k0d3r-task`, manda passar ao `general-purpose` que recebe parte do código o
+40. "Implemente até o fim", na `/k0d3r-task` (saiu em 2026-12, `k-toolkit-migracao.md`), manda passar ao `general-purpose` que recebe parte do código o
     `model` e o `effort` do nível que a chave `nativos` do `model-routing.json` (removido em 2026-12, `k-toolkit-spike.md`) dá a ele, e dizer na entrega
     quando a parte pedia mais.
 
@@ -602,7 +615,8 @@ entrega. Um hook que confira a chamada continua no backlog, para o caso de o des
 - A maior parte desta spec é texto de prompt: não há teste automático que prove o comportamento. As provas são
   a conferência por contexto limpo (critério 9) e o ensaio (critério 10).
 - **Limite do ensaio:** ele roda num subagente, que não conversa com a pessoa. Mostra a primeira pergunta e a
-  ausência de código, não a entrevista inteira. A primeira `/k0d3r-task` real, na sessão seguinte, é a prova
+  ausência de código, não a entrevista inteira. A primeira `/k0d3r-task` real (a antecessora da `k-task`, que saiu em 2026-12,
+  `k-toolkit-migracao.md`), na sessão seguinte, é a prova
   que falta; a entrega diz isso.
 - Os critérios 4 a 8 são conferidos por comando, com o código de saída na entrega.
 - Portões: todos os testes do toolset, `model-routing check` (removido em 2026-12, `k-toolkit-spike.md`), `docs-check diff` e `docs-check links`.
@@ -610,7 +624,8 @@ entrega. Um hook que confira a chamada continua no backlog, para o caso de o des
   `acceptance-verifier` novo. **Aprovada pela pessoa em 2026-11-11, por proposta do agente:** sem
   `test-author` nesta parte, porque não há comportamento
   executável para um teste falhar antes. O verificador por fatia rodando numa tarefa real fica **não
-  conferido** até a primeira `/k0d3r-task` com mais de uma fatia.
+  conferido** até a primeira `/k0d3r-task` com mais de uma fatia (a `/k0d3r-task` saiu em 2026-12,
+  `k-toolkit-migracao.md`, e a conferência por fatia não passou para a `k-task`).
 - Seção 7: os critérios 21 a 23 são texto de prompt e de doc, conferidos por leitura e busca (inclusive a busca
   por `--adopt` nos lugares do critério 22) e por um `acceptance-verifier` novo, sem `test-author`.
 - Seção 6: os critérios 16 a 20 também são texto de prompt, conferidos por leitura e busca e por um
@@ -630,9 +645,9 @@ entrega. Um hook que confira a chamada continua no backlog, para o caso de o des
 ## Decisões
 
 - **Sem roteamento de modelo** (decisão da pessoa, 2026-12-06): o arquivo de roteamento, o script, o hook
-  de conferência de subagent e o portão saíram; os agents herdam modelo e esforço da sessão, e a `/k0d3r-task` não recomenda
+  de conferência de subagent e o portão saíram; os agents herdam modelo e esforço da sessão, e a `k-task` não recomenda
   modelo. O `advisorModel` fica no `.claude/settings.json`. Detalhe em
-  [`k-toolkit-spike.md`](../../in-progress/processo/k-toolkit-spike.md).
+  [`k-toolkit-spike.md`](k-toolkit-spike.md).
 
 - **Entrevista + uma parada** (decisão da pessoa, 2026-11-11). A aprovação da spec fica; depois dela o agente
   só para se o comportamento aprovado tiver de mudar. Graduação e PR continuam pedindo ok. Rejeitado: a

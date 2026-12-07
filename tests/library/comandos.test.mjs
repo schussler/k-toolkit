@@ -1,4 +1,4 @@
-// Fatia 5b de docs/in-progress/processo/k-toolkit-migracao.md: os 8 comandos da tabela "Comandos viram skills
+// Fatia 5b de docs/implemented/processo/k-toolkit-migracao.md: os 8 comandos da tabela "Comandos viram skills
 // `k-*`" saem de .claude/commands/ e entram como skills padrao na biblioteca, no catálogo e no instalador
 // (critério 2). O conjunto esperado vem da tabela da spec, escrito aqui, e nunca do catálogo: derivado do
 // catálogo, ele seria vazio antes da fatia e o teste passaria sem conferir nada.

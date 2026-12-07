@@ -1,7 +1,7 @@
 # K Toolkit — compatibilidade por harness
 
-Evidência datada dos ensaios T1–T7 ([`k-toolkit-spike.md`](../docs/in-progress/processo/k-toolkit-spike.md),
-repetidos sobre a instalação real em [`k-toolkit-instalador.md`](../docs/in-progress/processo/k-toolkit-instalador.md)).
+Evidência datada dos ensaios T1–T7 ([`k-toolkit-spike.md`](../docs/implemented/processo/k-toolkit-spike.md),
+repetidos sobre a instalação real em [`k-toolkit-instalador.md`](../docs/implemented/processo/k-toolkit-instalador.md)).
 **Sem `passou` na linha mais recente de cada ensaio de um harness, não há anúncio de suporte para ele.** Linhas marcadas
 `spike` provam o desenho com um protótipo à mão; não anunciam suporte. As linhas sem a marca vêm depois das
 `spike` e são as que valem para o anúncio; de cada ensaio e harness, decide a mais recente (a última da tabela):
@@ -109,7 +109,7 @@ Os dois executores imprimem o veredito, o observável, o controle e a evidência
 ## Agents por harness
 
 Os 15 agents de `toolkit/agents/` são gerados para os dois harnesses
-([`k-toolkit-migracao.md`](../docs/in-progress/processo/k-toolkit-migracao.md), fatia 5a). Exercitados de fato:
+([`k-toolkit-migracao.md`](../docs/implemented/processo/k-toolkit-migracao.md), fatia 5a). Exercitados de fato:
 
 - **`test-author` e `acceptance-verifier`**, nos dois harnesses: pelo T2 da tabela acima.
 - **`docs-lookup` no Claude Code 2.1.337** (2026-12-07, macOS 27.2.1, Node 24.22.3): `claude -p` num projeto

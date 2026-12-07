@@ -1,4 +1,4 @@
-// Critério 4 de docs/in-progress/processo/k-toolkit-spike.md: o teste Playwright do T7 está versionado e passa
+// Critério 4 de docs/implemented/processo/k-toolkit-spike.md: o teste Playwright do T7 está versionado e passa
 // sem MCP. "Saiu com 0" não basta (um filtro ou config errada roda zero testes): exige testes de fato rodados.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

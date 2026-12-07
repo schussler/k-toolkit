@@ -9,7 +9,7 @@ conferido-em: 2026-12-07
 
 # K Toolkit 5/5 — migração dos agents e comandos restantes, saída do ECC e de `/k0d3r-task`
 
-> Spec 5 de 5 do K Toolkit ([roadmap](../k-toolkit-roadmap.md)). Decisões comuns em
+> Spec 5 de 5 do K Toolkit. Decisões comuns em
 > [`k-toolkit-biblioteca.md` › Decisões](k-toolkit-biblioteca.md#decisões).
 
 ## Propósito
@@ -89,10 +89,6 @@ Playwright no projeto), instalação local pelo tarball, os quatro comandos, os 
 Depois desta spec, T1, T2 e T6 rodam de novo sobre um projeto instalado (a biblioteca e o payload mudaram) e
 entram no `compatibility.md`.
 
-## Ferramentas do ECC para esta tarefa
-
-Não se aplica (instrução da pessoa, 2026-12-06).
-
 ## Critérios de aceite
 
 1. [C2] Os 15 agents têm contrato em `toolkit/agents/` e adaptadores Claude e OpenCode iguais ao render;
@@ -101,10 +97,13 @@ Não se aplica (instrução da pessoa, 2026-12-06).
    existem mais em `.claude/commands/`.
 3. Não existem `/sync-ecc-tools`, `scripts/ecc-sync/`, `.claude/ecc-sync/` nem `ecc-sync.md`; uma busca por
    `ecc-sync` e `sync-ecc-tools` em `.claude/`, `.agents/`, `scripts/`, `tests/`, `toolkit/`, `AGENTS.md`,
-   `CLAUDE.md` e `README.md` não acha nada; em `docs/implemented/`, só nas linhas históricas marcadas.
+   `CLAUDE.md` e `README.md` não acha nada; em `docs/implemented/`, fora das specs do K Toolkit (que descrevem a
+   saída), só nas linhas históricas marcadas. (Até a graduação, em 2026-12-07, o critério não tinha a exceção: as
+   specs ainda estavam em `in-progress/`.)
 4. [C7] `/k0d3r-task` sai só no commit em que `compatibility.md` já tem T1–T7 `passou` para `/k-task` nos dois
    harnesses; depois dele, uma busca por `k0d3r-task` nos mesmos caminhos do critério 3 só acha a nota de troca
-   do README.
+   do README e a procedência da `k-task` (`origem.nomeOriginal` em `toolkit/catalog.json` e o teste da spec 3
+   que a confere). Antes de 2026-12-07 o critério dizia "só acha a nota de troca do README" (ver Decisões).
 5. [C3] `compatibility.md` tem as linhas de reconferência T1, T2 e T6 depois desta spec, com data e versões.
 6. [C8] Nenhum frontmatter em `.claude/agents/`, `.opencode/agents/` e `toolkit/agents/` tem chave `model` ou
    `effort`; nenhum script em `scripts/` escolhe, fixa ou recomenda modelo. Ficam as duas exceções do critério 2
@@ -113,15 +112,7 @@ Não se aplica (instrução da pessoa, 2026-12-06).
    Claude (decisões da pessoa, 2026-12-06).
 7. [C5, C7] Todos os portões saem com 0 em cada commit.
 
-## Plano de build
-
-### Escopo e fatias
-
-| Fatia | Entrega | Critérios |
-| --- | --- | --- |
-| 5a — agents | Contratos e adaptadores dos 13 agents, descrições sem "delegar sempre", catálogo | 1, 6, 7 |
-| 5b — comandos | 8 comandos viram skills `k-*` (com `k-retro`), catálogo, instalador | 2, 7 |
-| 5c — saídas e README | Saída do ECC; saída de `/k0d3r-task` (só com T1–T7 `passou`); README; docs de `implemented/`; reconferência T1/T2/T6; remoção do roadmap | 3, 4, 5, 7 |
+## Notas de implementação
 
 ### Desvios técnicos decididos antes dos testes da 5a
 
@@ -198,17 +189,10 @@ Não se aplica (instrução da pessoa, 2026-12-06).
   e a nota diz que a `/k0d3r-task` saiu.
 - **Saída de `/k0d3r-task` (parte 2, 2026-12-07).** Saiu no mesmo commit das linhas que completaram T1–T7
   `passou` no OpenCode. Fora dos caminhos do critério 4, as menções de `docs/implemented/` e `docs/planned/` que
-  descrevem o presente passaram a `k-task`; em `tarefa-autonoma.md`, que registra o desenho e as decisões da
-  `/k0d3r-task`, a nota do topo diz que ela saiu e que as menções abaixo ficam como registro do fluxo que a
-  `k-task` porta, e só o link para o arquivo apagado virou texto. `.claude/commands/` ficou vazio e saiu.
-
-### Definição de pronto
-
-Portões verdes; `/k-task` única entrada; roadmap removido.
-
-### Feito vs pendente
-
-Ver o [roadmap](../k-toolkit-roadmap.md).
+  descrevem o presente passaram a `k-task`; em `tarefa-autonoma.md`, por decisão da pessoa (2026-12-07), as menções passaram
+  a `k-task`, cada uma conferida contra ela; ficaram com o nome antigo, marcadas como saídas, as que descrevem o
+  estado anterior, um fato da época ou algo que só a `/k0d3r-task` tinha (conferência por fatia, ECC, implementador
+  delegado). O que o resto do doc ainda diz do fluxo anterior foi ao backlog. `.claude/commands/` ficou vazio e saiu.
 
 ## Estratégia de testes e verificação
 
@@ -224,6 +208,13 @@ confere que `.claude/commands/` não tem mais comando que o catálogo declara co
 - **Reconferência do Claude com o Opus 5.5** (decisão da pessoa, 2026-12-07): T1 e T2 do Claude rodam com
   `--model claude-opus-5-5`, registrado na linha, porque o limite do Fable (modelo padrão do harness) acabou até
   13/12. Rejeitado: esperar o Fable, que adiaria a saída de `/k0d3r-task` e a remoção do roadmap.
+- **A procedência da `k-task` fica no catálogo** (decisão da pessoa, 2026-12-07): `origem.nomeOriginal:
+  "k0d3r-task"` em `toolkit/catalog.json`, e o teste da spec 3 que o confere, são exceção do critério 4, cuja
+  redação mudou. Por quê: o catálogo diz de onde cada item veio, e a `k-task` veio da `/k0d3r-task`. Rejeitado:
+  tirar o nome original do catálogo.
+- **`tarefa-autonoma.md` passa a `k-task`** (decisão da pessoa, 2026-12-07): as menções à `/k0d3r-task` viram
+  `k-task`, conferidas contra ela, e só ficam com o nome antigo as que não teriam verdade com o novo. Rejeitado:
+  manter todas como registro histórico, com uma nota no topo.
 - **`/k0d3r-task` sai sem shim, depois dos ensaios** (rascunho, decisão G, com o pedido da pessoa de manter a
   entrada antiga até `/k-task` passar).
 

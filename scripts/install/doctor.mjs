@@ -1,4 +1,4 @@
-// doctor (spec docs/in-progress/processo/k-toolkit-instalador.md, "doctor"): só lê. Confere as CLIs e o Node do
+// doctor (spec docs/implemented/processo/k-toolkit-instalador.md, "doctor"): só lê. Confere as CLIs e o Node do
 // PATH, cada item do manifesto contra o disco, a versão exata dos MCPs e as negações, e diz por harness se o
 // estado é supported, limited ou blocked. Não inicia MCP nenhum.
 import { spawnSync } from 'node:child_process';
