@@ -1,6 +1,6 @@
 # K Toolkit — adaptador Codex (depois da primeira versão)
 
-> Fora da primeira entrega do K Toolkit ([roadmap](k-toolkit-roadmap.md)). Guarda o desenho já escrito e
+> Fora da primeira entrega do K Toolkit ([roadmap](../../in-progress/k-toolkit-roadmap.md)). Guarda o desenho já escrito e
 > aprovado no rascunho `toolkit-multiharness-curado.md` (2026-12-06) para não perdê-lo.
 
 ## Propósito

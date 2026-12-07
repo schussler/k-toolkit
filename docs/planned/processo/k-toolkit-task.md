@@ -1,6 +1,6 @@
 # K Toolkit 3/5 — `/k-task`, contrato do lifecycle e adaptadores Claude e OpenCode
 
-> Spec 3 de 5 do K Toolkit ([roadmap](k-toolkit-roadmap.md)). Decisões comuns em
+> Spec 3 de 5 do K Toolkit ([roadmap](../../in-progress/k-toolkit-roadmap.md)). Decisões comuns em
 > [`k-toolkit-biblioteca.md` › Decisões](k-toolkit-biblioteca.md#decisões).
 
 ## Propósito
@@ -155,7 +155,7 @@ Portões verdes (com o novo "Adaptadores"); `k-task` e `/k0d3r-task` coexistindo
 
 ### Feito vs pendente
 
-Ver o [roadmap](k-toolkit-roadmap.md).
+Ver o [roadmap](../../in-progress/k-toolkit-roadmap.md).
 
 ## Estratégia de testes e verificação
 

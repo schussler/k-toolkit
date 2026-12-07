@@ -1,6 +1,6 @@
 # K Toolkit 2/5 — biblioteca `.agents/skills/k-*` e catálogo local
 
-> Spec 2 de 5 do K Toolkit ([roadmap](k-toolkit-roadmap.md)). Esta spec guarda também as **Decisões comuns**
+> Spec 2 de 5 do K Toolkit ([roadmap](../../in-progress/k-toolkit-roadmap.md)). Esta spec guarda também as **Decisões comuns**
 > às cinco specs.
 
 ## Propósito
@@ -25,7 +25,7 @@ adaptado. O catálogo substitui o ECC como inventário e é o que o dia zero e a
     `metadata.origin: ECC`, idênticas nos sete worktrees da MN-Clinic e sem git utilizável (`git rev-parse`
     falha), então a ref é o sha256 do conteúdo.
 - OpenCode 2.2.7 lê `.agents/skills/*/SKILL.md` e `.claude/skills/*/SKILL.md` do projeto
-  ([spec 1](k-toolkit-spike.md) confirma em ensaio).
+  ([spec 1](../../in-progress/processo/k-toolkit-spike.md) confirma em ensaio).
 
 ## Comportamento desejado
 
@@ -143,7 +143,7 @@ Portões verdes (com o novo "Catálogo"); nenhuma skill fora do catálogo.
 
 ### Feito vs pendente
 
-Ver o [roadmap](k-toolkit-roadmap.md).
+Ver o [roadmap](../../in-progress/k-toolkit-roadmap.md).
 
 ## Estratégia de testes e verificação
 

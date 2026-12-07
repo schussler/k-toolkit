@@ -1,6 +1,6 @@
 # K Toolkit 4/5 — instalador `k-toolkit` (init, doctor, update, remove) e ensaios T1–T7
 
-> Spec 4 de 5 do K Toolkit ([roadmap](k-toolkit-roadmap.md)). Decisões comuns em
+> Spec 4 de 5 do K Toolkit ([roadmap](../../in-progress/k-toolkit-roadmap.md)). Decisões comuns em
 > [`k-toolkit-biblioteca.md` › Decisões](k-toolkit-biblioteca.md#decisões).
 
 ## Propósito
@@ -37,8 +37,9 @@ instalado. Depois, repetir T1–T7 sobre um projeto instalado de verdade e só e
   - o esqueleto `docs/` (os `README.md` das três pastas de estado e das três áreas, `docs/README.md`,
     `feature-spec-template.md`, `docs/planned/backlog.md`), criado só onde não existe: o que já existe no alvo
     é do projeto.
-- `"advisorModel": "fable"` no `.claude/settings.json` do alvo: **decisão pendente na parada** (ver Fora de
-  escopo / questões em aberto).
+- `"advisorModel": "fable"` entra no `.claude/settings.json` do alvo como chave gerenciada (decisão da pessoa,
+  2026-12-06): o conselheiro liga quando a sessão é Claude e tem o Fable; sem o Fable, a sessão roda sem ele e
+  sem erro. Nenhum script decide nada pela chave.
 
 ### Posse: o que o instalador comprova gerenciar
 
@@ -83,7 +84,7 @@ falha". Sai com ≠ 0 quando há problema e diz qual. Estado por harness: `suppo
 
 ### Ensaios T1–T7 sobre a instalação real
 
-Os mesmos ensaios da [spec 1](k-toolkit-spike.md), agora num projeto descartável instalado pelo tarball do
+Os mesmos ensaios da [spec 1](../../in-progress/processo/k-toolkit-spike.md), agora num projeto descartável instalado pelo tarball do
 `npm pack`, com `/k-task` real, e T6 (prévia, idempotência, update preservando edição, remove sem apagar alvo de
 link). As linhas entram em `toolkit/compatibility.md` sem a marca `spike`; o README anuncia suporte só para o
 harness com todas as linhas `passou`.
@@ -135,7 +136,7 @@ Portões verdes; T1–T7 registrados sem `spike`.
 
 ### Feito vs pendente
 
-Ver o [roadmap](k-toolkit-roadmap.md).
+Ver o [roadmap](../../in-progress/k-toolkit-roadmap.md).
 
 ## Estratégia de testes e verificação
 
@@ -159,7 +160,3 @@ Tudo em diretório temporário, com `HOME` falso. T1–T7 rodam à mão e viram 
 ## Fora de escopo / questões em aberto
 
 Publicação no npm; Windows; Codex.
-
-**Pendente na parada:** o instalador escreve `"advisorModel": "fable"` no `.claude/settings.json` do alvo
-(chave gerenciada)? Recomendação do agente: **sim**, porque a pessoa quer o conselheiro ligado quando a sessão é
-Claude e tem o Fable, e sem o Fable a sessão roda sem ele e sem erro; nenhum script decide nada pela chave.

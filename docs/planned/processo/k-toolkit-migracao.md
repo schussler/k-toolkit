@@ -1,6 +1,6 @@
 # K Toolkit 5/5 — migração dos agents e comandos restantes, saída do ECC e de `/k0d3r-task`
 
-> Spec 5 de 5 do K Toolkit ([roadmap](k-toolkit-roadmap.md)). Decisões comuns em
+> Spec 5 de 5 do K Toolkit ([roadmap](../../in-progress/k-toolkit-roadmap.md)). Decisões comuns em
 > [`k-toolkit-biblioteca.md` › Decisões](k-toolkit-biblioteca.md#decisões).
 
 ## Propósito
@@ -117,7 +117,7 @@ Portões verdes; `/k-task` única entrada; roadmap removido.
 
 ### Feito vs pendente
 
-Ver o [roadmap](k-toolkit-roadmap.md).
+Ver o [roadmap](../../in-progress/k-toolkit-roadmap.md).
 
 ## Estratégia de testes e verificação
 

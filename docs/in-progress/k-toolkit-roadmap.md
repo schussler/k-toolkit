@@ -1,7 +1,7 @@
 # K Toolkit — roadmap da iniciativa
 
 > Roadmap temporário de uma iniciativa transversal
-> ([`feature-lifecycle.md` › Iniciativas grandes](../../../.claude/rules/common/feature-lifecycle.md#iniciativas)).
+> ([`feature-lifecycle.md` › Iniciativas grandes](../../.claude/rules/common/feature-lifecycle.md#iniciativas)).
 > Ao começar, vai para `docs/in-progress/k-toolkit-roadmap.md`; a última fase o remove. Comentários no código
 > citam as specs, nunca este arquivo.
 
@@ -24,7 +24,7 @@ specs distribuem:
 
 **Mapa do rascunho.** Os 15 critérios do rascunho `toolkit-multiharness-curado.md` (substituído por estas specs)
 foram absorvidos assim: 1, 9, 11 e 13 nas specs 3 a 5 só para Claude e OpenCode, com a parte Codex na
-[`k-toolkit-codex.md`](k-toolkit-codex.md); 2 e 12 na spec 3; 3 e 10 na spec 2; 4 na spec 5 (`k-retro`); 5, 14 e
+[`k-toolkit-codex.md`](../planned/processo/k-toolkit-codex.md); 2 e 12 na spec 3; 3 e 10 na spec 2; 4 na spec 5 (`k-retro`); 5, 14 e
 15 na spec 4 (15 menos "sem instalação global", que vale, e `/k0d3r-task`, que sai na spec 5); 6 e 7 no contrato
 da `k-task` (spec 3) e nos T2/T5; 8 nas specs 2 (`k-docs-lookup`) e 4 (nada no home).
 
@@ -44,22 +44,22 @@ da `k-task` (spec 3) e nos T2/T5; 8 nas specs 2 (`k-docs-lookup`) e 4 (nada no h
   transitórios e deixam de valer quando a fase 5c remove `/k0d3r-task`.
 - As specs ficam em `in-progress/` até a pessoa aprovar a graduação na sessão; aprovar a implementação não
   gradua nada.
-- **Paradas previstas:** a regra de saída do spike ([spec 1](k-toolkit-spike.md#regra-de-saída-do-spike)) e a
-  remoção de `/k0d3r-task` sem T1–T7 `passou` ([spec 5](k-toolkit-migracao.md#saída-de-k0d3r-task)).
+- **Paradas previstas:** a regra de saída do spike ([spec 1](processo/k-toolkit-spike.md#regra-de-saída-do-spike)) e a
+  remoção de `/k0d3r-task` sem T1–T7 `passou` ([spec 5](../planned/processo/k-toolkit-migracao.md#saída-de-k0d3r-task)).
 - `/compact` à mão depois do commit de cada fase.
 
 ## Fases
 
 | ✓ | Fase | Spec | Entrega | Commit |
 | --- | --- | --- | --- | --- |
-| ⬜ | 1a | [spike](k-toolkit-spike.md) | Remoção do roteamento de modelo; `package.json` e portões Teste, E2E e Auditoria | |
-| ⬜ | 1b | [spike](k-toolkit-spike.md) | Protótipo, T1–T5 e T7 nos dois harnesses (`spike`), teste E2E versionado | |
-| ⬜ | 2a | [biblioteca](k-toolkit-biblioteca.md) | `toolkit/catalog.json`, `catalog-check`, 12 skills migradas para `.agents/skills/k-*` com links | |
-| ⬜ | 2b | [biblioteca](k-toolkit-biblioteca.md) | `k-ui-design`, `k-ui-review`, `k-e2e`; stack em `toolkit/stack/`; candidatos e rejeitados | |
-| ⬜ | 3a | [task](k-toolkit-task.md) | `AGENTS.md`, `CLAUDE.md` mínimo, `toolkit/rules/`, `toolkit/templates/`, `toolkit/lifecycle/`, `k-task`, `k-audit-docs` | |
-| ⬜ | 3b | [task](k-toolkit-task.md) | Contratos e render dos dois papéis; `toolkit/mcp.json`; `.mcp.json`, `.opencode/` e negações | |
-| ⬜ | 4a | [instalador](k-toolkit-instalador.md) | Manifesto, posse, init/doctor/update/remove, escotilhas primeiro | |
-| ⬜ | 4b | [instalador](k-toolkit-instalador.md) | `npm pack`, T1–T7 sobre a instalação real nos dois harnesses | |
-| ⬜ | 5a | [migração](k-toolkit-migracao.md) | 13 agents com contrato e adaptadores | |
-| ⬜ | 5b | [migração](k-toolkit-migracao.md) | 8 comandos viram skills `k-*` (com `k-retro`) | |
-| ⬜ | 5c | [migração](k-toolkit-migracao.md) | Saída do ECC e de `/k0d3r-task`, README, reconferência T1/T2/T6, remoção deste roadmap | |
+| ⬜ | 1a | [spike](processo/k-toolkit-spike.md) | Remoção do roteamento de modelo; `package.json` e portões Teste, E2E e Auditoria | |
+| ⬜ | 1b | [spike](processo/k-toolkit-spike.md) | Protótipo, T1–T5 e T7 nos dois harnesses (`spike`), teste E2E versionado | |
+| ⬜ | 2a | [biblioteca](../planned/processo/k-toolkit-biblioteca.md) | `toolkit/catalog.json`, `catalog-check`, 12 skills migradas para `.agents/skills/k-*` com links | |
+| ⬜ | 2b | [biblioteca](../planned/processo/k-toolkit-biblioteca.md) | `k-ui-design`, `k-ui-review`, `k-e2e`; stack em `toolkit/stack/`; candidatos e rejeitados | |
+| ⬜ | 3a | [task](../planned/processo/k-toolkit-task.md) | `AGENTS.md`, `CLAUDE.md` mínimo, `toolkit/rules/`, `toolkit/templates/`, `toolkit/lifecycle/`, `k-task`, `k-audit-docs` | |
+| ⬜ | 3b | [task](../planned/processo/k-toolkit-task.md) | Contratos e render dos dois papéis; `toolkit/mcp.json`; `.mcp.json`, `.opencode/` e negações | |
+| ⬜ | 4a | [instalador](../planned/processo/k-toolkit-instalador.md) | Manifesto, posse, init/doctor/update/remove, escotilhas primeiro | |
+| ⬜ | 4b | [instalador](../planned/processo/k-toolkit-instalador.md) | `npm pack`, T1–T7 sobre a instalação real nos dois harnesses | |
+| ⬜ | 5a | [migração](../planned/processo/k-toolkit-migracao.md) | 13 agents com contrato e adaptadores | |
+| ⬜ | 5b | [migração](../planned/processo/k-toolkit-migracao.md) | 8 comandos viram skills `k-*` (com `k-retro`) | |
+| ⬜ | 5c | [migração](../planned/processo/k-toolkit-migracao.md) | Saída do ECC e de `/k0d3r-task`, README, reconferência T1/T2/T6, remoção deste roadmap | |

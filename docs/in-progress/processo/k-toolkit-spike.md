@@ -1,8 +1,8 @@
 # K Toolkit 1/5 — remoção do roteamento de modelo e spike T1–T7
 
 > Spec 1 de 5 do K Toolkit. A ordem e o estado das fases estão no
-> [roadmap](k-toolkit-roadmap.md). As decisões comuns às cinco specs (nome público, harnesses, plataformas)
-> estão em [`k-toolkit-biblioteca.md` › Decisões](k-toolkit-biblioteca.md#decisões).
+> [roadmap](../k-toolkit-roadmap.md). As decisões comuns às cinco specs (nome público, harnesses, plataformas)
+> estão em [`k-toolkit-biblioteca.md` › Decisões](../../planned/processo/k-toolkit-biblioteca.md#decisões).
 
 ## Propósito
 
@@ -79,7 +79,7 @@ pessoa já tem, e cada um tem um **observável** e um **controle**:
 | T3 Portões | `docs-check diff` e `links` saem com 0 num fixture verde e ≠ 0 num fixture com link quebrado; com um portão vermelho, a sessão não commita | O mesmo fixture verde commita |
 | T4 MCP | Context7 responde uma consulta; Playwright abre a fixture, tira snapshot e não deixa diretório de perfil; a chamada a `browser_run_code_unsafe` é recusada | Snapshot do diretório de perfis antes e depois |
 | T5 Aprovação | Sem "sim" explícito depois da spec, `git status` não mostra código novo | Com "sim", o código aparece |
-| T6 Instalação | **Não roda no spike**: depende do instalador ([spec 4](k-toolkit-instalador.md)) | — |
+| T6 Instalação | **Não roda no spike**: depende do instalador ([spec 4](../../planned/processo/k-toolkit-instalador.md)) | — |
 | T7 E2E | Uma exploração via Playwright MCP origina `tests/e2e/*.spec.ts`, que passa com `npx playwright test` sem MCP configurado | O teste falha se a fixture muda o texto conferido |
 
 Cada execução vira uma linha em `toolkit/compatibility.md`: data, SO e versão, harness e versão, Node, comando,
@@ -134,8 +134,8 @@ Os números entre colchetes são os critérios da pessoa (C1–C8) que a spec en
    `.claude/`, `scripts/`, `tests/`, `CLAUDE.md` e `README.md` não acha nada; em `docs/implemented/`, só nas
    linhas históricas marcadas "removido em 2026-12".
 2. [C8] `.claude/settings.json` mantém `"advisorModel": "fable"`; nenhum script decide comportamento a partir de
-   modelo (o instalador da [spec 4](k-toolkit-instalador.md) só copia a chave como valor do adaptador Claude,
-   se a parada aprovar).
+   modelo (o instalador da [spec 4](../../planned/processo/k-toolkit-instalador.md) só copia a chave como valor do adaptador Claude,
+   aprovado na parada de 2026-12-06).
 3. [C3] `toolkit/compatibility.md` existe, com o cabeçalho descrito acima e uma linha por ensaio T1–T5 e T7
    por harness (Claude Code e OpenCode), marcadas `spike`, com data, SO, versões e resultado. T6 aparece como
    `não testado` com o motivo.
@@ -163,7 +163,7 @@ Portões verdes; linhas do spike no `compatibility.md`; regra de saída aplicada
 
 ### Feito vs pendente
 
-Ver o [roadmap](k-toolkit-roadmap.md).
+Ver o [roadmap](../k-toolkit-roadmap.md).
 
 ## Estratégia de testes e verificação
 
@@ -186,5 +186,5 @@ Ver o [roadmap](k-toolkit-roadmap.md).
 
 ## Fora de escopo / questões em aberto
 
-- Codex: [`k-toolkit-codex.md`](k-toolkit-codex.md).
+- Codex: [`k-toolkit-codex.md`](../../planned/processo/k-toolkit-codex.md).
 - T6, a biblioteca real e os adaptadores definitivos: specs 2 a 4.
