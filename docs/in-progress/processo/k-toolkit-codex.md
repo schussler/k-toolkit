@@ -190,8 +190,8 @@ sessão; sem PR não solicitado. Graduação pede aprovação separada.
 - [x] Corrigir primeiro a referência de revisores OpenCode, conforme pedido na aprovação (`90d2927`, enviado).
 - [x] Conferir CLI, descoberta de skill e de agent, contexto do filho e isolamento (sonda de 2026-12-07; a
       chamada de modelo ficou bloqueada pelo limite de uso da conta).
-- [ ] Chamada de modelo real (T1–T7 dependem dela).
-- [ ] Conferir a API versionada do parser TOML.
+- [x] Chamada de modelo real: T1–T7 executados depois de a cota voltar.
+- [x] API do `toml-eslint-parser@0.10.0` executada (`parseForESLint`, `getStaticTOMLValue`, ranges).
 - [x] Fatia 1 — backend TOML preservador (`scripts/install/toml-config.mjs`, ligado a
       `config.mjs#parseConfig/setKey/removeKey` e a `artifacts.mjs`): 11 testes do `test-author` verdes, com
       recusa localizada de TOML inválido, CRLF/Unicode/multilinha preservados, inline table recusada e

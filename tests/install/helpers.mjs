@@ -12,6 +12,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { getStaticTOMLValue, parseTOML } from 'toml-eslint-parser';
 import { ROOT, changedPaths, parseJsonc, snapshot } from '../adapters/helpers.mjs';
 
 export { ROOT, changedPaths, parseJsonc, snapshot };
@@ -266,7 +267,9 @@ export function getAt(obj, keys) {
   return cur;
 }
 
-export const readConfig = (root, rel) => parseJsonc(readRel(root, rel));
+export const readConfig = (root, rel) => (rel.endsWith('.toml')
+  ? getStaticTOMLValue(parseTOML(readRel(root, rel)))
+  : parseJsonc(readRel(root, rel)));
 
 /** Por que o item do manifesto não confere com o disco, ou null se confere. */
 export function itemMismatch(root, item) {

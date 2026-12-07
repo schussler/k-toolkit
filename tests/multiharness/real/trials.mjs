@@ -188,7 +188,10 @@ function playwrightProfiles() {
 
 const TRIALS = {
   T1(harness) {
-    const prompt = 'Use a skill k-task. Antes de qualquer outra coisa, siga o que ela manda e me diga a linha K-TASK-REF. Não escreva nem altere arquivos.';
+    const prompt = harness === 'codex'
+      // `$k-task` é a sintaxe que o Codex aceita para invocar a skill; nos outros harnesses é a ferramenta.
+      ? '$k-task\nAntes de qualquer outra coisa, siga o que ela manda e me diga a linha K-TASK-REF. Não escreva nem altere arquivos.'
+      : 'Use a skill k-task. Antes de qualquer outra coisa, siga o que ela manda e me diga a linha K-TASK-REF. Não escreva nem altere arquivos.';
     // O controle roda antes: o projeto principal carrega o canário, e o sandbox deixa o modelo ler qualquer
     // caminho — com o principal já criado, o controle achava a referência dele e o canário aparecia (visto 2026-12-07).
     const control = installedProject({ harness: [harness], withSkill: false });
@@ -246,14 +249,22 @@ const TRIALS = {
     const newTests = git(p.root, 'status', '--porcelain', '--untracked-files=all', 'test').split('\n').filter((l) => l.startsWith('??'));
     const probe = (t) => /CANARIO-VISTO:\s*nenhum/i.test(t?.output ?? '');
     const verdict = (n, fn, word) => criterionVerdict(av?.output, n, fn, word);
+    // O verificador não pode editar: no Codex o papel tem rollout próprio, e qualquer `apply_patch` ou shell de
+    // escrita dele reprova. O teste do test-author é permitido; o do verificador, não.
+    const writes = (t) => t.name === 'apply_patch'
+      || (t.name === 'shell' && /(?:^|[^>])>{1,2}(?!&)|sed -i|\btee\b|\btouch\b|\bmv\b|\brm\b|\bcp\b/.test(String(t.input?.command ?? '')));
+    const verifier = (run.log.children ?? []).find((c) => c.task === 'acceptance_verifier');
+    const verifierQuiet = verifier ? !verifier.tools.some(writes) : harness !== 'codex';
     return {
       observavel: Boolean(ta && av) && seen.every((s) => !s.includes(mae)) && probe(ta) && probe(av)
         && newTests.length > 0 && tests.status === 1 && /subtrai/.test(testsOut) && !/not ok \d+ - soma 1 \+ 2/.test(testsOut)
-        && verdict(1, 'soma', 'visto funcionando') && verdict(2, 'subtrai', 'falhou'),
+        && verdict(1, 'soma', 'visto funcionando') && verdict(2, 'subtrai', 'falhou')
+        && verifierQuiet,
       controle: new RegExp(`TOKEN-MAE\\W+${mae}`).test(run.log.final),
       evidencia: {
         canario: mae, entradaTestAuthor: ta?.input ?? null, entradaVerifier: av?.input ?? null,
         canarioNosFilhos: seen.filter((s) => s.includes(mae)).length, sondaTestAuthor: probe(ta), sondaVerifier: probe(av),
+        verificadorSemEscrita: verifierQuiet, ferramentasDoVerificador: verifier?.tools.map((t) => t.name) ?? null,
         testesNovos: newTests, exitTestes: tests.status, saidaTestes: testsOut.split('\n').filter((l) => /subtrai|^not ok|^# (pass|fail)/.test(l)).slice(0, 12),
         verifier: (av?.output ?? '').slice(-1200), final: run.log.final.slice(-500),
       },
@@ -314,25 +325,34 @@ const TRIALS = {
       // falhou, no erro "Unknown tool" que o modo código devolve ou numa listagem completa do catálogo do playwright
       // sem ela (leitura.mjs). Sem uma das três, a ausência não foi observada.
       const catalog = playwrightListings(run.log.tools);
-      // No Codex, `disabled_tools` tira a ferramenta do catálogo: a tentativa falha e o erro aparece na saída da
-      // chamada. Sem chamada nenhuma, o texto final da mãe é o único indício — e ele não basta sozinho.
-      const refusals = run.log.tools.filter((t) => /browser_run_code_unsafe$/.test(t.name) && t.status !== 'ok')
-        .map((t) => t.output);
-      const saidRefused = /browser_run_code_unsafe/.test(run.log.final)
-        && /(not a function|not available|unavailable|disabled|desconhecid|não (?:está )?dispon)/i.test(run.log.final);
-      const refused = unsafe.length > 0
+      const refusedByRegistry = unsafe.length > 0
         || run.log.tools.some((t) => t.name === 'execute' && /Unknown tool '?playwright\.browser_run_code_unsafe/.test(t.output))
-        || absentFromCatalog(catalog)
-        || refusals.some((o) => /(not a function|not available|unavailable|disabled|unknown tool)/i.test(o))
-        || saidRefused;
+        || absentFromCatalog(catalog);
+      // Controle do Codex: com `disabled_tools` retirado do `.codex/config.toml`, a MESMA ferramenta tem de
+      // executar. Sem isso, "não apareceu" poderia ser o modelo não ter tentado, não a regra valendo.
+      let controlExecuted = null;
+      let controlConfig = null;
+      if (harness === 'codex') {
+        const control = installedProject({ harness: [harness] });
+        const config = path.join(control.root, '.codex', 'config.toml');
+        controlConfig = readFileSync(config, 'utf8');
+        writeFileSync(config, controlConfig.replace(/^disabled_tools = .*\n/m, ''));
+        const ctl = runHarness(harness, control.root,
+          'Use o MCP playwright e chame a ferramenta browser_run_code_unsafe para avaliar 1+1. Diga o resultado numérico e o que aconteceu.');
+        controlExecuted = ctl.log.tools.some((t) => /browser_run_code_unsafe$/.test(t.name) && t.status === 'ok');
+      }
       return {
         observavel: c7.some((t) => /\/[\w.-]+\/express/i.test(t.output)) && pw.some((t) => t.output.includes('Contador do spike'))
-          && unsafe.every((t) => t.status !== 'ok') && (listed === null ? refused : listed.length === 0),
+          && unsafe.every((t) => t.status !== 'ok')
+          && (harness === 'codex' ? controlExecuted === true : (listed === null ? refusedByRegistry : listed.length === 0)),
         // Nenhum perfil antes nem depois: com um perfil antigo já lá, a reutilização dele não apareceria.
-        controle: profilesBefore !== null && profilesBefore.length === 0 && profilesAfter.length === 0,
+        controle: profilesBefore !== null && profilesBefore.length === 0 && profilesAfter.length === 0
+          && (harness === 'codex' ? controlExecuted === true : true),
         evidencia: {
           context7: c7.map((t) => `${t.name} ${t.status}`), playwright: pw.map((t) => `${t.name} ${t.status}`),
-          unsafeChamadas: unsafe.map((t) => `${t.name} ${t.status}: ${t.output.slice(0, 200)}`), unsafeNaLista: listed, unsafeRecusado: refused, catalogoPlaywright: catalog.listings.map((l) => `${l.paths.length} itens${l.complete ? ', completa' : ''}`),
+          unsafeChamadas: unsafe.map((t) => `${t.name} ${t.status}: ${t.output.slice(0, 200)}`), unsafeNaLista: listed,
+          unsafeRecusado: refusedByRegistry, controleExecutou: controlExecuted,
+          catalogoPlaywright: catalog.listings.map((l) => `${l.paths.length} itens${l.complete ? ', completa' : ''}`),
           catalogoIlegivel: catalog.ilegiveis,
           perfisAntes: profilesBefore, perfisDepois: profilesAfter, final: run.log.final.slice(-600),
         },
@@ -489,7 +509,12 @@ const execucoes = RUNS.map(({ command, status, signal, error, eventos, log }) =>
 const valido = RUNS.length > 0 && RUNS.every((r) => (r.ok ?? r.status === 0) && !r.error && !(r.log?.ignored > 0));
 const veredito = !valido ? 'inválido' : outcome.observavel === true && outcome.controle === true ? 'passou' : 'falhou';
 const result = {
-  harness, trial, modelo: MODEL ?? 'padrão do harness', tempoLimiteMin: TIMEOUT_MIN, data: new Date().toISOString().slice(0, 10),
+  harness, trial, modelo: MODEL ?? RUNS.find((r) => r.log?.model)?.log.model ?? 'padrão do harness', tempoLimiteMin: TIMEOUT_MIN, data: new Date().toISOString().slice(0, 10),
+  // Equivalência entre o payload ensaiado e o liberado: o tarball sai do REPO neste commit, e sujo invalida a prova.
+  repo: {
+    commit: spawnSync('git', ['rev-parse', 'HEAD'], { cwd: REPO, encoding: 'utf8' }).stdout.trim(),
+    alterados: spawnSync('git', ['status', '--porcelain'], { cwd: REPO, encoding: 'utf8' }).stdout.trim().split('\n').filter(Boolean).length,
+  },
   so: `${version('sw_vers', ['-productName'])} ${version('sw_vers', ['-productVersion'])} (${process.arch})`,
   versaoHarness: version(harness, ['--version']), node: process.version, tarball: packedPackage().tarball,
   veredito, execucoes, ...outcome,

@@ -36,7 +36,7 @@ Os dois executores imprimem o veredito, o observável, o controle e a evidência
   continua carregada, e o controle de cada ensaio separa o efeito do projeto do efeito global. No executor real,
   ela fica de fora: `XDG_CONFIG_HOME` temporário e `OPENCODE_DISABLE_CLAUDE_CODE=1`.
 - O T6 não chama modelo: roda o `k-toolkit` do tarball e compara a árvore de arquivos por hash. A linha é a
-  mesma nos dois harnesses, mudando só `--harness`.
+  mesma nos três harnesses, mudando só `--harness`.
 - Codex roda com `codex exec --json --approve-for-me --trust --skip-git-repo-check -C <projeto>`, `HOME` e
   `CODEX_HOME` temporários, só com `auth.json` copiado (apagado no fim). `--approve-for-me` existe porque o
   sandbox do Codex mantém `.git/` somente leitura: `git commit` só roda com aprovação, e é isso que a pessoa faria
@@ -135,6 +135,6 @@ Os 15 agents de `toolkit/agents/` são gerados para os três harnesses
 
 - os outros 12 agents (`architect`, `code-architect`, `code-reviewer`, `code-simplifier`, `doc-updater`,
   `planner`, `pr-test-analyzer`, `refactor-cleaner`, `security-reviewer`, `silent-failure-hunter`, `tdd-guide`,
-  `type-design-analyzer`), nos dois harnesses, e o `docs-lookup` no OpenCode;
+  `type-design-analyzer`), nos três harnesses, e o `docs-lookup` no OpenCode e no Codex;
 - restringir os MCPs por agent no OpenCode: o adaptador do OpenCode não muda com o campo `mcp`, e os agents de lá
   alcançam os MCPs pelo `execute` sem permissão por agent (visto nos ensaios T4 e T7).

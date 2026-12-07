@@ -100,10 +100,13 @@ export function parseCodex(out, { sessionsDir } = {}) {
   const rollouts = readRollouts(sessionsDir);
   const parent = rollouts.find((r) => r.threadId === threadId) ?? (rollouts.length === 1 ? rollouts[0] : null);
   const log = parent ? codexFromRollout(parent, rollouts) : fallback;
+  // O rollout registra o modelo efetivo da sessão; é o que a linha da compatibilidade cita.
+  const settings = parent?.entries.find((e) => e.payload?.type === 'thread_settings_applied');
+  const model = settings?.payload?.thread_settings?.model ?? null;
   // O rollout não repete as chamadas de MCP nem de shell: elas vêm do stdout e entram ao lado das do rollout.
   const outTools = fallback.tools.filter((t) => t.mcp || t.name === 'shell');
   if (parent) log.tools = [...log.tools, ...outTools];
-  return { ...log, available: null, threadId: threadId ?? parent?.threadId ?? null, events: events.length, ignored: events.ignored };
+  return { ...log, available: null, model, threadId: threadId ?? parent?.threadId ?? null, events: events.length, ignored: events.ignored };
 }
 
 function readRollouts(dir) {
@@ -189,9 +192,11 @@ function codexFromRollout(parent, rollouts) {
   // O filho grava o próprio rollout. O `NEW_TASK` dele diz o task_name e o `task_complete`, o texto final: é o
   // único lugar em que a saída de cada papel aparece separada (no stdout a mãe pode repetir tudo em prosa).
   const childResults = new Map();
+  const children = [];
   for (const child of rollouts.filter((r) => r.parent === parent.threadId)) {
     let name = null;
     let last = null;
+    const tools = [];
     for (const e of child.entries) {
       const p = e.payload ?? {};
       if (e.type === 'response_item' && p.type === 'agent_message') {
@@ -199,15 +204,19 @@ function codexFromRollout(parent, rollouts) {
         const m = text.match(/Task name:\s*\/root\/([a-z0-9_-]+)/i);
         if (m) name = m[1];
       }
+      if (e.type === 'response_item' && p.type === 'function_call') {
+        tools.push({ name: p.name, input: callInput(p.arguments) });
+      }
       if (e.type === 'event_msg' && p.type === 'task_complete' && typeof p.last_agent_message === 'string') last = p.last_agent_message;
     }
+    if (name) children.push({ task: name, tools });
     if (name && last !== null) childResults.set(name, last);
   }
   for (const tool of tools) {
     if (tool.name === 'spawn_agent' && childResults.has(tool.input.task_name)) tool.output = childResults.get(tool.input.task_name);
   }
   for (const last of childResults.values()) childText.push(last);
-  return { tools, final, childText };
+  return { tools, final, childText, children };
 }
 
 /** Fallback sem rollout: só `agent_message` e `command_execution`, que o stdout traz. */
