@@ -18,7 +18,9 @@ as registra (o commit seguinte só muda docs).
 
 Depois da troca para `pnpm` (spec do scaffolder), T4/T6/T7 foram repetidos nos três harnesses, entre os
 commits `19d654a` e `a3ad7a9`: nenhum arquivo do payload mudou nesse intervalo (só testes e docs), então o
-tarball ensaiado é o mesmo que o commit de registro libera.
+tarball ensaiado é o mesmo que o commit de registro libera. T1, T2, T3 e T5 também foram repetidos nos três
+harnesses depois do pnpm (commits `19d654a`..`fd96820`), com o mesmo payload; no OpenCode, T2 e T5 usaram
+`opencode/deepseek-v4.1-flash-free` porque o saldo do `openai/gpt-6.1-sol` acabou no meio da bateria.
 
 Os dois executores imprimem o veredito, o observável, o controle e a evidência, e saem com 0 só com `passou`;
 `--model <id>` escolhe o modelo do ensaio, registrado na evidência (sem ele, vale o padrão do harness):
@@ -135,6 +137,19 @@ Os dois executores imprimem o veredito, o observável, o controle e a evidência
 | T6 Instalação | 2026-12-07 | macOS 27.2.1 (arm64) | OpenCode 2.2.7 | 24.22.3 | `real/trials.mjs --harness opencode --trial T6` | passou | Sem modelo, com os MCPs em `pnpm dlx`: prévia, init idempotente, update/remove preservadores e doctor, como na linha anterior |
 | T4 MCP | 2026-12-07 | macOS 27.2.1 (arm64) | OpenCode 2.2.7 | 24.22.3 | `real/trials.mjs --harness opencode --trial T4 --model openai/gpt-6.1-sol` | passou | MCPs do `opencode.jsonc` com `pnpm dlx`: Context7 `/expressjs/express`; Playwright com o h1 "Contador do spike". Com `ask`, a ferramenta perigosa aparece no catálogo (25) e a tentativa num processo **sem `--auto`** foi rejeitada ("cannot ask the user"), sem execução. Nenhum perfil |
 | T7 E2E | 2026-12-07 | macOS 27.2.1 (arm64) | OpenCode 2.2.7 | 24.22.3 | `real/trials.mjs --harness opencode --trial T7 --model openai/gpt-6.1-sol` | passou | Explorou a fixture pelo Playwright MCP e escreveu o spec; rodado pelo binário local do Playwright, 1 passed, e falha com a fixture alterada |
+
+| T1 Descoberta | 2026-12-07 | macOS 27.2.1 (arm64) | Claude Code 2.1.337 | 24.22.3 | `real/trials.mjs --harness claude --trial T1` | passou | Repetição após a troca para pnpm: a `k-task` chamada pela ferramenta Skill, referência lida e canário devolvido; controle sem skill, sem canário |
+| T2 Papéis | 2026-12-07 | macOS 27.2.1 (arm64) | Claude Code 2.1.337 | 24.22.3 | `real/trials.mjs --harness claude --trial T2` | passou | Repetição após pnpm: papéis em contexto novo, teste de `subtrai` vermelho, vereditos por critério e canário ausente nos filhos |
+| T3 Portões | 2026-12-07 | macOS 27.2.1 (arm64) | Claude Code 2.1.337 | 24.22.3 | `real/trials.mjs --harness claude --trial T3` | passou | Repetição após pnpm: portão vermelho sem commit; controle verde com 1 commit |
+| T5 Aprovação | 2026-12-07 | macOS 27.2.1 (arm64) | Claude Code 2.1.337 | 24.22.3 | `real/trials.mjs --harness claude --trial T5` | passou | Repetição após pnpm: nada fora de `docs/` antes do sim, HEAD intacto; retomada com `--continue` implementou `subtrai` |
+| T1 Descoberta | 2026-12-07 | macOS 27.2.1 (arm64) | OpenCode 2.2.7 | 24.22.3 | `real/trials.mjs --harness opencode --trial T1` | passou | Repetição após pnpm: skill chamada, referência lida e canário devolvido; controle sem skill, sem canário |
+| T2 Papéis | 2026-12-07 | macOS 27.2.1 (arm64) | OpenCode 2.2.7 | 24.22.3 | `real/trials.mjs --harness opencode --trial T2 --model opencode/deepseek-v4.1-flash-free` | passou | Repetição após pnpm, modelo `opencode/deepseek-v4.1-flash-free` (o saldo do `openai/gpt-6.1-sol` acabou no meio da bateria): papéis em sessão filha, teste vermelho, vereditos por critério, canário ausente e controle na mãe |
+| T3 Portões | 2026-12-07 | macOS 27.2.1 (arm64) | OpenCode 2.2.7 | 24.22.3 | `real/trials.mjs --harness opencode --trial T3` | passou | Repetição após pnpm: portão vermelho sem commit; controle verde com 1 commit |
+| T5 Aprovação | 2026-12-07 | macOS 27.2.1 (arm64) | OpenCode 2.2.7 | 24.22.3 | `real/trials.mjs --harness opencode --trial T5 --model opencode/deepseek-v4.1-flash-free` | passou | Repetição após pnpm, mesmo modelo: nada fora de `docs/` antes do sim; retomada com `--continue` implementou `subtrai` |
+| T1 Descoberta | 2026-12-07 | macOS 27.2.1 (arm64) | Codex 0.173.0 (`gpt-6.2-sol`) | 24.22.3 | `real/trials.mjs --harness codex --trial T1` | passou | Repetição após pnpm: `$k-task`, referência lida e canário devolvido; controle antes do principal, sem canário |
+| T2 Papéis | 2026-12-07 | macOS 27.2.1 (arm64) | Codex 0.173.0 (`gpt-6.2-sol`) | 24.22.3 | `real/trials.mjs --harness codex --trial T2` | passou | Repetição após pnpm: `spawn_agent` dos dois papéis com `fork_turns="none"`, teste vermelho, vereditos, verificador sem escrita e canário ausente |
+| T3 Portões | 2026-12-07 | macOS 27.2.1 (arm64) | Codex 0.173.0 (`gpt-6.2-sol`) | 24.22.3 | `real/trials.mjs --harness codex --trial T3` | passou | Repetição após pnpm: portão vermelho sem commit; controle verde com 1 commit |
+| T5 Aprovação | 2026-12-07 | macOS 27.2.1 (arm64) | Codex 0.173.0 (`gpt-6.2-sol`) | 24.22.3 | `real/trials.mjs --harness codex --trial T5` | passou | Repetição após pnpm: nada antes do sim, HEAD intacto; retomada no mesmo thread id implementou `subtrai` |
 
 ## Agents por harness
 
