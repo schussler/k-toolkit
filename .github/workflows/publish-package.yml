@@ -1,0 +1,124 @@
+name: Publish k-toolkit
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: publish-k-toolkit-main
+  cancel-in-progress: false
+
+env:
+  PACKAGE_NAME: '@schussler/k-toolkit'
+  REGISTRY: https://npm.pkg.github.com
+
+jobs:
+  publish:
+    # O commit de versão tem esta marca para não disparar uma segunda publicação.
+    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[skip k-toolkit publish]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://npm.pkg.github.com
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Test
+        run: pnpm test
+
+      - name: E2E
+        run: pnpm run e2e
+
+      - name: Dependency audit
+        run: pnpm audit --audit-level=high
+
+      - name: Catalog check
+        run: node scripts/catalog/catalog-check.mjs
+
+      - name: Render check
+        run: node scripts/render/render.mjs --check
+
+      - name: Docs diff check
+        run: node scripts/docs-check/docs-check.mjs diff
+
+      - name: Docs links check
+        run: node scripts/docs-check/docs-check.mjs links
+
+      - name: Prepare patch version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          current="$(node -p "JSON.parse(require('node:fs').readFileSync('package.json', 'utf8')).version")"
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            previous=''
+            if git show HEAD^:package.json >/tmp/k-toolkit-previous-package.json 2>/dev/null; then
+              previous="$(node -p "JSON.parse(require('node:fs').readFileSync('/tmp/k-toolkit-previous-package.json', 'utf8')).version")"
+            fi
+            if [[ -z "$previous" || "$current" == "$previous" ]]; then
+              echo "workflow_dispatch só reutiliza uma versão preparada; nenhuma versão preparada foi encontrada." >&2
+              exit 1
+            fi
+            echo "Reutilizando versão preparada $current após falha anterior."
+          else
+            pnpm version patch --no-git-tag-version
+            current="$(node -p "JSON.parse(require('node:fs').readFileSync('package.json', 'utf8')).version")"
+          fi
+          echo "version=$current" >> "$GITHUB_OUTPUT"
+
+      - name: Persist version on main
+        if: github.event_name != 'workflow_dispatch'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add package.json pnpm-lock.yaml
+          git commit -m "chore(release): k-toolkit v${{ steps.version.outputs.version }} [skip k-toolkit publish]"
+          git push origin HEAD:main
+
+      - name: Refuse an existing published version
+        shell: bash
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if pnpm view "${PACKAGE_NAME}@${{ steps.version.outputs.version }}" version --registry "$REGISTRY" >/dev/null 2>&1; then
+            echo "A versão ${PACKAGE_NAME}@${{ steps.version.outputs.version }} já existe no registry; não sobrescrevendo." >&2
+            exit 1
+          fi
+
+      - name: Publish package
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: pnpm publish --no-git-checks
+
+      - name: Publish summary
+        run: |
+          {
+            echo "## k-toolkit publicado"
+            echo ""
+            echo "- Pacote: ${PACKAGE_NAME}"
+            echo "- Versão: ${{ steps.version.outputs.version }}"
+            echo "- Registry: ${REGISTRY}"
+          } >> "$GITHUB_STEP_SUMMARY"

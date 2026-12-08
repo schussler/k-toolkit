@@ -44,7 +44,8 @@ expor tokens no repositório ou nos logs.
 4. Com todos os portões verdes, o workflow incrementa o patch sem criar uma segunda publicação para o mesmo commit.
 5. O commit de versão volta para a `main` com uma mensagem identificável e não dispara uma segunda publicação do
    mesmo fluxo.
-6. O workflow publica a versão no GitHub Packages usando `GITHUB_TOKEN`, com `packages: write` e `contents: read`.
+6. O workflow publica a versão no GitHub Packages usando `GITHUB_TOKEN`, com as permissões mínimas necessárias
+   `contents: write` (para persistir a versão na `main`) e `packages: write` (para publicar o pacote).
 7. O job informa no resumo a versão, o nome do pacote e a URL do pacote; não imprime o token nem dados de autenticação.
 
 ### Instalação
@@ -77,7 +78,8 @@ expor tokens no repositório ou nos logs.
 ## Privacidade e segurança
 
 - O token de publicação é o `GITHUB_TOKEN` fornecido pelo Actions; nenhum PAT fica versionado.
-- O workflow declara permissões mínimas: `contents: read` e `packages: write`.
+- O workflow declara permissões mínimas: `contents: write` para o commit automatizado na `main` e `packages: write`
+  para o registry.
 - O `.npmrc` usado pelo job é temporário ou gerado pelo `setup-node`; não é commitado.
 - Logs não exibem `NODE_AUTH_TOKEN`, conteúdo de secrets ou URLs com credenciais.
 - A visibilidade do pacote fica como **proposta do agente: privada inicialmente**, herdando o acesso do repositório;
@@ -117,6 +119,9 @@ paralelo. A configuração do registry deve seguir a documentação oficial do G
   comportamento.
 - **Visibilidade privada inicialmente** (decisão aprovada, 2026-12-08): limita o consumo a pessoas autorizadas
   enquanto o pacote e o processo de release amadurecem. Tornar público fica fora desta spec.
+- **`contents: write` no workflow** (decisão aprovada, 2026-12-08): é a menor permissão que permite persistir o
+  incremento de versão na `main`; `packages: write` publica o pacote. Rejeitado remover o commit automático para
+  manter `contents: read`.
 
 ## Fora de escopo / questões em aberto
 
