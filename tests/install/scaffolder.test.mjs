@@ -8,7 +8,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 import {
@@ -399,4 +399,18 @@ test('criterio 3: controle — projeto criado pelo scaffolder tem .git e o docto
 
   assertExit(r, 0, 'doctor');
   assert.doesNotMatch(r.out, /codex:.*(git|reposit)/i, `o aviso apareceu num projeto com .git:\n${r.out}`);
+});
+
+test('criterio 2: ancestral que é link para o home é recusado no caminho de criação', () => {
+  const fakeHome = mkTemp('k-fakehome-');
+  const linkParent = mkTemp('k-link-');
+  const link = path.join(linkParent, 'linkhome');
+  symlinkSync(fakeHome, link);
+
+  // O link aponta para o home: criar "naquele diretório" seria instalar no próprio home. Um projeto *dentro* do
+  // home (ex.: ~/projetos/novo) continua permitido.
+  const r = run(pkg, ['init', link, '--yes'], { env: { ...env.env, HOME: fakeHome } });
+
+  assertExit(r, 2, 'link para o home');
+  assert.ok(!existsSync(path.join(fakeHome, 'toolkit')), 'instalou no home através do link');
 });

@@ -29,7 +29,7 @@ Os dois executores imprimem o veredito, o observável, o controle e a evidência
   descartável com o protótipo. As linhas `spike` anteriores à do T5 com `--model` vieram do executor do commit
   `a4bbe8d`, que ainda não invalidava execução com erro do harness.
 - **real:** `node tests/multiharness/real/trials.mjs --harness <claude|opencode|codex> --trial <Tn> [--out <dir>]`
-  monta um projeto descartável sem toolkit, instala pelo `k-toolkit init` do tarball do `npm pack` e decide pelo
+  monta um projeto descartável sem toolkit, instala pelo `k-toolkit init` do tarball do `pnpm pack` e decide pelo
   registro estruturado das chamadas de ferramenta (`claude -p --output-format stream-json --verbose`,
   `opencode run --format json`, `codex exec --json` mais o rollout da sessão em `CODEX_HOME/sessions`). `--out`
   guarda o veredito e o registro de cada execução.

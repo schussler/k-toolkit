@@ -233,8 +233,8 @@ export const opencodeMcpServers = (servers) =>
 
 /**
  * `mcp_servers.<nome>` do `.codex/config.toml` (docs oficiais do Codex, 2026-12-07): `command`/`args` do servidor
- * stdio e `disabled_tools` para a ferramenta negada. `startup_timeout_sec = 30` porque o primeiro `npx` baixa o
- * pacote. Sem `model`: o contrato não fixa modelo nem esforço.
+ * stdio e `disabled_tools` para a ferramenta negada. `startup_timeout_sec = 30` porque o primeiro `pnpm dlx` baixa
+ * o pacote. Sem `model`: o contrato não fixa modelo nem esforço.
  */
 export const codexMcpServers = (servers) =>
   Object.fromEntries(servers.map((s) => [s.name, {

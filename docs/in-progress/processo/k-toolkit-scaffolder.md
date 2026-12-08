@@ -193,5 +193,14 @@ e      `--target` alias; 16 testes do `test-author` verdes, incluindo a instala�
   Playwright (o `pnpm exec` faria deps check no projeto descartável e abortaria sem TTY) e a tentativa da
   ferramenta perigosa no OpenCode roda num processo **sem `--auto`**, porque `--auto` aprova o `ask`; a recusa
   esperada não invalida o ensaio. O spike histórico mantém `npx`.
+- **Proposta (agente), pendente de aprovação: dois ajustes de texto nos critérios, feitos na implementação.** O
+  critério 1 dizia `pnpm link --global`, que não existe no pnpm 11 (`ERR_PNPM_LINK_BAD_PARAMS`); a rota usada e
+  documentada é `pnpm add -g .`/`add -g <tarball>`. O critério 6 dizia "nenhum `npm` em script, teste ou doc de
+  uso"; o spike histórico (`tests/multiharness/spike/`) mantém `npx` de propósito, então o texto passou a valer
+  para script de produto, teste dos adaptadores e doc de uso. Nenhuma das mudanças afrouxa comportamento do
+  produto; as duas precisam do seu "sim" para não ficarem como critério editado sem aprovação.
+- **Falha do `pnpm install` depois do pull aborta o `init`** (proposta do agente): o checkout já está no commit
+  novo, mas sem as dependências dele o CLI pode não rodar; instalar com o payload novo seria pior que parar.
+  Rejeitado seguir com a mensagem de "versão atual" (o código em execução já é o novo).
 - **Proposta (agente): `init` único para novo e existente**, com `--target` como alias; rejeitado um comando
   `create` separado.

@@ -3,7 +3,7 @@
 //   k-toolkit init [<destino>] | doctor | update | remove  [--target <dir>] [--harness claude,opencode,codex]
 //   [--with <ids>] [--yes] [--no-update]  (o init cria a pasta e roda git init quando o destino não existe)
 // Saídas: 0 feito; 1 o doctor achou problema; 2 recusa ou falha; 3 cancelado na prévia.
-import { readFileSync, realpathSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -85,7 +85,14 @@ function resolveTarget(target, { create = false } = {}) {
     return { target: real, create: false };
   }
   if (!create) throw new InstallError(`alvo ${target} não existe (ENOENT)`);
-  const abs = path.resolve(target);
+  // Ancora no ancestral existente mais próximo e resolve symlink: `~/link-para-o-home/sub` não pode escapar.
+  const missing = [];
+  let dir = path.resolve(target);
+  while (!existsSync(dir)) {
+    missing.unshift(path.basename(dir));
+    dir = path.dirname(dir);
+  }
+  const abs = path.join(realpathSync(dir), ...missing);
   const home = realpathSync(homedir());
   if (abs === realpathSync(PKG)) throw new InstallError('o alvo é o próprio pacote do k-toolkit; aponte o init para o projeto');
   if (abs === home || isInside(abs, home)) throw new InstallError(`o alvo ${abs} é o home ou contém o home; aponte o init para o projeto`);
