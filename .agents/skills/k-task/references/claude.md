@@ -34,8 +34,8 @@ Agent(subagent_type: "acceptance-verifier", prompt: "Spec: docs/in-progress/<ár
 ## Revisores disponíveis
 
 `code-reviewer` (qualidade geral), `security-reviewer` (auth, entrada de usuário, segredo),
-`silent-failure-hunter` (erros engolidos e fallbacks) e os revisores de stack que o projeto adotou, todos em
-`.claude/agents/`. Linguagem do diff sem revisor adotado: diga na entrega que essa revisão não aconteceu.
+`silent-failure-hunter` (erros engolidos e fallbacks), `typescript-reviewer` (diff em TypeScript ou JavaScript) e
+os revisores de stack que o projeto adotou, todos em `.claude/agents/`. Linguagem do diff sem revisor adotado: diga na entrega que essa revisão não aconteceu.
 
 ## Quando o papel não está disponível
 

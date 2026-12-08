@@ -53,6 +53,7 @@ ferramenta `subagent`, com o ID do agente, uma descrição curta e o diff/ref ba
 - `code-reviewer`: qualidade geral do diff;
 - `security-reviewer`: quando o diff tocar os gatilhos de segurança de `toolkit/rules/code-review.md`;
 - `silent-failure-hunter`: caminhos de erro, falhas engolidas e fallbacks;
+- `typescript-reviewer`: quando o diff tocar TypeScript ou JavaScript;
 - revisores de stack: somente os adotados pelo projeto no catálogo e disponíveis no harness.
 
 Espere os relatórios antes de concluir a revisão e confira os achados no diff. Esses briefs de revisão não

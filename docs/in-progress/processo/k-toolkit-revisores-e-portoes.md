@@ -5,6 +5,8 @@ codigo:
   - package.json
   - toolkit/catalog.json
   - toolkit/opcional/accessibility/SKILL.md
+  - toolkit/agents/typescript-reviewer.md
+  - toolkit/rules/code-review.md
 conferido-em: 2026-12-08
 ---
 
@@ -78,7 +80,9 @@ onde um erro aparece.
   `toolkit/agents/typescript-reviewer.md`, capacidades que cubram leitura e execução de `tsc`/lint
   (`ler` e `shell`), adaptadores Claude, OpenCode e Codex pelo render (o render gera os três para todo papel),
   sem `model:` nem `effort:`. A descrição segue a adaptação do `code-reviewer`: diz quando usar, sem o
-  "MUST BE USED" do upstream.
+  "MUST BE USED" do upstream. O corpo é o do upstream, com dois trechos trocados: a nota que mandava ao
+  `react-reviewer` (fora do toolkit) e a seção "Reference", que citava skills que o toolkit não tem, passam a
+  apontar para `k-react`, `k-ui-review`, `accessibility`, `k-coding` e `k-api` (desvio técnico, 2026-12-08).
 - Os textos que contam "15 agents" (testes, `toolkit/compatibility.md`, `.claude/README.md`) passam a 16, e a
   tabela de `.claude/rules/common/agents.md` ganha a linha do `typescript-reviewer`.
 - `toolkit/rules/code-review.md` passa a nomear o `typescript-reviewer` como o revisor de JS/TS do toolkit,
@@ -225,6 +229,6 @@ critério "visto funcionando" ou explicado, e os docs de `implemented/` afetados
 
 - [x] A — estado `opcional`
 - [x] B — `accessibility`
-- [ ] C — `typescript-reviewer`
+- [x] C — `typescript-reviewer`
 - [ ] D — proposição no dia zero
 - [ ] E — portões em PR

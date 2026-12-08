@@ -52,13 +52,13 @@ const codexOnly = () => desiredArtifacts(ROOT, { harness: ['codex'], stack: [] }
 
 // --- critério 4: payload ------------------------------------------------------------------------------
 
-test('criterio 4: o payload do harness codex produz os 15 agents como arquivo e o config.toml por servidor como chave, iguais ao render', () => {
+test('criterio 4: o payload do harness codex produz os 16 agents como arquivo e o config.toml por servidor como chave, iguais ao render', () => {
   const artifacts = codexOnly();
   const agents = artifacts.filter((a) => a.tipo === 'arquivo' && a.caminho.startsWith('.codex/agents/'));
   assert.deepEqual(
     agents.map((a) => path.posix.basename(a.caminho, '.toml')).sort(),
     [...AGENTS].sort(),
-    'payload sem os 15 agents Codex',
+    'payload sem os 16 agents Codex',
   );
   const differ = agents.filter((a) => a.conteudo.toString('utf8') !== readRequired(a.caminho));
   assert.deepEqual(differ.map((a) => a.caminho), [], 'payload e render não concordam nos agents Codex');

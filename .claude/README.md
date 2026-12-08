@@ -47,7 +47,7 @@ um link relativo em `.claude/skills/k-*`. Origem, licença e adaptação de cada
 
 ## Agents
 
-Os 15 são gerados de `toolkit/agents/<agent>.md` (contrato neutro, com procedência em
+Os 16 são gerados de `toolkit/agents/<agent>.md` (contrato neutro, com procedência em
 [`toolkit/catalog.json`](../toolkit/catalog.json)) por `node scripts/render/render.mjs`, que escreve também a versão do
 OpenCode em `.opencode/agents/`: mude o contrato e rode o render, nunca edite o gerado.
 
@@ -64,6 +64,7 @@ OpenCode em `.opencode/agents/`: mude o contrato e rode o render, nunca edite o 
 | `silent-failure-hunter` | ECC (adapt) | Erros engolidos, fallbacks perigosos. |
 | `code-simplifier` | ECC (adapt) | Simplificar sem mudar comportamento. |
 | `type-design-analyzer` | ECC (adapt) | Invariantes e encapsulamento dos tipos. |
+| `typescript-reviewer` | ECC (adapt) | Diff que toca TypeScript ou JavaScript: tipos, async, segurança de Node/web. |
 | `pr-test-analyzer` | ECC (adapt) | Qualidade da cobertura de testes de um PR. |
 | `refactor-cleaner` | ECC (adapt) | Código morto e duplicação. |
 | `doc-updater` | ECC (adapt) | Atualizar docs e codemaps; graduação de spec. |
@@ -107,7 +108,7 @@ As regras comuns aos dois harnesses ficam em [`toolkit/rules/`](../toolkit/rules
 | Script | Origem | O que faz |
 |---|---|---|
 | `docs-check/docs-check.mjs` | local | `links`, `diff` e `stale`: liga docs ao código e aponta os que ficaram para trás ([`verificacao-de-docs.md`](../docs/implemented/processo/verificacao-de-docs.md)). |
-| `render/render.mjs` | local | Gera de `toolkit/` os 15 agents (Claude e OpenCode), o `.mcp.json`, o `.opencode/opencode.jsonc` e as negações do `settings.json`; `--check` é o portão "Adaptadores". |
+| `render/render.mjs` | local | Gera de `toolkit/` os 16 agents (Claude e OpenCode), o `.mcp.json`, o `.opencode/opencode.jsonc` e as negações do `settings.json`; `--check` é o portão "Adaptadores". |
 
 ## MCP
 

@@ -65,7 +65,9 @@ Use these agents for code review:
 |-------|---------|
 | **code-reviewer** | General code quality, patterns, best practices |
 | **security-reviewer** | Security vulnerabilities, OWASP Top 10 |
-| *stack reviewer* | Language-specific issues: the one for your stack, when the project adopted one through `toolkit/catalog.json` (the `k-retro` proposes candidates such as `typescript-reviewer`, `python-reviewer`, `go-reviewer`, `rust-reviewer`) |
+| **typescript-reviewer** | TypeScript/JavaScript issues: type safety, async correctness, Node/web security; use on every diff that touches JS/TS |
+
+The toolkit ships no reviewer for other languages; the `k-retro` proposes one from the catalog's external sources (for example `python-reviewer`, `go-reviewer`, `rust-reviewer`) when the project needs it.
 
 ## Review Workflow
 

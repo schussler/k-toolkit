@@ -1,5 +1,5 @@
 // Critério 4 de docs/in-progress/processo/k-toolkit-codex.md (fatia "2 — Adaptadores e lifecycle"), mais as
-// partes estáticas dos critérios 2 e 6 que vivem nos adaptadores: os 15 papéis em `.codex/agents/*.toml` gerados
+// partes estáticas dos critérios 2 e 6 que vivem nos adaptadores: os 16 papéis em `.codex/agents/*.toml` gerados
 // de `toolkit/agents/`, o `.codex/config.toml` traduzido de `toolkit/mcp.json`, o `--check` com deriva e órfão, e
 // o `acceptance-verifier` sem edição por instrução. O render só roda em cópias do repositório (helpers.mjs); o
 // repositório real só é lido.
@@ -42,7 +42,7 @@ const sources = () => JSON.parse(readRequired('toolkit/mcp.json')).servers;
 
 // --- caminhos de exceção: deriva e órfão ------------------------------------------------------------
 
-test('criterio 4: controle — --check numa cópia intocada sai com 0, com os 15 agents Codex e o config.toml presentes, e não escreve', () => {
+test('criterio 4: controle — --check numa cópia intocada sai com 0, com os 16 agents Codex e o config.toml presentes, e não escreve', () => {
   const root = copyRepo();
   assertCodexFiles();
   const before = snapshot(root);
@@ -123,7 +123,7 @@ test('criterio 4: --check acusa o agent Codex gerado cujo papel saiu de toolkit/
 
 // --- critério 4: render determinístico e restauração -------------------------------------------------
 
-test('criterio 4: os 15 agents Codex e o .codex/config.toml apagados voltam do render iguais, byte a byte, aos versionados', () => {
+test('criterio 4: os 16 agents Codex e o .codex/config.toml apagados voltam do render iguais, byte a byte, aos versionados', () => {
   const root = copyRepo();
   assertCodexFiles();
   for (const rel of CODEX_FILES) rmSync(path.join(root, rel));
@@ -150,12 +150,12 @@ test('criterio 4: o render rodado duas vezes, com fuso e locale diferentes, não
   assert.deepEqual(changedPaths(once, snapshot(root)), []);
 });
 
-// --- critério 4: os 15 papéis ------------------------------------------------------------------------
+// --- critério 4: os 16 papéis ------------------------------------------------------------------------
 
-test('criterio 4: os 15 papéis Codex têm name, description e developer_instructions do contrato, sem modelo nem esforço', () => {
+test('criterio 4: os 16 papéis Codex têm name, description e developer_instructions do contrato, sem modelo nem esforço', () => {
   assert.ok(existsSync(at(AGENT_DIR)), `${AGENT_DIR}/ não existe`);
   const files = readdirSync(at(AGENT_DIR)).filter((f) => f.endsWith('.toml')).map((f) => f.slice(0, -'.toml'.length)).sort();
-  assert.deepEqual(files, [...AGENTS].sort(), 'conjunto de papéis Codex difere dos 15');
+  assert.deepEqual(files, [...AGENTS].sort(), 'conjunto de papéis Codex difere dos 16');
 
   const problems = [];
   for (const role of AGENTS) {

@@ -5,8 +5,8 @@
 Located in this repo's `.claude/agents/` and invoked through the Agent tool by name
 (`Agent(subagent_type: "planner", prompt: "...")`). They are generated from the neutral contracts in
 `toolkit/agents/` by `node scripts/render/render.mjs`, which also writes the OpenCode versions; edit the contract,
-never the generated file. Only the agents present there exist; a stack-specific
-agent (language reviewer, build resolver) enters through the catalog (`toolkit/catalog.json`): the `k-retro`
+never the generated file. Only the agents present there exist; `typescript-reviewer` is the JS/TS reviewer, and any other
+stack-specific agent (language reviewer, build resolver) enters through the catalog (`toolkit/catalog.json`): the `k-retro`
 proposes candidates from the external sources, and nothing is adopted without the person's yes.
 
 | Agent | Purpose | When to Use |
@@ -22,6 +22,7 @@ proposes candidates from the external sources, and nothing is adopted without th
 | silent-failure-hunter | Swallowed errors and bad fallbacks | Reviewing error paths |
 | code-simplifier | Simplification without behaviour change | After a change works |
 | type-design-analyzer | Type design and invariants | New or changed types |
+| typescript-reviewer | TypeScript/JavaScript review: types, async, Node/web security | A diff that touches TypeScript or JavaScript |
 | pr-test-analyzer | Test coverage quality of a PR | Before merging |
 | refactor-cleaner | Dead code cleanup | Code maintenance |
 | doc-updater | Documentation | Updating docs |

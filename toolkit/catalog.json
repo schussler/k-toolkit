@@ -712,6 +712,22 @@
     "dependencias": []
   },
   {
+    "id": "typescript-reviewer",
+    "tipo": "agent",
+    "estado": "padrao",
+    "caminho": "toolkit/agents/typescript-reviewer.md",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "agents/typescript-reviewer.md",
+      "nomeOriginal": "typescript-reviewer"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Sem `model:`/`effort:` no frontmatter: herda da sessão. Contrato neutro em toolkit/agents/ com capacidades (ler e shell) em vez de tools; adaptadores gerados pelo render. Descrição reescrita para dizer quando usar, sem o MUST BE USED do upstream. A nota que mandava ao react-reviewer e a seção Reference, que citavam itens fora do toolkit, apontam para k-react, k-ui-review, accessibility, k-coding e k-api.",
+    "dependencias": []
+  },
+  {
     "id": "browser-qa",
     "tipo": "skill",
     "estado": "candidato",
