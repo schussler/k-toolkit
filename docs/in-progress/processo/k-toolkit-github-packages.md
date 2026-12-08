@@ -115,8 +115,8 @@ paralelo. A configuração do registry deve seguir a documentação oficial do G
 - **Instalação existente não recebe auto-update silencioso** (decisão do fluxo atual): o usuário atualiza com pnpm
   explicitamente. Rejeitado fazer o CLI consultar o registry em todo `init`, por custo, credencial e surpresa de
   comportamento.
-- **Visibilidade privada inicialmente** (proposta do agente): limita o consumo a pessoas autorizadas enquanto o
-  pacote e o processo de release amadurecem. Tornar público fica fora desta spec até aprovação explícita.
+- **Visibilidade privada inicialmente** (decisão aprovada, 2026-12-08): limita o consumo a pessoas autorizadas
+  enquanto o pacote e o processo de release amadurecem. Tornar público fica fora desta spec.
 
 ## Fora de escopo / questões em aberto
 
@@ -147,7 +147,8 @@ com uma versão descartável, `docs-check diff` e `docs-check links` verdes, e v
 ### Feito vs pendente
 
 - [x] Aprovar a spec e iniciar (2026-12-08).
-- [ ] Fatia A — contrato do pacote e documentação.
+- [x] Fatia A — contrato do pacote e documentação: pacote escopado, registry GitHub Packages, tarball sem segredos,
+      binário global e instruções de autenticação/atualização.
 - [ ] Fatia B — workflow seguro e publicação.
 - [ ] Fatia C — verificação e revisão.
 - [ ] Pedir aprovação de graduação.

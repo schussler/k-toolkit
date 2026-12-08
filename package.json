@@ -1,10 +1,14 @@
 {
-  "name": "k-toolkit",
+  "name": "@schussler/k-toolkit",
   "version": "0.1.0",
-  "private": true,
+  "private": false,
   "packageManager": "pnpm@11.10.0",
   "description": "Lifecycle docs-first de tarefa para Claude Code e OpenCode, com biblioteca local de skills curadas.",
   "type": "module",
+  "repository": "https://github.com/schussler/k0d3r-template.git",
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "bin": {
     "k-toolkit": "scripts/install/k-toolkit.mjs"
   },

@@ -262,7 +262,7 @@ test('criterio 1: o manifesto registra versão, pacote, harness e itens que conf
   const target = installed();
   const m = readManifest(target);
   assert.equal(m.versao, 1);
-  assert.deepEqual(m.pacote, { nome: 'k-toolkit', versao: readPkgJson(ROOT).version });
+  assert.deepEqual(m.pacote, { nome: '@schussler/k-toolkit', versao: readPkgJson(ROOT).version });
   assert.deepEqual([...m.harness].sort(), ['claude', 'opencode']);
   assert.ok(Array.isArray(m.stack) && Array.isArray(m.diretoriosCriados), 'stack ou diretoriosCriados ausente');
   assert.ok(m.itens.length > 0, 'manifesto sem itens');

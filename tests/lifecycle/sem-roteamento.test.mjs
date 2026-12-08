@@ -128,8 +128,9 @@ test('criterio 2: nenhum script lê nem escreve a chave do conselheiro, salvo a 
 test('criterio 7: package.json da raiz declara o projeto e o comando de teste', () => {
   assert.ok(existsSync(at('package.json')), 'package.json ausente');
   const pkg = JSON.parse(read('package.json'));
-  assert.equal(pkg.name, 'k-toolkit');
-  assert.equal(pkg.private, true);
+  assert.equal(pkg.name, '@schussler/k-toolkit');
+  assert.equal(pkg.private, false);
+  assert.equal(pkg.publishConfig?.registry, 'https://npm.pkg.github.com');
   assert.equal(pkg.type, 'module');
   assert.match(pkg.engines?.node ?? '', /22/);
   assert.match(pkg.scripts?.test ?? '', /node --test/);

@@ -64,9 +64,9 @@ function packAndExtract() {
   return path.join(dest, 'package');
 }
 
-test('criterio 1: o package.json declara o bin k-toolkit, a lista files e continua private', () => {
+test('criterio 1: o package.json declara o bin k-toolkit, a lista files e é publicável', () => {
   const pj = JSON.parse(readRel(pkg, 'package.json'));
-  assert.equal(pj.private, true);
+  assert.equal(pj.private, false);
   assert.equal(typeof pj.bin?.['k-toolkit'], 'string', `package.json sem bin k-toolkit: ${JSON.stringify(pj.bin)}`);
   assert.equal(path.normalize(pj.bin['k-toolkit']), path.normalize('scripts/install/k-toolkit.mjs'));
   assert.ok(Array.isArray(pj.files) && pj.files.length > 0, 'package.json sem files');

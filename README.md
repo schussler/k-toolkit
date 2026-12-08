@@ -49,15 +49,20 @@ Na máquina de quem usa o harness:
 
 ## Instalação
 
-A distribuição é local: o pacote não está no npm. Gere o tarball neste repositório e rode o instalador a partir
-dele, na raiz do projeto alvo:
+ A distribuição usa o GitHub Packages. O pacote é privado inicialmente e exige autenticação no escopo
+ `@schussler`:
 
 ```sh
-pnpm pack                                  # gera k-toolkit-0.1.0.tgz
-cd <projeto>
-pnpm add -g ./k-toolkit-0.1.0.tgz          # instala o k-toolkit na máquina
-k-toolkit init ~/projetos/novo             # cria a pasta, git init e o toolkit; antes, checa atualização do checkout
+# Token classic com read:packages, mantido fora do repositório.
+pnpm config set --global @schussler:registry https://npm.pkg.github.com
+pnpm config set --global //npm.pkg.github.com/:_authToken "$GITHUB_PACKAGES_TOKEN"
+
+pnpm add -g @schussler/k-toolkit
+k-toolkit init ~/projetos/novo             # cria a pasta, git init e o toolkit
 ```
+
+O pacote é publicado automaticamente quando um merge chega à `main`. Isso não atualiza instalações globais já
+existentes: use `pnpm update -g @schussler/k-toolkit` explicitamente.
 
 Uso: `k-toolkit <init [<destino>]|doctor|update|remove> [--target <dir>] [--harness claude,opencode,codex] [--with <ids>] [--yes] [--no-update]`.
 
