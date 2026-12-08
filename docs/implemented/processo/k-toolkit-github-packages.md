@@ -138,31 +138,38 @@ paralelo. A configuração do registry deve seguir a documentação oficial do G
 - Assinatura criptográfica adicional do tarball.
 - Tornar o pacote público; a visibilidade privada foi aprovada para esta entrega.
 
-## Plano de build — seções de plano
+## Notas de implementação
 
-### Escopo e fatias — Proposta (agente)
+- **pnpm sem `version:` no `pnpm/action-setup`.** A versão vem exclusivamente de `packageManager` no
+  `package.json`. Declarar as duas gera erro de configuração e o job `validate` morre no passo `Setup pnpm`
+  (run 48054578563).
+- **Chromium antes do E2E.** Os dois jobs que rodam `pnpm run e2e` instalam o navegador com
+  `pnpm exec playwright install chromium --with-deps`: o job `validate` tem um passo próprio e o job `release`
+  o executa dentro de `Revalidate refreshed main`. Sem isso o runner falha em `tests/e2e/versionado.test.mjs`
+  com `chromium_headless_shell-1255` ausente (run 48055029440). O teste estático do workflow exige a instalação
+  em cada job que roda E2E, antes do gate.
+- **Primeira publicação real** (2026-12-08): run 48068199790 na `main`, versão 0.1.1 com anterior 0.1.0, e o
+  passo `Publish package` registrando `Published package @schussler/k-toolkit@0.1.1`. O commit de versão
+  (`chore(release): k-toolkit v0.1.1 [skip k-toolkit publish]`) fica na `main` com `package.json` e lockfile.
+- **O push do commit de versão não dispara workflow**, porque é feito com `GITHUB_TOKEN`. A marca
+  `[skip k-toolkit publish]` é defesa extra para uma execução disparada por outro caminho, não o mecanismo que
+  impede a segunda publicação.
+- **Leitura do registry exige credencial.** O registry npm do GitHub Packages responde 401 sem token, mesmo em
+  pacote público. Sem `read:packages`, `pnpm view` e `pnpm add -g` falham com 401 ou 403; sem o escopo
+  `@schussler` configurado, `pnpm view @schussler/k-toolkit` vai para o npm público e responde 404.
+- **Autenticação do consumidor pelo `gh`.** O caminho documentado no `README.md` é
+  `gh auth refresh -h github.com -s read:packages` seguido de `pnpm config set --location=user` para o escopo e
+  para `$(gh auth token)`. `--location=user` evita o `pnpm config set --global`, que sai com erro e não grava
+  quando o diretório global de binários não está no `PATH`.
 
-| Fatia | Entrega | Critérios |
-| --- | --- | --- |
-| A — contrato do pacote | nome escopado, metadados, registry e documentação de instalação | 3, 7, 8 |
-| B — workflow seguro | portões, incremento patch, commit idempotente e publicação com GITHUB_TOKEN | 1–6 |
-| C — verificação | ensaio em repositório descartável, recuperação de falha e revisão de segurança | 1–8 |
+## Estratégia de testes e verificação
 
-Ordem: A, B e C. O `test-author` recebe a spec e a fatia antes do código correspondente.
-
-### Definição de pronto
-
-Todos os portões do `AGENTS.md`, workflow validado sem segredo real exposto, publicação e instalação testadas
-com uma versão descartável, `docs-check diff` e `docs-check links` verdes, e verificação independente sem
-**falhou**.
-
-### Feito vs pendente
-
-- [x] Aprovar a spec e iniciar (2026-12-08).
-- [x] Fatia A — contrato do pacote e documentação: pacote escopado, registry GitHub Packages, tarball sem segredos,
-      binário global e instruções de autenticação/atualização.
-- [x] Fatia B — workflow seguro e publicação: portões, patch automático, commit idempotente, recuperação manual,
-      `GITHUB_TOKEN` e permissões mínimas.
-- [x] Fatia C — verificação e revisão: preflight distinguindo versão ausente de erro do registry, resumo sem segredo
-      e instalação global do tarball; testes independentes verdes.
-- [ ] Pedir aprovação de graduação.
+- `tests/packages/github-packages-contract.test.mjs` confere nome escopado, metadados, registry, conteúdo do
+  tarball, binário `k-toolkit` e o que o `README.md` documenta.
+- `tests/packages/github-packages-workflow.test.mjs` confere o disparo na `main`, os portões antes da
+  publicação, incremento só de patch, versão persistida, `GITHUB_TOKEN` com permissões mínimas, fail-fast,
+  recuperação manual e a instalação do Chromium em cada job com E2E.
+- `tests/packages/github-packages-verification.test.mjs` confere o preflight que separa versão ausente de falha
+  do registry, o resumo sem credencial e a instalação global do tarball executando `init` fora do checkout.
+- O workflow só roda na `main`: a prova de publicação é o run verde na `main` somado a uma leitura autenticada
+  do registry, não o resultado de uma branch.
