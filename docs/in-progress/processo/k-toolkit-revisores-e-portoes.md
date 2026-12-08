@@ -123,6 +123,24 @@ onde um erro aparece.
   têm de coincidir. O extrator recebe o texto do YAML, para a mutação do critério 10 rodar dentro do teste;
   sem parser YAML novo nas dependências.
 
+### `docs-check diff` sem depender do dia
+
+Decisão da pessoa, 2026-12-08, depois que a revisão achou o defeito. O `docs-check diff` considerava resolvido o
+doc com `conferido-em` igual a hoje. No CI de PR, o mesmo PR passava num dia e falhava no seguinte (ou depois
+das 21h no Brasil, com o runner em UTC), sem mudança de código. Reproduzido com `TZ=Pacific/Kiritimati`: esta
+branch saía com 1 e 10 docs sem resolver.
+
+- Um doc ligado ao código alterado está resolvido quando:
+  - o `conferido-em` é igual ou posterior à **data de autor** (`%as`) do último commit da branch, desde o
+    merge-base, que tocou um dos arquivos ligados alterados; se algum desses arquivos está alterado só no
+    working tree (inclusive não rastreado), a data de referência é hoje, no fuso local; ou
+  - o doc mudou no diff e o `conferido-em` mudou em relação à base (regra que já existe).
+- Data de autor, e não de commit, para o resultado sobreviver a rebase, como o `conferido-em` sobrevive.
+- Para commits já feitos, a resposta não depende do dia nem do fuso em que o portão roda.
+- O custo documentado continua: mudança de código no mesmo dia da conferência não é detectada.
+- Muda o contrato de [`verificacao-de-docs.md`](../../implemented/processo/verificacao-de-docs.md), editado no
+  mesmo PR.
+
 ## Ferramentas do catálogo para esta tarefa
 
 Aprovadas pela pessoa em 2026-12-08. Esta spec adota duas:
@@ -166,6 +184,12 @@ Nada de fonte externa nova além dessas.
 10. O teste de paridade falha quando se remove um portão de um dos dois workflows (de qualquer das três listas),
     provado por mutação em memória dentro do próprio teste.
 11. Todos os portões do `AGENTS.md` verdes, incluindo `catalog-check` e `render --check`.
+12. `docs-check diff` dá o mesmo resultado para os mesmos commits em qualquer dia e fuso:
+    - rodado com um `TZ` em que já é o dia seguinte, sobre uma branch sem working tree alterado, a saída é igual
+      à de hoje;
+    - um doc com `conferido-em` anterior à data de autor do último commit da branch que tocou o código ligado
+      continua sem resolver;
+    - com o arquivo ligado alterado só no working tree, um `conferido-em` de hoje resolve.
 
 ## Decisões
 
@@ -224,6 +248,7 @@ na fatia B. Paridade e forma do workflow de PR são testes estáticos sobre o te
 | C — `typescript-reviewer` | contrato, render, contagens, regra `code-review` e tabelas de agents | 6, 7 |
 | D — proposição no dia zero | template do `AGENTS.md`, `feature-lifecycle`, `spec.md`, `construir.md`, template de spec | 8 |
 | E — portões em PR | `pull-request.yml` e teste de paridade | 9, 10 |
+| F — `docs-check diff` sem depender do dia | `isResolved` e `runDiff` pela data de autor do último commit; `verificacao-de-docs.md` | 12 |
 
 O critério 11 vale em cada fatia: commit e push só com todos os portões verdes.
 
@@ -239,3 +264,4 @@ critério "visto funcionando" ou explicado, e os docs de `implemented/` afetados
 - [x] C — `typescript-reviewer`
 - [x] D — proposição no dia zero
 - [x] E — portões em PR
+- [ ] F — `docs-check diff` sem depender do dia
