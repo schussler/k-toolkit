@@ -3,6 +3,8 @@ codigo:
   - scripts/install/payload.mjs
   - scripts/catalog/catalog-check.mjs
   - package.json
+  - toolkit/catalog.json
+  - toolkit/opcional/accessibility/SKILL.md
 conferido-em: 2026-12-08
 ---
 
@@ -126,7 +128,8 @@ conferidos no upstream em 2026-12-08):
 - `web-accessibility` (Tech Leads Club, `ref dfcc75e`,
   `packages/skills-catalog/skills/(quality)/web-accessibility`, `license: MIT` no frontmatter; `name:
   accessibility` no upstream) — WCAG 2.1 com `references/WCAG.md` de 10,7 KB; candidata para quem precisa da
-  referência normativa.
+  referência normativa. No catálogo, `nomeOriginal` é o diretório upstream (`web-accessibility`), como nos
+  outros itens; o `name: accessibility` do upstream fica no `motivo`, porque colidiria com a skill `opcional`.
 
 Nada de fonte externa nova além dessas.
 
@@ -221,7 +224,7 @@ critério "visto funcionando" ou explicado, e os docs de `implemented/` afetados
 ### Feito vs pendente
 
 - [x] A — estado `opcional`
-- [ ] B — `accessibility`
+- [x] B — `accessibility`
 - [ ] C — `typescript-reviewer`
 - [ ] D — proposição no dia zero
 - [ ] E — portões em PR

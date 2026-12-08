@@ -26,9 +26,11 @@ const STACK = {
   'k-react': 'react-patterns',
   'k-react-test': 'react-testing',
 };
+// accessibility saiu desta lista: virou `opcional` na fatia B de docs/in-progress/processo/k-toolkit-revisores-e-portoes.md
+// (coberta por tests/install/accessibility.test.mjs).
 const CANDIDATOS = [
   'browser-qa', 'design-system', 'security-threat-model', 'harness-eval',
-  'accessibility', 'a11y-architect', 'playwright-skill', 'make-interfaces-feel-better',
+  'a11y-architect', 'playwright-skill', 'make-interfaces-feel-better',
 ];
 const REJEITADOS = ['e2e-runner', 'ux-checklist'];
 const TLC = { fonte: 'tech-leads-club/agent-skills', ref: 'dfcc75e' };
@@ -151,7 +153,7 @@ test('criterio 3: e2e-runner e ux-checklist são rejeitado, com motivo', () => {
   assert.deepEqual(problems, []);
 });
 
-test('criterio 3: os oito candidatos por demanda estão no catálogo como candidato', () => {
+test('criterio 3: os sete candidatos por demanda estão no catálogo como candidato', () => {
   const items = catalogItems();
   const problems = [];
   for (const name of CANDIDATOS) {

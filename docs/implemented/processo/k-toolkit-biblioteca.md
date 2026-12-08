@@ -78,8 +78,9 @@ adaptado. O catálogo substitui o ECC como inventário e é o que o dia zero e a
   `react-performance` da MN-Clinic adapta o `react-best-practices` da Vercel: entra como **referência** de
   `k-react` (`references/performance.md`), não como skill própria, para não duplicar orientação.
 - **Candidatos por demanda** (só no catálogo, sem conteúdo): `browser-qa`, `design-system`,
-  `security-threat-model`, `harness-eval`, `accessibility`, `a11y-architect`, `playwright-skill`,
-  `make-interfaces-feel-better`. `e2e-runner` e `ux-checklist` entram com `estado: "rejeitado"` e o motivo.
+  `security-threat-model`, `harness-eval`, `a11y-architect`, `playwright-skill`,
+  `make-interfaces-feel-better`, `frontend-a11y` e `web-accessibility`. A `accessibility` era candidata e virou
+  `opcional` ([`k-toolkit-revisores-e-portoes.md`](../../in-progress/processo/k-toolkit-revisores-e-portoes.md)). `e2e-runner` e `ux-checklist` entram com `estado: "rejeitado"` e o motivo.
 
 ### Catálogo
 

@@ -742,7 +742,8 @@
   {
     "id": "accessibility",
     "tipo": "skill",
-    "estado": "candidato",
+    "estado": "opcional",
+    "caminho": "toolkit/opcional/accessibility",
     "origem": {
       "fonte": "affaan-m/ECC",
       "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
@@ -750,8 +751,9 @@
       "nomeOriginal": "accessibility"
     },
     "licenca": "MIT",
-    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT; conteúdo não copiado",
-    "motivo": "Por demanda: Auditoria de acessibilidade além da k-ui-review. Não instalado em todo projeto; adotar exige conferir conteúdo, caminhos e licença."
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Conteúdo sem mudança. Opcional: instalada só por `k-toolkit init --with accessibility`, quando um critério da tarefa pede auditoria de acessibilidade que a k-ui-review não cobre.",
+    "dependencias": []
   },
   {
     "id": "make-interfaces-feel-better",
@@ -780,6 +782,34 @@
     "licenca": "MIT",
     "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT; conteúdo não copiado",
     "motivo": "Só com um critério de aceite que exija auditoria especializada de acessibilidade; a k-ui-review e o acceptance-verifier cobrem os critérios declarados."
+  },
+  {
+    "id": "frontend-a11y",
+    "tipo": "skill",
+    "estado": "candidato",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "skills/frontend-a11y",
+      "nomeOriginal": "frontend-a11y"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT no LICENSE do repositório (frontmatter: origin community); conteúdo não copiado",
+    "motivo": "Por demanda: padrões de acessibilidade para React e Next.js. Não serve como padrão do toolkit, que é agnóstico de framework; serve a projeto React que queira profundidade além da accessibility. Adotar exige conferir conteúdo, caminhos e licença."
+  },
+  {
+    "id": "web-accessibility",
+    "tipo": "skill",
+    "estado": "candidato",
+    "origem": {
+      "fonte": "tech-leads-club/agent-skills",
+      "ref": "dfcc75e",
+      "caminho": "packages/skills-catalog/skills/(quality)/web-accessibility",
+      "nomeOriginal": "web-accessibility"
+    },
+    "licenca": "MIT",
+    "atribuicao": "web-quality-skills, distribuída pelo Tech Leads Club (license: MIT no frontmatter); conteúdo não copiado",
+    "motivo": "Por demanda: auditoria WCAG 2.1 com a referência normativa em references/WCAG.md (10,7 KB). O upstream usa `name: accessibility`, que colide com a skill opcional; adotar exige renomear, conferir conteúdo, caminhos e licença."
   },
   {
     "id": "security-threat-model",
