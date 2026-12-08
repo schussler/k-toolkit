@@ -10,7 +10,7 @@ codigo:
   - tests/e2e/contador.spec.mjs
   - tests/e2e/fixture/server.mjs
   - toolkit/compatibility.md
-conferido-em: 2026-12-07
+conferido-em: 2026-12-08
 ---
 
 # K Toolkit 1/5 — remoção do roteamento de modelo e spike T1–T7

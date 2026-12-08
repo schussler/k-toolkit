@@ -4,13 +4,13 @@ codigo:
   - scripts/install/doctor.mjs
   - scripts/install/sync.mjs
   - package.json
-conferido-em: 2026-12-07
+conferido-em: 2026-12-08
 ---
 
 # K Toolkit — scaffolder, instalação global e atualização
 
-> Via **spec nova** (2026-12-07). Muda uma decisão da spec do instalador ("CLI Node, **sem instalação global**")
-> e leva o projeto a pnpm, inclusive nos MCPs gerados. Nada aqui é implementado antes da aprovação.
+> Feature entregue em 2026-12-08. Muda uma decisão da spec do instalador ("CLI Node, **sem instalação global**")
+> e leva o projeto a pnpm, inclusive nos MCPs gerados.
 
 ## Propósito
 
@@ -41,7 +41,7 @@ Conferência em 2026-12-07, antes da implementação:
 
 ## Rotas e interface
 
-**Proposta (agente).**
+**Contrato entregue.**
 
 | Comando | O que faz |
 | --- | --- |
@@ -66,7 +66,7 @@ já tem o toolkit instalado.
 
 ## Comportamento e fluxos
 
-**Proposta (agente).**
+**Contrato entregue.**
 
 - **Scaffolder**: `init <destino>` com caminho inexistente cria a pasta (incluindo pais), roda `git init` (branch
   padrão do git) e instala o toolkit. Num diretório existente sem `.git`, o `git init` **não** é feito: o
@@ -81,14 +81,15 @@ já tem o toolkit instalado.
   (`.mcp.json`, `.opencode/opencode.jsonc`, `.codex/config.toml`), sem `-y`. `doctor` confere `pnpm` no PATH, a
   forma `dlx` e a versão exata; instalação antiga com `npx` vira deriva no `doctor` e é migrada pelo `update`.
 - **pnpm no desenvolvimento**: `packageManager` no `package.json`, `pnpm-lock.yaml`, portões `pnpm test`,
-  `pnpm run e2e`, `pnpm audit --audit-level=high`, `pnpm pack` nos ensaios, `pnpm exec playwright` no executor.
+   `pnpm run e2e`, `pnpm audit --audit-level=high`, `pnpm pack` nos ensaios, e o binário local do Playwright no
+   executor.
   Node ≥ 22 continua; pnpm mínimo **proposto: 9**.
 - **Erros**: falha do `git fetch`/`pull`, worktree sujo, pnpm ausente e versão de pnpm antiga produzem mensagem
   explícita, nunca stack trace; nenhum deles instala uma versão diferente sem dizer.
 
 ## Privacidade e segurança
 
-**Proposta (agente).**
+**Contrato entregue.**
 
 - A atualização só escreve no **checkout do toolkit** e só depois de "sim"; worktree sujo recusa o `pull`. Não há
   auto-update, nem `git push`, nem troca de branch.
@@ -99,7 +100,7 @@ já tem o toolkit instalado.
 
 ## Critérios de aceite
 
-**Proposta (agente).**
+**Contrato entregue.**
 
 1. `pnpm add -g .` no clone (o `pnpm link --global` não existe no pnpm 11) instala um `k-toolkit` executável de qualquer diretório; a instalação por
    tarball também funciona. Nenhum arquivo gerenciado é escrito fora do `--target`.
@@ -133,49 +134,15 @@ já tem o toolkit instalado.
 
 ## Ferramentas do catálogo para esta tarefa
 
-**Proposta (agente).** Nenhum item novo: o catálogo não tem item de scaffolding nem de pnpm, e os revisores e
+**Contrato entregue.** Nenhum item novo: o catálogo não tem item de scaffolding nem de pnpm, e os revisores e
 skills já adotados bastam. Onde procurei: `toolkit/catalog.json` (todos os itens `padrao` e `stack`).
-
-## Plano de build — seções de plano
-
-### Escopo e fatias — Proposta (agente)
-
-| Fatia | Entrega | Critérios |
-| --- | --- | --- |
-| A — pnpm no repositório e nos MCPs | `packageManager` + `pnpm-lock.yaml` no lugar do `package-lock.json`; portões, ensaios e docs em pnpm; `pnpm dlx` nos três harnesses e no `doctor`, com migração de `npx` no `update` | 5, 6 |
-| B — scaffolder e `init` | posicional `<destino>`, criar pasta + `git init`, guardas, prévia com a criação, `--target` como alias, não interativo | 1, 2, 3, 7 |
-| C — atualização pelo checkout | `git fetch`, comparação, pergunta, `pull --ff-only`, `pnpm install --frozen-lockfile` quando o lock muda, reexecução, `--no-update` e controles | 4 |
-| D — verificação | T6 nos três harnesses e T4/T7 (MCP mudou) nos três; portões completos; `acceptance-verifier` | 1–7 |
-
-Ordem: A primeiro (os ensaios e portões passam a rodar em pnpm), depois B, C e D. O `test-author`
-recebe só a spec e o nome da fatia antes do código que ela cobre.
-
-### Definição de pronto
-
-Portões do `AGENTS.md` verdes em pnpm, testes por fatia (RED → GREEN), T4/T6/T7 repetidos nos três harnesses
-depois da mudança de MCP, `docs-check diff` e `links` em 0, verificação independente sem **falhou**, `update` de
-uma instalação antiga migrando `npx` → `pnpm dlx` sem perder configuração alheia.
-
-### Feito vs pendente
-
-- [x] Aprovar a spec e iniciar (2026-12-07).
-- [x] Fatia A — pnpm no repositório e nos MCPs: `packageManager`/`pnpm-lock.yaml`, portões em pnpm, `pnpm dlx`
-      nos três harnesses, `doctor` conferindo pnpm/dlx e migração de `npx` no `update`; 545 testes verdes.
-- [x] Fatia B — scaffolder e `init`: destino posicional, criação de pasta com `git init`, guardas, prévia
-e      `--target` alias; 16 testes do `test-author` verdes, incluindo a instalação global por `pnpm add -g`.
-- [x] Fatia C — atualização pelo checkout: `fetch`, pergunta com o número de commits, `pull --ff-only`,
-      `pnpm install --frozen-lockfile` quando o lock muda e reexecução; `--no-update`, `--yes` e não-TTY pulam
-      com aviso; 13 testes do `test-author` verdes.
-- [x] Fatia D — verificação: T6, T4 e T7 repetidos nos três harnesses com `pnpm dlx` (linhas em
-      `toolkit/compatibility.md`); portões completos e verificação independente.
-- [ ] Pedir aprovação de graduação.
 
 ## Fora de escopo / questões em aberto
 
 - Publicação no npm, Windows, auto-update sem pergunta, `git push`, criação de `package.json`/stack e suporte a
   monorepo.
-- **Proposta (agente):** `init` só reexecuta depois de atualizar; nenhum outro comando checa atualização.
-- **Resolvido na sonda (2026-12-07):** pnpm mínimo **9**, e `pnpm dlx <pacote>@<versão> --flag` passa as flags
+- `init` só reexecuta depois de atualizar; nenhum outro comando checa atualização.
+- **Resolvido (2026-12-07):** pnpm mínimo **9**, e `pnpm dlx <pacote>@<versão> --flag` passa as flags
   direto ao pacote — sem `--`. Prova: `pnpm dlx cowsay@1.6.0 --help` exibiu a ajuda do pacote.
 
 ## Decisões
@@ -193,14 +160,11 @@ e      `--target` alias; 16 testes do `test-author` verdes, incluindo a instala�
   Playwright (o `pnpm exec` faria deps check no projeto descartável e abortaria sem TTY) e a tentativa da
   ferramenta perigosa no OpenCode roda num processo **sem `--auto`**, porque `--auto` aprova o `ask`; a recusa
   esperada não invalida o ensaio. O spike histórico mantém `npx`.
-- **Proposta (agente), pendente de aprovação: dois ajustes de texto nos critérios, feitos na implementação.** O
-  critério 1 dizia `pnpm link --global`, que não existe no pnpm 11 (`ERR_PNPM_LINK_BAD_PARAMS`); a rota usada e
-  documentada é `pnpm add -g .`/`add -g <tarball>`. O critério 6 dizia "nenhum `npm` em script, teste ou doc de
-  uso"; o spike histórico (`tests/multiharness/spike/`) mantém `npx` de propósito, então o texto passou a valer
-  para script de produto, teste dos adaptadores e doc de uso. Nenhuma das mudanças afrouxa comportamento do
-  produto; as duas precisam do seu "sim" para não ficarem como critério editado sem aprovação.
-- **Falha do `pnpm install` depois do pull aborta o `init`** (proposta do agente): o checkout já está no commit
-  novo, mas sem as dependências dele o CLI pode não rodar; instalar com o payload novo seria pior que parar.
-  Rejeitado seguir com a mensagem de "versão atual" (o código em execução já é o novo).
-- **Proposta (agente): `init` único para novo e existente**, com `--target` como alias; rejeitado um comando
-  `create` separado.
+- **Critérios ajustados para a versão disponível do pnpm** (decisão aprovada, 2026-12-08): a instalação global
+  usa `pnpm add -g .`/`add -g <tarball>`, pois `pnpm link --global` não existe no pnpm 11; o `npx` mantido no
+  spike histórico não é caminho de uso e não invalida o critério de migração do produto.
+- **Falha do `pnpm install` depois do pull aborta o `init`** (decisão aprovada, 2026-12-08): o checkout já está no
+  commit novo, mas sem as dependências dele o CLI pode não rodar; instalar com o payload novo seria pior que parar.
+  Rejeitado seguir com uma mensagem de "versão atual" quando o processo já está no código novo.
+- **`init` único para novo e existente** (decisão aprovada, 2026-12-08): `--target` continua alias; rejeitado um
+  comando `create` separado.

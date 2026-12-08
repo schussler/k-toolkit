@@ -12,7 +12,7 @@ codigo:
   - scripts/install/fsutil.mjs
   - scripts/install/diff.mjs
   - scripts/install/jsonc-edit.mjs
-conferido-em: 2026-12-07
+conferido-em: 2026-12-08
 ---
 
 # K Toolkit 4/5 — instalador `k-toolkit` (init, doctor, update, remove) e ensaios T1–T7
@@ -391,7 +391,7 @@ Tudo em diretório temporário, com `HOME` falso. T1–T7 rodam à mão e viram 
 ## Decisões
 
 - **CLI Node, nada gerenciado no home** (rascunho, decisão E; a instalação global por pnpm chegou na
-  [`k-toolkit-scaffolder.md`](../../in-progress/processo/k-toolkit-scaffolder.md), que substitui o "sem instalação global").
+  [`k-toolkit-scaffolder.md`](k-toolkit-scaffolder.md), que substitui o "sem instalação global").
 - **Manifesto por hash** (rascunho, decisão F), **estendido para chave e bloco** (proposta do agente): o hash do
   arquivo inteiro não prova posse de `.mcp.json`, `settings.json`, `opencode.jsonc`, `AGENTS.md` e `CLAUDE.md`,
   que o projeto também edita.

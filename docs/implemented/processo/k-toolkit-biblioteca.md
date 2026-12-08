@@ -9,7 +9,7 @@ codigo:
   - .agents/skills/k-ui-review/SKILL.md
   - .agents/skills/k-e2e/SKILL.md
   - toolkit/stack/k-react/SKILL.md
-conferido-em: 2026-12-07
+conferido-em: 2026-12-08
 ---
 
 # K Toolkit 2/5 — biblioteca `.agents/skills/k-*` e catálogo local
