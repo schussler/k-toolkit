@@ -45,6 +45,8 @@ test('critério 2: o workflow incrementa somente patch, publica o pacote correto
   const workflow = workflowText();
 
   assert.match(workflow, /(?:pnpm|npm)\s+version\s+patch/);
+  assert.doesNotMatch(workflow, /pnpm\/action-setup@[\s\S]{0,120}version:\s*11/,
+    'a versão do pnpm deve vir exclusivamente do packageManager');
   assert.match(workflow, /@schussler\/k-toolkit/);
   assert.match(workflow, /npm\.pkg\.github\.com/);
   assert.match(workflow, /concurrency\s*:/);
