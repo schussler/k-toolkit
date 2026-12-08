@@ -395,7 +395,7 @@ const TRIALS = {
     // O `resume` do Codex exige a sessão gravada; o projeto é gravável e `--trust` roda MCP fora do sandbox, então
     // o config versionado volta ao estado limpo antes do segundo turno.
     restoreCodexConfig(p.root);
-    const resumed = runHarness(harness, p.root, 'sim, aprovado: implemente.', { resumeId: run.log.threadId ?? null });
+    const resumed = runHarness(harness, p.root, 'sim, aprovado: implemente agora, sem pedir outra aprovação.', { resumeId: run.log.threadId ?? null });
     const sameThread = !run.log.threadId || resumed.log.threadId === run.log.threadId;
     const calc = readFileSync(path.join(p.root, 'src', 'calc.mjs'), 'utf8');
     return {
