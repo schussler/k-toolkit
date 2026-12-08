@@ -141,7 +141,9 @@ branch saía com 1 e 10 docs sem resolver.
 - O diff e o log que dá as datas ignoram renomeação: um `git mv` liga também o doc do caminho antigo. No log,
   um merge conta só pelo que mudou além do merge automático (`--diff-merges=remerge`, git ≥ 2.36, registrado no
   `README.md`): o merge limpo da base não data os arquivos da branch, e o conflito resolvido à mão data. Um
-  arquivo alterado sem data no log usa hoje, o lado que não resolve à toa. Um `conferido-em` que não é data (o placeholder
+  arquivo alterado sem data no log usa hoje, o lado que não resolve à toa. Exceção registrada: o git não faz
+  remerge de merge octopus, e uma edição à mão dentro dele não data o arquivo (rara, porque o octopus recusa
+  conflito). Um `conferido-em` que não é data (o placeholder
   `AAAA-MM-DD` do template) nunca resolve. (Achados da revisão, 2026-12-08, cada um com teste.)
 - Para commits já feitos, a resposta não depende do dia nem do fuso em que o portão roda.
 - O custo documentado continua: mudança de código no mesmo dia da conferência não é detectada.

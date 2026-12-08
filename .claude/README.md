@@ -108,7 +108,7 @@ As regras comuns aos dois harnesses ficam em [`toolkit/rules/`](../toolkit/rules
 | Script | Origem | O que faz |
 |---|---|---|
 | `docs-check/docs-check.mjs` | local | `links`, `diff` e `stale`: liga docs ao código e aponta os que ficaram para trás ([`verificacao-de-docs.md`](../docs/implemented/processo/verificacao-de-docs.md)). |
-| `render/render.mjs` | local | Gera de `toolkit/` os 16 agents (Claude e OpenCode), o `.mcp.json`, o `.opencode/opencode.jsonc` e as negações do `settings.json`; `--check` é o portão "Adaptadores". |
+| `render/render.mjs` | local | Gera de `toolkit/` os 16 agents (Claude, OpenCode e Codex), o `.mcp.json`, o `.opencode/opencode.jsonc` e as negações do `settings.json`; `--check` é o portão "Adaptadores". |
 
 ## MCP
 

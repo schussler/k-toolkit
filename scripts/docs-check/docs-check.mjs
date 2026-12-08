@@ -304,8 +304,9 @@ export function runLinks(root) {
 /**
  * Per file, the latest author date (`YYYY-MM-DD`, in the author's zone) among the commits in `ref..HEAD`, without
  * renames, like the diff. A merge lists only what it changed beyond the automatic merge (`remerge`, git ≥ 2.36): a
- * clean merge from the base does not date the branch's files, a conflict resolved by hand does. The \x01 marker
- * cannot start a path in this output.
+ * clean merge from the base does not date the branch's files, a conflict resolved by hand does. Git skips remerge
+ * for octopus merges (3+ parents), so a hand edit inside one is not dated; octopus refuses conflicts, so that edit
+ * is rare and the cost is written in verificacao-de-docs.md. The \x01 marker cannot start a path in this output.
  */
 function lastAuthorDates(root, ref) {
   const dates = new Map();

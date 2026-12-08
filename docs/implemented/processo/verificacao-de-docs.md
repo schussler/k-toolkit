@@ -63,3 +63,4 @@ comentário (`//`, `#`, `--`, `*`, `/* … */`) são ignoradas. O `stale` lê a 
 | Todo doc tem uma data de última conferência visível | Detectar doc que não cita o código e não tem `codigo:` |
 | O desatualizado aparece na abertura da sessão e entra na auditoria | Que alguém rode a auditoria |
 | | Mudanças de código feitas no mesmo dia da conferência de um doc (pela data de autor do commit) não são detectadas, nem pelo `diff` nem pelo `stale`; a defesa é a busca de docs da `k-task` e a tabela de docs do PR |
+| | Edição à mão dentro de um merge octopus (três ou mais pais) não data o arquivo no `diff`: o git não faz remerge desses merges. É rara, porque o octopus recusa conflito |
