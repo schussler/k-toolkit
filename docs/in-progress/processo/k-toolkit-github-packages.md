@@ -126,7 +126,32 @@ paralelo. A configuração do registry deve seguir a documentação oficial do G
 - Assinatura criptográfica adicional do tarball.
 - Tornar o pacote público; a proposta de visibilidade privada precisa ser confirmada antes da implementação.
 
-<!-- Seções de plano: entram quando a spec vai para in-progress/ e saem na graduação.
+## Plano de build — seções de plano
+
+### Escopo e fatias — Proposta (agente)
+
+| Fatia | Entrega | Critérios |
+| --- | --- | --- |
+| A — contrato do pacote | nome escopado, metadados, registry e documentação de instalação | 3, 7, 8 |
+| B — workflow seguro | portões, incremento patch, commit idempotente e publicação com GITHUB_TOKEN | 1–6 |
+| C — verificação | ensaio em repositório descartável, recuperação de falha e revisão de segurança | 1–8 |
+
+Ordem: A, B e C. O `test-author` recebe a spec e a fatia antes do código correspondente.
+
+### Definição de pronto
+
+Todos os portões do `AGENTS.md`, workflow validado sem segredo real exposto, publicação e instalação testadas
+com uma versão descartável, `docs-check diff` e `docs-check links` verdes, e verificação independente sem
+**falhou**.
+
+### Feito vs pendente
+
+- [x] Aprovar a spec e iniciar (2026-12-08).
+- [ ] Fatia A — contrato do pacote e documentação.
+- [ ] Fatia B — workflow seguro e publicação.
+- [ ] Fatia C — verificação e revisão.
+- [ ] Pedir aprovação de graduação.
+
 ## Plano de build
 ### Escopo e fatias
 
