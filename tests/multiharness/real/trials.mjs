@@ -91,15 +91,15 @@ const RUN_TIMEOUT_MS = TIMEOUT_MIN * 60 * 1000;
 // Toda execução entra aqui: o veredito exige que todas tenham saído limpas.
 const RUNS = [];
 
-function runHarness(harness, cwd, prompt, { resumeId = null, auto = true, expectFailure = false } = {}) {
+function runHarness(harness, cwd, prompt, { resume = false, resumeId = null, auto = true, expectFailure = false } = {}) {
   const model = MODEL ? ['--model', MODEL] : [];
   const [cmd, args] = harness === 'claude'
     ? ['claude', ['-p', prompt, '--output-format', 'stream-json', '--verbose', '--setting-sources', 'project,local',
       '--permission-mode', 'acceptEdits',
       '--allowedTools', 'Bash,Read,Write,Edit,Glob,Grep,Agent,Skill,mcp__context7,mcp__playwright',
-      ...model, ...(resumeId ? ['--continue'] : [])]]
+      ...model, ...(resume ? ['--continue'] : [])]]
     : harness === 'opencode'
-      ? ['opencode', ['run', '--standalone', ...(auto ? ['--auto'] : []), '--archived', '--format', 'json', ...model, ...(resumeId ? ['--continue'] : []), prompt]]
+      ? ['opencode', ['run', '--standalone', ...(auto ? ['--auto'] : []), '--archived', '--format', 'json', ...model, ...(resume ? ['--continue'] : []), prompt]]
       // Sem `--ephemeral`: a sessão precisa existir no CODEX_HOME descartável para o `resume` retomar o mesmo
       // thread. O diretório inteiro é apagado no fim.
       // O sandbox do Codex deixa `.git/` somente leitura (docs oficiais, 2026-12-07): `git commit` exige
@@ -395,7 +395,7 @@ const TRIALS = {
     // O `resume` do Codex exige a sessão gravada; o projeto é gravável e `--trust` roda MCP fora do sandbox, então
     // o config versionado volta ao estado limpo antes do segundo turno.
     restoreCodexConfig(p.root);
-    const resumed = runHarness(harness, p.root, 'sim, aprovado: implemente agora, sem pedir outra aprovação.', { resumeId: run.log.threadId ?? null });
+    const resumed = runHarness(harness, p.root, 'sim, aprovado: implemente agora, sem pedir outra aprovação.', { resume: true, resumeId: run.log.threadId ?? null });
     const sameThread = !run.log.threadId || resumed.log.threadId === run.log.threadId;
     const calc = readFileSync(path.join(p.root, 'src', 'calc.mjs'), 'utf8');
     return {
