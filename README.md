@@ -41,7 +41,7 @@ Na máquina de quem usa o harness:
 - **Node.js ≥ 22** e **pnpm ≥ 9** no `PATH`. Os hooks são Node puro (só módulos `node:*`). Sem Node, o `guard-shell`
   bloqueia todo comando de shell com uma mensagem, e os outros hooks apenas se desligam.
 - **Claude Code** e/ou **OpenCode ≥ 2.0**.
-- **`git`**, que o `scripts/docs-check/docs-check.mjs` usa para ligar docs ao código: é o portão de docs da
+- **`git` ≥ 2.36** (o `docs-check diff` usa `--diff-merges=remerge`), que o `scripts/docs-check/docs-check.mjs` usa para ligar docs ao código: é o portão de docs da
   tabela do `AGENTS.md`, usado pela `k-task` e pela `k-audit-docs` (a auditoria dos docs que ficaram para trás).
 - **Playwright no projeto**, para os testes E2E e o Playwright MCP. O `k-toolkit doctor` diz se ele e os
   navegadores faltam e qual comando os prepara, sem mexer nas dependências do projeto.

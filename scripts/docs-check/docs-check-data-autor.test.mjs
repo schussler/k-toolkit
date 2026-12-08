@@ -384,3 +384,22 @@ test('diff: renomeação pura liga o doc que cita o caminho antigo', () => {
   r.commit('renomeia', '2026-10-05T12:00:00+00:00');
   assertUnresolved(diffCli(r.root), 'docs/implemented/velho.md', 'src/a.js', 'renomeação pura');
 });
+
+test('diff: a resolução de conflito num merge da base conta para a data de referência', () => {
+  const r = baseRepo({
+    'src/a.js': 'linha\n',
+    'docs/implemented/x.md': doc('conferido-em: 2026-10-05', 'Cobre `src/a.js`.'),
+  });
+  r.write('src/a.js', 'linha feat\n');
+  r.commit('feat muda a.js', '2026-10-03T12:00:00+00:00');
+  r.run(['switch', '-q', 'main']);
+  r.write('src/a.js', 'linha main\n');
+  r.commit('main muda a.js', '2026-10-04T12:00:00+00:00');
+  r.run(['switch', '-q', 'feat']);
+  const merged = spawnSync('git', ['-C', r.root, 'merge', '-q', 'main'], { encoding: 'utf8', env: { ...process.env, ...GIT_ENV } });
+  assert.notEqual(merged.status, 0, 'fixture: o merge tem de dar conflito');
+  r.write('src/a.js', 'linha resolvida à mão\n');
+  r.run(['add', '-A']);
+  r.run(['commit', '-q', '--no-edit'], { GIT_AUTHOR_DATE: '2026-10-11T12:00:00+00:00', GIT_COMMITTER_DATE: '2026-10-11T12:00:00+00:00' });
+  assertUnresolved(diffCli(r.root), 'docs/implemented/x.md', 'src/a.js', 'conflito resolvido no merge');
+});

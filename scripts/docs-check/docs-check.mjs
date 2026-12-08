@@ -302,15 +302,15 @@ export function runLinks(root) {
 }
 
 /**
- * Per file, the latest author date (`YYYY-MM-DD`, in the author's zone) among the non-merge commits in
- * `ref..HEAD`, without renames, like the diff. A merge lists no files: one from the base would date the branch's
- * files by the merge; a change made only in a merge has no date and falls to today in `runDiff`. The \x01 marker
+ * Per file, the latest author date (`YYYY-MM-DD`, in the author's zone) among the commits in `ref..HEAD`, without
+ * renames, like the diff. A merge lists only what it changed beyond the automatic merge (`remerge`, git ≥ 2.36): a
+ * clean merge from the base does not date the branch's files, a conflict resolved by hand does. The \x01 marker
  * cannot start a path in this output.
  */
 function lastAuthorDates(root, ref) {
   const dates = new Map();
   let date = null;
-  const args = ['log', '--format=%x01%as', '--name-only', '--no-renames', `${ref}..HEAD`];
+  const args = ['log', '--format=%x01%as', '--name-only', '--no-renames', '--diff-merges=remerge', `${ref}..HEAD`];
   for (const raw of git(root, args).split('\n')) {
     const line = raw.trim();
     if (raw.startsWith('\x01')) date = raw.slice(1);
