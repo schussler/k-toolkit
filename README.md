@@ -49,17 +49,22 @@ Na máquina de quem usa o harness:
 
 ## Instalação
 
- A distribuição usa o GitHub Packages. O pacote é privado inicialmente e exige autenticação no escopo
- `@schussler`:
+A distribuição usa o GitHub Packages. O pacote é privado inicialmente e exige autenticação no escopo
+`@schussler`. O caminho mais curto é pedir o escopo de leitura de pacotes ao login do `gh` e reaproveitar o
+token dele:
 
 ```sh
-# Token classic com read:packages, mantido fora do repositório.
-pnpm config set --global @schussler:registry https://npm.pkg.github.com
-pnpm config set --global //npm.pkg.github.com/:_authToken "$GITHUB_PACKAGES_TOKEN"
+gh auth refresh -h github.com -s read:packages      # abre o navegador uma vez
+pnpm config set --location=user @schussler:registry https://npm.pkg.github.com
+pnpm config set --location=user //npm.pkg.github.com/:_authToken "$(gh auth token)"
 
 pnpm add -g @schussler/k-toolkit
 k-toolkit init ~/projetos/novo             # cria a pasta, git init e o toolkit
 ```
+
+Sem o `gh`, troque `"$(gh auth token)"` por um token classic com `read:packages`, mantido fora do repositório.
+O `--location=user` grava a configuração do usuário; se o `pnpm` avisar que o diretório global de binários não
+está no `PATH`, rode `pnpm setup` e reabra o shell.
 
 O pacote é publicado automaticamente quando um merge chega à `main`. Isso não atualiza instalações globais já
 existentes: use `pnpm update -g @schussler/k-toolkit` explicitamente.
