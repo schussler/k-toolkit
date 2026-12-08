@@ -75,14 +75,19 @@ export function readCatalog(pkg) {
   return items;
 }
 
-/** Ids das skills a instalar: as `padrao` e as `stack` escolhidas, com as dependências delas. */
+// Estados que o `--with` instala: a stack de linguagem e as skills de especialidade sob demanda (spec
+// docs/in-progress/processo/k-toolkit-revisores-e-portoes.md). O manifesto guarda os ids no campo `stack` sem o estado.
+const ON_DEMAND = new Set(['stack', 'opcional']);
+
+/** Ids das skills a instalar: as `padrao` e as `stack`/`opcional` escolhidas, com as dependências delas. */
 export function resolveSkills(pkg, withIds) {
   const catalog = readCatalog(pkg);
   const byId = new Map(catalog.map((i) => [i.id, i]));
   for (const id of withIds) {
     const item = byId.get(id);
-    if (!item || item.tipo !== 'skill' || item.estado !== 'stack') {
-      throw new InstallError(`--with ${id}: não é skill de estado stack no toolkit/catalog.json`);
+    if (!item) throw new InstallError(`--with ${id}: id desconhecido no toolkit/catalog.json`);
+    if (item.tipo !== 'skill' || !ON_DEMAND.has(item.estado)) {
+      throw new InstallError(`--with ${id}: é ${item.tipo} de estado ${item.estado}; o --with só instala skill de estado stack ou opcional do toolkit/catalog.json`);
     }
   }
   const padrao = catalog.filter((i) => i.tipo === 'skill' && i.estado === 'padrao').map((i) => i.id);

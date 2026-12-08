@@ -50,7 +50,7 @@ instalado. Depois, repetir T1–T7 sobre um projeto instalado de verdade e só e
   versão, requisitos e permissões, conflitos) e pergunta; responder "não" ou fechar a entrada não escreve nada.
 - macOS e Linux. Em outro SO, ou num sistema de arquivos sem symlink, falha com mensagem explícita, sem cópia.
 - O payload vem do próprio pacote e é o mínimo para `/k-task` rodar no alvo:
-  - os itens `padrao` (e os `stack` escolhidos) do `toolkit/catalog.json`;
+  - os itens `padrao` (e os `stack` e `opcional` escolhidos) do `toolkit/catalog.json`;
   - o `toolkit/` de runtime (lifecycle, agents, rules, templates, mcp.json, catalog.json);
   - os scripts dos portões (`scripts/docs-check/`, `scripts/catalog/`);
   - os adaptadores renderizados dos harnesses escolhidos;
@@ -176,7 +176,9 @@ Decisões do agente sobre o que a spec deixava aberto, dentro do escopo aprovado
   verdadeiro nos dois lugares. `scripts/render/` não vai para o alvo: lá, quem regenera é o `update`.
 - **Interface.** `node scripts/install/k-toolkit.mjs <init|doctor|update|remove> [--target <dir>]
   [--harness claude,opencode,codex] [--with <id>,…] [--yes]`; `--target` padrão é o diretório atual,
-  `--harness` padrão é Claude + OpenCode, `--with` aceita só ids `stack` do `toolkit/catalog.json`. O `package.json` ganha `bin`
+  `--harness` padrão é Claude + OpenCode, `--with` aceita ids de skill `stack` ou `opcional` do `toolkit/catalog.json` (o `opcional` desde
+  [`k-toolkit-revisores-e-portoes.md`](../../in-progress/processo/k-toolkit-revisores-e-portoes.md)); id
+  desconhecido ou item de outro tipo ou estado sai com 2 e diz qual. O `package.json` ganha `bin`
   (`k-toolkit`) e `files` (só o payload e o instalador).
 - **Saída.** 0 feito (inclusive "nada a fazer" e itens editados mantidos); 1 o `doctor` achou problema; 2
   recusa (argumento inválido, SO sem suporte, sistema de arquivos sem symlink, JSONC inválido, caminho fora do
@@ -213,8 +215,9 @@ Decisões do agente sobre o que a spec deixava aberto, dentro do escopo aprovado
 - **Contenção.** Todo caminho do manifesto, do diário e do payload é relativo, sem `..` e sem raiz, e o
   `realpath` do diretório pai mais próximo que existe fica dentro do `realpath` do alvo (um diretório do alvo
   que é link para fora é recusado). A conferência vem antes de qualquer escrita ou remoção.
-- **Payload.** Skills `padrao` de `.agents/skills/` e as `stack` escolhidas (de `toolkit/stack/<id>/` para
-  `.agents/skills/<id>/`), com link relativo em `.claude/skills/<id>` quando o Claude é harness;
+- **Payload.** Skills `padrao` de `.agents/skills/` e as `stack` e `opcional` escolhidas (de
+  `toolkit/stack/<id>/` ou `toolkit/opcional/<id>/` para `.agents/skills/<id>/`, com os ids no campo `stack` do
+  manifesto), com link relativo em `.claude/skills/<id>` quando o Claude é harness;
   `toolkit/{lifecycle,agents,rules,templates}/`, `toolkit/mcp.json`, `toolkit/catalog.json`;
   `scripts/docs-check/docs-check.mjs`; os adaptadores dos harnesses escolhidos (agents, `.mcp.json`, chaves e
   entradas do `.claude/settings.json` e do `.opencode/opencode.jsonc`, `.opencode/commands/k-task.md`); no

@@ -13,13 +13,16 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const CATALOG = 'toolkit/catalog.json';
 const LIBRARY = '.agents/skills';
 const STACK = 'toolkit/stack';
+const OPCIONAL = 'toolkit/opcional';
 const CLAUDE_LINKS = '.claude/skills';
 const AGENTS = 'toolkit/agents';
 // Onde uma cópia de skill de candidato ou rejeitado apareceria (critério 3: sem licença confirmada, sem conteúdo).
-const SKILL_DIRS = [LIBRARY, STACK, CLAUDE_LINKS, '.opencode/skills'];
-const ESTADOS = new Set(['padrao', 'stack', 'candidato', 'rejeitado']);
+const SKILL_DIRS = [LIBRARY, STACK, OPCIONAL, CLAUDE_LINKS, '.opencode/skills'];
+const ESTADOS = new Set(['padrao', 'stack', 'opcional', 'candidato', 'rejeitado']);
 const TIPOS = new Set(['skill', 'agent', 'mcp', 'regra', 'hook']);
-const WITH_CONTENT = new Set(['padrao', 'stack']);
+const WITH_CONTENT = new Set(['padrao', 'stack', 'opcional']);
+// Onde mora a cópia canônica de cada estado com conteúdo: só a `padrao` fica ativa neste repositório.
+const BASE_BY_ESTADO = { padrao: LIBRARY, stack: STACK, opcional: OPCIONAL };
 // O que é só de um harness vive num arquivo de referência com o nome dele, carregado sob demanda.
 const HARNESS_REFERENCE = /^references\/(claude|opencode|codex)\.md$/;
 // Valem também dentro de bloco de código: um exemplo de comando é instrução da skill.
@@ -193,7 +196,7 @@ function checkItem(item, byId, problems) {
   if (!isText(item.origem?.ref)) say('sem `origem.ref`');
   if (item.tipo === 'agent') return checkAgentContent(item, say);
   if (item.tipo !== 'skill') return say(`tipo ${item.tipo} ainda sem conferência de conteúdo; só skill e agent podem ser ${item.estado}`);
-  const base = item.estado === 'padrao' ? LIBRARY : STACK;
+  const base = BASE_BY_ESTADO[item.estado];
   if (item.caminho !== `${base}/${item.id}`) return say(`caminho deveria ser ${base}/${item.id}, não ${item.caminho}`);
   checkSkillContent(item, byId, problems);
 }
@@ -234,7 +237,7 @@ function checkClaudeLinks(items, problems) {
 
 function checkOrphans(items, problems) {
   const cataloged = new Set(items.map((i) => i?.caminho).filter(isText));
-  for (const base of [LIBRARY, STACK]) {
+  for (const base of [LIBRARY, STACK, OPCIONAL]) {
     if (!isDir(abs(base))) continue;
     // Arquivo oculto (.DS_Store do Finder) não é skill.
     for (const name of readdirSync(abs(base)).filter((n) => !n.startsWith('.'))) {

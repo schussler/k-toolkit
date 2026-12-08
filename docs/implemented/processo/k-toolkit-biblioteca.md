@@ -99,8 +99,11 @@ adaptado. O catálogo substitui o ECC como inventário e é o que o dia zero e a
 }
 ```
 
-- `estado`: `padrao`, `stack`, `candidato`, `rejeitado` (este com `motivo`). `tipo`: `skill`, `agent`, `mcp`,
-  `regra`, `hook`. Agents, MCPs e regras entram no catálogo nas specs 3 e 5.
+- `estado`: `padrao`, `stack`, `opcional`, `candidato`, `rejeitado` (este com `motivo`). `tipo`: `skill`,
+  `agent`, `mcp`, `regra`, `hook`. Agents, MCPs e regras entram no catálogo nas specs 3 e 5. `opcional` é skill
+  de especialidade com conteúdo em `toolkit/opcional/<id>/`, instalada só por `--with`
+  ([`k-toolkit-revisores-e-portoes.md`](../../in-progress/processo/k-toolkit-revisores-e-portoes.md)); as
+  conferências de conteúdo dela são as de `stack`, e agent continua só `padrao`.
 - A procedência das 12 skills sai do `manifest.json` do ECC para o catálogo **antes** de qualquer remoção
   (a máquina do ECC só sai na [spec 5](k-toolkit-migracao.md)).
 - **Nenhum conteúdo é copiado sem licença confirmada por item.** Se a licença de um upstream não se confirma
@@ -110,7 +113,7 @@ adaptado. O catálogo substitui o ECC como inventário e é o que o dia zero e a
   interno da skill está quebrado; um `SKILL.md` cita caminho específico de harness (`.claude/`, `.opencode/`,
   `CLAUDE.md`, ferramenta `Agent`/`Task`) fora de `references/<harness>.md`; uma dependência declarada não existe;
   um symlink de `.claude/skills/k-*` está quebrado, não é relativo ou não aponta para `.agents/skills/k-*`;
-  existe skill em `.agents/skills/` ou `toolkit/stack/` fora do catálogo. A varredura não segue symlinks: o
+  existe skill em `.agents/skills/`, `toolkit/stack/` ou `toolkit/opcional/` fora do catálogo. A varredura não segue symlinks: o
   link do Claude é conferido como link, e o conteúdo, só na cópia canônica.
 - **Conferências acrescentadas pela revisão da fatia 2b** (desvio técnico, sem mudar o que a skill faz): o
   marcador "ferramenta `Agent`/`Task`" pega a chamada (`Agent(`), o nome entre crases e "`Task` tool" /
@@ -121,7 +124,7 @@ adaptado. O catálogo substitui o ECC como inventário e é o que o dia zero e a
   campo de texto em branco, `licenca` e `atribuicao` ausentes em **qualquer** item (critério 3), dependência que
   é candidato, rejeitado ou o próprio item, `dependencias` que não é lista, item `padrao`/`stack` de tipo que
   ainda não tem conferência de conteúdo (só `skill`, até a spec 3; `agent` também, desde a fatia 5a), cópia de candidato ou rejeitado em
-  `.agents/skills/`, `toolkit/stack/`, `.claude/skills/` ou `.opencode/skills/`, e catálogo vazio. Arquivo oculto
+  `.agents/skills/`, `toolkit/stack/`, `toolkit/opcional/`, `.claude/skills/` ou `.opencode/skills/`, e catálogo vazio. Arquivo oculto
   (`.DS_Store`) não conta como skill fora do catálogo. Desde a fatia 5a ([spec 5](k-toolkit-migracao.md)), um `agent` é conferido pelo
   contrato em `toolkit/agents/<id>.md`: só `padrao`, `caminho` igual a esse arquivo, `name` igual ao `id` e
   `description`; contrato em `toolkit/agents/` fora do catálogo também falha. Candidatos e rejeitados sem licença confirmada registram

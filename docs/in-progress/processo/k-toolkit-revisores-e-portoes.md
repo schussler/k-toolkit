@@ -1,3 +1,11 @@
+---
+codigo:
+  - scripts/install/payload.mjs
+  - scripts/catalog/catalog-check.mjs
+  - package.json
+conferido-em: 2026-12-08
+---
+
 # K Toolkit — itens sob demanda, revisor de TypeScript e portões em PR
 
 > Spec nova, a partir da migração real de um projeto com o template antigo
@@ -212,7 +220,7 @@ critério "visto funcionando" ou explicado, e os docs de `implemented/` afetados
 
 ### Feito vs pendente
 
-- [ ] A — estado `opcional`
+- [x] A — estado `opcional`
 - [ ] B — `accessibility`
 - [ ] C — `typescript-reviewer`
 - [ ] D — proposição no dia zero

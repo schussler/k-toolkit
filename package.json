@@ -19,6 +19,7 @@
     "toolkit/rules/",
     "toolkit/templates/",
     "toolkit/stack/",
+    "toolkit/opcional/",
     "toolkit/mcp.json",
     "toolkit/catalog.json",
     "scripts/install/",
