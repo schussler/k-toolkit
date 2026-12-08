@@ -10,6 +10,7 @@ codigo:
   - toolkit/templates/AGENTS.md
   - .agents/skills/k-task/references/spec.md
   - .agents/skills/k-task/references/construir.md
+  - .github/workflows/pull-request.yml
 conferido-em: 2026-12-08
 ---
 
@@ -236,4 +237,4 @@ critério "visto funcionando" ou explicado, e os docs de `implemented/` afetados
 - [x] B — `accessibility`
 - [x] C — `typescript-reviewer`
 - [x] D — proposição no dia zero
-- [ ] E — portões em PR
+- [x] E — portões em PR
