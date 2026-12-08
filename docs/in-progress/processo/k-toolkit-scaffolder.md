@@ -101,7 +101,7 @@ já tem o toolkit instalado.
 
 **Proposta (agente).**
 
-1. `pnpm link --global` no clone instala um `k-toolkit` executável de qualquer diretório; a instalação por
+1. `pnpm add -g .` no clone (o `pnpm link --global` não existe no pnpm 11) instala um `k-toolkit` executável de qualquer diretório; a instalação por
    tarball também funciona. Nenhum arquivo gerenciado é escrito fora do `--target`.
 2. `k-toolkit init <pasta-inexistente>` cria a pasta, roda `git init` e instala o toolkit; repetir o comando é
    idempotente; prévia cancelada não cria nada. Diretório existente sem `.git` não ganha repositório.
@@ -114,8 +114,10 @@ já tem o toolkit instalado.
 5. Os três harnesses geram MCP com `pnpm dlx` e versão exata; `doctor` confere pnpm, `dlx` e versão, e reporta
    `npx` antigo como deriva; instalação existente migra no `update` sem perder configuração alheia.
 6. O repositório roda com pnpm: `packageManager`, `pnpm-lock.yaml` (sem `package-lock.json`), portões
-   `pnpm test`, `pnpm run e2e`, `pnpm audit --audit-level=high`, `pnpm pack`; os ensaios T1–T7 continuam verdes
-   (T6 sem modelo) e nenhum `npm` sobra em script, teste ou doc de uso.
+   `pnpm test`, `pnpm run e2e`, `pnpm audit --audit-level=high`, `pnpm pack`; T4/T6/T7 são repetidos nos três
+   harnesses e nenhum `npm`/`npx` sobra em script de produto, teste dos adaptadores e doc de uso. O harness
+   histórico do spike (`tests/multiharness/spike/`) mantém `npx`: é o registro do desenho anterior, não caminho
+   de uso.
 7. `--yes` não responde a pergunta de atualização, e nenhum caminho não interativo fica esperando entrada.
 
 ## Contratos e docs afetados
@@ -185,5 +187,9 @@ e      `--target` alias; 16 testes do `test-author` verdes, incluindo a instala�
   a stack é desconhecida. Rejeitado gerar projeto Node por padrão.
 - **pnpm também nos MCPs** (decisão da pessoa, 2026-12-07): `pnpm dlx` nos três harnesses. Consequência aceita:
   projeto que usa o toolkit precisa de pnpm instalado. Rejeitado manter `npx` nos MCPs.
+- **Executor dos ensaios com pnpm** (decisão do agente, registrada na matriz): o E2E roda o binário local do
+  Playwright (o `pnpm exec` faria deps check no projeto descartável e abortaria sem TTY) e a tentativa da
+  ferramenta perigosa no OpenCode roda num processo **sem `--auto`**, porque `--auto` aprova o `ask`; a recusa
+  esperada não invalida o ensaio. O spike histórico mantém `npx`.
 - **Proposta (agente): `init` único para novo e existente**, com `--target` como alias; rejeitado um comando
   `create` separado.

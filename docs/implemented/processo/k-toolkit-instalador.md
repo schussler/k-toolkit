@@ -107,7 +107,7 @@ falha". Sai com ≠ 0 quando há problema e diz qual. Estado por harness: `suppo
 ### Ensaios T1–T7 sobre a instalação real
 
 Os mesmos ensaios da [spec 1](k-toolkit-spike.md), agora num projeto descartável instalado pelo tarball do
-`npm pack`, com `/k-task` real, e T6 (prévia, idempotência, update preservando edição, remove sem apagar alvo de
+`pnpm pack`, com `/k-task` real, e T6 (prévia, idempotência, update preservando edição, remove sem apagar alvo de
 link). As linhas entram em `toolkit/compatibility.md` sem a marca `spike`; o README anuncia suporte só para o
 harness com todas as linhas `passou`.
 
@@ -395,7 +395,7 @@ Tudo em diretório temporário, com `HOME` falso. T1–T7 rodam à mão e viram 
 - **Manifesto por hash** (rascunho, decisão F), **estendido para chave e bloco** (proposta do agente): o hash do
   arquivo inteiro não prova posse de `.mcp.json`, `settings.json`, `opencode.jsonc`, `AGENTS.md` e `CLAUDE.md`,
   que o projeto também edita.
-- **Só local nesta entrega** (decisão da pessoa, 2026-12-06): `npm pack` e caminho local; publicar é tarefa
+- **Só local nesta entrega** (decisão da pessoa, 2026-12-06): `pnpm pack` e caminho local; publicar é tarefa
   própria. Rejeitado: instalar por `github:`, que depende de acesso ao repositório.
 - **OpenCode ≥ 2.0** (rascunho, decisão H).
 - **Vale a linha mais recente de cada ensaio** (decisão da pessoa, 2026-12-07): no `compatibility.md`, para cada

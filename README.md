@@ -59,7 +59,7 @@ pnpm add -g ./k-toolkit-0.1.0.tgz          # instala o k-toolkit na máquina
 k-toolkit init ~/projetos/novo             # cria a pasta, git init e o toolkit; antes, checa atualização do checkout
 ```
 
-Uso: `k-toolkit <init|doctor|update|remove> [--target <dir>] [--harness claude,opencode,codex] [--with <ids>] [--yes]`.
+Uso: `k-toolkit <init [<destino>]|doctor|update|remove> [--target <dir>] [--harness claude,opencode,codex] [--with <ids>] [--yes] [--no-update]`.
 
 | Comando | O que faz |
 | --- | --- |
