@@ -32,6 +32,17 @@ test('critério 1: o workflow dispara na main e executa todos os portões antes 
     assert.match(workflow, new RegExp(gate.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), `portão ausente: ${gate}`);
   }
 
+  const jobsSection = workflow.slice(workflow.indexOf('\njobs:'));
+  const jobs = jobsSection.split(/^  (?=[a-z][\w-]*:\s*$)/m).slice(1);
+  const e2eJobs = jobs.filter((job) => job.includes('pnpm run e2e'));
+  assert.ok(e2eJobs.length > 0, 'nenhum job de E2E foi encontrado');
+  for (const job of e2eJobs) {
+    const browserInstall = job.indexOf('pnpm exec playwright install chromium --with-deps');
+    const e2e = job.indexOf('pnpm run e2e');
+    assert.ok(browserInstall >= 0 && browserInstall < e2e,
+      'cada job que executa E2E deve instalar o Chromium antes do E2E');
+  }
+
   const firstGate = Math.min(...[
     'pnpm test', 'pnpm run e2e', 'pnpm audit --audit-level=high',
   ].map((command) => workflow.indexOf(command)));

@@ -39,7 +39,8 @@ expor tokens no repositório ou nos logs.
 
 1. Um `push` na `main` inicia o workflow de publicação; o workflow também aceita `workflow_dispatch` para recuperação
    explícita de uma falha.
-2. O workflow usa Node 22 e pnpm 11, instala com `pnpm install --frozen-lockfile` e roda todos os portões aplicáveis:
+2. O workflow usa Node 22 e pnpm 11, instala com `pnpm install --frozen-lockfile`, instala o Chromium do Playwright
+   nos dois jobs que rodam E2E (validação e revalidação antes da publicação) e roda todos os portões aplicáveis:
    testes, E2E, auditoria, catálogo, render e docs-check.
 3. Se os portões falharem, o job termina sem alterar a versão nem publicar pacote.
 4. Com todos os portões verdes, o workflow incrementa o patch sem criar uma segunda publicação para o mesmo commit.
