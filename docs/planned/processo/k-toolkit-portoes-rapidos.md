@@ -1,0 +1,137 @@
+# K Toolkit — portões que não custam uma semana
+
+> Spec nova, a partir de uma investigação em dois projetos que usam o template antigo. O custo que ela ataca
+> não é o do `test-author`: é o da **rodada de portões** antes de cada commit.
+
+## Propósito
+
+Evitar, nos projetos novos, as três causas de portão lento que apareceram em dois projetos: o banco de teste
+compartilhado (trava global ou contêiner por arquivo), o teste que espera tempo de relógio, e a cadência que
+roda todos os portões a cada commit sem saber quanto cada um custa.
+
+## Comportamento atual e evidências
+
+### Projeto A — backend Go com Postgres, 66 commits em 4 dias
+
+- **72 rodadas completas dos portões antes do commit**, mediana de **21 min** e máximo de 109 min: somadas,
+  cerca de **35 h**. É o maior custo da implementação, à frente do `test-author` (~7 h), das provas por mutação
+  (~3,5 h) e dos testes Go locais (~3 h).
+- Nas duas fases com mais commits, os portões somaram 12,5 h em 13 commits e 15,8 h em 14 commits.
+- O helper de banco abre sempre o mesmo banco e serializa todo teste com uma trava de sessão de chave fixa: os
+  pacotes que o runner roda em paralelo fazem fila. A suíte de paridade repete o mesmo desenho. A tabela de
+  portões precisa de `-timeout` de 30 e 40 minutos por causa da fila.
+- 28 arquivos de teste usam espera de relógio; os instáveis conhecidos são de tempo.
+- 16 das 72 rodadas esperaram outro projeto liberar o Docker da máquina.
+- **Nenhum portão tinha a duração medida**: só a da rodada inteira.
+
+### Projeto B — suíte de caixa-preta em Node com Postgres
+
+- `make test` em ~31 min; a suíte de caixa-preta (326 arquivos, 4.063 testes) em 26 min 23 s, com 162 min
+  somados espremidos pelo paralelismo.
+- O helper sobe um contêiner de Postgres e aplica **73 migrações em cada arquivo** que precisa de banco.
+- Testes que esperam relógio: 223 s, 148 s, 140 s e 102 s nos quatro mais lentos; os de silêncio, falha e SLA
+  ficam instáveis com a máquina carregada.
+- O Docker local tem 4 CPUs e 16 GB e divide a máquina com outros projetos.
+
+### O que os dois têm em comum
+
+O banco de teste não é isolado de um jeito barato — um serializa, o outro recria tudo —, os testes esperam
+relógio, e o template não mede nem limita a duração dos portões. As skills de stack do catálogo (`k-go`,
+`k-postgres`, `k-tdd`) não são o lugar da correção: elas vêm do ECC e são substituídas na atualização de stack.
+
+## Comportamento desejado
+
+### `toolkit/rules/testing.md` — seção Isolation
+
+- Cada arquivo de teste usa um **banco lógico próprio**, criado de um banco modelo com as migrações aplicadas
+  **uma vez por rodada** (`CREATE DATABASE ... TEMPLATE` no Postgres, ou o equivalente da stack), e apagado no
+  fim. Não se usa trava global sobre banco compartilhado, nem um servidor de banco por arquivo — salvo o teste
+  que precisa de outra imagem ou de um banco sem as migrações, e ele diz por quê.
+- Teste **não espera tempo de relógio** para observar comportamento: usa relógio controlado ou intervalo
+  configurável no modo de teste, sem mudar o comportamento de produção. Espera por condição tem prazo curto e
+  nomeado.
+- Uma rodada interrompida não deixa banco nem contêiner que afete a rodada seguinte.
+
+### `toolkit/agents/test-author.md`
+
+As duas regras acima também no corpo do agente, porque ele trabalha com contexto limpo e não lê a regra do
+projeto por conta própria.
+
+### `toolkit/rules/verification.md`
+
+- **Medição:** um script versionado mede cada portão e, no portão de teste, as partes e os 20 arquivos mais
+  lentos. A coluna Observação da tabela de portões registra a duração medida e a data.
+- **Orçamento:** portão "na iteração" que passe de **3 min** vira item do backlog do projeto, com a medição.
+- **Instável:** repete só a suíte que falhou, com a evidência no commit e linha no backlog; duas instabilidades
+  na mesma suíte viram tarefa; quarentena explícita com dono e prazo.
+- **Carga da máquina:** a regra diz a CPU e a memória recomendadas para o Docker local e manda conferir outros
+  contêineres de pé antes de culpar o código.
+
+### `toolkit/templates/AGENTS.md` e dia zero
+
+- A tabela de portões ganha a duração medida na coluna Observação, e o gatilho do dia zero pede o script e a
+  medição de cada portão.
+- `toolkit/rules/feature-lifecycle.md` §0 repete o pedido no dia zero, para o projeto nascer com a tabela
+  preenchida e o script rodando.
+
+### Script de medição
+
+`scripts/gates/gates-time.mjs`, entregue pelo payload junto de `scripts/docs-check/`: lê a tabela do
+`AGENTS.md`, roda cada comando com o tempo, imprime a tabela com o total e o nome do portão mais lento. Para os
+20 arquivos mais lentos, usa o reporter do runner de teste do projeto, quando houver.
+
+### `k-retro`
+
+A retro passa a perguntar quanto tempo a sessão esperou em portão e propõe ajuste quando passar do orçamento,
+com a medição ao lado da proposta.
+
+## Cadência dos portões — decisão em aberto
+
+Hoje a regra é "antes de qualquer commit, todos". Com uma suíte de 30 min, isso custou 35 h em quatro dias.
+
+| Opção | O que muda | Risco |
+| --- | --- | --- |
+| **A. Manter** | nada | o custo continua; commit fica caro |
+| **B. Três níveis** | "na iteração" (rápidos), "antes do commit" (rápidos + suítes da área tocada) e "antes da entrega" (rodada completa, uma vez, antes de PR, graduação ou publicação) | um defeito pode entrar em commit intermediário e só aparecer na entrega |
+
+A decisão é da pessoa e não entra no texto das regras sem aprovação. A spec registra as duas opções com os
+números.
+
+## Ferramentas do catálogo para esta tarefa
+
+**Proposta (agente).** Nenhum item novo. A correção é texto e script do próprio toolkit: `toolkit/rules/`,
+`toolkit/agents/test-author.md`, `toolkit/templates/AGENTS.md` e um script novo no payload. As skills de stack
+do ECC não são tocadas.
+
+## Critérios de aceite
+
+1. `testing.md` e `test-author.md` trazem as duas regras — banco lógico próprio a partir de um modelo e sem
+   espera de relógio —, cada uma com o porquê em uma frase.
+2. O dia zero pede a medição e a tabela nasce com a coluna Observação dizendo onde registrar a duração.
+3. `verification.md` diz o limite de 3 min do portão "na iteração" e o que fazer quando estoura, e traz a regra
+   do instável e a da carga da máquina.
+4. `scripts/gates/gates-time.mjs` existe, é instalado pelo payload e mede cada portão a partir da tabela.
+5. Nenhuma skill de stack do catálogo é editada: `git diff` nos caminhos de `toolkit/stack/` vazio.
+6. A cadência aparece como decisão em aberto, com as duas opções e os números, e o texto das regras não muda.
+7. `docs-check diff` e `docs-check links` saem com 0.
+
+## Decisões
+
+- **Banco modelo + banco lógico por arquivo** (proposta do agente): elimina a fila da trava global e o custo de
+  migrar a cada arquivo. Rejeitado manter a serialização, que transforma paralelismo em fila, e o contêiner por
+  arquivo, que multiplica migrações.
+- **Sem espera de relógio no teste** (proposta do agente): espera fixa é a fonte dos instáveis de tempo.
+  Rejeitado apenas aumentar o prazo, que troca instabilidade por lentidão.
+- **Script de medição no payload** (proposta do agente): sem número, orçamento é opinião. Rejeitado medir só a
+  rodada inteira, que não diz qual portão pagar.
+- **Cadência como decisão em aberto** (proposta do agente): muda uma garantia do fluxo e exige aprovação.
+  Rejeitado mudar a regra junto com o resto, por ser a mudança de maior risco.
+- **Não tocar nas skills de stack** (proposta do agente): elas vêm do ECC e seriam sobrescritas na atualização.
+  Rejeitado pôr as regras no `k-go`/`k-postgres`.
+
+## Fora de escopo / questões em aberto
+
+- A decisão de cadência (opções A e B acima).
+- Migrar ou otimizar os dois projetos que geraram a evidência: cada um tem a sua tarefa.
+- Acelerar os portões do próprio toolkit, que levam cerca de um minuto.
+- Testes em Windows.

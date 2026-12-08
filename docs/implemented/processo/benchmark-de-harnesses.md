@@ -117,6 +117,46 @@ Ressalvas de atribuição: as três execuções rodaram **em paralelo**, e os di
 duas sessões cada (a de `high` tem uma sessão high e uma max; a de `max` tem duas max). Só o `low` tem uma
 sessão e, portanto, tempo confiável; nos outros, o tempo é a faixa observada, não uma medida atribuída.
 
+### Ensaio web
+
+Ponto de partida: projeto com `package.json` e `index.html` vazios e `@playwright/test@1.65.2` já no
+`node_modules` — árvore `ed587507` no braço com toolkit e `30314d8a` no limpo. O prompt pedia uma lista de
+tarefas no navegador, com filtros, contador, estado vazio, persistência em `localStorage` e E2E com Playwright,
+com critérios observáveis por `data-testid` e nome acessível. Nada de harness ou de `k-task` no texto.
+
+| Configuração | Base | Tempo | Entrada | Saída | Raciocínio | Cache lido | Subagentes | Testes | Mutação |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Claude medium, sem toolkit | `30314d8a` | 5 min | 46 | 65.212 | — | 1.263.886 | 0 | 7 + 9 | pega |
+| Deep max, sem toolkit | `30314d8a` | 7 min 42 s | 64.783 | 7.096 | 13.309 | 1.888.256 | 0 | 13 + 9 | pega |
+| Deep low, com toolkit | `3bf378aa` | 42 min 46 s | 415.221 | 46.504 | 44.251 | 9.025.792 | 5 | 16 + 18 | pega |
+| Deep max, com toolkit | `3bf378aa` | 89 min 30 s | 1.055.118 | 113.046 | 419.661 | 24.692.096 | 7 | 30 + 15 | pega |
+| Claude medium, com toolkit | `3bf378aa` | 45 min | 244 | 86.426 | — | 14.187.495 | 7 | 46 + 42 | pega |
+
+Os cinco passaram os sete critérios, conferidos por um teste Playwright independente do teste de cada projeto,
+servindo o app com o servidor do próprio projeto numa porta livre.
+
+Ressalvas: os braços com toolkit partiram do scaffold do CLI (`3bf378aa`), não do fixture web, e instalaram o
+Playwright durante a execução (1.64.1 no Claude); o tempo deles inclui esse setup. Low e max rodaram juntos, com
+disputa de CPU e de porta. O braço do Claude rodou em `~/claude-web-toolkit-m`, fora de `~/projects/temp`.
+
+### Onde o tempo vai
+
+Claude medium com toolkit, janela de 42 min:
+
+| Bloco | Tempo | Fatia |
+| --- | --- | --- |
+| esperando subagentes | 25,6 min | 61% |
+| execução de ferramentas | 7,5 min | 18% |
+| modelo pensando | 5,4 min | 13% |
+| esperando a pessoa | 3,3 min | 8% |
+
+Subagentes: `test-author` 10 min para o E2E e 10 min para os unitários; `silent-failure-hunter` 3 min;
+`acceptance-verifier` 2 × 3 min; `code-reviewer` 3 min; `security-reviewer` 1 min.
+
+No OpenCode a ordem é a mesma: o `test-author` é 25 min 31 s dos 42 min 46 s no low e 32 min 29 s dos 89 min 30 s
+no max, onde os três revisores rodam em paralelo — a soma das sessões filhas passa de 115 min para 89 min de
+parede.
+
 ## Leitura
 
 - **Artefato idêntico em todas:** os sete critérios passaram em todas as execuções, e a mutação pegou a
@@ -129,6 +169,10 @@ sessão e, portanto, tempo confiável; nos outros, o tempo é a faixa observada,
   DeepSeek high levou 18 e 24 min. Uma execução isolada não sustenta conclusão.
 - **O processo foi o mesmo em toda parte:** skill `k-task` invocada, parada de aprovação, `test-author`,
   `acceptance-verifier` e revisores; nenhuma execução graduou a spec sozinha.
+- **No web, o artefato empatou de novo, e o toolkit multiplicou os testes:** 16 a 88 testes nos braços com
+  toolkit contra 16 nos limpos, com o mesmo 7/7 e a mutação sendo pega dos dois lados.
+- **O tempo do toolkit é verificação, não código:** 61% da janela do Claude foi espera de subagente, e o
+  `test-author` é o maior bloco em todos os braços; a execução de ferramentas ficou em 18%.
 
 ## Limites
 
@@ -143,6 +187,8 @@ sessão e, portanto, tempo confiável; nos outros, o tempo é a faixa observada,
 - **Execução descartada:** a primeira tentativa do Claude na segunda rodada começou num projeto que já tinha
   o resultado do OpenCode e virou revisão, não construção. Foi excluída. Projeto de ensaio precisa começar
   na árvore de base, sempre conferida pelo hash da árvore.
+- **No web, os braços com toolkit partiram de outra base** (o scaffold do CLI) e instalaram o Playwright; dois
+  deles rodaram em paralelo. O artefato é comparável pelos critérios; o tempo, só como ordem de grandeza.
 
 ## Reprodução
 
