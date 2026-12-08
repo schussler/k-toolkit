@@ -140,7 +140,5 @@ Switch(
 
 ## Related Skills
 
-- `frontend-patterns`
-- `design-system`
-- `liquid-glass-design`
-- `swiftui-patterns`
+- `k-ui-review`
+- `k-ui-design`

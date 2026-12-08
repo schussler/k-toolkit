@@ -439,8 +439,8 @@ A `k-task` põe a tarefa numa via logo depois de entender o estado atual, de cim
 
 ### 12. A tarefa propõe e adota as ferramentas do ECC que ajudam nela
 
-> **Removido em 2026-12 (`k-toolkit-migracao.md`):** a `k-task` propõe na spec os itens `opcional` ou `stack` do
-> `toolkit/catalog.json` (seção "Ferramentas do catálogo para esta tarefa"), e o sync com o ECC saiu. O texto
+> **Removido em 2026-12 (`k-toolkit-migracao.md`):** a `k-task` propõe na spec os itens `candidato` ou `stack` do
+> `toolkit/catalog.json` (desde `k-toolkit-revisores-e-portoes.md`, `opcional` ou `stack`) (seção "Ferramentas do catálogo para esta tarefa"), e o sync com o ECC saiu. O texto
 > abaixo fica como registro.
 
 Acrescentado em 2026-11-12, na branch `harness-meio-termo`. Com a adoção fora da tarefa (seção 7), o CRM-k0d3r

@@ -1,7 +1,7 @@
 // Critério 4 de docs/in-progress/processo/k-toolkit-revisores-e-portoes.md (fatia A, estado `opcional`): o
 // `--with` aceita skill `opcional`, com a mesma expansão de dependências de `stack`, e recusa com 2 e mensagem que
 // nomeia o id o que não é skill instalável (id desconhecido, item que não é skill, candidato).
-// O item `opcional` é de fixture, injetado no catálogo da cópia do pacote (o real, accessibility, chega na fatia B):
+// O item `opcional` é de fixture, injetado no catálogo da cópia do pacote (o real, accessibility, é da fatia B):
 // as recusas rodam no mesmo pacote em que o `opcional` é aceito, para "candidato recusado" valer onde o estado
 // novo existe. Fica de fora o que é dos critérios 1 a 3 (manifesto, link, idempotência, update, init sem flag).
 import { test, before, after } from 'node:test';

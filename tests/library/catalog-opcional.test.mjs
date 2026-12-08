@@ -4,8 +4,8 @@
 // Fixtures descartáveis montadas em tempo de execução, como em catalog-check.test.mjs (uma SKILL.md estática sob
 // tests/ seria uma segunda cópia com o mesmo name:). O id do `opcional` de fixture não começa com `k-`, como os
 // opcionais reais (accessibility), para não cair na conferência de links do Claude, que olha só `k-*`.
-// Hoje todo item `opcional` sai recusado por "estado inválido": por isso cada recusa confere antes que a fixture
-// válida com `opcional` sai com 0, e confere o motivo da recusa.
+// Antes da fatia A, todo item `opcional` saía recusado por "estado inválido": por isso cada recusa confere antes
+// que a fixture válida com `opcional` sai com 0, e confere o motivo da recusa.
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';

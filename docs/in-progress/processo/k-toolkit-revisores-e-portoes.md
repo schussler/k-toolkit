@@ -75,7 +75,8 @@ onde um erro aparece.
 
 - `accessibility` (ECC, `ref 76aaa77`, MIT) passa de `candidato` a `opcional`, com o SKILL.md portado para
   `toolkit/opcional/accessibility/` e a atribuição no catálogo. O conteúdo upstream (6,5 KB) não cita caminho de
-  harness nem link relativo; entra sem adaptação além da atribuição.
+  harness nem link relativo; entra sem adaptação além da atribuição, exceto "Related Skills", que citava skills
+  fora do toolkit e passa a citar `k-ui-review` e `k-ui-design` (desvio técnico da revisão, 2026-12-08).
 - Instalável por `k-toolkit init --with accessibility`; idempotente como as demais.
 
 ### Revisor de TypeScript

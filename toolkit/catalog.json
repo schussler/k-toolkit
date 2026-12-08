@@ -768,7 +768,7 @@
     },
     "licenca": "MIT",
     "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
-    "adaptacao": "Conteúdo sem mudança. Opcional: instalada só por `k-toolkit init --with accessibility`, quando um critério da tarefa pede auditoria de acessibilidade que a k-ui-review não cobre.",
+    "adaptacao": "Conteúdo sem mudança, exceto Related Skills, que citava skills fora do toolkit e passa a citar k-ui-review e k-ui-design. Opcional: instalada só por `k-toolkit init --with accessibility`, quando um critério da tarefa pede auditoria de acessibilidade que a k-ui-review não cobre.",
     "dependencias": []
   },
   {
