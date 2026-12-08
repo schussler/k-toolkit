@@ -1,6 +1,6 @@
 {
   "name": "@schussler/k-toolkit",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": false,
   "packageManager": "pnpm@11.10.0",
   "description": "Lifecycle docs-first de tarefa para Claude Code e OpenCode, com biblioteca local de skills curadas.",
