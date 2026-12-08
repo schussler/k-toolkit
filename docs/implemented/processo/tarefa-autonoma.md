@@ -439,7 +439,7 @@ A `k-task` põe a tarefa numa via logo depois de entender o estado atual, de cim
 
 ### 12. A tarefa propõe e adota as ferramentas do ECC que ajudam nela
 
-> **Removido em 2026-12 (`k-toolkit-migracao.md`):** a `k-task` propõe na spec os itens `candidato` ou `stack` do
+> **Removido em 2026-12 (`k-toolkit-migracao.md`):** a `k-task` propõe na spec os itens `opcional` ou `stack` do
 > `toolkit/catalog.json` (seção "Ferramentas do catálogo para esta tarefa"), e o sync com o ECC saiu. O texto
 > abaixo fica como registro.
 

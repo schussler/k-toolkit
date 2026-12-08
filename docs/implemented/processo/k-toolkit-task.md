@@ -127,8 +127,10 @@ antes de corrigir; o subagente por doc é traduzido nas referências de harness 
 
 A seção "Ferramentas do ECC para esta tarefa" do
 [`feature-spec-template.md`](../../implemented/processo/feature-spec-template.md) vira "Ferramentas do catálogo
-para esta tarefa": itens `candidato` ou `stack` de `toolkit/catalog.json` que ajudariam, como proposta, e
-fontes externas só quando há lacuna. Os docs de `implemented/` que citam `/audit-docs`
+para esta tarefa": itens `opcional` ou `stack` de `toolkit/catalog.json` que ajudariam, como proposta, e
+`candidato` ou fonte externa só como nota de lacuna para a `k-retro` (desde
+[`k-toolkit-revisores-e-portoes.md`](../../in-progress/processo/k-toolkit-revisores-e-portoes.md); antes,
+`candidato` também era proposto). Os docs de `implemented/` que citam `/audit-docs`
 ([`verificacao-de-docs.md`](../../implemented/processo/verificacao-de-docs.md)) e o processo da tarefa
 ([`tarefa-autonoma.md`](../../implemented/processo/tarefa-autonoma.md)) passam a citar `k-audit-docs` e
 apontar para `k-task` como o contrato multi-harness.

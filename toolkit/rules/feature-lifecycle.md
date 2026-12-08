@@ -58,9 +58,11 @@ Se a seção `## Stack` do `AGENTS.md` estiver vazia ou não refletir os arquivo
 tarefa de código: detecte a stack, proponha o texto da seção e as linhas da tabela "Portões de verificação" (com
 a coluna "Quando": "na iteração" para os portões rápidos, "antes do commit" para os lentos). Se o idioma de
 "Convenções" e "Projeto em um parágrafo" ainda forem placeholder, o idioma vira pergunta da entrevista e o
-parágrafo vira proposta na spec; tudo entra no `AGENTS.md` no primeiro commit da tarefa. Os itens de `toolkit/catalog.json` que
-ajudariam na tarefa (revisores, skills de padrões e de testes) vão para a spec como proposta, e a `k-task`
-os adota depois da aprovação, num commit à parte. Nada é adotado sem confirmação humana: a confirmação é a da
+parágrafo vira proposta na spec; tudo entra no `AGENTS.md` no primeiro commit da tarefa. Os itens de `toolkit/catalog.json` com conteúdo
+no pacote que ajudariam na tarefa (`stack`: skills de padrões e de testes da linguagem; `opcional`: skills de
+especialidade, como `accessibility`) vão para a spec como proposta, e a `k-task` os adota depois da aprovação,
+com `k-toolkit init --with <id>`, num commit à parte. Item `candidato` não está no pacote: não é proposto para
+adoção na tarefa; promovê-lo é da `k-retro`, no repositório do toolkit. Nada é adotado sem confirmação humana: a confirmação é a da
 parada.
 
 ## 1. Pesquisar e especificar

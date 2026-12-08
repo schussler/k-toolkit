@@ -38,10 +38,11 @@ exclusão; o que nunca pode ir para log, URL ou mensagem de erro.>
 
 ## Ferramentas do catálogo para esta tarefa
 
-<Itens `candidato` ou `stack` do `toolkit/catalog.json` que ajudariam nesta tarefa, como **Proposta
+<Itens `opcional` ou `stack` do `toolkit/catalog.json` que ajudariam nesta tarefa, como **Proposta
 (agente)**: uma linha por item, com o que faz, por que ajuda aqui e em qual etapa entra (revisão, testes,
-código). Fontes externas só quando o catálogo tem uma lacuna, também como proposta. Se nada serve, diga isso e
-onde procurou. A aprovação da spec aprova a adoção do que ficar.>
+código); a adoção é `k-toolkit init --with <id>`. Item `candidato` ou fonte externa não é adotado na tarefa:
+uma lacuna vira nota, com origem e licença, para a `k-retro`. Se nada serve, diga isso e onde procurou. A
+aprovação da spec aprova a adoção do que ficar.>
 
 ## Decisões
 <o quê / por quê / alternativa rejeitada, 2–6 linhas cada. Decisão ainda não aprovada pela pessoa é

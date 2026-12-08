@@ -7,6 +7,9 @@ codigo:
   - toolkit/opcional/accessibility/SKILL.md
   - toolkit/agents/typescript-reviewer.md
   - toolkit/rules/code-review.md
+  - toolkit/templates/AGENTS.md
+  - .agents/skills/k-task/references/spec.md
+  - .agents/skills/k-task/references/construir.md
 conferido-em: 2026-12-08
 ---
 
@@ -98,7 +101,9 @@ onde um erro aparece.
 - Ao propor `accessibility`, a spec diz **por que a `k-ui-review` não cobre** o critério daquela tarefa; sem
   essa justificativa, a skill não é proposta.
 - `candidato` continua significando "não está no pacote"; a `k-retro` segue como o lugar de propor fontes
-  externas e de promover candidato a item do catálogo.
+  externas e de promover candidato a item do catálogo. Na spec da tarefa, um `candidato` ou uma fonte externa que
+  cobriria uma lacuna vira nota, com origem e licença, e na construção uma linha do backlog para a `k-retro`
+  (desvio técnico, 2026-12-08: o `construir.md` antes mandava conferir e adotar o candidato na própria tarefa).
 
 ### Portões em PR
 
@@ -230,5 +235,5 @@ critério "visto funcionando" ou explicado, e os docs de `implemented/` afetados
 - [x] A — estado `opcional`
 - [x] B — `accessibility`
 - [x] C — `typescript-reviewer`
-- [ ] D — proposição no dia zero
+- [x] D — proposição no dia zero
 - [ ] E — portões em PR

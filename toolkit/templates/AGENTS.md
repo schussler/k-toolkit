@@ -41,7 +41,8 @@ Nenhuma regra registrada ainda. Cada regra entra numerada, com **o porquê** e o
 > **Gatilho:** se esta seção estiver vazia ou não refletir os arquivos do repositório, antes da primeira tarefa
 > de código: detecte a stack e proponha o texto desta seção e as linhas da tabela de portões. Na mesma tarefa, o
 > idioma de "Convenções" vira pergunta da entrevista e "Projeto em um parágrafo" vira proposta. A tarefa também
-> propõe na spec os itens de `toolkit/catalog.json` (`candidato` ou `stack`) que ajudariam nela.
+> propõe na spec os itens de `toolkit/catalog.json` com conteúdo no pacote (`opcional` ou `stack`) que ajudariam
+> nela; a adoção é `k-toolkit init --with <id>`, depois da aprovação.
 
 ## Portões de verificação
 

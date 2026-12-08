@@ -8,11 +8,10 @@ Leia antes `toolkit/lifecycle/papeis.md` e `toolkit/lifecycle/portoes.md`.
 Se a parada aprovou itens de "Ferramentas do catálogo para esta tarefa", adote-os antes do primeiro
 `test-author`, num commit só (`chore(toolset): adota <itens> do catálogo`):
 
-- item `stack` já tem conteúdo no toolkit (o `caminho` dele em `toolkit/catalog.json`); a adoção instala a
-  cópia no projeto como o toolkit instala os itens por stack;
-- item `candidato` ou fonte externa só entra depois de conferidos conteúdo, caminhos e licença, com o item
-  atualizado no catálogo. Se essa conferência não couber nesta tarefa, diga na entrega e registre em
-  `docs/planned/backlog.md`.
+- item `stack` ou `opcional` já tem conteúdo no pacote; a adoção é `k-toolkit init --with <id>` (ou
+  `k-toolkit update`, se o item já está instalado), que instala a cópia e a registra no manifesto;
+- item `candidato` ou fonte externa não é adotado no projeto: não tem conteúdo no pacote. Se a spec o anotou
+  como lacuna, registre-o em `docs/planned/backlog.md` para a `k-retro`.
 
 A confirmação é a da parada: não pergunte de novo. Se o harness só reconhece o item numa sessão nova, a
 referência dele diz o que fazer.
