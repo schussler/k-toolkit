@@ -101,6 +101,22 @@ OpenCode, `opencode-go/deepseek-v4.1-flash`:
 Custo registrado: **0** em todas as execuções do OpenCode, que roda no plano `opencode-go`. O Claude não
 registra custo por token no transcrito; o valor em dinheiro não foi medido.
 
+OpenCode **sem o toolkit**, em diretório vazio, com o mesmo prompt:
+
+| Variant | Execução | Tempo | Entrada | Saída | Raciocínio | Cache lido | Testes | Mutação |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| low | 1 | 31 s | 19.991 | 1.639 | 580 | 53.760 | 6 | 4 |
+| high | — | 1 min 10 s a 1 min 54 s | 55.330 | 8.609 | 3.872 | 456.576 | 11 | 4 |
+| max | — | 1 min 41 s a 2 min 10 s | 56.087 | 5.959 | 9.395 | 471.424 | 10 | 5 |
+
+Os três passaram os sete critérios e a mutação. Como não há projeto com o toolkit, não há spec, parada de
+aprovação, `test-author`, `acceptance-verifier`, portões nem commit: o artefato fica igual e o rastro
+desaparece.
+
+Ressalvas de atribuição: as três execuções rodaram **em paralelo**, e os diretórios `high` e `max` guardam
+duas sessões cada (a de `high` tem uma sessão high e uma max; a de `max` tem duas max). Só o `low` tem uma
+sessão e, portanto, tempo confiável; nos outros, o tempo é a faixa observada, não uma medida atribuída.
+
 ## Leitura
 
 - **Artefato idêntico em todas:** os sete critérios passaram em todas as execuções, e a mutação pegou a
@@ -122,6 +138,8 @@ registra custo por token no transcrito; o valor em dinheiro não foi medido.
 - **Fixture pequeno de propósito:** um CLI, critérios fechados, sem UI e sem rede. O ensaio não mede onde o
   esforço extra salva uma tarefa ambígua ou grande.
 - **Custo do Claude ausente.** Sem preço por token no transcrito, o valor não foi calculado.
+- **A rodada sem toolkit rodou em paralelo e com duas sessões em dois diretórios**, então tempo e tokens dela
+  não são atribuíveis por configuração; servem como contraste de ordem de grandeza, não como medida fina.
 - **Execução descartada:** a primeira tentativa do Claude na segunda rodada começou num projeto que já tinha
   o resultado do OpenCode e virou revisão, não construção. Foi excluída. Projeto de ensaio precisa começar
   na árvore de base, sempre conferida pelo hash da árvore.
