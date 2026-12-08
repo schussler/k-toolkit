@@ -12,7 +12,7 @@ codigo:
   - scripts/install/fsutil.mjs
   - scripts/install/diff.mjs
   - scripts/install/jsonc-edit.mjs
-conferido-em: 2026-12-07
+conferido-em: 2026-12-08
 ---
 
 # K Toolkit 4/5 — instalador `k-toolkit` (init, doctor, update, remove) e ensaios T1–T7
@@ -37,11 +37,16 @@ instalado. Depois, repetir T1–T7 sobre um projeto instalado de verdade e só e
 ### Forma de execução
 
 - CLI Node/ESM em `scripts/install/k-toolkit.mjs`, `bin` do `package.json` (`"private": true`). Roda por
-  `npx <tarball do npm pack> <comando>` ou `node <caminho>/scripts/install/k-toolkit.mjs <comando>`, sempre com
-  `--target <dir>` (padrão: diretório atual). Nada é instalado globalmente; nada gerenciado vai ao home; nenhuma
-  configuração global de harness é lida para decidir ou escrita.
-- Comandos: `init [--harness claude,opencode] [--with k-go,…] [--yes]`, `doctor`, `update [--yes]`,
-  `remove [--yes]`. Sem `--yes`, todo comando que escreve mostra a **prévia** (caminhos, dependências, MCPs com
+  `node <caminho>/scripts/install/k-toolkit.mjs <comando>` ou pelo `k-toolkit` instalado globalmente com
+  `pnpm add -g ./k-toolkit-<versão>.tgz` (ou `pnpm add -g .` no clone); nada gerenciado vai ao home. O alvo é o
+  destino posicional do `init` ou `--target <dir>` (padrão: diretório atual).
+- Comandos: `init [<destino>] [--harness claude,opencode,codex] [--with k-go,…] [--yes] [--no-update]`,
+  `doctor`, `update [--yes]`, `remove [--yes]`. No `init`, destino inexistente é criado com os pais e ganha
+  `git init`; destino existente não ganha repositório.
+- Antes da prévia, o `init` confere o checkout do toolkit (`git fetch`, comparação com o upstream) e, com
+  "sim", faz `pull --ff-only` + `pnpm install --frozen-lockfile` quando o lock muda, reexecutando o comando.
+  `--yes`, `--no-update` e entrada não interativa pulam a checagem com aviso; falha de rede ou de pull não
+  bloqueia a instalação. Sem `--yes`, todo comando que escreve mostra a **prévia** (caminhos, dependências, MCPs com
   versão, requisitos e permissões, conflitos) e pergunta; responder "não" ou fechar a entrada não escreve nada.
 - macOS e Linux. Em outro SO, ou num sistema de arquivos sem symlink, falha com mensagem explícita, sem cópia.
 - O payload vem do próprio pacote e é o mínimo para `/k-task` rodar no alvo:
@@ -102,7 +107,7 @@ falha". Sai com ≠ 0 quando há problema e diz qual. Estado por harness: `suppo
 ### Ensaios T1–T7 sobre a instalação real
 
 Os mesmos ensaios da [spec 1](k-toolkit-spike.md), agora num projeto descartável instalado pelo tarball do
-`npm pack`, com `/k-task` real, e T6 (prévia, idempotência, update preservando edição, remove sem apagar alvo de
+`pnpm pack`, com `/k-task` real, e T6 (prévia, idempotência, update preservando edição, remove sem apagar alvo de
 link). As linhas entram em `toolkit/compatibility.md` sem a marca `spike`; o README anuncia suporte só para o
 harness com todas as linhas `passou`.
 
@@ -146,7 +151,7 @@ tirarem dessas pastas um arquivo ou uma chave cujo conteúdo o atacante conhece;
    ensaio é `passou`. (Redação de 2026-12-07; antes, "com todas as linhas `passou`": ver Decisões.)
 8. [C2] Nas linhas T1 e T2: os dois harnesses descobrem `/k-task` e carregam um arquivo de referência;
    `test-author` e `acceptance-verifier` rodam com contexto limpo (canário ausente nos filhos).
-9. [C5] `npm test` cobre o instalador e os adaptadores e sai com 0.
+9. [C5] `pnpm test` cobre o instalador e os adaptadores e sai com 0.
 10. Num projeto recém-instalado, `node scripts/docs-check/docs-check.mjs links` sai com 0 e `/k-task` acha o
     template de spec, o backlog e as pastas de estado que cita.
 
@@ -159,7 +164,7 @@ Decisões do agente sobre o que a spec deixava aberto, dentro do escopo aprovado
 - **Sondas de 2026-12-07 (antes dos testes).** Os adaptadores da spec 3 carregam nos dois harnesses: no OpenCode
   2.2.7, `opencode debug agents` (config isolada em `XDG_*` temporário) lista `test-author` e
   `acceptance-verifier` com descrição, corpo e as permissões traduzidas (`edit`, `shell`, `webfetch`,
-  `websearch`, a negação do Playwright e `external_directory`); no Claude Code, `claude -p --setting-sources
+  `websearch`, a permissão do Playwright e `external_directory`); no Claude Code, `claude -p --setting-sources
   project,local` lista os dois. Controle: com o frontmatter de `test-author` quebrado, ele some nos dois. O
   OpenCode 2.2.7 converte o formato V1 que o render escreve (`permission`, `bash`) para o V2 (`permissions`,
   `shell`); o instalador escreve o mesmo V1.
@@ -170,8 +175,8 @@ Decisões do agente sobre o que a spec deixava aberto, dentro do escopo aprovado
   marcador dos agents gerados passa a ser `# gerado pelo K Toolkit a partir de toolkit/; não edite à mão`,
   verdadeiro nos dois lugares. `scripts/render/` não vai para o alvo: lá, quem regenera é o `update`.
 - **Interface.** `node scripts/install/k-toolkit.mjs <init|doctor|update|remove> [--target <dir>]
-  [--harness claude,opencode] [--with <id>,…] [--yes]`; `--target` padrão é o diretório atual, `--harness`
-  padrão é os dois, `--with` aceita só ids `stack` do `toolkit/catalog.json`. O `package.json` ganha `bin`
+  [--harness claude,opencode,codex] [--with <id>,…] [--yes]`; `--target` padrão é o diretório atual,
+  `--harness` padrão é Claude + OpenCode, `--with` aceita só ids `stack` do `toolkit/catalog.json`. O `package.json` ganha `bin`
   (`k-toolkit`) e `files` (só o payload e o instalador).
 - **Saída.** 0 feito (inclusive "nada a fazer" e itens editados mantidos); 1 o `doctor` achou problema; 2
   recusa (argumento inválido, SO sem suporte, sistema de arquivos sem symlink, JSONC inválido, caminho fora do
@@ -230,9 +235,9 @@ Decisões do agente sobre o que a spec deixava aberto, dentro do escopo aprovado
   rede): confere a declaração, e diz que o E2E se confere com o portão E2E. Playwright ou navegadores ausentes
   no projeto são **aviso** (estado `limited`, com o comando de preparação), não problema; a saída é 1 só
   com problema.
-- **Pacote real nos testes.** Um teste da 4a roda `npm pack` (cache do npm em diretório temporário), extrai o
+- **Pacote real nos testes.** Um teste da 4a roda `pnpm pack` (cache do pnpm em diretório temporário), extrai o
   tarball e roda o `init` a partir da cópia extraída: o `files` do `package.json` e a falta dos links no
-  tarball (o `npm pack` não leva os links de `.claude/skills/`) ficam cobertos antes dos ensaios da 4b.
+  tarball (o `pnpm pack` não leva os links de `.claude/skills/`) ficam cobertos antes dos ensaios da 4b.
 
 ### Notas da implementação da 4a
 
@@ -306,11 +311,11 @@ Desvios técnicos decididos na implementação dos ensaios reais:
 
 - **Executor próprio em `tests/multiharness/real/`.** O executor do spike (`tests/multiharness/spike/`) monta o
   projeto com um protótipo à mão; o real monta um projeto descartável sem toolkit (`projeto.mjs#baseProject`),
-  instala pelo `k-toolkit init --yes` do pacote extraído do tarball do `npm pack` e commita. Os veredictos leem
+  instala pelo `k-toolkit init --yes` do pacote extraído do tarball do `pnpm pack` e commita. Os veredictos leem
   o registro estruturado (`registro.mjs`), não a prosa do modelo. O executor do spike fica como está: as
   linhas `spike` apontam para ele.
 - **`jsonc-parser` por link.** O pacote extraído recebe `node_modules/jsonc-parser` como link para o do
-  repositório, sem rede; o `npm pack` roda com cache próprio no diretório temporário.
+  repositório, sem rede; o `pnpm pack` roda com cache próprio no diretório temporário.
 - **Aprovação dos MCPs do projeto no `settings.local.json`.** O Claude Code pede à pessoa, na primeira sessão,
   que aprove os servidores do `.mcp.json`; o ensaio grava essa aprovação em `.claude/settings.local.json`
   (`enabledMcpjsonServers`), por máquina e fora do git, nunca no `settings.json` que o instalador gerencia.
@@ -385,11 +390,12 @@ Tudo em diretório temporário, com `HOME` falso. T1–T7 rodam à mão e viram 
 
 ## Decisões
 
-- **CLI Node, sem instalação global, nada no home** (rascunho, decisão E).
+- **CLI Node, nada gerenciado no home** (rascunho, decisão E; a instalação global por pnpm chegou na
+  [`k-toolkit-scaffolder.md`](k-toolkit-scaffolder.md), que substitui o "sem instalação global").
 - **Manifesto por hash** (rascunho, decisão F), **estendido para chave e bloco** (proposta do agente): o hash do
   arquivo inteiro não prova posse de `.mcp.json`, `settings.json`, `opencode.jsonc`, `AGENTS.md` e `CLAUDE.md`,
   que o projeto também edita.
-- **Só local nesta entrega** (decisão da pessoa, 2026-12-06): `npm pack` e caminho local; publicar é tarefa
+- **Só local nesta entrega** (decisão da pessoa, 2026-12-06): `pnpm pack` e caminho local; publicar é tarefa
   própria. Rejeitado: instalar por `github:`, que depende de acesso ao repositório.
 - **OpenCode ≥ 2.0** (rascunho, decisão H).
 - **Vale a linha mais recente de cada ensaio** (decisão da pessoa, 2026-12-07): no `compatibility.md`, para cada

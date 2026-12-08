@@ -1,0 +1,7 @@
+{"type":"session_meta","payload":{"id":"T-PARENT"}}
+{"type":"response_item","payload":{"type":"function_call","id":"ID-1","call_id":"CALL-1","name":"spawn_agent","status":"completed","arguments":"{\"task_name\":\"test_author\",\"agent_type\":\"test-author\",\"fork_turns\":\"none\",\"message\":\"gAAAAENCRYPTED\"}"}}
+{"type":"response_item","payload":{"type":"function_call_output","call_id":"CALL-1","output":"{\"task_name\":\"/root/test_author\"}"}}
+{"type":"response_item","payload":{"type":"function_call","id":"ID-2","call_id":"CALL-2","name":"wait_agent","status":"completed","arguments":"{}"}}
+{"type":"response_item","payload":{"type":"function_call_output","call_id":"CALL-2","output":"{\"message\":\"Wait completed.\",\"timed_out\":false}"}}
+{"type":"response_item","payload":{"type":"agent_message","id":"ID-3","author":"/root/test_author","content":[{"type":"input_text","text":"Message Type: FINAL_ANSWER\nTask name: /root\nSender: /root/test_author\nPayload:\nFILHO-OK"}]}}
+{"type":"event_msg","payload":{"type":"task_complete","last_agent_message":"O agente respondeu `FILHO-OK`."}}

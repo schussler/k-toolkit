@@ -9,7 +9,7 @@ codigo:
   - .agents/skills/k-ui-review/SKILL.md
   - .agents/skills/k-e2e/SKILL.md
   - toolkit/stack/k-react/SKILL.md
-conferido-em: 2026-12-07
+conferido-em: 2026-12-08
 ---
 
 # K Toolkit 2/5 — biblioteca `.agents/skills/k-*` e catálogo local
@@ -195,7 +195,7 @@ specs distribuem:
 
 **Mapa do rascunho.** Os 15 critérios do rascunho `toolkit-multiharness-curado.md` (substituído por estas specs)
 foram absorvidos assim: 1, 9, 11 e 13 nas specs 3 a 5 só para Claude e OpenCode, com a parte Codex na
-[`k-toolkit-codex.md`](../../planned/processo/k-toolkit-codex.md); 2 e 12 na spec 3; 3 e 10 na spec 2; 4 na spec 5 (`k-retro`); 5, 14 e
+[`k-toolkit-codex.md`](./k-toolkit-codex.md); 2 e 12 na spec 3; 3 e 10 na spec 2; 4 na spec 5 (`k-retro`); 5, 14 e
 15 na spec 4 (15 menos "sem instalação global", que vale, e `/k0d3r-task`, que sai na spec 5); 6 e 7 no contrato
 da `k-task` (spec 3) e nos T2/T5; 8 nas specs 2 (`k-docs-lookup`) e 4 (nada no home).
 
@@ -210,7 +210,7 @@ da `k-task` (spec 3) e nos T2/T5; 8 nas specs 2 (`k-docs-lookup`) e 4 (nada no h
   React no catálogo por stack. Context7 permanece. Playwright MCP integrado.
 - **IDs `k-<capacidade>`** para tudo que o toolkit distribui e mantém; agents têm nome de papel, não `/k-*`.
 - **Uma skill canônica de tarefa com adaptadores finos.**
-- **Liberação Claude Code + OpenCode juntos; Codex depois** ([`k-toolkit-codex.md`](../../planned/processo/k-toolkit-codex.md)).
+- **Liberação Claude Code + OpenCode juntos; Codex depois** ([`k-toolkit-codex.md`](./k-toolkit-codex.md)).
 - **macOS e Linux** na primeira versão; Windows fora, com falha explícita.
 - **Stack instalável por escolha, inclusive React** (decisão da pessoa, 2026-12-06): fonte React na MN-Clinic.
 - **Um PR para as cinco specs, executadas em sequência pelo roadmap** (decisão da pessoa, 2026-12-06).

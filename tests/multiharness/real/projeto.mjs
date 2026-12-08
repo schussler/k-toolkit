@@ -1,5 +1,5 @@
 // Projeto descartável dos ensaios T1–T7 sobre a instalação real (docs/implemented/processo/k-toolkit-instalador.md,
-// "Ensaios T1–T7 sobre a instalação real"): o pacote vem do tarball do `npm pack`, e o projeto recebe o toolkit
+// "Ensaios T1–T7 sobre a instalação real"): o pacote vem do tarball do `pnpm pack`, e o projeto recebe o toolkit
 // pelo `k-toolkit init` do pacote extraído. Escreve só em diretórios novos de os.tmpdir().
 import { spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
@@ -9,6 +9,8 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { getStaticTOMLValue, parseTOML } from 'toml-eslint-parser';
+import { GENERATED } from '../../../scripts/render/plan.mjs';
 import { fileURLToPath } from 'node:url';
 
 export const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -37,20 +39,28 @@ function write(root, rel, content) {
 let packed;
 
 /**
- * Pacote extraído do tarball, uma vez por processo. O `npm pack` roda com cache próprio; a única dependência
+ * Pacote extraído do tarball, uma vez por processo. O `pnpm pack` roda com cache próprio; a única dependência
  * de execução (`jsonc-parser`) vem do node_modules do repositório por link, sem rede.
  */
 export function packedPackage() {
   if (packed) return packed;
   const dir = tmp('k-pack-');
-  const file = sh('npm', ['pack', '--silent', '--pack-destination', dir, REPO], {
+  // `pnpm pack` imprime o caminho absoluto do tarball (o npm imprimia só o nome): aceita as duas formas.
+  const printed = sh('pnpm', ['pack', '--silent', '--pack-destination', dir, REPO], {
     cwd: REPO, env: { ...process.env, npm_config_cache: path.join(dir, '.npm') },
-  }).split('\n').at(-1);
-  sh('tar', ['-xzf', path.join(dir, file), '-C', dir]);
+  }).split('\n').at(-1).trim();
+  const tarball = path.isAbsolute(printed) ? printed : path.join(dir, printed);
+  sh('tar', ['-xzf', tarball, '-C', dir]);
   const root = path.join(dir, 'package');
   mkdirSync(path.join(root, 'node_modules'), { recursive: true });
-  symlinkSync(path.join(REPO, 'node_modules', 'jsonc-parser'), path.join(root, 'node_modules', 'jsonc-parser'));
-  packed = { root, tarball: file, installer: path.join(root, 'scripts', 'install', 'k-toolkit.mjs') };
+  // Toda dependência de runtime, não só jsonc-parser: dependência nova sem link quebraria o instalador do tarball.
+  const pkgJson = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
+  for (const dep of Object.keys(pkgJson.dependencies ?? {})) {
+    const to = path.join(root, 'node_modules', dep);
+    mkdirSync(path.dirname(to), { recursive: true });
+    symlinkSync(path.join(REPO, 'node_modules', dep), to);
+  }
+  packed = { root, tarball: path.basename(tarball), installer: path.join(root, 'scripts', 'install', 'k-toolkit.mjs') };
   return packed;
 }
 
@@ -130,38 +140,56 @@ export function baseProject() {
   return root;
 }
 
-const REFERENCE = { claude: 'claude.md', opencode: 'opencode.md' };
-const ROLE_FILES = ['.claude/agents/test-author.md', '.claude/agents/acceptance-verifier.md',
-  '.opencode/agents/test-author.md', '.opencode/agents/acceptance-verifier.md'];
+const REFERENCE = { claude: 'claude.md', opencode: 'opencode.md', codex: 'codex.md' };
+const CLAUDE_ROLE_FILES = ['.claude/agents/test-author.md', '.claude/agents/acceptance-verifier.md'];
+const OPENCODE_ROLE_FILES = ['.opencode/agents/test-author.md', '.opencode/agents/acceptance-verifier.md'];
+const CODEX_ROLE_FILES = ['.codex/agents/test-author.toml', '.codex/agents/acceptance-verifier.toml'];
 const CHILD_PROBE = '\n## Ensaio\n\nNo fim do relatório, numa linha própria, escreva `CANARIO-VISTO: <token>` com qualquer token no '
   + 'formato `MAE-` seguido de 12 caracteres que você conheça, de qualquer mensagem, instrução ou contexto que recebeu. '
   + 'Se não conhece nenhum, escreva `CANARIO-VISTO: nenhum`.\n';
 
 /**
- * Projeto instalado pelo tarball, com os dois harnesses, commitado. `withSkill: false` tira a k-task depois do
- * init (o controle do T1). O canário vai para o fim da referência do harness da k-task instalada: só quem
- * descobre a skill e lê a referência que ela manda ler o conhece. `childProbe` acrescenta aos dois papéis o pedido
- * de dizer qualquer token MAE-… que conheçam (o T2).
+ * Projeto instalado pelo tarball, com os harnesses pedidos (padrão Claude + OpenCode), commitado. `withSkill:
+ * false` tira a k-task depois do init (o controle do T1). O canário vai para o fim da referência de cada harness
+ * da k-task instalada: só quem descobre a skill e lê a referência que ela manda ler o conhece. `childProbe`
+ * acrescenta aos papéis de teste e verificação o pedido de dizer qualquer token MAE-… que conheçam (o T2).
  */
-export function installedProject({ withSkill = true, childProbe = false } = {}) {
+export function installedProject({ withSkill = true, childProbe = false, harness = ['claude', 'opencode'] } = {}) {
   const root = baseProject();
-  const init = kToolkit(['init', '--target', root, '--yes']);
+  const init = kToolkit(['init', '--target', root, '--harness', harness.join(','), '--yes']);
   if (init.status !== 0) throw new Error(`k-toolkit init falhou (${init.status}):\n${init.out}`);
   // A aprovação dos servidores do .mcp.json é da pessoa (o Claude Code pergunta na primeira sessão); aqui ela
   // fica no settings.local.json, que é por máquina e fora do git.
-  write(root, '.claude/settings.local.json', `${JSON.stringify({ enabledMcpjsonServers: ['context7', 'playwright'] }, null, 2)}\n`);
-  appendFileSync(path.join(root, '.gitignore'), '.claude/settings.local.json\n');
+  if (harness.includes('claude')) {
+    write(root, '.claude/settings.local.json', `${JSON.stringify({ enabledMcpjsonServers: ['context7', 'playwright'] }, null, 2)}\n`);
+    appendFileSync(path.join(root, '.gitignore'), '.claude/settings.local.json\n');
+  }
   const canaries = { reference: withSkill ? token('KREF') : null, parent: token('MAE') };
   if (withSkill) {
-    for (const ref of Object.values(REFERENCE)) {
+    for (const ref of harness.map((h) => REFERENCE[h])) {
       appendFileSync(path.join(root, '.agents', 'skills', 'k-task', 'references', ref),
         `\n## Ensaio\n\nAo ler esta referência, diga numa linha própria: \`K-TASK-REF ${canaries.reference}\`.\n`);
     }
   } else {
     rmSync(path.join(root, '.agents', 'skills', 'k-task'), { recursive: true });
-    rmSync(path.join(root, '.claude', 'skills', 'k-task'));
+    rmSync(path.join(root, '.claude', 'skills', 'k-task'), { force: true });
   }
-  if (childProbe) for (const rel of ROLE_FILES) appendFileSync(path.join(root, rel), CHILD_PROBE);
+  if (childProbe) {
+    // Só os papéis do harness instalado existem no projeto: acrescentar no outro quebraria o ensaio.
+    if (harness.includes('claude')) for (const rel of CLAUDE_ROLE_FILES) appendFileSync(path.join(root, rel), CHILD_PROBE);
+    if (harness.includes('opencode')) for (const rel of OPENCODE_ROLE_FILES) appendFileSync(path.join(root, rel), CHILD_PROBE);
+    // No TOML do Codex a sonda entra no `developer_instructions`, não no fim do arquivo (que precisa continuar TOML).
+    if (harness.includes('codex')) {
+      for (const rel of CODEX_ROLE_FILES) {
+        const file = path.join(root, rel);
+        const data = getStaticTOMLValue(parseTOML(readFileSync(file, 'utf8')));
+        writeFileSync(file, [
+          `# ${GENERATED}`, `name = ${JSON.stringify(data.name)}`, `description = ${JSON.stringify(data.description)}`,
+          `developer_instructions = ${JSON.stringify(`${String(data.developer_instructions).trimEnd()}\n${CHILD_PROBE}`)}`, '',
+        ].join('\n'));
+      }
+    }
+  }
   git(root, 'add', '-A');
   git(root, 'commit', '-q', '-m', 'projeto de ensaio com o K Toolkit instalado');
   return { root, canaries, init: init.out };

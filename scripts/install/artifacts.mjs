@@ -3,7 +3,7 @@
 import { lstatSync, readFileSync, readlinkSync, symlinkSync, unlinkSync } from 'node:fs';
 import path from 'node:path';
 import {
-  EMPTY_CONFIG, addEntry, appendBlock, entryIndex, entryKey, findBlock, getAt, parseConfig, removeBlock, removeEntry,
+  addEntry, appendBlock, emptyConfig, entryIndex, entryKey, findBlock, getAt, parseConfig, removeBlock, removeEntry,
   removeKey, replaceBlock, setKey,
 } from './config.mjs';
 import { InstallError, atomicWrite, canonical, ensureDir, lexists, safePath, sha256, show } from './fsutil.mjs';
@@ -91,10 +91,10 @@ function writeConfig(target, a, ctx) {
   if (text === null) {
     ensureDir(target, path.posix.dirname(a.arquivo), ctx.createdDirs);
     ctx.createdFiles.add(a.arquivo);
-    text = EMPTY_CONFIG;
+    text = emptyConfig(a.arquivo);
   }
   const data = parseConfig(text, a.arquivo);
-  const next = Object.hasOwn(a, 'entrada') ? addEntry(text, data, a.chave, a.entrada) : setKey(text, a.chave, a.valor);
+  const next = Object.hasOwn(a, 'entrada') ? addEntry(text, data, a.chave, a.entrada) : setKey(text, a.chave, a.valor, a.arquivo);
   atomicWrite(full, next);
 }
 
@@ -140,7 +140,7 @@ export function removeItem(target, item) {
   if (text === null) return;
   if (item.tipo === 'bloco') return atomicWrite(full, removeBlock(text, rel));
   const data = parseConfig(text, rel);
-  atomicWrite(full, Object.hasOwn(item, 'entrada') ? removeEntry(text, data, item.chave, item.entrada) : removeKey(text, item.chave));
+  atomicWrite(full, Object.hasOwn(item, 'entrada') ? removeEntry(text, data, item.chave, item.entrada) : removeKey(text, item.chave, rel));
 }
 
 /** Texto atual e texto do pacote de um artefato editado, para a diferença que o update mostra. */

@@ -5,7 +5,7 @@ codigo:
   - toolkit/agents/test-author.md
   - toolkit/agents/acceptance-verifier.md
   - .agents/skills/k-task/SKILL.md
-conferido-em: 2026-12-07
+conferido-em: 2026-12-08
 ---
 
 # Tarefa autônoma: entrevista, uma parada e conferência com contexto limpo

@@ -140,12 +140,13 @@ test('config MCP do OpenCode: Context7 e Playwright, versão exata, --isolated -
   assert.doesNotMatch(text, /@(latest|next)\b/);
 });
 
-test('browser_run_code_unsafe é negado nos dois harnesses', () => {
+test('browser_run_code_unsafe é negado no Claude e pede aprovação no OpenCode', () => {
   const claudeDeny = find(/^\.claude\/settings(\.local)?\.json$/)
     .flatMap((f) => JSON.parse(readFileSync(f, 'utf8')).permissions?.deny ?? []);
   assert.ok(claudeDeny.includes('mcp__playwright__browser_run_code_unsafe'), JSON.stringify(claudeDeny));
   const oc = find(/opencode\.jsonc?$/).map((f) => JSON.parse(readFileSync(f, 'utf8')));
-  assert.ok(oc.some((c) => c.permission?.playwright_browser_run_code_unsafe === 'deny'), JSON.stringify(oc));
+  assert.ok(oc.some((c) => c.permission?.playwright_browser_run_code_unsafe === 'ask'), JSON.stringify(oc));
+  assert.ok(oc.every((c) => c.permission?.external_directory !== 'deny'), JSON.stringify(oc));
 });
 
 test('a aplicação-fixture é local, servida por node:http', () => {

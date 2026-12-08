@@ -128,8 +128,9 @@ test('criterio 2: nenhum script lê nem escreve a chave do conselheiro, salvo a 
 test('criterio 7: package.json da raiz declara o projeto e o comando de teste', () => {
   assert.ok(existsSync(at('package.json')), 'package.json ausente');
   const pkg = JSON.parse(read('package.json'));
-  assert.equal(pkg.name, 'k-toolkit');
-  assert.equal(pkg.private, true);
+  assert.equal(pkg.name, '@schussler/k-toolkit');
+  assert.equal(pkg.private, false);
+  assert.equal(pkg.publishConfig?.registry, 'https://npm.pkg.github.com');
   assert.equal(pkg.type, 'module');
   assert.match(pkg.engines?.node ?? '', /22/);
   assert.match(pkg.scripts?.test ?? '', /node --test/);
@@ -142,11 +143,11 @@ test('criterio 7: a tabela de portões do AGENTS.md tem Teste, E2E e Auditoria c
   assert.ok(existsSync(at('AGENTS.md')), 'AGENTS.md não existe');
   const rows = read('AGENTS.md').split('\n').filter((l) => l.startsWith('|'));
   const row = (name) => rows.find((l) => l.split('|')[1].trim() === name);
-  assert.match(row('Teste') ?? '', /`npm test`/);
+  assert.match(row('Teste') ?? '', /`pnpm test`/);
   assert.match(row('Teste') ?? '', /na iteração/);
-  assert.match(row('E2E') ?? '', /`npm run e2e`/);
+  assert.match(row('E2E') ?? '', /`pnpm run e2e`/);
   assert.match(row('E2E') ?? '', /antes do commit/);
-  assert.match(row('Auditoria de dependências') ?? '', /`npm audit --audit-level=high`/);
+  assert.match(row('Auditoria de dependências') ?? '', /`pnpm audit --audit-level=high`/);
   assert.match(row('Auditoria de dependências') ?? '', /antes do commit/);
   for (const name of ['Lint', 'Typecheck', 'Build']) {
     assert.match(row(name) ?? '', /n\/a/, `${name} deveria ser n/a`);

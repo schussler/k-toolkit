@@ -58,7 +58,14 @@ export function safePath(target, rel) {
   } catch (err) {
     throw refuse(err.code === 'ENOENT' ? `${path.relative(target, dir) || '.'} é um link quebrado` : `${err.code} em ${path.relative(target, dir) || '.'}`);
   }
-  if (!isInside(realpathSync(target), real)) throw refuse(`${path.relative(target, dir)} aponta para fora`);
+  // O alvo pode ainda não existir no scaffolder: o ancestral existente mais próximo é a âncora do realpath, e o
+  // destino é comparado a ele. Com o alvo existente, o comportamento é o de antes.
+  const anchor = (() => {
+    let dir = target;
+    while (!lexists(dir)) dir = path.dirname(dir);
+    return realpathSync(dir);
+  })();
+  if (!isInside(anchor, real)) throw refuse(`${path.relative(target, dir)} aponta para fora`);
   return full;
 }
 

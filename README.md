@@ -1,7 +1,7 @@
 # K Toolkit
 
-Instala e mantém, num projeto que já existe, um processo **docs-first** de tarefa para o Claude Code e o
-OpenCode: spec, uma parada de aprovação, testes escritos por um papel de contexto limpo, portões de verificação,
+Instala e mantém, num projeto que já existe, um processo **docs-first** de tarefa para o Claude Code, o
+OpenCode e o Codex: spec, uma parada de aprovação, testes escritos por um papel de contexto limpo, portões de verificação,
 verificação independente dos critérios de aceite e entrega com os docs resolvidos. Tudo vem de uma biblioteca
 local de skills curadas. Traz:
 
@@ -16,7 +16,7 @@ local de skills curadas. Traz:
 - no Claude Code, três hooks: `guard-shell` (barra portão com pipe, operação destrutiva, `--no-verify` e push em
   `main`), `suggest-compact` (sugere `/compact` nas fronteiras de fase) e `docs-staleness` (avisa dos docs por
   conferir);
-- os MCPs Context7 e Playwright, com versão fixada;
+- os MCPs Context7 e Playwright, com versão fixada (no Codex, `disabled_tools` no lugar do `deny`);
 - o instalador `k-toolkit` (`init`, `doctor`, `update`, `remove`).
 
 O modelo e o esforço são escolha da sessão (`/model`, `/effort`): nenhum agent fixa modelo. O
@@ -38,7 +38,7 @@ operacional com uma mensagem, sem copiar nada.
 
 Na máquina de quem usa o harness:
 
-- **Node.js ≥ 22** no `PATH`, com `npx`. Os hooks são Node puro (só módulos `node:*`). Sem Node, o `guard-shell`
+- **Node.js ≥ 22** e **pnpm ≥ 9** no `PATH`. Os hooks são Node puro (só módulos `node:*`). Sem Node, o `guard-shell`
   bloqueia todo comando de shell com uma mensagem, e os outros hooks apenas se desligam.
 - **Claude Code** e/ou **OpenCode ≥ 2.0**.
 - **`git`**, que o `scripts/docs-check/docs-check.mjs` usa para ligar docs ao código: é o portão de docs da
@@ -49,16 +49,22 @@ Na máquina de quem usa o harness:
 
 ## Instalação
 
-A distribuição é local: o pacote não está no npm. Gere o tarball neste repositório e rode o instalador a partir
-dele, na raiz do projeto alvo:
+ A distribuição usa o GitHub Packages. O pacote é privado inicialmente e exige autenticação no escopo
+ `@schussler`:
 
 ```sh
-npm pack                                   # gera k-toolkit-0.1.0.tgz
-cd <projeto>
-npx <caminho>/k-toolkit-0.1.0.tgz init     # ou: node <caminho>/scripts/install/k-toolkit.mjs init
+# Token classic com read:packages, mantido fora do repositório.
+pnpm config set --global @schussler:registry https://npm.pkg.github.com
+pnpm config set --global //npm.pkg.github.com/:_authToken "$GITHUB_PACKAGES_TOKEN"
+
+pnpm add -g @schussler/k-toolkit
+k-toolkit init ~/projetos/novo             # cria a pasta, git init e o toolkit
 ```
 
-Uso: `k-toolkit <init|doctor|update|remove> [--target <dir>] [--harness claude,opencode] [--with <ids>] [--yes]`.
+O pacote é publicado automaticamente quando um merge chega à `main`. Isso não atualiza instalações globais já
+existentes: use `pnpm update -g @schussler/k-toolkit` explicitamente.
+
+Uso: `k-toolkit <init [<destino>]|doctor|update|remove> [--target <dir>] [--harness claude,opencode,codex] [--with <ids>] [--yes] [--no-update]`.
 
 | Comando | O que faz |
 | --- | --- |
@@ -121,6 +127,6 @@ se o limite estourar, as consultas falham até a janela renovar.
 
 ## Desenvolvendo o toolkit
 
-Neste repositório: `npm ci`, `npx playwright install --only-shell chromium` e os portões da tabela do
-[`AGENTS.md`](AGENTS.md) (`npm test`, `npm run e2e`, `docs-check`, catálogo, render). O inventário do que é só do
+Neste repositório: `pnpm ci`, `pnpm exec playwright install --only-shell chromium` e os portões da tabela do
+[`AGENTS.md`](AGENTS.md) (`pnpm test`, `pnpm run e2e`, `docs-check`, catálogo, render). O inventário do que é só do
 Claude Code está em [`.claude/README.md`](.claude/README.md).

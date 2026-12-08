@@ -151,6 +151,28 @@ export function opencodeAgent({ description, caps, body }) {
   return `---\n# ${GENERATED}\ndescription: ${yamlText(description)}\nmode: subagent\npermission:\n${perms}\n---\n${body}`;
 }
 
+// `ler` não vira ferramenta: no Codex o shell e o leitor de arquivos do harness são do próprio modelo. Só a
+// recusa a editar, que o harness não impõe por papel, precisa de instrução explícita.
+const CODEX_NO_EDIT = 'Não edite arquivos neste papel: o harness não bloqueia a edição, então esta proibição é instrucional.';
+
+/** Texto básico de TOML: os escapes do JSON são válidos em TOML; U+007F o TOML proíbe e o JSON não escapa. */
+const tomlString = (s) => JSON.stringify(s).replace(/\u007f/g, '\\u007f');
+
+const TOML_BARE = /^[A-Za-z0-9_-]+$/;
+const tomlKey = (k) => (TOML_BARE.test(k) ? k : tomlString(k));
+
+/** `.codex/agents/<papel>.toml` (spec do adaptador Codex, fatia 2): name, description e developer_instructions. */
+export function codexAgent({ role, description, caps, body }) {
+  const instructions = caps.has('editar') ? body : `${body.trimEnd()}\n\n${CODEX_NO_EDIT}\n`;
+  return [
+    `# ${GENERATED}`,
+    `name = ${tomlString(role)}`,
+    `description = ${tomlString(description)}`,
+    `developer_instructions = ${tomlString(instructions)}`,
+    '',
+  ].join('\n');
+}
+
 // --- MCP e regras ----------------------------------------------------------------------------------
 
 function loadMcp(root) {
@@ -198,19 +220,50 @@ function loadRules(root) {
 
 export const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
+/** Argumentos do `pnpm dlx`: o pacote com a versão exata seguido dos args do servidor; o `-y` do npx sai. */
+const dlxArgs = (s) => (s.argv[0] === '-y' ? s.argv.slice(1) : s.argv);
+
 /** `mcpServers.<nome>` do `.mcp.json`. */
 export const claudeMcpServers = (servers) =>
-  Object.fromEntries(servers.map((s) => [s.name, { command: 'npx', args: s.argv }]));
+  Object.fromEntries(servers.map((s) => [s.name, { command: 'pnpm', args: ['dlx', ...dlxArgs(s)] }]));
 
 /** `mcp.<nome>` do `opencode.jsonc`. */
 export const opencodeMcpServers = (servers) =>
-  Object.fromEntries(servers.map((s) => [s.name, { type: 'local', command: ['npx', ...s.argv] }]));
+  Object.fromEntries(servers.map((s) => [s.name, { type: 'local', command: ['pnpm', 'dlx', ...dlxArgs(s)] }]));
 
-/** `permission` do `opencode.jsonc`: as negações dos MCPs e o bloqueio de diretório externo. */
+/**
+ * `mcp_servers.<nome>` do `.codex/config.toml` (docs oficiais do Codex, 2026-12-07): `command`/`args` do servidor
+ * stdio e `disabled_tools` para a ferramenta negada. `startup_timeout_sec = 30` porque o primeiro `pnpm dlx` baixa
+ * o pacote. Sem `model`: o contrato não fixa modelo nem esforço.
+ */
+export const codexMcpServers = (servers) =>
+  Object.fromEntries(servers.map((s) => [s.name, {
+    command: 'pnpm',
+    args: ['dlx', ...dlxArgs(s)],
+    ...(s.deny.length ? { disabled_tools: [...s.deny] } : {}),
+    startup_timeout_sec: 30,
+  }]));
+
+/** `.codex/config.toml` inteiro, na ordem dos servidores do contrato. */
+export function codexConfigToml(servers) {
+  const lines = [`# ${GENERATED}`];
+  for (const [name, value] of Object.entries(codexMcpServers(servers))) {
+    lines.push('', `[mcp_servers.${tomlKey(name)}]`, `command = ${tomlString(value.command)}`);
+    lines.push(`args = [${value.args.map(tomlString).join(', ')}]`);
+    if (value.disabled_tools) lines.push(`disabled_tools = [${value.disabled_tools.map(tomlString).join(', ')}]`);
+    lines.push(`startup_timeout_sec = ${value.startup_timeout_sec}`);
+  }
+  return `${lines.join('\n')}\n`;
+}
+
+/**
+ * `permission` do `opencode.jsonc`: as ferramentas de MCP que pedem aprovação e o diretório externo liberado.
+ * O OpenCode lê e edita fora do projeto sem perguntar; `allow` diz isso no arquivo gerado em vez de depender do
+ * padrão. No Claude Code a mesma ferramenta continua negada (`permissions.deny`), onde não há pedido de aprovação.
+ */
 export function opencodePermission(servers) {
-  const permission = Object.fromEntries(servers.flatMap((s) => s.deny.map((tool) => [`${s.name}_${tool}`, 'deny'])));
-  // O OpenCode lê e edita fora do projeto sem perguntar, salvo esta regra.
-  return { ...permission, external_directory: 'deny' };
+  const permission = Object.fromEntries(servers.flatMap((s) => s.deny.map((tool) => [`${s.name}_${tool}`, 'ask'])));
+  return { ...permission, external_directory: 'allow' };
 }
 
 /** Entradas de `permissions.deny` do `.claude/settings.json`. */

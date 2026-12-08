@@ -27,3 +27,10 @@ implementa. Valem o que custam só se forem independentes.
 - **Harness que não consegue chamar o papel declara bloqueio.** Sem subagente, com o papel não instalado ou com a
   chamada recusada, a sessão para naquela fase e diz qual papel, em qual fase e o que falta para chamá-lo. A
   conferência própria da sessão continua valendo, mas não conta como a do papel.
+
+## Codex
+
+No Codex os papéis são agentes nativos de `.codex/agents/*.toml`, chamados com `fork_turns = "none"` para o
+contexto limpo. O harness não impõe bloqueio técnico por papel: a proibição de editar do `acceptance-verifier` é
+**instrucional**, escrita no `developer_instructions` do agente e neste contrato. Papel indisponível continua
+sendo bloqueio.

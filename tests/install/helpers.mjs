@@ -1,7 +1,8 @@
 // Apoio dos testes da fatia 4a de docs/implemented/processo/k-toolkit-instalador.md (instalador k-toolkit).
 // O instalador roda sempre a partir de uma cópia do pacote em os.tmpdir() (com o node_modules real por link, para
 // o jsonc-parser), sobre um projeto descartável próprio, com HOME, XDG_* e PATH falsos. No começo do PATH ficam
-// stubs de `node`, `claude` e `opencode`: as versões que o doctor lê vêm do teste, não da máquina de quem roda.
+// stubs de `node`, `claude`, `opencode` e `pnpm`: as versões que o doctor lê vêm do teste, não da máquina de
+// quem roda.
 // O cwd do processo é uma pasta neutra, nem o alvo nem o pacote, para que só o `--target` diga onde escrever.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -12,6 +13,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { getStaticTOMLValue, parseTOML } from 'toml-eslint-parser';
 import { ROOT, changedPaths, parseJsonc, snapshot } from '../adapters/helpers.mjs';
 
 export { ROOT, changedPaths, parseJsonc, snapshot };
@@ -92,9 +94,10 @@ function stub(bin, name, body) {
 /**
  * HOME falso povoado com configuração global dos dois harnesses (que o instalador não lê para decidir nem
  * escreve), XDG_* e cache do npm dentro dele, e stubs no começo do PATH. `node` sem versão passa tudo ao Node
- * real; com versão, responde só ao `--version`.
+ * real; com versão, responde só ao `--version`. `pnpm: false` deixa o PATH mínimo (só os stubs e o Node real),
+ * para provar que o doctor vê a ausência mesmo numa máquina que tem pnpm instalado.
  */
-export function makeEnv({ node, claude = '2.1.3 (Claude Code)', opencode = '2.2.7' } = {}) {
+export function makeEnv({ node, claude = '2.1.3 (Claude Code)', opencode = '2.2.7', codex, pnpm = '11.10.0' } = {}) {
   const home = mkTemp('k-home-');
   writeRel(home, '.claude/settings.json', `${JSON.stringify({
     permissions: { deny: ['Bash(curl *)'] },
@@ -113,9 +116,12 @@ export function makeEnv({ node, claude = '2.1.3 (Claude Code)', opencode = '2.2.
   // O opencode real grava um log no diretório de dados XDG a cada chamada, até no `--version` (visto no 2.2.7
   // em 2026-12-07); o stub faz o mesmo, para o teste de contenção ver essa escrita.
   stub(bin, 'opencode', `d="\${XDG_DATA_HOME:-$HOME/.local/share}/opencode/log"; mkdir -p "$d" && echo chamada >> "$d/opencode.log"\necho "${opencode}"`);
+  // Só existe com a opção: as suítes anteriores não ganham um Codex de mentira no PATH sem pedir.
+  if (codex !== undefined) stub(bin, 'codex', `echo "${codex}"`);
   stub(bin, 'node', node
     ? `if [ "$1" = "--version" ] || [ "$1" = "-v" ]; then echo "${node}"; exit 0; fi\nexec "${process.execPath}" "$@"`
     : `exec "${process.execPath}" "$@"`);
+  if (pnpm !== false) stub(bin, 'pnpm', `echo "${pnpm}"`);
 
   const env = {
     ...process.env,
@@ -126,7 +132,9 @@ export function makeEnv({ node, claude = '2.1.3 (Claude Code)', opencode = '2.2.
     XDG_CACHE_HOME: path.join(home, '.cache'),
     XDG_STATE_HOME: path.join(home, '.local', 'state'),
     npm_config_cache: path.join(home, '.npm'),
-    PATH: `${bin}${path.delimiter}${path.dirname(process.execPath)}${path.delimiter}${process.env.PATH}`,
+    // Sem pnpm, o PATH fica mínimo: o pnpm real da máquina não pode responder no lugar do que o teste quer ausente.
+    PATH: [bin, path.dirname(process.execPath), pnpm === false ? null : process.env.PATH]
+      .filter((p) => p !== null && p !== undefined).join(path.delimiter),
   };
   delete env.K_TOOLKIT_FAIL_AFTER;
   delete env.CLAUDE_PROJECT_DIR;
@@ -264,7 +272,9 @@ export function getAt(obj, keys) {
   return cur;
 }
 
-export const readConfig = (root, rel) => parseJsonc(readRel(root, rel));
+export const readConfig = (root, rel) => (rel.endsWith('.toml')
+  ? getStaticTOMLValue(parseTOML(readRel(root, rel)))
+  : parseJsonc(readRel(root, rel)));
 
 /** Por que o item do manifesto não confere com o disco, ou null se confere. */
 export function itemMismatch(root, item) {

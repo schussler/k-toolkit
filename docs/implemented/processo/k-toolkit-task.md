@@ -9,6 +9,8 @@ codigo:
   - toolkit/lifecycle/portoes.md
   - toolkit/lifecycle/entrega.md
   - .agents/skills/k-task/SKILL.md
+  - .agents/skills/k-task/references/opencode.md
+  - tests/lifecycle/k-task.test.mjs
   - .agents/skills/k-audit-docs/SKILL.md
   - .opencode/commands/k-task.md
   - toolkit/agents/test-author.md
@@ -16,7 +18,7 @@ codigo:
   - toolkit/mcp.json
   - scripts/render/render.mjs
   - scripts/render/plan.mjs
-conferido-em: 2026-12-07
+conferido-em: 2026-12-08
 ---
 
 # K Toolkit 3/5 — `/k-task`, contrato do lifecycle e adaptadores Claude e OpenCode
@@ -29,6 +31,12 @@ conferido-em: 2026-12-07
 Um só contrato de tarefa, lido pelos dois harnesses: a skill `k-task` conduz as mesmas vias, a mesma parada de
 aprovação, os mesmos papéis independentes e os mesmos portões no Claude Code e no OpenCode. Cada adaptador
 traduz só o que diverge (formato de agent, permissão, MCP, hook).
+
+Na revisão, a referência OpenCode da `k-task` chama os revisores disponíveis por `subagent`: `code-reviewer`,
+`security-reviewer` nos gatilhos da regra de revisão, `silent-failure-hunter` nos caminhos de erro e revisores
+de stack adotados. Ausência de um revisor é relatada por nome, sem dispensar os demais; revisão da sessão não
+substitui revisão independente. Os 15 agents foram incorporados pela
+[`k-toolkit-migracao.md`](k-toolkit-migracao.md); a referência não se limita mais aos dois papéis do lifecycle.
 
 ## Comportamento atual e evidências
 
@@ -212,9 +220,10 @@ apontar para `k-task` como o contrato multi-harness.
   regras de `toolkit/rules/`, com caminho relativo à raiz do projeto. Prova: num projeto descartável,
   `opencode run` sem ferramentas citou as palavras-canário de duas regras listadas assim; sem a lista, nenhuma.
 - **Formato do OpenCode**: o do spike, que o OpenCode 2.2.7 aceitou: `mcp.<nome> = { type: "local", command:
-  ["npx", "-y", "<pacote>@<versão>", ...args] }` e o mapa `permission` com `playwright_browser_run_code_unsafe:
+  ["pnpm", "dlx", "<pacote>@<versão>", ...args] }` e o mapa `permission` com `playwright_browser_run_code_unsafe:
   "deny"` e `external_directory: "deny"`. No agent, frontmatter `description`, `mode: subagent` e `permission`
-  com `edit`, `bash` e `webfetch` em `allow` ou `deny`.
+  com `edit`, `bash` e `webfetch` em `allow` ou `deny`. Desde 2026-12-07 vale a política da seção Decisões:
+  a ferramenta perigosa pede aprovação e o diretório externo é liberado.
 - **Capacidades → ferramentas**: no Claude, `ler` → `Read, Grep, Glob`; `editar` → `Write, Edit`; `shell` →
   `Bash`; `web` → `WebFetch, WebSearch`, nessa ordem. No OpenCode, `editar` → `edit`, `shell` → `bash`, `web` →
   `webfetch` (`ler` é sempre permitido).
@@ -288,6 +297,12 @@ harness no `SKILL.md`). Invocação real e papéis independentes: T1, T2 e T5 da
 - **Regras em `toolkit/rules/`** (proposta do agente): o OpenCode não lê `.claude/rules/`.
 - **`e2e-runner` e `a11y-architect` não viram agents agora** (rascunho, decisão B): papel novo exige trabalho
   distinto, contexto limpo que muda o resultado e equivalente verificável nos dois harnesses.
+- **Ferramenta perigosa pede aprovação no OpenCode; diretório externo liberado** (decisão da pessoa,
+  2026-12-07): `playwright_browser_run_code_unsafe: "ask"` e `external_directory: "allow"` no
+  `.opencode/opencode.jsonc` gerado. O `deny` global de diretório externo barrava sondas e ensaios em diretório
+  descartável, que é onde a política de privacidade manda executá-los. No Claude Code a ferramenta continua em
+  `permissions.deny`, o mecanismo daquele harness. Rejeitadas: negar a ferramenta nos dois e manter o bloqueio
+  de diretório externo.
 
 ## Fora de escopo / questões em aberto
 

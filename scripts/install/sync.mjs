@@ -2,7 +2,8 @@
 // contra o manifesto, o diário e o disco, mostram a prévia, pedem confirmação e só então escrevem. Toda leitura
 // e conferência de caminho acontece antes da primeira escrita; a escrita segue a ordem do payload, e cada
 // artefato é conferido de novo logo antes de ser escrito.
-import { lstatSync, readdirSync, rmdirSync, unlinkSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { lstatSync, mkdirSync, readdirSync, rmdirSync, unlinkSync } from 'node:fs';
 import path from 'node:path';
 import {
   desiredMark, editTexts, identity, inspect, itemPath, label, readText, recordedMark, removeItem, toItem, writeArtifact,
@@ -11,6 +12,7 @@ import { configIsEmpty, parseConfig, pathIsFree } from './config.mjs';
 import { lineDiff } from './diff.mjs';
 import { InstallError, confirm, lexists, readLine, safePath, show } from './fsutil.mjs';
 import { HARNESSES, desiredArtifacts } from './payload.mjs';
+import { GENERATED } from '../render/plan.mjs';
 import {
   MANIFEST_REL, PENDING_REL, manifestText, readJournal, readManifest, removeFile, writeJournal, writeJson,
 } from './state.mjs';
@@ -164,11 +166,11 @@ function printBlocks(actions) {
 }
 
 function printContext(desired, harness) {
-  const mcps = desired.servers.map((s) => `${s.name} ${s.argv.slice(1).join(' ')}`).join('; ');
-  out(`MCPs (versão exata): ${mcps}`);
+  const mcps = desired.servers.map((s) => `${s.name} pnpm dlx ${s.argv.slice(1).join(' ')}`).join('; ');
+  out(`MCPs (versão exata, pnpm dlx): ${mcps}`);
   const deny = desired.servers.flatMap((s) => s.deny.map((t) => `${s.name}/${t}`));
-  if (deny.length) out(`Ferramentas negadas nos harnesses (${harness.join(', ')}): ${deny.join(', ')}; no OpenCode, também external_directory`);
-  out('Requisitos: Node >= 22 no PATH; para o E2E, Playwright e navegadores no projeto (npm i -D @playwright/test && npx playwright install chromium).');
+  if (deny.length) out(`Ferramentas que pedem aprovação no OpenCode e são negadas no Claude (${harness.join(', ')}): ${deny.join(', ')}; no OpenCode, o diretório externo é liberado`);
+  out('Requisitos: Node >= 22 e pnpm >= 9 no PATH (os MCPs rodam pnpm dlx); para o E2E, @playwright/test no projeto (pnpm add -D @playwright/test) e navegadores (pnpm exec playwright install chromium).');
 }
 
 function printHeaderChange(manifest, header) {
@@ -218,6 +220,20 @@ function failAfter() {
   return n;
 }
 
+/** Cria a pasta do projeto novo e o repositório git; falha é recusa explícita, não continuação silenciosa. */
+function createTarget(target) {
+  try {
+    mkdirSync(target, { recursive: true });
+  } catch (err) {
+    throw new InstallError(`não deu para criar ${target} (${err.code ?? 'erro'}): ${err.message}`);
+  }
+  const r = spawnSync('git', ['init', '-q'], { cwd: target, encoding: 'utf8' });
+  if (r.error?.code === 'ENOENT') {
+    throw new InstallError(`git não encontrado no PATH: ${target} foi criada, mas o repositório não; instale git e rode o init de novo`);
+  }
+  if (r.status !== 0) throw new InstallError(`git init falhou em ${target}: ${(r.stderr ?? '').trim() || `saída ${r.status}`}`);
+}
+
 /** O artefato continua como estava na prévia; senão, para antes de escrever (a pessoa confirmou outra coisa). */
 function recheck(target, x) {
   const now = seenOf(inspect(target, x.a));
@@ -256,7 +272,7 @@ const union = (all, ...lists) => all.filter((x) => lists.some((l) => l.includes(
 const unionIds = (...lists) => [...new Set(lists.flat())].sort();
 
 /** init e update. No init sobre instalação existente, harness e stack somam aos do manifesto: nunca encolhem. */
-export function sync(pkg, pkgInfo, target, { mode, harness: argHarness, stack: argStack, yes }) {
+export function sync(pkg, pkgInfo, target, { mode, harness: argHarness, stack: argStack, yes, create = false }) {
   const manifest = readManifest(target);
   const journal = readJournal(target);
   if (mode === 'update' && !manifest) throw new InstallError(`${MANIFEST_REL} não existe no alvo: nada instalado para atualizar (rode o init)`);
@@ -288,6 +304,10 @@ export function sync(pkg, pkgInfo, target, { mode, harness: argHarness, stack: a
   const asks = mode === 'update' && actions.some((x) => x.kind === 'editado');
 
   out(`k-toolkit ${mode} em ${target} (pacote ${pkgInfo.nome} ${pkgInfo.versao}; harness: ${harness.join(', ')})`);
+  if (create) {
+    out(`Criar pasta: ${target}`);
+    out(`git init: ${target}`);
+  }
   printActions(actions, mode);
   printHeaderChange(manifest, header);
   if (!work && !manifestChanged && !asks) {
@@ -302,6 +322,7 @@ export function sync(pkg, pkgInfo, target, { mode, harness: argHarness, stack: a
   if ((work || manifestChanged) && !yes && !confirm('Aplicar?')) throw new Cancelled();
   if (mode === 'update') actions = decideEdited(target, actions, yes);
 
+  if (create) createTarget(target);
   execute(target, actions, ctx, owned);
   const itens = actions.filter((x) => KEEP_ITEM.has(x.kind) && x.item).map((x) => x.item);
   writeJson(target, MANIFEST_REL, manifestText({ ...header, itens, diretoriosCriados: [...ctx.createdDirs] }), ctx.createdDirs);
@@ -312,12 +333,18 @@ export function sync(pkg, pkgInfo, target, { mode, harness: argHarness, stack: a
 // --- remove ----------------------------------------------------------------------------------------
 
 /** Arquivo de configuração ou de bloco criado pelo instalador e que ficou vazio sai junto. */
+/**
+ * Arquivo criado pelo toolkit só é apagado se ficou sem nada além do que o toolkit escreveu. Em TOML, um
+ * comentário da pessoa não muda o parse, mas é conteúdo dela: o arquivo fica.
+ */
 function deleteEmptyCreated(target, items) {
   const files = new Set(items.filter((i) => i.criouArquivo).map((i) => i.arquivo));
   for (const rel of files) {
     const text = readText(target, rel);
     if (text === null) continue;
-    const empty = rel.endsWith('.md') ? text.trim() === '' : configIsEmpty(text, rel);
+    const empty = rel.endsWith('.md') ? text.trim() === ''
+      : rel.endsWith('.toml') ? configIsEmpty(text, rel) && text.split('\n').every((l) => !l.trim() || l.trim() === `# ${GENERATED}`)
+        : configIsEmpty(text, rel);
     if (empty) unlinkSync(safePath(target, rel));
   }
 }

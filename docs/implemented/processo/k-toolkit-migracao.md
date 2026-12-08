@@ -4,7 +4,7 @@ codigo:
   - scripts/render/render.mjs
   - toolkit/catalog.json
   - scripts/hooks/docs-staleness.mjs
-conferido-em: 2026-12-07
+conferido-em: 2026-12-08
 ---
 
 # K Toolkit 5/5 — migração dos agents e comandos restantes, saída do ECC e de `/k0d3r-task`
@@ -220,4 +220,4 @@ confere que `.claude/commands/` não tem mais comando que o catálogo declara co
 
 ## Fora de escopo / questões em aberto
 
-Publicação no npm; Codex ([`k-toolkit-codex.md`](../../planned/processo/k-toolkit-codex.md)).
+Publicação no npm. Codex saiu daqui: o adaptador está em [`k-toolkit-codex.md`](./k-toolkit-codex.md), com a matriz T1–T7 verde.

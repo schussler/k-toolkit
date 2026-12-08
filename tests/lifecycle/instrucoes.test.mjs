@@ -125,9 +125,9 @@ test('criterio 5: AGENTS.md tem a tabela de portões com Teste, E2E, Auditoria, 
   const gates = section(text, 'Portões de verificação');
   assert.ok(gates, 'AGENTS.md sem ## Portões de verificação');
   const rows = tableRows(gates);
-  assert.match(rowNamed(rows, 'Teste') ?? '', /`npm test`/);
-  assert.match(rowNamed(rows, 'E2E') ?? '', /`npm run e2e`/);
-  assert.match(rowNamed(rows, 'Auditoria de dependências') ?? '', /`npm audit --audit-level=high`/);
+  assert.match(rowNamed(rows, 'Teste') ?? '', /`pnpm test`/);
+  assert.match(rowNamed(rows, 'E2E') ?? '', /`pnpm run e2e`/);
+  assert.match(rowNamed(rows, 'Auditoria de dependências') ?? '', /`pnpm audit --audit-level=high`/);
   assert.match(rowNamed(rows, 'Catálogo') ?? '', /`node scripts\/catalog\/catalog-check\.mjs`/);
   assert.ok(rows.some((l) => l.includes('docs-check.mjs diff')), 'sem a linha do docs-check diff');
   assert.ok(rows.some((l) => l.includes('docs-check.mjs links')), 'sem a linha do docs-check links');
