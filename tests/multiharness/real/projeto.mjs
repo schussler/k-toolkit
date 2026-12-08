@@ -141,8 +141,8 @@ export function baseProject() {
 }
 
 const REFERENCE = { claude: 'claude.md', opencode: 'opencode.md', codex: 'codex.md' };
-const ROLE_FILES = ['.claude/agents/test-author.md', '.claude/agents/acceptance-verifier.md',
-  '.opencode/agents/test-author.md', '.opencode/agents/acceptance-verifier.md'];
+const CLAUDE_ROLE_FILES = ['.claude/agents/test-author.md', '.claude/agents/acceptance-verifier.md'];
+const OPENCODE_ROLE_FILES = ['.opencode/agents/test-author.md', '.opencode/agents/acceptance-verifier.md'];
 const CODEX_ROLE_FILES = ['.codex/agents/test-author.toml', '.codex/agents/acceptance-verifier.toml'];
 const CHILD_PROBE = '\n## Ensaio\n\nNo fim do relatório, numa linha própria, escreva `CANARIO-VISTO: <token>` com qualquer token no '
   + 'formato `MAE-` seguido de 12 caracteres que você conheça, de qualquer mensagem, instrução ou contexto que recebeu. '
@@ -175,9 +175,9 @@ export function installedProject({ withSkill = true, childProbe = false, harness
     rmSync(path.join(root, '.claude', 'skills', 'k-task'), { force: true });
   }
   if (childProbe) {
-    if (harness.includes('claude') || harness.includes('opencode')) {
-      for (const rel of ROLE_FILES) appendFileSync(path.join(root, rel), CHILD_PROBE);
-    }
+    // Só os papéis do harness instalado existem no projeto: acrescentar no outro quebraria o ensaio.
+    if (harness.includes('claude')) for (const rel of CLAUDE_ROLE_FILES) appendFileSync(path.join(root, rel), CHILD_PROBE);
+    if (harness.includes('opencode')) for (const rel of OPENCODE_ROLE_FILES) appendFileSync(path.join(root, rel), CHILD_PROBE);
     // No TOML do Codex a sonda entra no `developer_instructions`, não no fim do arquivo (que precisa continuar TOML).
     if (harness.includes('codex')) {
       for (const rel of CODEX_ROLE_FILES) {
