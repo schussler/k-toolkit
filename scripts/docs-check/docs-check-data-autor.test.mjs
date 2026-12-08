@@ -305,3 +305,57 @@ test('diff: doc ligado a um arquivo commitado e a outro alterado só no working 
   assertUnresolved(res, 'docs/implemented/data-do-commit.md', 'src/a.js, src/b.js', 'conferido na data do commit');
   assertResolved(res, 'docs/implemented/hoje.md', 'src/a.js, src/b.js', 'conferido hoje');
 });
+
+// --- Achados da revisão da fatia F (testes da sessão, vistos falhando antes da correção) -------------
+
+test('diff: renomear e depois reescrever não deixa o doc do caminho antigo resolvido com data velha', () => {
+  const r = baseRepo({
+    'src/a.js': 'linha 1\nlinha 2\nlinha 3\n',
+    'docs/implemented/velho.md': doc('conferido-em: 2020-01-01', 'Cobre `src/a.js`.'),
+  });
+  r.run(['mv', 'src/a.js', 'src/b.js']);
+  r.commit('renomeia', '2026-10-05T12:00:00+00:00');
+  r.write('src/b.js', 'outro conteúdo inteiro\nsem nada em comum\n');
+  r.commit('reescreve', '2026-10-06T12:00:00+00:00');
+  assertUnresolved(diffCli(r.root), 'docs/implemented/velho.md', 'src/a.js', 'renomear + reescrever');
+});
+
+test('diff: mudança feita só num commit de merge conta para a data de referência', () => {
+  const r = baseRepo({
+    'src/a.js': 'v1\n',
+    'docs/implemented/velho.md': doc('conferido-em: 2020-01-01', 'Cobre `src/a.js`.'),
+  });
+  r.write('src/outro.js', 'x\n');
+  r.commit('lado da feat', '2026-10-05T12:00:00+00:00');
+  r.run(['switch', '-q', '-c', 'lado', 'main']);
+  r.write('src/lado.js', 'y\n');
+  r.commit('lado', '2026-10-05T12:00:00+00:00');
+  r.run(['switch', '-q', 'feat']);
+  r.run(['merge', '-q', '--no-commit', '--no-ff', 'lado']);
+  r.write('src/a.js', 'mudado no merge\n');
+  r.run(['add', '-A']);
+  r.run(['commit', '-q', '-m', 'merge'], { GIT_AUTHOR_DATE: '2026-10-07T12:00:00+00:00', GIT_COMMITTER_DATE: '2026-10-07T12:00:00+00:00' });
+  assertUnresolved(diffCli(r.root), 'docs/implemented/velho.md', 'src/a.js', 'merge');
+});
+
+test('diff: conferido-em que não é data (placeholder do template) não resolve', () => {
+  const r = baseRepo({
+    'src/a.js': 'v1\n',
+    'docs/implemented/placeholder.md': doc('conferido-em: AAAA-MM-DD', 'Cobre `src/a.js`.'),
+  });
+  r.write('src/a.js', 'v2\n');
+  r.commit('código', '2026-10-05T12:00:00+00:00');
+  assertUnresolved(diffCli(r.root), 'docs/implemented/placeholder.md', 'src/a.js', 'placeholder');
+});
+
+test('diff: arquivo cujo caminho começa com @ não é lido como data', () => {
+  const r = baseRepo({
+    '@types/x.d.ts': 'v1\n',
+    'src/a.js': 'v1\n',
+    'docs/implemented/arroba.md': doc('conferido-em: 2026-10-05', 'Cobre `src/a.js`.'),
+  });
+  r.write('@types/x.d.ts', 'v2\n');
+  r.write('src/a.js', 'v2\n');
+  r.commit('código', '2026-10-05T12:00:00+00:00');
+  assertResolved(diffCli(r.root), 'docs/implemented/arroba.md', 'src/a.js', 'caminho com @');
+});

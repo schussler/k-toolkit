@@ -175,7 +175,8 @@ export function localToday(now = new Date()) {
  */
 export function isResolved(changedSet, docPath, baseText, currentText, refDate = localToday()) {
   const now = parseDocFrontmatter(currentText).conferidoEm;
-  if (!now) return false;
+  // Placeholder (`AAAA-MM-DD`) ou texto livre comparariam acima de qualquer data e resolveriam sempre.
+  if (!now || !DATE.test(now)) return false;
   if (now >= refDate) return true;
   if (!changedSet.has(docPath)) return false;
   if (baseText == null) return true;
@@ -300,13 +301,19 @@ export function runLinks(root) {
   return problems;
 }
 
-/** Per file, the latest author date (`YYYY-MM-DD`, in the author's zone) among the commits in `ref..HEAD`. */
+/**
+ * Per file, the latest author date (`YYYY-MM-DD`, in the author's zone) among the commits in `ref..HEAD`. Without
+ * renames (a renamed-then-rewritten file shows as delete + add in the diff) and with merges against their first
+ * parent, so every path the diff lists can have a date. The \x01 marker cannot start a path in this output.
+ */
 function lastAuthorDates(root, ref) {
   const dates = new Map();
   let date = null;
-  for (const line of git(root, ['log', '--format=@%as', '--name-only', `${ref}..HEAD`]).split('\n')) {
-    if (line.startsWith('@')) date = line.slice(1);
-    else if (line.trim() && date && !(dates.get(line.trim()) >= date)) dates.set(line.trim(), date);
+  const args = ['log', '--format=%x01%as', '--name-only', '--no-renames', '--diff-merges=first-parent', `${ref}..HEAD`];
+  for (const raw of git(root, args).split('\n')) {
+    const line = raw.trim();
+    if (raw.startsWith('\x01')) date = raw.slice(1);
+    else if (line && date && !(dates.get(line) >= date)) dates.set(line, date);
   }
   return dates;
 }
@@ -332,7 +339,8 @@ export function runDiff(root, baseArg) {
   const today = localToday();
   // A later date wins: "the last commit" by date, so a rebase that reorders commits does not change the answer.
   const refDateOf = (paths) => paths.reduce((max, p) => {
-    const d = inWorkingTree.has(p) ? today : (authorDates.get(p) ?? '');
+    // Sem data no log (um caso que o git agrupa de outro jeito no diff e no log): hoje, o lado que não resolve à toa.
+    const d = inWorkingTree.has(p) ? today : (authorDates.get(p) ?? today);
     return d > max ? d : max;
   }, '');
   const changedCode = [...changed].filter(isCodePath);
