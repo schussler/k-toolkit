@@ -29,8 +29,8 @@ design**. O código implementa a spec e é revisado contra ela.
 K Toolkit: instala e mantém, em projetos existentes, um lifecycle docs-first de tarefa (spec, aprovação, testes
 por contexto limpo, portões, verificação independente) para Claude Code e OpenCode, a partir de uma biblioteca
 local de skills curadas. Partes: a biblioteca `.agents/skills/k-*`, o contrato `toolkit/`, os adaptadores por
-harness e o instalador `k-toolkit`. Fora do escopo: Windows, Codex nesta versão, publicação no npm. As cinco
-specs estão em `docs/implemented/processo/k-toolkit-*.md`.
+harness e o instalador `k-toolkit`. Fora do escopo: Windows, Codex nesta versão, publicação no npm. As specs
+do K Toolkit estão em `docs/implemented/processo/`.
 
 ## Regras de arquitetura
 
