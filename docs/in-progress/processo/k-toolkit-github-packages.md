@@ -3,6 +3,7 @@ codigo:
   - package.json
   - pnpm-lock.yaml
   - README.md
+  - .github/workflows/publish-package.yml
 conferido-em: 2026-12-08
 ---
 
@@ -62,6 +63,8 @@ expor tokens no repositório ou nos logs.
 - Falha em qualquer portão: não publica e não faz commit de versão.
 - Falha ao publicar depois do commit de versão: o workflow deixa o commit identificável e permite nova execução
   manual sem incrementar novamente a versão já preparada.
+- Um novo merge enquanto existe uma versão preparada e ainda não publicada é bloqueado até a recuperação manual;
+  isso evita pular silenciosamente a versão pendente.
 - Versão já existente no registry: o workflow não força sobrescrita; encerra com erro explícito e preserva o
   diagnóstico.
 - Dois merges próximos são serializados por `concurrency`; o segundo espera o estado atualizado da `main` ou é
@@ -82,8 +85,8 @@ expor tokens no repositório ou nos logs.
   para o registry.
 - O `.npmrc` usado pelo job é temporário ou gerado pelo `setup-node`; não é commitado.
 - Logs não exibem `NODE_AUTH_TOKEN`, conteúdo de secrets ou URLs com credenciais.
-- A visibilidade do pacote fica como **proposta do agente: privada inicialmente**, herdando o acesso do repositório;
-  tornar o pacote público exige uma decisão posterior porque muda quem pode instalar o CLI.
+- A visibilidade do pacote é privada inicialmente, herdando o acesso do repositório; tornar o pacote público exige
+  uma decisão posterior porque muda quem pode instalar o CLI.
 
 ## Ferramentas do catálogo para esta tarefa
 
@@ -122,6 +125,9 @@ paralelo. A configuração do registry deve seguir a documentação oficial do G
 - **`contents: write` no workflow** (decisão aprovada, 2026-12-08): é a menor permissão que permite persistir o
   incremento de versão na `main`; `packages: write` publica o pacote. Rejeitado remover o commit automático para
   manter `contents: read`.
+- **Bloqueio de incremento pendente** (decisão do agente): antes de gerar outra versão, o workflow compara a versão
+  local com a última publicada e interrompe quando há uma publicação pendente. Rejeitado pular a versão para
+  continuar o merge automaticamente.
 
 ## Fora de escopo / questões em aberto
 
@@ -129,7 +135,7 @@ paralelo. A configuração do registry deve seguir a documentação oficial do G
 - Atualização automática das instalações globais sem ação do usuário.
 - Versionamento major/minor automático por Conventional Commits.
 - Assinatura criptográfica adicional do tarball.
-- Tornar o pacote público; a proposta de visibilidade privada precisa ser confirmada antes da implementação.
+- Tornar o pacote público; a visibilidade privada foi aprovada para esta entrega.
 
 ## Plano de build — seções de plano
 
@@ -154,29 +160,8 @@ com uma versão descartável, `docs-check diff` e `docs-check links` verdes, e v
 - [x] Aprovar a spec e iniciar (2026-12-08).
 - [x] Fatia A — contrato do pacote e documentação: pacote escopado, registry GitHub Packages, tarball sem segredos,
       binário global e instruções de autenticação/atualização.
-- [ ] Fatia B — workflow seguro e publicação.
-- [ ] Fatia C — verificação e revisão.
+- [x] Fatia B — workflow seguro e publicação: portões, patch automático, commit idempotente, recuperação manual,
+      `GITHUB_TOKEN` e permissões mínimas.
+- [x] Fatia C — verificação e revisão: preflight distinguindo versão ausente de erro do registry, resumo sem segredo
+      e instalação global do tarball; testes independentes verdes.
 - [ ] Pedir aprovação de graduação.
-
-## Plano de build
-### Escopo e fatias
-
-| Fatia | Entrega | Critérios |
-| --- | --- | --- |
-| A — contrato do pacote | nome escopado, metadados, registry e documentação de instalação | 3, 7, 8 |
-| B — workflow seguro | portões, incremento patch, commit idempotente e publicação com GITHUB_TOKEN | 1–6 |
-| C — verificação | ensaio em repositório descartável, recuperação de falha e revisão de segurança | 1–8 |
-
-### Definição de pronto
-
-Todos os portões do `AGENTS.md`, workflow validado em Actions sem segredo real exposto, publicação e instalação
-testadas com uma versão descartável, `docs-check diff` e `docs-check links` verdes, e verificação independente.
-
-### Feito vs pendente
-
-- [ ] Aprovar a spec e iniciar.
-- [ ] Fatia A.
-- [ ] Fatia B.
-- [ ] Fatia C e verificação.
-- [ ] Pedir aprovação de graduação.
--->

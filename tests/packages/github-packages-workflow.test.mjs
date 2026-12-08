@@ -61,7 +61,7 @@ test('critério 3: a versão é persistida, o commit automatizado é identificá
   assert.match(workflow, /git\s+add[\s\S]*package\.json/);
   assert.match(workflow, /git\s+commit/);
   assert.match(workflow, /(?:release|version|publish)/i);
-  assert.match(workflow, /git\s+push[\s\S]*main|github\.ref_name/);
+  assert.match(workflow, /git(?:\s+-c[^\n]+)?\s+push[\s\S]*main|github\.ref_name/);
 });
 
 test('critério 4: a publicação usa GITHUB_TOKEN, permissões mínimas e não expõe segredo', () => {
