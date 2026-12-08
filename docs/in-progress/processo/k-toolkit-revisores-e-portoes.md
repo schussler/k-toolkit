@@ -132,11 +132,15 @@ das 21h no Brasil, com o runner em UTC), sem mudança de código. Reproduzido co
 branch saía com 1 e 10 docs sem resolver.
 
 - Um doc ligado ao código alterado está resolvido quando:
-  - o `conferido-em` é igual ou posterior à **data de autor** (`%as`) do último commit da branch, desde o
+  - o `conferido-em` é **igual** à **data de autor** (`%as`) do último commit da branch, desde o
     merge-base, que tocou um dos arquivos ligados alterados ("último" é o de maior data, para um rebase que
     reordena commits não mudar a resposta); se algum desses arquivos está alterado no working tree (inclusive
     não rastreado, e inclusive depois de commitado), a data de referência é hoje, no fuso local; ou
   - o doc mudou no diff e o `conferido-em` mudou em relação à base (regra que já existe).
+- Igual, e não "igual ou posterior" (decisão da pessoa, 2026-12-08, depois da revisão): com "posterior", um doc
+  conferido na `main` depois do commit da branch (uma auditoria que não viu a mudança) saía resolvido depois do
+  merge da `main`, e um `commit --amend` ou squash, que guarda a data de autor antiga com conteúdo novo, também.
+  Quem confere num dia posterior muda a data no diff, a regra que já existe.
 - Data de autor, e não de commit, para o resultado sobreviver a rebase, como o `conferido-em` sobrevive.
 - O diff e o log que dá as datas ignoram renomeação: um `git mv` liga também o doc do caminho antigo. No log,
   um merge conta só pelo que mudou além do merge automático (`--diff-merges=remerge`, git ≥ 2.36, registrado no
@@ -196,8 +200,8 @@ Nada de fonte externa nova além dessas.
 12. `docs-check diff` dá o mesmo resultado para os mesmos commits em qualquer dia e fuso:
     - rodado com um `TZ` em que já é o dia seguinte, sobre uma branch sem working tree alterado, a saída é igual
       à de hoje;
-    - um doc com `conferido-em` anterior à data de autor do último commit da branch que tocou o código ligado
-      continua sem resolver;
+    - um doc com `conferido-em` diferente da data de autor do último commit da branch que tocou o código ligado
+      (anterior ou posterior) e sem mudança de data no diff continua sem resolver;
     - com o arquivo ligado alterado só no working tree, um `conferido-em` de hoje resolve.
 
 ## Decisões
@@ -236,6 +240,14 @@ Testes de `node:test` escritos pelo `test-author` por fatia, sobre fixtures de p
 `tests/install/` e `tests/library/`. A fatia A usa um item `opcional` de fixture, porque o item real só chega
 na fatia B. Paridade e forma do workflow de PR são testes estáticos sobre o texto dos YAMLs. O
 `acceptance-verifier` confere todos os critérios no fim.
+
+- **`docs-check diff` sem depender do dia, com igualdade** (decisão da pessoa, 2026-12-08, depois da
+  revisão): resolvido quando o `conferido-em` é igual à data de autor de referência, ou mudou no diff. Rejeitados:
+  tirar o `diff` do PR; manter o atalho de hoje e registrar; "igual ou posterior". O porquê e o mecanismo
+  (`remerge`, `--no-renames`) estão em [`verificacao-de-docs.md`](../../implemented/processo/verificacao-de-docs.md).
+- **`candidato` e fonte externa viram nota na tarefa** (desvio do agente na fatia D, 2026-12-08, a confirmar na
+  graduação): o `construir.md` antes mandava conferir e adotar o candidato na própria tarefa; agora a spec só
+  anota a lacuna e a `k-retro` a leva ao toolkit. Muda o processo, não só o texto.
 
 ## Fora de escopo / questões em aberto
 

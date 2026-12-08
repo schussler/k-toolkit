@@ -165,8 +165,7 @@ export function localToday(now = new Date()) {
 }
 
 /**
- * Whether a doc tied to the changed code is resolved: its `conferido-em:` is on or after `refDate` (in the diff or
- * not), or it changed in the diff AND its `conferido-em:` differs from the base version (or the doc is new and has
+ * Whether a doc tied to the changed code is resolved: its `conferido-em:` equals `refDate` (in the diff or not), or it changed in the diff AND its `conferido-em:` differs from the base version (or the doc is new and has
  * one). `refDate` is the author date of the last branch commit that touched the doc's changed code, or today when
  * that code is changed in the working tree: a date fixed by the commits, so CI on a later day or in another time
  * zone answers the same (spec docs/in-progress/processo/k-toolkit-revisores-e-portoes.md). A doc conferred on the
@@ -177,7 +176,9 @@ export function isResolved(changedSet, docPath, baseText, currentText, refDate =
   const now = parseDocFrontmatter(currentText).conferidoEm;
   // Placeholder (`AAAA-MM-DD`) ou texto livre comparariam acima de qualquer data e resolveriam sempre.
   if (!now || !DATE.test(now)) return false;
-  if (now >= refDate) return true;
+  // Equal, not "on or after": a later date inherited from the base (an audit that never saw this branch's change,
+  // or an amend that kept an old author date) is not a conference of this code.
+  if (now === refDate) return true;
   if (!changedSet.has(docPath)) return false;
   if (baseText == null) return true;
   return parseDocFrontmatter(baseText).conferidoEm !== now;

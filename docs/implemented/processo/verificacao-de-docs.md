@@ -36,7 +36,7 @@ conferido-em: AAAA-MM-DD
 | Modo | O que faz | Saída |
 | --- | --- | --- |
 | `links` | Links markdown relativos resolvem (com âncora); caminhos de `codigo:` existem; o `#símbolo` citado aparece no arquivo fora das linhas de comentário | exit 1 com a lista de problemas |
-| `diff [--base <ref>]` | Código alterado na branch desde a base (padrão `origin/main`, senão `main`; na própria base, só o working tree) mais o working tree, inclusive não rastreado. Lista os docs de `implemented/` e `in-progress/` ligados a ele. Um doc está resolvido se o `conferido-em` é igual ou posterior à data de referência (esteja ou não no diff), ou se mudou no diff **e** o `conferido-em` mudou. A data de referência é a data de **autor** do último commit da branch que tocou o código ligado alterado, ou hoje quando esse código está alterado no working tree ou não tem data no log; um merge conta só pelo que mudou além do merge automático (`--diff-merges=remerge`, git ≥ 2.36), então o conflito resolvido à mão data o arquivo e o merge limpo da base não; o diff não detecta renomeação, e um `git mv` liga o doc do caminho antigo; assim o resultado não muda com o dia nem com o fuso em que roda (desde [`k-toolkit-revisores-e-portoes.md`](../../in-progress/processo/k-toolkit-revisores-e-portoes.md); antes, valia a data de hoje) | exit 1 com os não resolvidos, no formato "doc ← arquivos" |
+| `diff [--base <ref>]` | Código alterado na branch desde a base (padrão `origin/main`, senão `main`; na própria base, só o working tree) mais o working tree, inclusive não rastreado. Lista os docs de `implemented/` e `in-progress/` ligados a ele. Um doc está resolvido se o `conferido-em` é igual à data de referência (esteja ou não no diff), ou se mudou no diff **e** o `conferido-em` mudou. A data de referência é a data de **autor** do último commit da branch que tocou o código ligado alterado, ou hoje quando esse código está alterado no working tree ou não tem data no log; um merge conta só pelo que mudou além do merge automático (`--diff-merges=remerge`, git ≥ 2.36), então o conflito resolvido à mão data o arquivo e o merge limpo da base não; o diff não detecta renomeação, e um `git mv` liga o doc do caminho antigo; assim o resultado não muda com o dia nem com o fuso em que roda (desde [`k-toolkit-revisores-e-portoes.md`](../../in-progress/processo/k-toolkit-revisores-e-portoes.md); antes, valia a data de hoje) | exit 1 com os não resolvidos, no formato "doc ← arquivos" |
 | `stale [--area <área>] [--limit N] [--json]` | Para cada doc de `implemented/`: desatualizado se um arquivo ligado teve commit (data de **commit**, não de autor) depois do `conferido-em`; "nunca conferido" sem a data; também os caminhos de `codigo:` que não existem | relatório, exit 0 |
 
 O símbolo é buscado como texto: um símbolo que sobrou só dentro de uma string passa. As linhas de
@@ -64,3 +64,16 @@ comentário (`//`, `#`, `--`, `*`, `/* … */`) são ignoradas. O `stale` lê a 
 | O desatualizado aparece na abertura da sessão e entra na auditoria | Que alguém rode a auditoria |
 | | Mudanças de código feitas no mesmo dia da conferência de um doc (pela data de autor do commit) não são detectadas, nem pelo `diff` nem pelo `stale`; a defesa é a busca de docs da `k-task` e a tabela de docs do PR |
 | | Edição à mão dentro de um merge octopus (três ou mais pais) não data o arquivo no `diff`: o git não faz remerge desses merges. É rara, porque o octopus recusa conflito |
+
+## Decisões
+
+- **`diff` pela data de autor, com igualdade** (decisão da pessoa, 2026-12-08, em
+  [`k-toolkit-revisores-e-portoes.md`](../../in-progress/processo/k-toolkit-revisores-e-portoes.md)): o atalho
+  "`conferido-em` é hoje" fazia o mesmo PR passar num dia e falhar no seguinte no CI. Um doc está resolvido
+  quando o `conferido-em` é igual à data de referência, ou quando a data mudou no diff. Rejeitados: tirar o
+  `diff` do workflow de PR (perde a conferência antes do merge); manter e registrar (PR vermelho sem mudança de
+  código); "igual ou posterior" (resolvia um doc auditado na base sem ver a branch, e um amend com data antiga).
+- **Data de autor, `remerge` e `--no-renames`** (proposta do agente, aprovada com a spec): a data de autor
+  sobrevive a rebase; o `remerge` (git ≥ 2.36) data o conflito resolvido à mão sem datar o merge limpo da base;
+  sem renomeação, um `git mv` liga o doc do caminho antigo. Rejeitado `--diff-merges=first-parent`, que datava
+  pelo merge os arquivos que a base também tocou.

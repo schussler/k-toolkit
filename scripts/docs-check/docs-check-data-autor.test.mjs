@@ -102,8 +102,9 @@ test('diff: com a branch sem working tree alterado, a saída é a mesma num fuso
   const r = baseRepo({
     'src/old.js': 'v1\n',
     'src/next.js': 'v1\n',
-    // Conferido hoje (em UTC-12); o código ligado mudou num commit do passado: resolvido em qualquer fuso.
-    'docs/implemented/hoje-passado.md': doc(`conferido-em: ${today}`, 'Cobre `src/old.js`.'),
+    // Conferido no dia do commit do passado que mudou o código ligado: resolvido em qualquer fuso.
+    // (Regra da igualdade, decisão de 2026-12-08: conferido-em igual à data de autor de referência.)
+    'docs/implemented/hoje-passado.md': doc('conferido-em: 2026-10-05', 'Cobre `src/old.js`.'),
     // Conferido hoje (em UTC-12); o código ligado mudou num commit cuja data de autor já é amanhã: sem resolver
     // em qualquer fuso, inclusive naquele em que o conferido-em é "hoje".
     'docs/implemented/hoje-amanha.md': doc(`conferido-em: ${today}`, 'Cobre `src/next.js`.'),
@@ -143,16 +144,35 @@ test('diff: conferido-em igual à data de autor do último commit que tocou o c�
   }
 });
 
-test('diff: conferido-em posterior à data de autor do último commit que tocou o código ligado resolve', () => {
+// Regra da igualdade (decisão de 2026-12-08): uma data posterior herdada da base não é conferência desta branch.
+test('diff: conferido-em posterior à data de autor, herdado da base, não resolve; mudado no diff, resolve', () => {
   const r = baseRepo({
     'src/a.js': 'v1\n',
     'docs/implemented/x.md': doc('conferido-em: 2026-10-07', 'Cobre `src/a.js`.'),
   });
   r.write('src/a.js', 'v2\n');
   r.commit('código', '2026-10-05T12:00:00+00:00');
+  assertUnresolved(diffCli(r.root, 'UTC'), 'docs/implemented/x.md', 'src/a.js', 'posterior herdado');
+  r.write('docs/implemented/x.md', doc('conferido-em: 2026-10-09', 'Cobre `src/a.js`.'));
+  r.commit('confere o doc', '2026-10-09T12:00:00+00:00');
   const res = diffCli(r.root, 'UTC');
-  assertResolved(res, 'docs/implemented/x.md', 'src/a.js', 'UTC');
+  assertResolved(res, 'docs/implemented/x.md', 'src/a.js', 'data mudada no diff');
   assert.equal(res.status, 0);
+});
+
+test('diff: auditoria na base depois do commit da branch não resolve o doc depois do merge da base', () => {
+  const r = baseRepo({
+    'src/a.js': 'v1\n',
+    'docs/implemented/x.md': doc('conferido-em: 2026-10-01', 'Cobre `src/a.js`.'),
+  });
+  r.write('src/a.js', 'v2\n');
+  r.commit('feat muda a.js', '2026-10-03T12:00:00+00:00');
+  r.run(['switch', '-q', 'main']);
+  r.write('docs/implemented/x.md', doc('conferido-em: 2026-10-10', 'Cobre `src/a.js`.'));
+  r.commit('auditoria na main', '2026-10-10T12:00:00+00:00');
+  r.run(['switch', '-q', 'feat']);
+  r.run(['merge', '-q', '--no-edit', 'main'], { GIT_AUTHOR_DATE: '2026-10-11T12:00:00+00:00', GIT_COMMITTER_DATE: '2026-10-11T12:00:00+00:00' });
+  assertUnresolved(diffCli(r.root, 'UTC'), 'docs/implemented/x.md', 'src/a.js', 'auditoria na base');
 });
 
 test('diff: conferido-em anterior à data de autor do último commit que tocou o código ligado continua sem resolver', () => {
@@ -211,10 +231,10 @@ test('diff: commits da base, antes do merge-base, não contam para a data de ref
   assert.equal(res.status, 0, res.stdout);
 });
 
-test('diff: vale a data de autor, não a de commit (autor antes do conferido-em, commit depois: resolvido)', () => {
+test('diff: vale a data de autor, não a de commit (autor no dia do conferido-em, commit depois: resolvido)', () => {
   const r = baseRepo({
     'src/a.js': 'v1\n',
-    'docs/implemented/x.md': doc('conferido-em: 2026-10-05', 'Cobre `src/a.js`.'),
+    'docs/implemented/x.md': doc('conferido-em: 2026-10-03', 'Cobre `src/a.js`.'),
   });
   r.write('src/a.js', 'v2\n');
   r.commit('rebaseado', '2026-10-03T12:00:00+00:00', '2026-10-10T12:00:00+00:00');
@@ -363,7 +383,7 @@ test('diff: arquivo cujo caminho começa com @ não é lido como data', () => {
 test('diff: merge da base que toca o mesmo arquivo não muda a data de referência da branch', () => {
   const r = baseRepo({
     'src/a.js': 'linha 1\nlinha 2\nlinha 3\nlinha 4\nlinha 5\n',
-    'docs/implemented/x.md': doc('conferido-em: 2026-10-05', 'Cobre `src/a.js`.'),
+    'docs/implemented/x.md': doc('conferido-em: 2026-10-03', 'Cobre `src/a.js`.'),
   });
   r.write('src/a.js', 'linha 1 feat\nlinha 2\nlinha 3\nlinha 4\nlinha 5\n');
   r.commit('feat muda a.js', '2026-10-03T12:00:00+00:00');

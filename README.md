@@ -73,7 +73,7 @@ Uso: `k-toolkit <init [<destino>]|doctor|update|remove> [--target <dir>] [--harn
 
 | Comando | O que faz |
 | --- | --- |
-| `init` | Instala a biblioteca, o `toolkit/` de runtime, os adaptadores dos harnesses escolhidos, os MCPs, os hooks (no Claude Code) e o esqueleto `docs/` onde ele não existe. `--with` acrescenta itens de stack do catálogo (`k-go`, `k-go-test`, `k-react`, `k-react-test`, `k-vue`). Repetido, não muda nenhum byte. |
+| `init` | Instala a biblioteca, o `toolkit/` de runtime, os adaptadores dos harnesses escolhidos, os MCPs, os hooks (no Claude Code) e o esqueleto `docs/` onde ele não existe. `--with` acrescenta itens `stack` do catálogo (`k-go`, `k-go-test`, `k-react`, `k-react-test`, `k-vue`) e `opcional` (`accessibility`). Repetido, não muda nenhum byte. |
 | `doctor` | Só lê. Relata, por harness, versões, links quebrados, conteúdo divergente do manifesto, Playwright, MCPs e seções esperadas do `AGENTS.md`; sai com ≠ 0 e diz qual é o problema. |
 | `update` | Traz a versão nova do pacote e preserva o que foi editado no projeto, relatando cada arquivo editado. |
 | `remove` | Apaga só o que o manifesto lista e ainda não foi editado; um link sai, o alvo dele fica. |
@@ -120,11 +120,11 @@ se o limite estourar, as consultas falham até a janela renovar.
 ## Mantendo o toolset
 
 - **O catálogo é a fonte:** [`toolkit/catalog.json`](toolkit/catalog.json) diz o que cada item é, de onde veio,
-  com ref e licença, e se é `padrao`, `stack` ou `candidato`.
+  com ref e licença, e se é `padrao`, `stack`, `opcional` ou `candidato` (este sem conteúdo no pacote).
 - **A retro propõe:** ao fim de uma sessão substantiva, a `k-retro` parte da fricção observada, consulta o
   catálogo primeiro e só então propõe candidatos das três fontes externas (Tech Leads Club, Matt Pocock, ECC),
   com licença e ref por item.
-- **A pessoa decide:** nada é adotado nem sobrescrito sem confirmação. Um item de stack entra por
+- **A pessoa decide:** nada é adotado nem sobrescrito sem confirmação. Um item `stack` ou `opcional` entra por
   `k-toolkit init --with <id>`.
 - **O hook avisa dos docs:** o `docs-staleness`, no início de cada sessão do Claude Code, imprime uma linha
   quando há docs com código alterado desde a última conferência ou nunca conferidos; o detalhe está em
