@@ -122,9 +122,11 @@ já tem o toolkit instalado.
 
 ## Contratos e docs afetados
 
-`scripts/install/k-toolkit.mjs` (interface e checagem de atualização), `scripts/install/payload.mjs` e
-`scripts/render/plan.mjs` (MCP `pnpm dlx`), `scripts/install/doctor.mjs`, `tests/install/`, `tests/adapters/`,
-`tests/multiharness/`, `package.json`/lockfile, `AGENTS.md` (stack e portões), `README.md`,
+`scripts/install/k-toolkit.mjs` (interface), `scripts/install/self-update.mjs` (novo),
+`scripts/install/sync.mjs` (criação do alvo), `scripts/install/fsutil.mjs` (âncora do `safePath`),
+`scripts/install/payload.mjs` e `scripts/render/plan.mjs` (MCP `pnpm dlx`), `scripts/install/doctor.mjs`
+(pnpm/dlx e repositório do Codex), `tests/install/`, `tests/adapters/`, `tests/multiharness/`,
+`tests/lifecycle/`, `package.json`/lockfile, `toolkit/compatibility.md`, `AGENTS.md` (stack e portões), `README.md`,
 [`k-toolkit-instalador.md`](../../implemented/processo/k-toolkit-instalador.md) (interface e decisão E),
 [`k-toolkit-task.md`](../../implemented/processo/k-toolkit-task.md) e [`k-toolkit-codex.md`](../../implemented/processo/k-toolkit-codex.md)
 (exemplos de MCP), e `toolkit/templates/AGENTS.md`.

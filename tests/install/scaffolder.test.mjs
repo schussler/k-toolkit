@@ -376,3 +376,27 @@ test('criterio 1: a instalação global pelo tarball expõe um k-toolkit que ini
   assert.ok(existsRel(target, MANIFEST_REL), 'o k-toolkit global não instalou no destino');
   assert.ok(isGitRepo(target), 'o k-toolkit global não rodou git init');
 });
+
+// --- doctor: Codex precisa de repositório ---------------------------------------------------------------
+const withCodex = () => installer(pkg, makeEnv({ codex: '0.173.0' }));
+
+test('criterio 3: doctor avisa que o Codex precisa de repositório num diretório existente sem .git', () => {
+  const target = plainDir({ 'README.md': '# Projeto\n' });
+  assertExit(init(target, ['--harness', 'codex', '--yes']), 0, 'init sem git');
+
+  const r = withCodex()('doctor', target);
+
+  assertExit(r, 0, 'doctor');
+  assert.ok(r.out.split('\n').some((l) => /codex/i.test(l) && /git|reposit/i.test(l)),
+    `o doctor não avisou do repositório para o Codex:\n${r.out}`);
+});
+
+test('criterio 3: controle — projeto criado pelo scaffolder tem .git e o doctor não dá o aviso', () => {
+  const { target } = missingTarget();
+  assertExit(init(target, ['--harness', 'codex', '--yes']), 0, 'init com git');
+
+  const r = withCodex()('doctor', target);
+
+  assertExit(r, 0, 'doctor');
+  assert.doesNotMatch(r.out, /codex:.*(git|reposit)/i, `o aviso apareceu num projeto com .git:\n${r.out}`);
+});

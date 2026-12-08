@@ -213,6 +213,13 @@ function checkPayload(pkg, target, manifest, problems, warnings) {
   }
 }
 
+/** Codex descobre `AGENTS.md`, `.codex/` e agents por projeto git: sem repositório, a instalação fica limitada. */
+function checkCodexRepo(target, harness, warnings) {
+  if (!harness.includes('codex')) return;
+  if (existsSync(path.join(target, '.git'))) return;
+  warnings.push('codex: o projeto não é um repositório git; o Codex usa o repositório para achar AGENTS.md e .codex/ (git init)');
+}
+
 /** Playwright e um navegador no projeto: sem eles o E2E não roda, o que limita, mas não bloqueia. */
 function checkPlaywright(target, warnings) {
   if (!existsSync(path.join(target, 'node_modules', '@playwright', 'test'))) {
@@ -245,6 +252,7 @@ export function doctor(pkg, target) {
   checkPayload(pkg, target, manifest, problems, warnings);
   checkMcp(pkg, target, manifest.harness, problems);
   checkAgentsMd(target, problems);
+  checkCodexRepo(target, manifest.harness, warnings);
   checkPlaywright(target, warnings);
 
   out('MCPs: só a declaração foi conferida, nenhum servidor foi iniciado; o E2E se confere com o portão E2E do AGENTS.md.');

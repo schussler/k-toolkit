@@ -96,9 +96,9 @@ export function checkUpdate(pkg, argv, { noUpdate = false, yes = false } = {}) {
   const after = stdout(git(root, ['rev-parse', 'HEAD']));
   const changed = before && after ? `${git(root, ['diff', '--name-only', before, after]).stdout ?? ''}`.trim().split('\n') : [];
   if (changed.includes('pnpm-lock.yaml') && !installDeps(root)) {
-    // Sem as dependências novas o CLI atualizado pode não rodar: fica a versão atual.
-    out('Dependências do toolkit não foram atualizadas; seguindo com a versão atual.');
-    return { reexec: false };
+    // O checkout já está no commit novo, mas sem as dependências dele o CLI pode não rodar: não instala o projeto
+    // com um payload que a versão em execução não sabe aplicar.
+    throw new InstallError('o checkout do toolkit foi atualizado, mas as dependências não; rode pnpm install --frozen-lockfile no checkout e o init de novo');
   }
   out(`Toolkit atualizado para ${after ?? 'o topo do upstream'}; reexecutando o comando.`);
   const child = spawnSync(process.execPath, [process.argv[1], ...argv], { stdio: 'inherit' });
