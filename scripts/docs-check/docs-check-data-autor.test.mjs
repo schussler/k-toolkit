@@ -359,3 +359,28 @@ test('diff: arquivo cujo caminho começa com @ não é lido como data', () => {
   r.commit('código', '2026-10-05T12:00:00+00:00');
   assertResolved(diffCli(r.root), 'docs/implemented/arroba.md', 'src/a.js', 'caminho com @');
 });
+
+test('diff: merge da base que toca o mesmo arquivo não muda a data de referência da branch', () => {
+  const r = baseRepo({
+    'src/a.js': 'linha 1\nlinha 2\nlinha 3\nlinha 4\nlinha 5\n',
+    'docs/implemented/x.md': doc('conferido-em: 2026-10-05', 'Cobre `src/a.js`.'),
+  });
+  r.write('src/a.js', 'linha 1 feat\nlinha 2\nlinha 3\nlinha 4\nlinha 5\n');
+  r.commit('feat muda a.js', '2026-10-03T12:00:00+00:00');
+  r.run(['switch', '-q', 'main']);
+  r.write('src/a.js', 'linha 1\nlinha 2\nlinha 3\nlinha 4\nlinha 5 main\n');
+  r.commit('main muda a.js', '2026-10-10T12:00:00+00:00');
+  r.run(['switch', '-q', 'feat']);
+  r.run(['merge', '-q', '--no-edit', 'main'], { GIT_AUTHOR_DATE: '2026-10-11T12:00:00+00:00', GIT_COMMITTER_DATE: '2026-10-11T12:00:00+00:00' });
+  assertResolved(diffCli(r.root), 'docs/implemented/x.md', 'src/a.js', 'merge da base');
+});
+
+test('diff: renomeação pura liga o doc que cita o caminho antigo', () => {
+  const r = baseRepo({
+    'src/a.js': 'v1\n',
+    'docs/implemented/velho.md': doc('conferido-em: 2020-01-01', 'Cobre `src/a.js`.'),
+  });
+  r.run(['mv', 'src/a.js', 'src/b.js']);
+  r.commit('renomeia', '2026-10-05T12:00:00+00:00');
+  assertUnresolved(diffCli(r.root), 'docs/implemented/velho.md', 'src/a.js', 'renomeação pura');
+});

@@ -302,14 +302,15 @@ export function runLinks(root) {
 }
 
 /**
- * Per file, the latest author date (`YYYY-MM-DD`, in the author's zone) among the commits in `ref..HEAD`. Without
- * renames (a renamed-then-rewritten file shows as delete + add in the diff) and with merges against their first
- * parent, so every path the diff lists can have a date. The \x01 marker cannot start a path in this output.
+ * Per file, the latest author date (`YYYY-MM-DD`, in the author's zone) among the non-merge commits in
+ * `ref..HEAD`, without renames, like the diff. A merge lists no files: one from the base would date the branch's
+ * files by the merge; a change made only in a merge has no date and falls to today in `runDiff`. The \x01 marker
+ * cannot start a path in this output.
  */
 function lastAuthorDates(root, ref) {
   const dates = new Map();
   let date = null;
-  const args = ['log', '--format=%x01%as', '--name-only', '--no-renames', '--diff-merges=first-parent', `${ref}..HEAD`];
+  const args = ['log', '--format=%x01%as', '--name-only', '--no-renames', `${ref}..HEAD`];
   for (const raw of git(root, args).split('\n')) {
     const line = raw.trim();
     if (raw.startsWith('\x01')) date = raw.slice(1);
@@ -331,10 +332,11 @@ export function runDiff(root, baseArg) {
   const onBase = branch === base || `origin/${branch}` === base;
   const ref = onBase ? 'HEAD' : git(root, ['merge-base', base, 'HEAD']).trim();
   const lines = (out) => out.split('\n').map((s) => s.trim()).filter(Boolean);
-  const tracked = lines(git(root, ['diff', '--name-only', ref]));
+  // Without renames: a `git mv` lists the old path too, so a doc citing it still ties.
+  const tracked = lines(git(root, ['diff', '--name-only', '--no-renames', ref]));
   const untracked = lines(git(root, ['ls-files', '--others', '--exclude-standard']));
   const changed = new Set([...tracked, ...untracked]);
-  const inWorkingTree = new Set([...lines(git(root, ['diff', '--name-only', 'HEAD'])), ...untracked]);
+  const inWorkingTree = new Set([...lines(git(root, ['diff', '--name-only', '--no-renames', 'HEAD'])), ...untracked]);
   const authorDates = lastAuthorDates(root, ref);
   const today = localToday();
   // A later date wins: "the last commit" by date, so a rebase that reorders commits does not change the answer.

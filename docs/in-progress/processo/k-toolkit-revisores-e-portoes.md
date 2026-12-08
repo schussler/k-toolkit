@@ -138,8 +138,9 @@ branch saía com 1 e 10 docs sem resolver.
     não rastreado, e inclusive depois de commitado), a data de referência é hoje, no fuso local; ou
   - o doc mudou no diff e o `conferido-em` mudou em relação à base (regra que já existe).
 - Data de autor, e não de commit, para o resultado sobreviver a rebase, como o `conferido-em` sobrevive.
-- O log que dá as datas ignora renomeação e lê o merge contra o primeiro pai, como o diff; um arquivo alterado
-  sem data no log usa hoje, o lado que não resolve à toa. Um `conferido-em` que não é data (o placeholder
+- O diff e o log que dá as datas ignoram renomeação: um `git mv` liga também o doc do caminho antigo. O log
+  não lê arquivos de merge, para um merge da base não datar os arquivos da branch; um arquivo alterado sem data
+  no log (mudança feita só num merge) usa hoje, o lado que não resolve à toa. Um `conferido-em` que não é data (o placeholder
   `AAAA-MM-DD` do template) nunca resolve. (Achados da revisão, 2026-12-08, cada um com teste.)
 - Para commits já feitos, a resposta não depende do dia nem do fuso em que o portão roda.
 - O custo documentado continua: mudança de código no mesmo dia da conferência não é detectada.
