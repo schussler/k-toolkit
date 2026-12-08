@@ -165,15 +165,18 @@ export function localToday(now = new Date()) {
 }
 
 /**
- * Whether a doc tied to the changed code is resolved: its `conferido-em:` is today (in the diff or not), or it
- * changed in the diff AND its `conferido-em:` differs from the base version (or the doc is new and has one).
- * The "is today" case exists because a doc already conferred today cannot move its date again; its cost (code
- * changed on the day of a conference goes undetected) is written in verificacao-de-docs.md.
+ * Whether a doc tied to the changed code is resolved: its `conferido-em:` is on or after `refDate` (in the diff or
+ * not), or it changed in the diff AND its `conferido-em:` differs from the base version (or the doc is new and has
+ * one). `refDate` is the author date of the last branch commit that touched the doc's changed code, or today when
+ * that code is changed in the working tree: a date fixed by the commits, so CI on a later day or in another time
+ * zone answers the same (spec docs/in-progress/processo/k-toolkit-revisores-e-portoes.md). A doc conferred on the
+ * day of the change cannot move its date again; the cost (code changed on the day of a conference goes
+ * undetected) is written in verificacao-de-docs.md.
  */
-export function isResolved(changedSet, docPath, baseText, currentText, today = localToday()) {
+export function isResolved(changedSet, docPath, baseText, currentText, refDate = localToday()) {
   const now = parseDocFrontmatter(currentText).conferidoEm;
   if (!now) return false;
-  if (now === today) return true;
+  if (now >= refDate) return true;
   if (!changedSet.has(docPath)) return false;
   if (baseText == null) return true;
   return parseDocFrontmatter(baseText).conferidoEm !== now;
@@ -297,6 +300,17 @@ export function runLinks(root) {
   return problems;
 }
 
+/** Per file, the latest author date (`YYYY-MM-DD`, in the author's zone) among the commits in `ref..HEAD`. */
+function lastAuthorDates(root, ref) {
+  const dates = new Map();
+  let date = null;
+  for (const line of git(root, ['log', '--format=@%as', '--name-only', `${ref}..HEAD`]).split('\n')) {
+    if (line.startsWith('@')) date = line.slice(1);
+    else if (line.trim() && date && !(dates.get(line.trim()) >= date)) dates.set(line.trim(), date);
+  }
+  return dates;
+}
+
 /** The base for `diff`: --base, else origin/main if it exists, else main. */
 function resolveBase(root, base) {
   if (base) return base;
@@ -309,9 +323,18 @@ export function runDiff(root, baseArg) {
   const branch = (gitOrNull(root, ['rev-parse', '--abbrev-ref', 'HEAD']) || '').trim();
   const onBase = branch === base || `origin/${branch}` === base;
   const ref = onBase ? 'HEAD' : git(root, ['merge-base', base, 'HEAD']).trim();
-  const tracked = git(root, ['diff', '--name-only', ref]).split('\n').map((s) => s.trim()).filter(Boolean);
-  const untracked = git(root, ['ls-files', '--others', '--exclude-standard']).split('\n').map((s) => s.trim()).filter(Boolean);
+  const lines = (out) => out.split('\n').map((s) => s.trim()).filter(Boolean);
+  const tracked = lines(git(root, ['diff', '--name-only', ref]));
+  const untracked = lines(git(root, ['ls-files', '--others', '--exclude-standard']));
   const changed = new Set([...tracked, ...untracked]);
+  const inWorkingTree = new Set([...lines(git(root, ['diff', '--name-only', 'HEAD'])), ...untracked]);
+  const authorDates = lastAuthorDates(root, ref);
+  const today = localToday();
+  // A later date wins: "the last commit" by date, so a rebase that reorders commits does not change the answer.
+  const refDateOf = (paths) => paths.reduce((max, p) => {
+    const d = inWorkingTree.has(p) ? today : (authorDates.get(p) ?? '');
+    return d > max ? d : max;
+  }, '');
   const changedCode = [...changed].filter(isCodePath);
   // Deleted code still ties: a doc citing a removed file must be looked at.
   const known = new Set([...knownFiles(root), ...changedCode]);
@@ -323,7 +346,7 @@ export function runDiff(root, baseArg) {
     const by = linked.filter((p) => changed.has(p));
     if (!by.length) continue;
     const baseText = gitOrNull(root, ['show', `${ref}:${doc}`]);
-    rows.push({ doc, by, resolved: isResolved(changed, doc, baseText, text) });
+    rows.push({ doc, by, resolved: isResolved(changed, doc, baseText, text, refDateOf(by)) });
   }
   return { base, ref, onBase, changedCode, rows };
 }

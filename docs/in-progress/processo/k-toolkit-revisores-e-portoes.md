@@ -11,6 +11,7 @@ codigo:
   - .agents/skills/k-task/references/spec.md
   - .agents/skills/k-task/references/construir.md
   - .github/workflows/pull-request.yml
+  - scripts/docs-check/docs-check.mjs
 conferido-em: 2026-12-08
 ---
 
@@ -132,8 +133,9 @@ branch saía com 1 e 10 docs sem resolver.
 
 - Um doc ligado ao código alterado está resolvido quando:
   - o `conferido-em` é igual ou posterior à **data de autor** (`%as`) do último commit da branch, desde o
-    merge-base, que tocou um dos arquivos ligados alterados; se algum desses arquivos está alterado só no
-    working tree (inclusive não rastreado), a data de referência é hoje, no fuso local; ou
+    merge-base, que tocou um dos arquivos ligados alterados ("último" é o de maior data, para um rebase que
+    reordena commits não mudar a resposta); se algum desses arquivos está alterado no working tree (inclusive
+    não rastreado, e inclusive depois de commitado), a data de referência é hoje, no fuso local; ou
   - o doc mudou no diff e o `conferido-em` mudou em relação à base (regra que já existe).
 - Data de autor, e não de commit, para o resultado sobreviver a rebase, como o `conferido-em` sobrevive.
 - Para commits já feitos, a resposta não depende do dia nem do fuso em que o portão roda.
@@ -264,4 +266,4 @@ critério "visto funcionando" ou explicado, e os docs de `implemented/` afetados
 - [x] C — `typescript-reviewer`
 - [x] D — proposição no dia zero
 - [x] E — portões em PR
-- [ ] F — `docs-check diff` sem depender do dia
+- [x] F — `docs-check diff` sem depender do dia

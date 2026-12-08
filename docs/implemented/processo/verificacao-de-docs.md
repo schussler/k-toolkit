@@ -36,7 +36,7 @@ conferido-em: AAAA-MM-DD
 | Modo | O que faz | Saída |
 | --- | --- | --- |
 | `links` | Links markdown relativos resolvem (com âncora); caminhos de `codigo:` existem; o `#símbolo` citado aparece no arquivo fora das linhas de comentário | exit 1 com a lista de problemas |
-| `diff [--base <ref>]` | Código alterado na branch desde a base (padrão `origin/main`, senão `main`; na própria base, só o working tree) mais o working tree, inclusive não rastreado. Lista os docs de `implemented/` e `in-progress/` ligados a ele. Um doc está resolvido se o `conferido-em` já é a data de hoje (esteja ou não no diff), ou se mudou no diff **e** o `conferido-em` mudou | exit 1 com os não resolvidos, no formato "doc ← arquivos" |
+| `diff [--base <ref>]` | Código alterado na branch desde a base (padrão `origin/main`, senão `main`; na própria base, só o working tree) mais o working tree, inclusive não rastreado. Lista os docs de `implemented/` e `in-progress/` ligados a ele. Um doc está resolvido se o `conferido-em` é igual ou posterior à data de referência (esteja ou não no diff), ou se mudou no diff **e** o `conferido-em` mudou. A data de referência é a data de **autor** do último commit da branch que tocou o código ligado alterado, ou hoje quando esse código está alterado no working tree; assim o resultado não muda com o dia nem com o fuso em que roda (desde [`k-toolkit-revisores-e-portoes.md`](../../in-progress/processo/k-toolkit-revisores-e-portoes.md); antes, valia a data de hoje) | exit 1 com os não resolvidos, no formato "doc ← arquivos" |
 | `stale [--area <área>] [--limit N] [--json]` | Para cada doc de `implemented/`: desatualizado se um arquivo ligado teve commit (data de **commit**, não de autor) depois do `conferido-em`; "nunca conferido" sem a data; também os caminhos de `codigo:` que não existem | relatório, exit 0 |
 
 O símbolo é buscado como texto: um símbolo que sobrou só dentro de uma string passa. As linhas de
@@ -62,4 +62,4 @@ comentário (`//`, `#`, `--`, `*`, `/* … */`) são ignoradas. O `stale` lê a 
 | A sessão que mexe no código resolve os docs ligados a ele, no mesmo PR | Que a conferência foi bem feita |
 | Todo doc tem uma data de última conferência visível | Detectar doc que não cita o código e não tem `codigo:` |
 | O desatualizado aparece na abertura da sessão e entra na auditoria | Que alguém rode a auditoria |
-| | Mudanças de código feitas no mesmo dia da conferência de um doc não são detectadas, nem pelo `diff` nem pelo `stale`; a defesa é a busca de docs da `k-task` e a tabela de docs do PR |
+| | Mudanças de código feitas no mesmo dia da conferência de um doc (pela data de autor do commit) não são detectadas, nem pelo `diff` nem pelo `stale`; a defesa é a busca de docs da `k-task` e a tabela de docs do PR |
