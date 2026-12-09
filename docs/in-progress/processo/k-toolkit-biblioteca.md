@@ -140,7 +140,9 @@ adaptado. O catálogo substitui o ECC como inventário e é o que o dia zero e a
   (`.DS_Store`) não conta como skill fora do catálogo. Desde a fatia 5a ([spec 5](../../implemented/processo/k-toolkit-migracao.md)), um `agent` é conferido pelo
   contrato em `toolkit/agents/<id>.md`: `padrao`, `stack` ou `opcional` (desde [`k-toolkit-agents-por-stack.md`](k-toolkit-agents-por-stack.md); antes, só `padrao`),
   `caminho` igual a esse arquivo, `name` igual ao `id` e `description`; agent `stack` sem `stack`, com `stack`
-  inexistente ou que aponta para item que não é skill `stack` falha (agent órfão); contrato em `toolkit/agents/` fora do catálogo também falha. Candidatos e rejeitados sem licença confirmada registram
+  inexistente ou que aponta para item que não é skill `stack` falha (agent órfão), e o campo `stack` em agent de
+  outro estado também; dependência só liga skill a skill (o instalador não segue dependência de agent nem copia
+  agent como skill); contrato em `toolkit/agents/` fora do catálogo também falha. Candidatos e rejeitados sem licença confirmada registram
   `licenca` como "não confirmada (…)".
 - **Origem das skills do ECC** (desvio técnico da fatia 2a): o item guarda `origem.fonte`, `origem.ref` e
   `origem.nomeOriginal`, sem `origem.caminho`, que no ECC é sempre `skills/<nomeOriginal>`; assim o nome antigo

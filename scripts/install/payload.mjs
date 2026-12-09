@@ -83,20 +83,27 @@ const ON_DEMAND = new Set(['stack', 'opcional']);
  * O que instalar: as skills `padrao` e as `stack`/`opcional` escolhidas, com as dependências delas, e os agents
  * pedidos por `--with` (só `opcional`; o agent `stack` vem com a skill que o campo `stack` dele nomeia).
  */
-export function resolveSkills(pkg, withIds) {
+export function resolveSkills(pkg, withIds, { typed = withIds } = {}) {
   const catalog = readCatalog(pkg);
   const byId = new Map(catalog.map((i) => [i.id, i]));
   const agents = [];
   const skillIds = [];
+  const dropped = [];
+  // Id digitado no --with é recusado; id que veio do manifesto e que o pacote novo não instala mais (removido ou
+  // reclassificado) sai do manifesto com aviso: recusar travaria update, doctor e init sem saída pelo CLI.
+  const typedSet = new Set(typed);
+  const refuse = (id, reason) => {
+    if (typedSet.has(id)) throw new InstallError(`--with ${id}: ${reason}`);
+    dropped.push({ id, reason });
+  };
   for (const id of withIds) {
     const item = byId.get(id);
-    if (!item) throw new InstallError(`--with ${id}: id desconhecido no toolkit/catalog.json`);
-    if (item.tipo === 'agent' && item.estado === 'stack') {
-      throw new InstallError(`--with ${id}: é agent de stack; ele vem com --with ${item.stack}`);
-    }
+    if (!item) { refuse(id, 'id desconhecido no toolkit/catalog.json'); continue; }
+    if (item.tipo === 'agent' && item.estado === 'stack') { refuse(id, `é agent de stack; ele vem com --with ${item.stack}`); continue; }
     if (item.tipo === 'agent' && item.estado === 'opcional') { agents.push(id); continue; }
     if (item.tipo !== 'skill' || !ON_DEMAND.has(item.estado)) {
-      throw new InstallError(`--with ${id}: é ${item.tipo} de estado ${item.estado}; o --with só instala skill de estado stack ou opcional, ou agent opcional, do toolkit/catalog.json`);
+      refuse(id, `é ${item.tipo} de estado ${item.estado}; o --with só instala skill de estado stack ou opcional, ou agent opcional, do toolkit/catalog.json`);
+      continue;
     }
     skillIds.push(id);
   }
@@ -109,7 +116,7 @@ export function resolveSkills(pkg, withIds) {
     for (const dep of item.dependencias ?? []) visit(dep);
   };
   skillIds.forEach(visit);
-  return { padrao, stack: [...stack].sort(), agents: [...new Set(agents)].sort(), byId };
+  return { padrao, stack: [...stack].sort(), agents: [...new Set(agents)].sort(), byId, dropped };
 }
 
 /**
@@ -200,9 +207,9 @@ function blockArtifacts(pkg, plan, harness) {
 }
 
 /** Artefatos desejados no alvo, na ordem de escrita. */
-export function desiredArtifacts(pkg, { harness, stack }) {
+export function desiredArtifacts(pkg, { harness, stack, typed = stack }) {
   const fullPlan = loadPlan(pkg);
-  const skills = resolveSkills(pkg, stack);
+  const skills = resolveSkills(pkg, stack, { typed });
   const plan = { ...fullPlan, roles: fullPlan.roles.filter((r) => installedRole(r.role, skills)) };
   const out = [
     ...skillArtifacts(pkg, [...skills.padrao, ...skills.stack], skills.byId, harness),
@@ -215,5 +222,5 @@ export function desiredArtifacts(pkg, { harness, stack }) {
   if (harness.includes('opencode')) out.push(...opencodeArtifacts(pkg, plan));
   if (harness.includes('codex')) out.push(...codexArtifacts(plan));
   out.push(...blockArtifacts(pkg, plan, harness));
-  return { artifacts: out, stack: [...skills.stack, ...skills.agents], servers: plan.servers };
+  return { artifacts: out, stack: [...skills.stack, ...skills.agents], servers: plan.servers, dropped: skills.dropped };
 }

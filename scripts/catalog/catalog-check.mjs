@@ -171,6 +171,9 @@ function checkDependencies(item, byId, say) {
     if (dep === item.id) say(`dependência ${dep} é o próprio item`);
     else if (!target) say(`dependência ${dep} não está no catálogo`);
     else if (!WITH_CONTENT.has(target.estado)) say(`dependência ${dep} é ${target.estado}, sem conteúdo`);
+    // O instalador só segue dependência de skill para skill (k-toolkit-agents-por-stack.md): o agent vem pelo
+    // estado e pelo campo `stack`, não por dependência.
+    else if (item.tipo !== 'skill' || target.tipo !== 'skill') say(`dependência ${dep} liga ${item.tipo} a ${target.tipo}; só skill depende de skill`);
   }
 }
 
@@ -201,10 +204,6 @@ function checkItem(item, byId, problems) {
   checkSkillContent(item, byId, problems);
 }
 
-/**
- * Agent com conteúdo é um contrato neutro em toolkit/agents/ (spec docs/implemented/processo/k-toolkit-migracao.md,
- * fatia 5a); o render dá os adaptadores de cada harness, e não há agent de stack.
- */
 // Agent `stack` vem junto da skill de stack que o campo `stack` nomeia (spec
 // docs/in-progress/processo/k-toolkit-agents-por-stack.md): sem ela, o instalador nunca o instalaria.
 function checkAgentStack(item, byId, say) {
@@ -216,8 +215,13 @@ function checkAgentStack(item, byId, say) {
   }
 }
 
+/**
+ * Agent com conteúdo é um contrato neutro em toolkit/agents/ (spec docs/implemented/processo/k-toolkit-migracao.md,
+ * fatia 5a); o render dá os adaptadores de cada harness.
+ */
 function checkAgentContent(item, say, byId) {
   if (item.estado === 'stack') checkAgentStack(item, byId, say);
+  else if (item.stack !== undefined) say(`campo \`stack\` só vale em agent de estado stack, não ${item.estado}`);
   const expected = `${AGENTS}/${item.id}.md`;
   if (item.caminho !== expected) return say(`caminho deveria ser ${expected}, não ${item.caminho}`);
   if (!existsSync(abs(expected))) return say(`${expected} não existe`);

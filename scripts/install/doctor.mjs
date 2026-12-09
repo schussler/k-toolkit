@@ -200,7 +200,8 @@ function checkAgentsMd(target, problems) {
  */
 function checkPayload(pkg, target, manifest, problems, warnings) {
   const managed = new Set(manifest.itens.map(identity));
-  const { artifacts } = desiredArtifacts(pkg, { harness: manifest.harness, stack: manifest.stack });
+  const { artifacts, dropped } = desiredArtifacts(pkg, { harness: manifest.harness, stack: manifest.stack, typed: [] });
+  for (const d of dropped) warnings.push(`${d.id}, do manifesto, o pacote não instala mais por --with (${d.reason}); o update o tira`);
   for (const a of artifacts) {
     if (a.semente || managed.has(identity(a))) continue;
     const rel = itemPath(a);

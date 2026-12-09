@@ -244,3 +244,17 @@ for (const estado of ['candidato', 'rejeitado']) {
     assertRefuses(fx, id, [`${estado} com conteúdo em toolkit/agents/${id}.md`]);
   });
 }
+
+// --- regressões da revisão da fatia A: dependência entre tipos e campo `stack` fora de agent stack ---------------
+
+test('revisão: skill que depende de agent é recusada (o instalador quebraria ao copiar o agent como pasta)', () => {
+  assertRefuses(editItem(valid(), SK_OPC, (it) => ({ ...it, dependencias: [AG_OPC] })), SK_OPC, [AG_OPC, /só skill depende de skill/]);
+});
+
+test('revisão: agent opcional com dependência é recusado (o instalador não segue dependência de agent)', () => {
+  assertRefuses(editItem(valid(), AG_OPC, (it) => ({ ...it, dependencias: [SK_OPC] })), AG_OPC, [SK_OPC, /só skill depende de skill/]);
+});
+
+test('revisão: campo `stack` em agent opcional é recusado', () => {
+  assertRefuses(editItem(valid(), AG_OPC, (it) => ({ ...it, stack: SK_STACK })), AG_OPC, [/campo `stack` só vale em agent de estado stack/]);
+});
