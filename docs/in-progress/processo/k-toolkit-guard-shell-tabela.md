@@ -1,3 +1,11 @@
+---
+codigo:
+  - scripts/hooks/guard-shell.mjs
+  - scripts/hooks/guard-shell.test.mjs
+  - scripts/hooks/guard-shell-tabela.test.mjs
+conferido-em: 2026-12-09
+---
+
 # K Toolkit — o `guard-shell` lê os portões da tabela
 
 > Spec nova, a partir da migração do CRM-v0 (2026-12-09). O `guard-shell` mantém a lista de portões no próprio
@@ -88,3 +96,26 @@ migração e o `update` não perde a lista.
   por célula. Fica no backlog.
 - Otimizar o portão de teste dos projetos: cada projeto tem a sua tarefa.
 - Windows.
+
+## Plano de build — seções de plano
+
+### Escopo e fatias
+
+| Fatia | Entrega | Critérios |
+| --- | --- | --- |
+| A — o guard lê a tabela | parser da tabela do `AGENTS.md`, casamento por prefixo, lista conservadora com aviso quando a tabela não é legível; testes do `guard-shell` | 1–4, 7 |
+| B — migração e docs | passo 4 do prompt e critério do `doctor` na spec de migração; doc do guard atualizado; `docs-check` resolvido | 5, 6 |
+
+Ordem: A e B. O `test-author` recebe a spec e a fatia antes do código correspondente.
+
+### Definição de pronto
+
+Critérios 1 a 7 verificados, portões do `AGENTS.md` verdes, `docs-check diff` e `links` em 0, e verificação
+independente sem **falhou**.
+
+### Feito vs pendente
+
+- [x] Spec aprovada (2026-12-09).
+- [x] Fatia A — o guard lê a tabela (955 testes verdes).
+- [ ] Fatia B — migração e docs (`docs-check diff` e `links` em 0).
+- [ ] Verificação independente e entrega.
