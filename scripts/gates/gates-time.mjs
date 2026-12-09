@@ -6,9 +6,10 @@
 // para a coluna Observação. Sai com o maior código de saída dos portões, para nunca ler verde um portão
 // vermelho. Só módulos `node:*`, porque é instalado sozinho no projeto.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const SLOWEST = 20;
 const EXIT_USAGE = 2;
@@ -22,22 +23,38 @@ export function parseGates(markdown) {
   const end = lines.findIndex((l, i) => i > start && /^#{1,2} /.test(l));
   const rows = lines.slice(start + 1, end < 0 ? undefined : end)
     .filter((l) => /^\|/.test(l))
-    .map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
+    // `\|` dentro da célula é barra do comando, não divisão de coluna.
+    .map((l) => l.split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim().replace(/\\\|/g, '|')));
   if (rows.length < 2) return [];
   const header = rows[0];
   const nameCol = header.indexOf('Portão');
   const cmdCol = header.indexOf('Comando');
   if (nameCol < 0 || cmdCol < 0) return null;
   return rows.slice(2)
-    .map((r) => ({ name: r[nameCol] ?? '', command: (r[cmdCol] ?? '').replace(/^`+|`+$/g, '').trim() }))
-    .filter((g) => g.name && g.command && g.command !== 'n/a' && !/^<.*>$/.test(g.command));
+    .map((r) => ({ name: r[nameCol] ?? '', ...commandOf(r[cmdCol] ?? '') }))
+    .filter((g) => g.name && (g.problem || (g.command && g.command !== 'n/a' && !/^<.*>$/.test(g.command))));
+}
+
+/**
+ * O comando de uma célula: o trecho entre crases, ou a célula inteira sem crases. Dois trechos de código
+ * (`` `a` e `b` ``) não viram um comando de shell com substituição: o portão sai como problema, sem rodar.
+ */
+function commandOf(cell) {
+  const spans = cell.match(/`[^`]+`/g) ?? [];
+  if (spans.length > 1) return { command: cell, problem: 'célula com mais de um trecho de código; escreva um comando só' };
+  if (spans.length === 1) return { command: spans[0].slice(1, -1).trim() };
+  return { command: cell.trim() };
 }
 
 const isTestGate = (g) => TEST_GATE_NAME.test(g.name) || /\bnode\b.*--test\b|\bgo test\b/.test(g.command);
 
 // Reporter do `node --test`, escrito no diretório temporário da rodada: anota a duração dos testes de primeiro
-// nível de cada arquivo. Vai por NODE_OPTIONS para alcançar o `node --test` que um `pnpm test` chama.
+// nível de cada arquivo. Vai por NODE_OPTIONS para alcançar o `node --test` que um `pnpm test` chama, e devolve
+// o NODE_OPTIONS original assim que carrega: um `node --test` que o próprio teste roda não herda os reporters.
 const REPORTER = `import { appendFileSync } from 'node:fs';
+const original = process.env.K_GATES_NODE_OPTIONS;
+if (original) process.env.NODE_OPTIONS = original;
+else delete process.env.NODE_OPTIONS;
 export default async function* timings(source) {
   for await (const ev of source) {
     if ((ev.type === 'test:pass' || ev.type === 'test:fail') && ev.data.nesting === 0 && ev.data.file) {
@@ -47,13 +64,23 @@ export default async function* timings(source) {
 }
 `;
 
+// Um `--test-reporter` do próprio projeto sem destino colide com os dois do script (o Node exige o mesmo
+// número de reporters e destinos) e faria um portão verde sair vermelho: nesse caso, nada é injetado.
+function ownReporter(gate, root) {
+  if (/--test-reporter/.test(gate.command)) return true;
+  const pkg = path.join(root, 'package.json');
+  return existsSync(pkg) && /--test-reporter/.test(readFileSync(pkg, 'utf8'));
+}
+
 function nodeTestEnv(work) {
   const reporter = path.join(work, 'reporter.mjs');
+  if (reporter.includes('"')) return null;
   const times = path.join(work, 'node-test.jsonl');
   writeFileSync(reporter, REPORTER);
   writeFileSync(times, '');
-  const extra = `--test-reporter=${reporter} --test-reporter-destination=stderr --test-reporter=spec --test-reporter-destination=stdout`;
-  const env = { ...process.env, K_GATES_TIMES: times };
+  // Entre aspas: um TMPDIR com espaço quebraria o NODE_OPTIONS de todo processo Node do portão.
+  const extra = `--test-reporter="${reporter}" --test-reporter-destination=stderr --test-reporter=spec --test-reporter-destination=stdout`;
+  const env = { ...process.env, K_GATES_TIMES: times, K_GATES_NODE_OPTIONS: process.env.NODE_OPTIONS ?? '' };
   env.NODE_OPTIONS = [process.env.NODE_OPTIONS, extra].filter(Boolean).join(' ');
   return { env, times };
 }
@@ -61,13 +88,20 @@ function nodeTestEnv(work) {
 /** Arquivos do `node --test` dentro do projeto, somando a duração dos testes de cada um. */
 function nodeTestSlowest(times, root) {
   const byFile = new Map();
+  let bad = 0;
   for (const line of readFileSync(times, 'utf8').split('\n')) {
     if (!line) continue;
-    const { file, ms } = JSON.parse(line);
+    let ev;
+    // Linha cortada ou intercalada no arquivo de tempos: conta e segue, porque o tempo por arquivo é extra e o
+    // portão já tem o código de saída dele.
+    try { ev = JSON.parse(line); } catch { bad += 1; continue; }
+    const { file, ms } = ev;
+    if (typeof file !== 'string' || typeof ms !== 'number') { bad += 1; continue; }
     const rel = path.relative(root, file);
     if (rel.startsWith('..') || path.isAbsolute(rel)) continue;
     byFile.set(rel, (byFile.get(rel) ?? 0) + ms);
   }
+  if (bad) process.stderr.write(`gates-time: ${bad} linha(s) ilegível(is) no tempo por arquivo, ignorada(s)\n`);
   return [...byFile].map(([name, ms]) => ({ name, ms }));
 }
 
@@ -93,7 +127,12 @@ export function formatMs(ms) {
 }
 
 function runGate(gate, root, work, index) {
-  const nodeTest = isTestGate(gate) && !/\bgo test\b/.test(gate.command) ? nodeTestEnv(work) : null;
+  if (gate.problem) {
+    process.stderr.write(`gates-time: ${gate.name}: ${gate.problem}\n`);
+    return { gate, code: EXIT_USAGE, ms: 0, log: null, slowest: null };
+  }
+  const injectable = isTestGate(gate) && !/\bgo test\b/.test(gate.command) && !ownReporter(gate, root);
+  const nodeTest = injectable ? nodeTestEnv(work) : null;
   const t0 = performance.now();
   const r = spawnSync('/bin/sh', ['-c', gate.command], {
     cwd: root, env: nodeTest?.env ?? process.env, encoding: 'utf8', maxBuffer: 1 << 30,
@@ -123,6 +162,10 @@ function main() {
     process.stderr.write('gates-time: AGENTS.md sem a tabela "## Portões de verificação" com as colunas Portão e Comando.\n');
     return EXIT_USAGE;
   }
+  if (gates.length === 0) {
+    process.stderr.write('gates-time: nenhum portão com comando na tabela (todos n/a ou <comando>); nada foi medido.\n');
+    return EXIT_USAGE;
+  }
   const work = mkdtempSync(path.join(tmpdir(), 'k-gates-time-'));
   const results = gates.map((g, i) => {
     process.stdout.write(`… ${g.name}: ${g.command}\n`);
@@ -150,6 +193,16 @@ function main() {
   return results.reduce((max, r) => Math.max(max, r.code), 0);
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
-  process.exitCode = main();
+// Entrada direta: compara os caminhos reais dos dois lados. A comparação crua falha com espaço, acento ou link no
+// caminho (o `pathname` da URL vem codificado e o argv não passa por realpath), e o script sairia com 0 sem
+// rodar portão nenhum; na dúvida, roda.
+function isEntrypoint() {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return true;
+  }
 }
+
+if (isEntrypoint()) process.exitCode = main();
