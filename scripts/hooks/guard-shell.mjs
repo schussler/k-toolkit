@@ -25,7 +25,8 @@ const READ_ONLY_COMMANDS = new Set([
   'sed', 'awk', 'head', 'tail', 'less', 'more', 'wc', 'sort', 'uniq', 'diff', 'which', 'type', 'jq',
 ]);
 
-// Branches que só recebem código por PR. AJUSTE se o projeto tiver outras (ex.: `master`, `release`).
+// Branches que só recebem código por PR. É a reserva: o normal é a seção "Branches protegidas" do `AGENTS.md`.
+// AJUSTE a reserva só se o projeto não tiver a seção.
 const PROTECTED_BRANCHES = ['main'];
 
 const COMMAND_SEPARATORS = /&&|\|\||;|\||\n/;
@@ -34,6 +35,8 @@ const QUOTED_SPAN = /"(?:[^"\\]|\\.)*"|'[^']*'/g;
 const PATH_LIKE = /^[\w./@+-]+$/;
 // Título da seção que guarda a tabela de portões no `AGENTS.md`.
 const GATES_HEADING = /^#{1,6}\s*portões de verificação\s*$/i;
+// Título da seção que declara as branches protegidas.
+const BRANCHES_HEADING = /^#{1,6}\s*branches protegidas\s*$/i;
 // Opções globais do git entre `git` e o subcomando: `-C <dir>`, `-c k=v`, `--no-pager`, `-p`.
 const GIT_GLOBAL_OPTIONS = '(?:\\s+(?:-[Cc]\\s+\\S+|--(?:git-dir|work-tree|namespace)\\s+\\S+|--\\S+|-\\S+))*';
 // Delete de branch ou de ref, inclusive flag curta combinada: `-d`, `-D`, `-df`, `-vd`, `--delete`.
@@ -86,17 +89,41 @@ function extractGateCommands(text) {
   return commands.length > 0 ? commands : null;
 }
 
-/** Lê os portões da tabela do `AGENTS.md` do projeto; null quando não há tabela legível. */
-function projectGates() {
+/**
+ * Branches da seção "Branches protegidas" do `AGENTS.md`, uma por bullet ou separadas por vírgula. Devolve null
+ * quando a seção não existe ou não tem nenhuma branch válida: aí o guard usa a lista de reserva.
+ */
+function extractProtectedBranches(text) {
+  if (typeof text !== 'string') return null;
+  const lines = text.split(/\r?\n/);
+  const heading = lines.findIndex((line) => BRANCHES_HEADING.test(line.trim()));
+  if (heading === -1) return null;
+
+  const branches = [];
+  for (let i = heading + 1; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (/^#{1,6}\s*/.test(line)) break;
+    if (!line.startsWith('-') && !line.startsWith('*')) continue;
+    const value = line.replace(/^[-*]\s*/, '').replace(/`/g, '').trim();
+    for (const part of value.split(',')) {
+      const branch = part.trim();
+      if (/^[\w./-]+$/.test(branch) && !branches.includes(branch)) branches.push(branch);
+    }
+  }
+  return branches.length > 0 ? branches : null;
+}
+
+/** Lê os portões e as branches do `AGENTS.md` do projeto; cada um é null quando a sua fonte não é legível. */
+function projectConfig() {
   const root = process.env.CLAUDE_PROJECT_DIR || process.cwd();
   let text;
   try {
     text = readFileSync(join(root, 'AGENTS.md'), 'utf8');
   } catch {
-    // Sem AGENTS.md (ou ilegível): quem chama avisa e usa a lista conservadora.
-    return null;
+    // Sem AGENTS.md (ou ilegível): quem chama avisa e usa as listas de reserva.
+    return { gates: null, protectedBranches: null };
   }
-  return extractGateCommands(text);
+  return { gates: extractGateCommands(text), protectedBranches: extractProtectedBranches(text) };
 }
 
 /** Nomes de um token: com diretório removido e sem a extensão (`scripts/docs-check/docs-check.mjs` → `docs-check`). */
@@ -119,11 +146,31 @@ function tokenIsGate(token, gates) {
   });
 }
 
+/** Token que é caminho: contém `/`, ou começa com `.` ou `~`. */
+function isPathToken(token) {
+  return token.includes('/') || token.startsWith('.') || token.startsWith('~');
+}
+
+/**
+ * Prefixo de portão da linha da tabela: sem os argumentos finais que são caminhos, com piso de dois tokens para
+ * `node scripts/x.mjs` não virar `node`.
+ */
+function gatePrefix(command) {
+  const tokens = command.split(/\s+/).filter(Boolean);
+  while (tokens.length > 2) {
+    const last = tokens[tokens.length - 1];
+    if (last.startsWith('-') || !isPathToken(last)) break;
+    tokens.pop();
+  }
+  return tokens.join(' ');
+}
+
 /** O segmento começa pelo comando da tabela (`make test` casa `make test-go`), no limite do comando. */
 function segmentStartsWithGate(segment, gates) {
   return gates.some((gate) => {
-    if (!segment.startsWith(gate)) return false;
-    const next = segment.charAt(gate.length);
+    const prefix = gatePrefix(gate);
+    if (!segment.startsWith(prefix)) return false;
+    const next = segment.charAt(prefix.length);
     return next === '' || /[\s\-:]/.test(next);
   });
 }
@@ -162,17 +209,24 @@ function portaoComPipe(cmd, gates) {
   return semAspas.split(/&&|\|\||;|\n/).some((comando) => {
     const pipe = comando.indexOf('|');
     if (pipe === -1) return false;
-    const tokens = comando
-      .slice(0, pipe)
+    const antes = comando.slice(0, pipe);
+    const tokens = antes
       .replace(/[(){}`]/g, ' ')
       .split(/\s+/)
       .filter(Boolean)
-      .filter((token) => !/^\w+=/.test(token)); // `FOO=1 make test`: a atribuição não é o comando
+      .filter((token) => !/^\w+=/.test(token)); // `FOO=1 make test`: a atribuição não é o programa
     if (tokens.length === 0) return false;
     const programa = tokens[0].split('/').pop();
     if (READ_ONLY_COMMANDS.has(programa)) return false;
-    const segmento = tokens.join(' ');
-    return segmentStartsWithGate(segmento, gates) || tokens.some((token) => tokenIsGate(token, gates));
+    // O cru mantém a atribuição, para a linha de tabela que começa com `VAR=valor` casar consigo mesma; o sem
+    // atribuições cobre a mesma linha escrita sem a variável.
+    const cru = antes.replace(/[(){}`]/g, ' ').replace(/\s+/g, ' ').trim();
+    const semAtribuicoes = tokens.join(' ');
+    return (
+      segmentStartsWithGate(cru, gates) ||
+      segmentStartsWithGate(semAtribuicoes, gates) ||
+      tokens.some((token) => tokenIsGate(token, gates))
+    );
   });
 }
 
@@ -193,15 +247,15 @@ function gitArgs(segmento, sub) {
  * Destino de um refspec: `HEAD:main`, `+HEAD:refs/heads/main`, `:main` (delete) e `main` caem em `main`.
  * Glob no destino (`refs/heads/*`) pode casar com main, então conta como protegido.
  */
-function refspecProtegido(refspec) {
+function refspecProtegido(refspec, protectedBranches) {
   const destino = refspec.replace(/^\+/, '').split(':').at(-1).replace(/^refs\/heads\//, '');
-  return PROTECTED_BRANCHES.includes(destino) || destino.includes('*');
+  return protectedBranches.includes(destino) || destino.includes('*');
 }
 
 // Git aceita prefixo único de opção longa: `--no-v` e `--no-verif` são `--no-verify`.
 const isNoVerifyFlag = (token) => token.length >= 6 && '--no-verify'.startsWith(token);
 
-function pushViolaBranchProtegida(cmd) {
+function pushViolaBranchProtegida(cmd, protectedBranches) {
   return segmentos(cmd).some((segmento) => {
     const args = gitArgs(segmento, 'push');
     if (!args) return false;
@@ -211,16 +265,16 @@ function pushViolaBranchProtegida(cmd) {
     const apaga = args.some((token) => DELETE_FLAG.test(token));
     // O primeiro posicional é o remote; com --delete, o remote não vem e todos são refs.
     const refs = apaga ? posicionais : posicionais.slice(1);
-    return refs.some(refspecProtegido);
+    return refs.some((ref) => refspecProtegido(ref, protectedBranches));
   });
 }
 
-function deleteViolaBranchProtegida(cmd) {
+function deleteViolaBranchProtegida(cmd, protectedBranches) {
   return segmentos(cmd).some((segmento) => {
     const args = gitArgs(segmento, 'branch');
     if (!args) return false;
     const apaga = args.some((token) => DELETE_FLAG.test(token));
-    return apaga && args.some((token) => PROTECTED_BRANCHES.includes(token));
+    return apaga && args.some((token) => protectedBranches.includes(token));
   });
 }
 
@@ -253,9 +307,10 @@ const RULES = [
   },
   {
     id: 'protected-branch',
-    test: (cmd) => pushViolaBranchProtegida(cmd) || deleteViolaBranchProtegida(cmd),
-    message:
-      `Push ou delete em ${PROTECTED_BRANCHES.join('/')} bloqueado pelo hook: publicar nessas branches é ` +
+    test: (cmd, _gates, protectedBranches) =>
+      pushViolaBranchProtegida(cmd, protectedBranches) || deleteViolaBranchProtegida(cmd, protectedBranches),
+    message: (protectedBranches) =>
+      `Push ou delete em ${protectedBranches.join('/')} bloqueado pelo hook: publicar nessas branches é ` +
       'decisão humana. Empurre a branch da sessão e, se a pessoa pedir, abra PR.',
   },
 ];
@@ -268,10 +323,10 @@ export function extractCommand(payload) {
   return typeof raw === 'string' ? raw : null;
 }
 
-/** Retorna a regra violada, ou null. `gates` são os comandos de portão; sem ele, a lista conservadora. */
-export function evaluate(command, gates = VERIFY_GATES) {
+/** Retorna a regra violada, ou null. `gates` e `protectedBranches` são as listas efetivas; sem elas, as de reserva. */
+export function evaluate(command, gates = VERIFY_GATES, protectedBranches = PROTECTED_BRANCHES) {
   if (!command) return null;
-  return RULES.find((rule) => rule.test(command, gates)) ?? null;
+  return RULES.find((rule) => rule.test(command, gates, protectedBranches)) ?? null;
 }
 
 function main() {
@@ -283,15 +338,17 @@ function main() {
     process.stderr.write('[guard-shell] payload ilegível; comando não verificado\n');
     process.exit(0);
   }
-  const gates = projectGates();
-  if (!gates) {
+  const config = projectConfig();
+  if (!config.gates) {
     process.stderr.write(
       '[guard-shell] tabela de portões do AGENTS.md ausente ou ilegível; usando a lista conservadora\n',
     );
   }
-  const violation = evaluate(extractCommand(payload), gates ?? VERIFY_GATES);
+  const protectedBranches = config.protectedBranches ?? PROTECTED_BRANCHES;
+  const violation = evaluate(extractCommand(payload), config.gates ?? VERIFY_GATES, protectedBranches);
   if (!violation) process.exit(0);
-  process.stderr.write(`[guard-shell:${violation.id}] ${violation.message}\n`);
+  const message = typeof violation.message === 'function' ? violation.message(protectedBranches) : violation.message;
+  process.stderr.write(`[guard-shell:${violation.id}] ${message}\n`);
   process.exit(2);
 }
 
