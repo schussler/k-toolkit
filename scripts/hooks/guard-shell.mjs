@@ -11,12 +11,12 @@
 // nunca libera em silêncio.
 
 import { readFileSync, realpathSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Palavras que identificam um portão de verificação no comando antes do pipe, como token inteiro
-// (`test`, `test:unit`, `check`, `lint:fix`...) ou como nome de script sem a extensão
-// (`scripts/docs-check/docs-check.mjs` → `docs-check`). AJUSTE ao preencher a tabela "Portões de
-// verificação" do AGENTS.md: acrescente os nomes dos seus portões (ex.: `pytest`, `clippy`, `vet`).
+// Lista conservadora de portões, usada só quando a tabela "Portões de verificação" do `AGENTS.md` não pode ser
+// lida (arquivo ausente, seção ausente, tabela sem a coluna Comando). O normal é o guard ler a tabela: ela é a
+// fonte única dos comandos de verificação do projeto. Um projeto com a tabela quebrada não fica sem guard.
 const VERIFY_GATES = ['test', 'lint', 'typecheck', 'build', 'check', 'docs-check', 'catalog-check', 'render', 'e2e', 'audit', 'gates-time'];
 
 // Comandos de leitura/busca: um `grep test x | head` procura o texto "test", não roda portão.
@@ -32,11 +32,101 @@ const COMMAND_SEPARATORS = /&&|\|\||;|\||\n/;
 const QUOTED_SPAN = /"(?:[^"\\]|\\.)*"|'[^']*'/g;
 // Texto entre aspas que é só um caminho: sem espaço nem separador de comando.
 const PATH_LIKE = /^[\w./@+-]+$/;
+// Título da seção que guarda a tabela de portões no `AGENTS.md`.
+const GATES_HEADING = /^#{1,6}\s*portões de verificação\s*$/i;
 // Opções globais do git entre `git` e o subcomando: `-C <dir>`, `-c k=v`, `--no-pager`, `-p`.
 const GIT_GLOBAL_OPTIONS = '(?:\\s+(?:-[Cc]\\s+\\S+|--(?:git-dir|work-tree|namespace)\\s+\\S+|--\\S+|-\\S+))*';
 // Delete de branch ou de ref, inclusive flag curta combinada: `-d`, `-D`, `-df`, `-vd`, `--delete`.
 const DELETE_FLAG = /^(--delete|-[a-zA-Z]*[dD][a-zA-Z]*)$/;
-const GATE_TOKEN = new RegExp(`^(?:${VERIFY_GATES.join('|')})(?::\\S*)?$`);
+
+/** Células de uma linha de tabela markdown, sem os pipes das pontas. */
+function tableCells(line) {
+  return line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|');
+}
+
+/** Linha separadora da tabela (`| --- | :---: |`). */
+function isTableSeparator(line) {
+  const cells = tableCells(line);
+  return cells.length > 0 && cells.every((cell) => /^\s*:?-{2,}:?\s*$/.test(cell));
+}
+
+/** Comando de uma célula: sem crases, espaço colapsado; `n/a` e `<...>` ficam fora. */
+function gateCommandFromCell(cell) {
+  const command = cell.replace(/`/g, '').trim().replace(/\s+/g, ' ');
+  if (!command || /^n\/a$/i.test(command) || /^<.*>$/.test(command)) return null;
+  return command;
+}
+
+/**
+ * Comandos da tabela "Portões de verificação" do `AGENTS.md`, na coluna Comando. Devolve null quando a seção,
+ * a tabela ou a coluna Comando não existem: aí o guard cai na lista conservadora.
+ */
+function extractGateCommands(text) {
+  if (typeof text !== 'string') return null;
+  const lines = text.split(/\r?\n/);
+  const heading = lines.findIndex((line) => GATES_HEADING.test(line.trim()));
+  if (heading === -1) return null;
+
+  let i = heading + 1;
+  while (i < lines.length && !lines[i].trim().startsWith('|')) i++;
+  if (i >= lines.length) return null;
+
+  const column = tableCells(lines[i]).findIndex((cell) => /^comando$/i.test(cell.trim()));
+  if (column === -1) return null;
+
+  i++;
+  if (i < lines.length && isTableSeparator(lines[i])) i++;
+
+  const commands = [];
+  for (; i < lines.length; i++) {
+    if (!lines[i].trim().startsWith('|')) break;
+    const command = gateCommandFromCell(tableCells(lines[i])[column] ?? '');
+    if (command) commands.push(command);
+  }
+  return commands.length > 0 ? commands : null;
+}
+
+/** Lê os portões da tabela do `AGENTS.md` do projeto; null quando não há tabela legível. */
+function projectGates() {
+  const root = process.env.CLAUDE_PROJECT_DIR || process.cwd();
+  let text;
+  try {
+    text = readFileSync(join(root, 'AGENTS.md'), 'utf8');
+  } catch {
+    // Sem AGENTS.md (ou ilegível): quem chama avisa e usa a lista conservadora.
+    return null;
+  }
+  return extractGateCommands(text);
+}
+
+/** Nomes de um token: com diretório removido e sem a extensão (`scripts/docs-check/docs-check.mjs` → `docs-check`). */
+function tokenNames(token) {
+  const base = token.split('/').pop();
+  return [base, base.replace(/\.[A-Za-z0-9]+$/, '')];
+}
+
+function escapeRegExp(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** Um token é o portão: nome exato, sem extensão, ou com sufixo de script (`test:unit`). */
+function tokenIsGate(token, gates) {
+  const [base, semExtensao] = tokenNames(token);
+  return gates.some((gate) => {
+    if (/\s/.test(gate)) return false; // comando de mais de uma palavra não é nome de token
+    const name = gate.split('/').pop();
+    return base === name || semExtensao === name || new RegExp(`^${escapeRegExp(name)}:\\S*$`).test(base);
+  });
+}
+
+/** O segmento começa pelo comando da tabela (`make test` casa `make test-go`), no limite do comando. */
+function segmentStartsWithGate(segment, gates) {
+  return gates.some((gate) => {
+    if (!segment.startsWith(gate)) return false;
+    const next = segment.charAt(gate.length);
+    return next === '' || /[\s\-:]/.test(next);
+  });
+}
 
 /** Remove o conteúdo entre aspas: texto de mensagem de commit ou de echo não é comando a executar. */
 export function stripQuoted(cmd) {
@@ -64,8 +154,10 @@ function segmentos(cmd) {
  * Verdadeiro quando algum comando simples (separado por `;`, `&&`, `||` ou quebra de linha) roda um portão
  * e manda a saída para um pipe. Olha só o texto fora de aspas, e só o trecho antes do primeiro `|`; um caminho
  * entre aspas (`node "scripts/x/render.mjs"`) conta como fora delas, porque é o programa que roda.
+ * `gates` são os comandos de portão: o segmento é portão quando começa por um deles (`make test-go` casa
+ * `make test`) ou quando um token é o nome do portão (`npm test`, `docs-check.mjs`).
  */
-function portaoComPipe(cmd) {
+function portaoComPipe(cmd, gates) {
   const semAspas = cmd.replace(QUOTED_SPAN, (span) => (PATH_LIKE.test(span.slice(1, -1)) ? span.slice(1, -1) : '""'));
   return semAspas.split(/&&|\|\||;|\n/).some((comando) => {
     const pipe = comando.indexOf('|');
@@ -79,10 +171,8 @@ function portaoComPipe(cmd) {
     if (tokens.length === 0) return false;
     const programa = tokens[0].split('/').pop();
     if (READ_ONLY_COMMANDS.has(programa)) return false;
-    return tokens.some((token) => {
-      const nome = token.split('/').pop();
-      return GATE_TOKEN.test(nome) || GATE_TOKEN.test(nome.replace(/\.[A-Za-z0-9]+$/, ''));
-    });
+    const segmento = tokens.join(' ');
+    return segmentStartsWithGate(segmento, gates) || tokens.some((token) => tokenIsGate(token, gates));
   });
 }
 
@@ -178,10 +268,10 @@ export function extractCommand(payload) {
   return typeof raw === 'string' ? raw : null;
 }
 
-/** Retorna a regra violada, ou null. */
-export function evaluate(command) {
+/** Retorna a regra violada, ou null. `gates` são os comandos de portão; sem ele, a lista conservadora. */
+export function evaluate(command, gates = VERIFY_GATES) {
   if (!command) return null;
-  return RULES.find((rule) => rule.test(command)) ?? null;
+  return RULES.find((rule) => rule.test(command, gates)) ?? null;
 }
 
 function main() {
@@ -193,7 +283,13 @@ function main() {
     process.stderr.write('[guard-shell] payload ilegível; comando não verificado\n');
     process.exit(0);
   }
-  const violation = evaluate(extractCommand(payload));
+  const gates = projectGates();
+  if (!gates) {
+    process.stderr.write(
+      '[guard-shell] tabela de portões do AGENTS.md ausente ou ilegível; usando a lista conservadora\n',
+    );
+  }
+  const violation = evaluate(extractCommand(payload), gates ?? VERIFY_GATES);
   if (!violation) process.exit(0);
   process.stderr.write(`[guard-shell:${violation.id}] ${violation.message}\n`);
   process.exit(2);

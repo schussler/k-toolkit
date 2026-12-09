@@ -132,8 +132,8 @@ Resultado da instalação:
   - rules do MN: `typescript/*`, `web/*`, `verification-*`;
   - MCP `chrome-devtools`.
 - **Variantes do MN e do CRM não entram:** vale a canônica do ECC.
-- **`guard-shell`:** reconhece os portões pela lista `VERIFY_GATES`. Cada projeto que migra refaz essa lista
-  com os portões da sua tabela, porque o hook não herda os gates próprios do projeto.
+- **`guard-shell`:** reconhece os portões pela tabela do `AGENTS.md`. O hook lê a tabela, então cada projeto que
+  migra leva a sua tabela e não edita o script.
 - **Sem licença clara, sem conteúdo:** item `local:` dos repositórios da MN Clinic.
 - **Estado não muda:** os `candidato`/`rejeitado` existentes.
 

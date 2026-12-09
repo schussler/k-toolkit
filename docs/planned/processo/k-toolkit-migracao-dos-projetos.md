@@ -29,8 +29,9 @@ e a seção "Perdas aceitas e itens que ficam locais" de
 3. Rode `k-toolkit init . --harness claude,opencode --with <ids do inventário>` e depois `k-toolkit doctor`,
    que precisa sair com 0.
 4. Leve a tabela de portões do CLAUDE.md para o AGENTS.md, um comando por célula, e meça com
-   `node scripts/gates/gates-time.mjs`. Refaça o VERIFY_GATES do scripts/hooks/guard-shell.mjs com os portões
-   da tabela; tire os portões que perderam a razão de ser (model-routing).
+   `node scripts/gates/gates-time.mjs`. O `guard-shell` lê essa tabela, então não edite o
+   scripts/hooks/guard-shell.mjs: ele é gerenciado, e a edição deixa o `doctor` em 1. Tire da tabela os
+   portões que perderam a razão de ser (model-routing).
 5. Se um teste do projeto varre os arquivos do git e quebra com EISDIR nos links de .claude/skills/, ajuste o
    teste para pular links de diretório.
 6. Rode os portões de novo: o resultado de cada um tem de ser igual ao do passo 1. Resolva os docs que o
@@ -178,7 +179,7 @@ Fonte: `git ls-tree -r 5915b2f`, `.claude/settings.json` e `.mcp.json`. O mapeam
 | Item | Classificação |
 | --- | --- |
 | `SessionStart` → `toolset-staleness.mjs` (+ teste) | descartado (substituto: catálogo e `k-retro`; o aviso de docs passa ao `docs-staleness.mjs` do toolkit) |
-| `PreToolUse Bash` → `guard-shell.mjs` (+ teste) | correspondente no toolkit: `guard-shell`. Refazer `VERIFY_GATES` com os portões do projeto, como a spec manda; na cópia B o teste do projeto falha por isso |
+| `PreToolUse Bash` → `guard-shell.mjs` (+ teste) | correspondente no toolkit: `guard-shell`, que lê a tabela do `AGENTS.md`; nada a editar no script |
 | `PreToolUse Edit\|Write` → `suggest-compact.js` | correspondente no toolkit: hook da `k-compact` (`scripts/hooks/suggest-compact.js`) |
 | `PreToolUse Agent\|Task` → `routing-guard.mjs` (+ teste) | perda aceita |
 | `permissions.allow` (10 regras `Bash(...)`) | **SEM CLASSIFICAÇÃO NA SPEC.** O init preserva. Proposta: local (configuração do projeto) |
@@ -303,7 +304,7 @@ Correspondências pelo campo `origem.nomeOriginal` do `toolkit/catalog.json`, n�
 | SessionStart `scripts/session-bootstrap.sh` | local (lista da spec) |
 | PreToolUse Edit/Write `frontend-ui-reminder.mjs` | local (lista da spec) |
 | PreToolUse Edit/Write `legal-doc-reminder.mjs` | local (lista da spec) |
-| PreToolUse Bash `guard-shell.mjs` | correspondente no toolkit: `guard-shell` (refazer `VERIFY_GATES` com os portões do MN; ver D3) |
+| PreToolUse Bash `guard-shell.mjs` | correspondente no toolkit: `guard-shell` (lê a tabela do `AGENTS.md`; nada a editar no script) |
 | PreToolUse Agent/Task `routing-guard.mjs` | perda aceita |
 | PostToolUse Edit/Write `frontend-ui-lint.mjs` | local (lista da spec) |
 | `permissions.allow` (25 entradas) | **SEM CLASSIFICAÇÃO NA SPEC.** Proposta: local (permissão do projeto; o init preserva e só acrescenta o `deny`) |
@@ -451,7 +452,7 @@ Pela spec, as variantes do CRM não entram e vale a regra canônica.
 
 | Item | Classificação |
 | --- | --- |
-| `guard-shell.mjs` (PreToolUse Bash) | correspondente no toolkit: `guard-shell`. É preciso refazer o `VERIFY_GATES` com os portões do CRM. O do projeto tem `check` e `model-routing` |
+| `guard-shell.mjs` (PreToolUse Bash) | correspondente no toolkit: `guard-shell`, que lê a tabela do `AGENTS.md`; nada a editar no script. O `check` e o `model-routing` do projeto não entram na tabela |
 | `suggest-compact.js` (PreToolUse Edit\|Write) | correspondente no toolkit: `suggest-compact` (`k-compact`) |
 | `toolset-staleness.mjs` (SessionStart) | descartado (substituto: catálogo e `k-retro`); a metade de docs passa para o `docs-staleness` do toolkit |
 | `routing-guard.mjs` (PreToolUse Agent\|Task) | perda aceita |
@@ -542,7 +543,7 @@ Pela spec, as variantes do CRM não entram e vale a regra canônica.
 | `rules/common/agents.md` | rule | **SEM CLASSIFICAÇÃO NA SPEC**. O toolkit tem a rule só no `.claude/rules/common/` do próprio repositório, fora do payload. Proponho: correspondente no toolkit, desde que o payload passe a instalá-la para o Claude; senão, local |
 | `rules/common/hooks.md` | rule | **SEM CLASSIFICAÇÃO NA SPEC**. Mesmo caso; proponho o mesmo |
 | `rules/common/performance.md` | rule | **SEM CLASSIFICAÇÃO NA SPEC**. A do nina aponta para o roteamento de modelo; proponho perda aceita junto com o `model-routing`, ou correspondente se o payload instalar a do toolkit |
-| `guard-shell` (`scripts/hooks/guard-shell.mjs` + teste; `PreToolUse` Bash) | hook | correspondente no toolkit: `guard-shell` (conflito no init: fica a versão do nina; refazer o `VERIFY_GATES` com os portões do nina, como a spec manda) |
+| `guard-shell` (`scripts/hooks/guard-shell.mjs` + teste; `PreToolUse` Bash) | hook | correspondente no toolkit: `guard-shell` (conflito no init: fica a versão do nina; lê a tabela do `AGENTS.md`, nada a editar no script) |
 | `routing-guard` (`scripts/hooks/routing-guard.mjs` + teste; `PreToolUse` Agent\|Task) | hook | perda aceita |
 | `suggest-compact.js` (`PreToolUse` Edit\|Write) | hook | correspondente no toolkit: `suggest-compact` (`k-compact`; conflito: fica o do nina) |
 | `toolset-staleness` (`scripts/hooks/toolset-staleness.mjs` + teste; `SessionStart`) | hook | descartado (substituto: catálogo e `k-retro`). O aviso de docs que ele também dá é feito pelo `docs-staleness` do toolkit |
