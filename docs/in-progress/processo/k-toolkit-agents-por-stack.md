@@ -188,6 +188,52 @@ Os itens novos são o objeto da tarefa. Nenhum outro item do catálogo é adotad
 9. `git status` dos quatro projetos vazio depois do ensaio.
 10. Todos os portões do `AGENTS.md` verdes.
 
+## Paridade de migração (ensaio de 2026-12-09, `b4c63b8`)
+
+**Resultado: o critério 8 não se cumpre em nenhum dos quatro projetos; o 9 se cumpre.** O `init` sai com 0 em
+todos, mas o `doctor` sai com 1, porque o instalador não substitui arquivo que não instalou e a spec não tem o
+passo de retirar o toolset antigo antes do `init`. Docker estava parado: os portões que dependem dele não
+rodaram.
+
+| Projeto | `--with` | `init` | Conflitos | `doctor` | Portões que mudaram | `git status` |
+| --- | --- | --- | --- | --- | --- | --- |
+| Extractor-webdiet | `k-go,docker-patterns,deployment-patterns,accessibility` | 0 | 21 (17 agents, 3 scripts, context7) | 1 | `docs-check diff` 0 → 1 | igual |
+| mn-clinic | `k-react,accessibility,deployment-patterns` | 0 | 20 (17 agents, 1 skill, 2 scripts) | 1 | `lint` 0 → 1, `test:scripts` 0 → 1 | igual (`?? opencode.jsonc` antes e depois) |
+| CRM-v0 | `k-go,k-vue,k-postgres,contract-first,docker-patterns,deployment-patterns,accessibility,rag-pipeline-reviewer` | 0 | 30 (20 agents, 6 skills, 3 scripts, context7) | 1 | `docs-check diff` 0 → 1 | igual |
+| nina-v1 | `k-go,k-react,k-postgres,contract-first,docker-patterns,deployment-patterns,rag-pipeline-reviewer` | 0 | 29 (20 agents, 5 skills, 3 scripts, context7) | 1 | `go test -count=1` 0 → 1, `docs-check diff` 0 → 1 | igual |
+
+Nos quatro, `.agents/skills`, `.claude/skills` (fora os conflitos) e `.opencode/agents` têm o que o manifesto
+diz; `.claude/agents` não recebe nenhum agent do toolkit. No Extractor, uma segunda cópia com os 21 arquivos
+antigos retirados antes do `init` chegou ao `doctor` com 0, com `model-routing check` (perda aceita) e
+`docs-check diff` vermelhos.
+
+**Defeitos e lacunas achados:**
+
+1. **`scripts/hooks/suggest-compact.js` quebra em projeto com `"type": "module"`**, inclusive neste repositório
+   (`require is not defined in ES module scope`); no mn-clinic é ele que derruba o `lint`. Defeito anterior a
+   esta spec.
+2. **Links de pasta em `.claude/skills/`** entram no `git ls-files`, e testes de projeto que leem cada arquivo
+   listado falham com `EISDIR` (mn-clinic, nina-v1).
+3. **Hook registrado em dobro:** `config.mjs#entryKey` compara o comando inteiro, e o hook do projeto difere do
+   do toolkit só na mensagem; entra um segundo `suggest-compact` e `guard-shell`, mesmo quando o script deu
+   conflito e ficou o do projeto.
+4. **`docs-check diff` vermelho depois do `init`:** o `init` edita `CLAUDE.md`, `.claude/settings.json` e
+   `.mcp.json`, que docs do projeto citam (7 a 31 docs).
+5. **Duas tabelas de portões:** o `AGENTS.md` criado do template traz `<comando>`, a tabela real fica no
+   `CLAUDE.md`, e o `gates-time` só lê o `AGENTS.md` e recusa célula com dois comandos.
+6. **Regras em dobro:** as do projeto em `.claude/rules/common/` seguem carregando ao lado das de
+   `toolkit/rules/`; e o pacote não instala `agents.md`, `hooks.md` e `performance.md` do Claude.
+7. **`doctor`:** atribui ao OpenCode os conflitos dos scripts só do Claude e procura `@playwright/test` só no
+   `node_modules` da raiz.
+
+**Itens sem classificação nesta spec** (propostas dos ensaios, para decisão da pessoa): `a11y-architect`,
+`frontend-a11y` (descartado → `accessibility`); `e2e-runner` (descartado → `k-e2e`); `react-review` (descartado →
+`react-reviewer`); `browser-qa`, `make-interfaces-feel-better`, `design-system`, `ux-checklist` (locais até a
+`k-retro`); `permissions.allow` (local); `advisorModel`; `.claude/README.md` (descartado → catálogo e manifesto);
+as rules `agents`, `hooks` e `performance` do Claude; `scripts/model-routing` do nina (perda aceita com o
+roteamento); as variantes "adapt" do nina (estender "vale a canônica"); qual `docs-check.mjs` fica no mn-clinic;
+scripts do produto no CRM (locais). A tabela item a item de cada projeto entra aqui depois dessas decisões.
+
 ## Estratégia de testes e verificação
 
 O `test-author` escreve os testes por fatia (A a D), em `node:test`, sobre as fixtures de pacote e de alvo de
