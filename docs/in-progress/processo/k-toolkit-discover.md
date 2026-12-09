@@ -2,6 +2,9 @@
 codigo:
   - scripts/docs-check/docs-check.mjs
   - scripts/docs-check/docs-check-doc-movido.test.mjs
+  - .agents/skills/k-discover/SKILL.md
+  - .agents/skills/k-task/SKILL.md
+  - tests/lifecycle/k-discover.test.mjs
 conferido-em: 2026-12-09
 ---
 
@@ -156,7 +159,7 @@ lido, inclusive os `[resolvido]` (vários têm `conferido-em` de hoje e passam s
 **Checklist:**
 
 - [x] A — `docs-check`
-- [ ] B — `k-discover`
+- [x] B — `k-discover`
 - [ ] C — `tarefa-autonoma.md`
 - [ ] D — ensaio
 

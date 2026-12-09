@@ -190,10 +190,12 @@ const PADRAO_3A = ['k-task', 'k-audit-docs'];
 const PADRAO_5B = [
   'k-feature', 'k-review', 'k-build-fix', 'k-coverage', 'k-refactor', 'k-update-docs', 'k-scan', 'k-retro',
 ];
+// Fatia B de docs/in-progress/processo/k-toolkit-discover.md: a k-discover entra como padrao.
+const PADRAO_DISCOVER = ['k-discover'];
 
-test('criterio 3: o conjunto padrao é o da tabela (12 da fatia 2a, k-ui-design, k-e2e, k-ui-review se a licença confirmar, k-task e k-audit-docs da spec 3 e os 8 comandos da fatia 5b)', () => {
+test('criterio 3: o conjunto padrao é o da tabela (12 da fatia 2a, k-ui-design, k-e2e, k-ui-review se a licença confirmar, k-task e k-audit-docs da spec 3, os 8 comandos da fatia 5b e a k-discover)', () => {
   const items = catalogItems();
-  const expected = [...PADRAO_2A, ...Object.keys(PADRAO_2B), ...PADRAO_3A, ...PADRAO_5B];
+  const expected = [...PADRAO_2A, ...Object.keys(PADRAO_2B), ...PADRAO_3A, ...PADRAO_5B, ...PADRAO_DISCOVER];
   if (byId(items, UI_REVIEW.id)?.estado === 'padrao') expected.push(UI_REVIEW.id);
   const padrao = items.filter((x) => x.tipo === 'skill' && x.estado === 'padrao').map((x) => x.id);
   assert.deepEqual([...padrao].sort(), [...expected].sort());

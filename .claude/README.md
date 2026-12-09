@@ -35,6 +35,7 @@ um link relativo em `.claude/skills/k-*`. Origem, licença e adaptação de cada
 | `k-ui-review` | toolkit + regras da Vercel (MIT) | Revisar código de UI com achados fundamentados. |
 | `k-e2e` | ECC (adapt) | Testes Playwright versionados; descoberta pelo MCP vira teste. |
 | `k-task` | local | O contrato de tarefa multi-harness (vias, parada de aprovação, papéis independentes, portões): o caminho padrão para qualquer mudança de código. |
+| `k-discover` | local | Opcional, antes da `k-task`: objetivo vago vira bloco de entrada (explora, entrevista uma pergunta por vez, emite só com o ok); roda numa sessão separada da que implementa. |
 | `k-feature` | ECC (adapt, do `/feature-dev`) | Feature guiada fora da `k-task`: descoberta, exploração, arquitetura, implementação, revisão. |
 | `k-review` | ECC (adapt, do `/code-review`) | Revisão local (sem argumento) ou de PR (exige o `gh`). |
 | `k-build-fix` | ECC (adapt, do `/build-fix`) | Build ou typecheck quebrado. |

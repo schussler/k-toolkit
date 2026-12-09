@@ -39,6 +39,13 @@ recuperação; reentrega e idempotência; permissões; dados antigos ou migraç�
 (log ou erro visível); e como cada critério será verificado. Toda sugestão sua aparece marcada como **Proposta
 (agente)**, separada do que a pessoa escreveu, e só vale depois de aprovada na parada.
 
+**Descoberta antes, opcional.** Quando o objetivo ainda é vago e a mudança vai pedir spec (as vias editar a spec,
+delta e spec nova), a pessoa pode rodar antes a skill `k-discover` numa sessão separada: ela explora, entrevista
+e devolve um bloco com estas três seções e mais `DECISÕES`, `DIVERGÊNCIAS` e `LACUNAS`, que a pessoa cola aqui
+como entrada. Trate as três seções a mais como ponto de partida da investigação e da entrevista, não como
+aprovação: a classificação, a reconciliação dos docs e a parada continuam sendo desta skill. Nas vias sem spec,
+correção e ajuste pontual, a descoberta não vale o custo.
+
 ## Vias
 
 Depois de investigar e antes de entrevistar, ponha a tarefa numa via, de cima para baixo:

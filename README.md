@@ -8,7 +8,8 @@ local de skills curadas. Traz:
 - o ciclo de vida das specs `planned → in-progress → implemented` ([`docs/`](docs/README.md) e
   [`feature-lifecycle.md`](toolkit/rules/feature-lifecycle.md));
 - a biblioteca de skills `.agents/skills/k-*`, com origem e licença de cada item em
-  [`toolkit/catalog.json`](toolkit/catalog.json); a `k-task` conduz uma tarefa de ponta a ponta;
+  [`toolkit/catalog.json`](toolkit/catalog.json); a `k-task` conduz uma tarefa de ponta a ponta, e a
+  `k-discover`, opcional, transforma antes um objetivo vago no bloco de entrada dela;
 - os agents, com contrato comum em [`toolkit/agents/`](toolkit/agents/) e adaptadores gerados para cada harness;
 - um [`AGENTS.md`](AGENTS.md) com o acordo de trabalho comum aos harnesses (stack, portões de verificação, regras
   de arquitetura; os placeholders para um projeto novo ficam em `toolkit/templates/AGENTS.md`) e um
