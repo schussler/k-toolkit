@@ -16,7 +16,7 @@ export const DEFAULT_HARNESSES = ['claude', 'opencode'];
 
 const TOOLKIT_DIRS = ['toolkit/lifecycle', 'toolkit/agents', 'toolkit/rules', 'toolkit/templates'];
 const TOOLKIT_FILES = ['toolkit/mcp.json', 'toolkit/catalog.json'];
-const GATE_SCRIPTS = ['scripts/docs-check/docs-check.mjs'];
+const GATE_SCRIPTS = ['scripts/docs-check/docs-check.mjs', 'scripts/gates/gates-time.mjs'];
 const CLAUDE_HOOK_SCRIPTS = ['scripts/hooks/guard-shell.mjs', 'scripts/hooks/docs-staleness.mjs', 'scripts/hooks/suggest-compact.js'];
 const OPENCODE_FILES = ['.opencode/commands/k-task.md'];
 const DOCS_TEMPLATE_DIR = 'toolkit/templates/docs';

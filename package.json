@@ -25,6 +25,7 @@
     "scripts/install/",
     "scripts/render/plan.mjs",
     "scripts/docs-check/docs-check.mjs",
+    "scripts/gates/gates-time.mjs",
     "scripts/hooks/guard-shell.mjs",
     "scripts/hooks/docs-staleness.mjs",
     "scripts/hooks/suggest-compact.js",
