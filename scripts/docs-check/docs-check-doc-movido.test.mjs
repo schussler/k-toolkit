@@ -375,13 +375,25 @@ test('diff: sem renomeação detectada e com homônimos em duas pastas de estado
   assertUnresolved(diffCli(r.root), 'docs/in-progress/p/d.md', 'scripts/a.mjs', 'homônimo: vale o de planned/, que saiu');
 });
 
-test('diff: doc ausente da base resolvido só pelo conferido-em gera aviso com o nome dele', () => {
-  const r = baseRepo({ 'scripts/a.mjs': 'v1\n' });
+test('diff: doc ausente da base resolvido só pelo conferido-em, com um doc da base sumido sem par, gera aviso com os dois', () => {
+  // Um `mv` comum para outro nome, ainda sem `git add`: o git não pareia, e só o aviso mostra o caso.
+  const r = baseRepo({ 'scripts/a.mjs': 'v1\n', 'docs/implemented/p/d.md': longDoc('2020-01-01') });
+  r.write('scripts/a.mjs', 'v2\n');
+  r.commit('código', '2026-10-05T12:00:00+00:00');
+  mkdirSync(path.join(r.root, 'docs/in-progress/q'), { recursive: true });
+  renameSync(path.join(r.root, 'docs/implemented/p/d.md'), path.join(r.root, 'docs/in-progress/q/e.md'));
+  const res = diffCli(r.root);
+  assertResolved(res, 'docs/in-progress/q/e.md', 'scripts/a.mjs', 'mv sem par');
+  const aviso = res.stdout.split('\n').find((l) => l.startsWith('Aviso:') && l.includes('ausente'));
+  assert.ok(aviso && aviso.includes('docs/in-progress/q/e.md') && aviso.includes('docs/implemented/p/d.md'), `aviso com os dois; stdout=${res.stdout}`);
+});
+
+test('diff: doc novo sem nenhum doc da base sumido não gera o aviso de ausente', () => {
+  const r = baseRepo({ 'scripts/a.mjs': 'v1\n', 'docs/implemented/p/d.md': longDoc('2020-01-01', 'scripts/b.mjs') });
   r.write('docs/in-progress/p/novo.md', longDoc('2020-01-01'));
   r.write('scripts/a.mjs', 'v2\n');
   r.commit('doc novo', '2026-10-05T12:00:00+00:00');
   const res = diffCli(r.root);
   assertResolved(res, 'docs/in-progress/p/novo.md', 'scripts/a.mjs', 'doc novo');
-  const aviso = res.stdout.split('\n').find((l) => l.startsWith('Aviso:') && l.includes('ausente'));
-  assert.ok(aviso && aviso.includes('docs/in-progress/p/novo.md'), `aviso do doc novo; stdout=${res.stdout}`);
+  assert.ok(!res.stdout.includes('ausente(s) da base'), `sem aviso para doc só novo; stdout=${res.stdout}`);
 });

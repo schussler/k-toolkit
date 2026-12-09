@@ -362,8 +362,11 @@ function baseDocReader(root, ref) {
   // Renames only for the base text: the `changed` set stays without renames, so moved code still ties its old path.
   const renamedFrom = parseRenames(git(root, ['diff', '--name-status', '-M', ref, '--', 'docs/']));
   const baseDocs = new Set(git(root, ['ls-tree', '-r', '--name-only', ref, '--', 'docs/']).split('\n').filter(Boolean));
-  return (doc) => {
-    const origin = baseOrigin(doc, renamedFrom, baseDocs, (p) => fs.existsSync(path.join(root, p)));
+  const existsNow = (p) => fs.existsSync(path.join(root, p));
+  const usedOrigins = new Set();
+  const read = (doc) => {
+    const origin = baseOrigin(doc, renamedFrom, baseDocs, existsNow);
+    if (origin != null) usedOrigins.add(origin);
     if (origin == null) return null;
     try {
       return git(root, ['show', `${ref}:${origin}`]);
@@ -371,6 +374,10 @@ function baseDocReader(root, ref) {
       throw new Error(`não li ${origin} na base ${ref}: ${String(err.stderr || err.message).trim()}`);
     }
   };
+  /** Lifecycle docs of the base that left the working tree without any doc read from them: a rename without a pair. */
+  read.vanished = () => [...baseDocs].filter((p) => DOC_STATES.some((s) => p.startsWith(`docs/${s}/`)) && p.endsWith('.md')
+    && path.posix.basename(p) !== INDEX_FILE && !existsNow(p) && !usedOrigins.has(p) && ![...renamedFrom.values()].includes(p)).sort();
+  return read;
 }
 
 /** diff: docs tied to the code changed on this branch (and in the working tree), resolved or not. */
@@ -415,7 +422,9 @@ export function runDiff(root, baseArg) {
     if (resolved && baseText == null) newDocs.push(doc);
     rows.push({ doc, by, refDate, resolved });
   }
-  return { base, ref, onBase, changedCode, rows, fellToToday: [...fellToToday].sort(), newDocs };
+  // Only with a base doc gone unpaired: a new doc next to it may be that doc renamed; without one, it is just new.
+  const vanished = newDocs.length ? baseTextOf.vanished() : [];
+  return { base, ref, onBase, changedCode, rows, fellToToday: [...fellToToday].sort(), newDocs: vanished.length ? newDocs : [], vanished };
 }
 
 /** stale: per doc of docs/implemented, whether its tied code changed after `conferido-em`. */
@@ -500,7 +509,7 @@ function main() {
       if (!x.resolved) process.stdout.write(`  esperado conferido-em ${x.refDate}\n`);
     }
     if (r.newDocs.length) {
-      process.stdout.write(`Aviso: ${r.newDocs.length} doc(s) ausente(s) da base, resolvido(s) só pelo conferido-em: ${r.newDocs.join(', ')} (se veio de um doc renomeado, confira-o)\n`);
+      process.stdout.write(`Aviso: ${r.newDocs.length} doc(s) ausente(s) da base, resolvido(s) só pelo conferido-em: ${r.newDocs.join(', ')}; e ${r.vanished.length} doc(s) da base sumiram sem par: ${r.vanished.join(', ')} (se um é o outro renomeado, confira-o)\n`);
     }
     if (r.fellToToday.length) {
       process.stdout.write(`Aviso: ${r.fellToToday.length} arquivo(s) ligado(s) sem data de autor no log valeram hoje: ${r.fellToToday.join(', ')}\n`);

@@ -1,7 +1,7 @@
 ---
 codigo:
   - toolkit/rules/testing.md
-conferido-em: 2026-12-08
+conferido-em: 2026-12-09
 ---
 
 # Testes isolados da máquina de quem usa

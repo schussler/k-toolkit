@@ -109,8 +109,8 @@ comportamento durável dos critérios 9 a 11 vai para verificacao-de-docs.md; aq
     `git show` por outro motivo sai com exit 2 e a mensagem do git, em vez de resolver o doc.
 11. **Data esperada e o caso de hoje.** Cada doc **SEM RESOLVER** ganha, na linha seguinte, `esperado
     conferido-em <data de referência>`. Quando algum arquivo ligado não tem data de autor no log e caiu em hoje
-    (fora do working tree), a saída diz quantos e quais; e um doc ausente da base resolvido só pelo `conferido-em`
-    gera aviso com o nome dele (caso de borda decidido na implementação, 2026-12-09: o detector do doc renomeado
+    (fora do working tree), a saída diz quantos e quais; e, quando algum doc da base sumiu sem par, um doc ausente da
+    base resolvido só pelo `conferido-em` gera aviso com os dois nomes (caso de borda decidido na implementação, 2026-12-09: o detector do doc renomeado
     sem par). A linha `- [estado] doc ← arquivos` não muda de forma.
 12. **`tarefa-autonoma.md` reconciliado.** Cada afirmação do backlog sobre ele foi conferida no disco: as que
     valem estão corrigidas no padrão do doc ("antes, no `CLAUDE.md`"), as que não valem estão na entrega com o
