@@ -1,3 +1,12 @@
+---
+codigo:
+  - scripts/install/payload.mjs
+  - package.json
+  - toolkit/rules/feature-lifecycle.md
+  - toolkit/templates/AGENTS.md
+conferido-em: 2026-12-09
+---
+
 # K Toolkit — portões que não custam uma semana
 
 > Spec nova, a partir de uma investigação em dois projetos que usam o template antigo. O custo que ela ataca
@@ -39,7 +48,7 @@ roda todos os portões a cada commit sem saber quanto cada um custa.
 
 O banco de teste não é isolado de um jeito barato — um serializa, o outro recria tudo —, os testes esperam
 relógio, e o template não mede nem limita a duração dos portões. As skills de stack do catálogo (`k-go`, e
-`k-postgres` com as suas, que chegam por [`k-toolkit-agents-por-stack.md`](k-toolkit-agents-por-stack.md)) e
+`k-postgres` com as suas, que chegam por [`k-toolkit-agents-por-stack.md`](../../planned/processo/k-toolkit-agents-por-stack.md)) e
 a `k-tdd` (`padrao`) não são o lugar da correção: vêm do ECC com o conteúdo sem mudança, e a regra vale para
 qualquer stack. (Corrigido na integração com a branch `schussler/skills`, 2026-12-08: o texto anterior dava
 `k-postgres` como existente e `k-tdd` como skill de stack.)
@@ -156,7 +165,7 @@ do ECC não são tocadas.
 
 ## Plano de build (seção de plano)
 
-Primeira spec do [`roadmap-portoes-e-agents.md`](../roadmap-portoes-e-agents.md), antes de [`k-toolkit-agents-por-stack.md`](k-toolkit-agents-por-stack.md): o
+Primeira spec do [`roadmap-portoes-e-agents.md`](../roadmap-portoes-e-agents.md), antes de [`k-toolkit-agents-por-stack.md`](../../planned/processo/k-toolkit-agents-por-stack.md): o
 ensaio daquela mede os portões de cada projeto com o `gates-time`.
 
 | Fatia | Conteúdo | Critérios |

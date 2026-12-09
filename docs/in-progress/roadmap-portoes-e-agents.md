@@ -1,8 +1,17 @@
+---
+codigo:
+  - scripts/install/payload.mjs
+  - package.json
+  - toolkit/rules/feature-lifecycle.md
+  - toolkit/templates/AGENTS.md
+conferido-em: 2026-12-09
+---
+
 # Roadmap — portões rápidos e revisores por stack
 
 > Roadmap de iniciativa ([`feature-lifecycle.md` › Iniciativas grandes](../../toolkit/rules/feature-lifecycle.md#iniciativas)):
 > implementa em sequência [`k-toolkit-portoes-rapidos.md`](processo/k-toolkit-portoes-rapidos.md) e
-> [`k-toolkit-agents-por-stack.md`](processo/k-toolkit-agents-por-stack.md). Aprovado pela pessoa em
+> [`k-toolkit-agents-por-stack.md`](../planned/processo/k-toolkit-agents-por-stack.md). Aprovado pela pessoa em
 > 2026-12-09, junto com a spec dos portões; a spec dos agents tem a parada dela na fase 5. A última fase o
 > apaga.
 

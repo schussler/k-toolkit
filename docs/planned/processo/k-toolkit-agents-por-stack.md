@@ -202,7 +202,7 @@ sessão, com o log de cada projeto. O `acceptance-verifier` confere todos os cri
 
 ## Plano de build (seção de plano)
 
-Segunda spec do [`roadmap-portoes-e-agents.md`](../roadmap-portoes-e-agents.md): começa depois de [`k-toolkit-portoes-rapidos.md`](k-toolkit-portoes-rapidos.md)
+Segunda spec do [`roadmap-portoes-e-agents.md`](../../in-progress/roadmap-portoes-e-agents.md): começa depois de [`k-toolkit-portoes-rapidos.md`](../../in-progress/processo/k-toolkit-portoes-rapidos.md)
 graduada, e o ensaio usa o `gates-time` que ela entrega.
 
 | Fatia | Conteúdo | Critérios | Commit |
