@@ -93,7 +93,7 @@ projeto por conta própria.
 `AGENTS.md`, roda cada comando com o tempo, imprime a tabela com o total e o nome do portão mais lento. Para os
 20 arquivos mais lentos, usa o reporter do runner de teste do projeto, quando houver.
 
-**Proposta (agente), na integração, aprovada pela pessoa em 2026-12-09:**
+**Decisão da integração, aprovada pela pessoa em 2026-12-09:**
 - Só módulos `node:*`, como os outros scripts do payload.
 - Pula os portões `n/a`.
 - Sai com o maior código de saída dos portões, sem mascarar nenhum.
@@ -136,16 +136,16 @@ números.
 
 ## Decisões
 
-- **Banco modelo + banco lógico por arquivo** (proposta do agente, aprovada pela pessoa em 2026-12-09): elimina a fila da trava global e o custo de
+- **Banco modelo + banco lógico por arquivo** (aprovada pela pessoa em 2026-12-09): elimina a fila da trava global e o custo de
   migrar a cada arquivo. Rejeitado manter a serialização, que transforma paralelismo em fila, e o contêiner por
   arquivo, que multiplica migrações.
-- **Sem espera de relógio no teste** (proposta do agente, aprovada pela pessoa em 2026-12-09): espera fixa é a fonte dos instáveis de tempo.
+- **Sem espera de relógio no teste** (aprovada pela pessoa em 2026-12-09): espera fixa é a fonte dos instáveis de tempo.
   Rejeitado apenas aumentar o prazo, que troca instabilidade por lentidão.
-- **Script de medição no payload** (proposta do agente, aprovada pela pessoa em 2026-12-09): sem número, orçamento é opinião. Rejeitado medir só a
+- **Script de medição no payload** (aprovada pela pessoa em 2026-12-09): sem número, orçamento é opinião. Rejeitado medir só a
   rodada inteira, que não diz qual portão pagar.
-- **Cadência como decisão em aberto** (proposta do agente, aprovada pela pessoa em 2026-12-09): muda uma garantia do fluxo e exige aprovação.
+- **Cadência como decisão em aberto** (aprovada pela pessoa em 2026-12-09): muda uma garantia do fluxo e exige aprovação.
   Rejeitado mudar a regra junto com o resto, por ser a mudança de maior risco.
-- **Não tocar nas skills de stack** (proposta do agente, aprovada pela pessoa em 2026-12-09): elas vêm do ECC com o conteúdo sem mudança, e a
+- **Não tocar nas skills de stack** (aprovada pela pessoa em 2026-12-09): elas vêm do ECC com o conteúdo sem mudança, e a
   regra vale para qualquer stack (motivo corrigido na integração, 2026-12-09: o anterior dizia que seriam
   sobrescritas na atualização, o que o instalador não faz). Rejeitado pôr as regras no `k-go`/`k-postgres`.
 

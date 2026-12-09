@@ -168,17 +168,27 @@ critérios no fim.
 
 ## Decisões
 
-- **Agent `stack` aponta para a stack pelo campo `stack`** (proposta do agente): `dependencias` quer dizer
+- **Agent `stack` aponta para a stack pelo campo `stack`** (decisão da pessoa, 2026-12-09): `dependencias` quer dizer
   "conteúdo que este item precisa", e o revisor não é conteúdo da skill. Com um campo próprio, o `catalog-check`
   acusa o agent órfão e o instalador acha o agent pela stack. Rejeitado pôr o agent nas `dependencias` da skill,
   que misturaria skill e agent na expansão de dependências.
-- **`k-postgres` como skill índice com duas dependências** (proposta do agente): o modelo atual instala por
+- **`k-postgres` como skill índice com duas dependências** (decisão da pessoa, 2026-12-09): o modelo atual instala por
   skill, e uma stack com duas skills de nomes próprios precisa de um id que as puxe. Rejeitado um tipo novo de
   "pacote de stack" no catálogo, que pediria outro mecanismo.
 - **Seleção de papéis no payload** (pedido da pessoa): muda o que a spec anterior registrou ("papéis continuam
   todos instalados"). O `typescript-reviewer` continua `padrao`.
-- **Sem push** (pedido da pessoa nesta tarefa): os commits ficam locais, por fatia, contra a regra do
-  `AGENTS.md` de push depois de cada commit.
+- **Id do manifesto que o pacote não instala mais sai com aviso** (decisão da pessoa, 2026-12-09): o id
+  digitado em `--with` continua estrito, mas o que vem do manifesto (skill renomeada, removida ou
+  reclassificada) sai com aviso no `update` e no `init`, e vira aviso no `doctor`. Rejeitado o erro, que
+  travava `update`, `doctor` e `init` do projeto depois de uma mudança no catálogo.
+- **Duas recusas a mais no `catalog-check`** (decisão da pessoa, 2026-12-09): dependência só liga skill a
+  skill, e o campo `stack` só vale em agent `stack`. O instalador não segue dependência de agent nem a usa para
+  achar revisor, então aceitá-las daria um catálogo que diz o que a instalação não faz.
+- **O alvo recebe todos os contratos de `toolkit/agents/`** (decisão da pessoa, 2026-12-09): só os adaptadores
+  são filtrados pela seleção de papéis, e `toolkit/` segue igual ao pacote. Rejeitado filtrar os contratos,
+  que faria o `toolkit/` do alvo diferir do pacote conforme o `--with`.
+- **Push só no fim** (pedido da pessoa nesta tarefa): os commits ficaram locais, por fatia, contra a regra do
+  `AGENTS.md` de push depois de cada commit, e subiram juntos depois da graduação.
 - **Migração por prompt, não pelo instalador** (decisão da pessoa, 2026-12-09): são só quatro projetos com
   toolset próprio, e os novos nascem com o `init`. Rejeitado um modo de adotar e substituir no instalador, que
   seria código mantido para quatro usos.

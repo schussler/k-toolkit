@@ -434,7 +434,7 @@ Tudo em diretório temporário, com `HOME` falso. T1–T7 rodam à mão e viram 
   projeto sem a stack não recebe o revisor dela. Substitui o "papéis continuam todos instalados" de
   [`k-toolkit-revisores-e-portoes.md`](../../implemented/processo/k-toolkit-revisores-e-portoes.md). Rejeitado:
   todos os revisores em todo projeto, que enche a lista de agents com revisores de stack que o projeto não usa.
-- **`gates-time` no payload** (proposta do agente, aprovada pela pessoa em 2026-12-09, [`k-toolkit-portoes-rapidos.md`](k-toolkit-portoes-rapidos.md)): o projeto precisa
+- **`gates-time` no payload** (aprovada pela pessoa em 2026-12-09, [`k-toolkit-portoes-rapidos.md`](k-toolkit-portoes-rapidos.md)): o projeto precisa
   medir os próprios portões para registrar a duração na tabela. Rejeitado: medir só a rodada inteira.
 - **`jsonc-parser` como dependência** (proposta do agente): editar JSONC sem perder comentários exige um parser
   com edição; escrever um à mão é mais código para manter. Rejeitado: reescrever o arquivo como JSON.
