@@ -17,7 +17,7 @@ export const DEFAULT_HARNESSES = ['claude', 'opencode'];
 const TOOLKIT_DIRS = ['toolkit/lifecycle', 'toolkit/agents', 'toolkit/rules', 'toolkit/templates'];
 const TOOLKIT_FILES = ['toolkit/mcp.json', 'toolkit/catalog.json'];
 const GATE_SCRIPTS = ['scripts/docs-check/docs-check.mjs', 'scripts/gates/gates-time.mjs'];
-const CLAUDE_HOOK_SCRIPTS = ['scripts/hooks/guard-shell.mjs', 'scripts/hooks/docs-staleness.mjs', 'scripts/hooks/suggest-compact.js'];
+const CLAUDE_HOOK_SCRIPTS = ['scripts/hooks/guard-shell.mjs', 'scripts/hooks/docs-staleness.mjs', 'scripts/hooks/suggest-compact.cjs'];
 const OPENCODE_FILES = ['.opencode/commands/k-task.md'];
 const DOCS_TEMPLATE_DIR = 'toolkit/templates/docs';
 const SPEC_TEMPLATE = 'docs/implemented/processo/feature-spec-template.md';
@@ -43,7 +43,7 @@ const CLAUDE_HOOKS = [
     matcher: 'Edit|Write',
     hooks: [{
       type: 'command',
-      command: "command -v node >/dev/null 2>&1 || { echo '[k-compact] Node não encontrado no PATH; sugestão de /compact desativada' >&2; exit 0; }; node \"$CLAUDE_PROJECT_DIR/scripts/hooks/suggest-compact.js\"",
+      command: "command -v node >/dev/null 2>&1 || { echo '[k-compact] Node não encontrado no PATH; sugestão de /compact desativada' >&2; exit 0; }; node \"$CLAUDE_PROJECT_DIR/scripts/hooks/suggest-compact.cjs\"",
       timeout: 10,
     }],
   }],

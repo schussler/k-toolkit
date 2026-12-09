@@ -59,7 +59,7 @@ instalado. Depois, repetir T1–T7 sobre um projeto instalado de verdade e só e
   - os scripts dos portões (`scripts/docs-check/` e, desde [`k-toolkit-portoes-rapidos.md`](k-toolkit-portoes-rapidos.md), `scripts/gates/`; `scripts/catalog/` fica
     fora, ver **Payload**);
   - os adaptadores renderizados dos harnesses escolhidos, só dos agents instalados;
-  - no Claude, os hooks (`scripts/hooks/guard-shell.mjs`, o hook de docs desatualizados e `suggest-compact.js`)
+  - no Claude, os hooks (`scripts/hooks/guard-shell.mjs`, o hook de docs desatualizados e `suggest-compact.cjs`)
     e o registro deles no `.claude/settings.json`;
   - o esqueleto `docs/` (os `README.md` das três pastas de estado e das três áreas, `docs/README.md`,
     `feature-spec-template.md`, `docs/planned/backlog.md`), criado só onde não existe: o que já existe no alvo

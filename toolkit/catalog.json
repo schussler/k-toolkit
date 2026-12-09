@@ -179,7 +179,7 @@
     },
     "licenca": "MIT",
     "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
-    "adaptacao": "Configuração do hook (scripts/hooks/suggest-compact.js, só no Claude Code) em references/claude.md; tabela de trigger com os IDs k-*. Renomeada para o ID k-*; caminhos e ferramentas de um harness só movidos para references/<harness>.md. O override de janela e as ferramentas de tarefa do Claude Code também estão em references/claude.md.",
+    "adaptacao": "Configuração do hook (scripts/hooks/suggest-compact.cjs, só no Claude Code) em references/claude.md; tabela de trigger com os IDs k-*. Renomeada para o ID k-*; caminhos e ferramentas de um harness só movidos para references/<harness>.md. O override de janela e as ferramentas de tarefa do Claude Code também estão em references/claude.md.",
     "dependencias": []
   },
   {

@@ -107,7 +107,7 @@ entram no `compatibility.md`.
 5. [C3] `compatibility.md` tem as linhas de reconferência T1, T2 e T6 depois desta spec, com data e versões.
 6. [C8] Nenhum frontmatter em `.claude/agents/`, `.opencode/agents/` e `toolkit/agents/` tem chave `model` ou
    `effort`; nenhum script em `scripts/` escolhe, fixa ou recomenda modelo. Ficam as duas exceções do critério 2
-   da [spec 1](k-toolkit-spike.md), que não escolhem modelo: `scripts/hooks/suggest-compact.js` lê o id do modelo
+   da [spec 1](k-toolkit-spike.md), que não escolhem modelo: `scripts/hooks/suggest-compact.cjs` lê o id do modelo
    da sessão só para estimar a janela de contexto, e o instalador copia `advisorModel` como valor do adaptador
    Claude (decisões da pessoa, 2026-12-06).
 7. [C5, C7] Todos os portões saem com 0 em cada commit.

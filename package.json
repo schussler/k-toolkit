@@ -28,7 +28,7 @@
     "scripts/gates/gates-time.mjs",
     "scripts/hooks/guard-shell.mjs",
     "scripts/hooks/docs-staleness.mjs",
-    "scripts/hooks/suggest-compact.js",
+    "scripts/hooks/suggest-compact.cjs",
     ".opencode/commands/k-task.md",
     "docs/implemented/processo/feature-spec-template.md"
   ],

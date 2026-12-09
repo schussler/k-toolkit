@@ -31,7 +31,7 @@ Strategic compaction at logical boundaries:
 
 ## How It Works
 
-The `suggest-compact.js` script runs on PreToolUse (Edit/Write) and combines two signals:
+The `suggest-compact.cjs` script runs on PreToolUse (Edit/Write) and combines two signals:
 
 1. **Context size (primary)** — Reads the latest `usage` record from the session transcript (`transcript_path` in the hook payload) and sums `input_tokens + cache_read_input_tokens + cache_creation_input_tokens` (the true context size of the turn). Suggests `/compact` at a window-scaled threshold — 160k tokens on a 200k window, 250k on a 1M window (detected from a `[1m]` model marker, or inferred when observed tokens already exceed 200k) — and re-reminds after every additional 60k tokens of context growth
 2. **Tool-call count (secondary)** — Counts tool invocations in session; suggests at a configurable threshold (default: 50 calls), then every 25 calls after
@@ -40,7 +40,7 @@ Tool count alone is a weak proxy for window pressure: a few large file reads or 
 
 ## Hook Setup
 
-The hook exists only in Claude Code (`scripts/hooks/suggest-compact.js`, advisory, Node only); how it is
+The hook exists only in Claude Code (`scripts/hooks/suggest-compact.cjs`, advisory, Node only); how it is
 registered and why it must not be registered twice is in [references/claude.md](references/claude.md). In other
 harnesses, apply the same thresholds by hand: compact at the phase boundaries below.
 

@@ -189,7 +189,7 @@ Os números entre colchetes são os critérios da pessoa (C1–C8) que a spec en
    graduação, em 2026-12-07, o critério não tinha a exceção: as specs ainda estavam em `in-progress/`.) (`nativos` saiu da busca: é palavra comum em português, e o
    arquivo que tinha a chave já não existe.)
 2. [C8] `.claude/settings.json` mantém `"advisorModel": "fable"`; nenhum agent, comando ou script escolhe, fixa ou
-   recomenda modelo. Duas exceções, que não escolhem modelo: o hook `scripts/hooks/suggest-compact.js` lê o id
+   recomenda modelo. Duas exceções, que não escolhem modelo: o hook `scripts/hooks/suggest-compact.cjs` lê o id
    do modelo da sessão só para estimar o tamanho da janela de contexto (decisão da pessoa, 2026-12-06), e o
    executor dos ensaios repassa ao harness o `--model` que a pessoa der e o registra na evidência. O instalador da [spec 4](../../in-progress/processo/k-toolkit-instalador.md) só copia a chave como valor do adaptador Claude,
    aprovado na parada de 2026-12-06).
@@ -222,7 +222,7 @@ Os números entre colchetes são os critérios da pessoa (C1–C8) que a spec en
 - **`advisorModel` fica no adaptador Claude** (decisão da pessoa, 2026-12-06): o conselheiro é recurso do
   Claude Code e não muda o modelo de nenhum agent.
 - **O hook de `/compact` pode ler o id do modelo** (decisão da pessoa, 2026-12-06: "Manter como exceção"): o
-  `suggest-compact.js` usa o id só para saber se a janela é de 200k ou 1M tokens. Rejeitado: inferir a janela
+  `suggest-compact.cjs` usa o id só para saber se a janela é de 200k ou 1M tokens. Rejeitado: inferir a janela
   só pelos tokens, que sugere `/compact` cedo demais num modelo de 1M sem o marcador `[1m]`. A redação anterior
   do critério 2 ("nenhum script decide comportamento a partir de modelo") não previa o hook.
 - **Spike com protótipo à mão, antes do instalador** (pedido da pessoa): o instalador só se constrói sobre
