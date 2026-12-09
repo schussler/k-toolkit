@@ -47,8 +47,8 @@ Entrada: um objetivo vago, em texto.
 
 - Antes da `k-task`, e só nas vias que escrevem spec: editar a spec, delta e spec nova. Nas vias sem spec,
   correção e ajuste pontual, a `k-task` resolve sozinha.
-- O bloco é a **fronteira de contexto**: a descoberta roda numa sessão, a `k-task` começa em outra com o bloco.
-  Na mesma sessão, o ganho desaparece.
+- O bloco é a **fronteira de contexto**: a descoberta roda numa sessão, a `k-task` começa em outra com o bloco
+  colado na chamada (`/k-task <bloco>`). Na mesma sessão, o ganho desaparece.
 - A skill pode adiantar a via que espera, mas quem classifica é a `k-task`.
 
 ### O que ela não faz
@@ -93,12 +93,11 @@ quem quiser a versão original da entrevista.
   auditoria de docs é da `k-audit-docs`. Rejeitado auditar o repositório na descoberta.
 - **Bloco no formato da `k-task`** (proposta do agente): é o que a entrada dela já consome, e `DECISÕES` e
   `LACUNAS` evitam a reexploração. Rejeitado um formato próprio de spec.
+- **O bloco é colado na chamada da `k-task`** (decisão da pessoa, 2026-12-09): `/k-task <bloco>`. Rejeitado a
+  `k-task` reconhecer o bloco automaticamente por marcador, que exigiria um parser e uma regra nova no contrato.
+- **A skill entra no catálogo como `padrao`** (decisão da pessoa, 2026-12-09): qualquer projeto pode receber um
+  objetivo vago. Rejeitado deixá-la `opcional`, que a esconderia justamente de quem mais precisa.
 
 ## Fora de escopo / questões em aberto
 
-- Se o bloco deve ser reconhecido automaticamente pela `k-task` (por exemplo, uma seção nomeada) ou colado como
-  texto.
-- Se a skill entra no catálogo como `padrao` ou como `opcional`; a decisão depende de ela ser útil a todo
-  projeto ou só aos que recebem objetivo vago.
-- A fábrica: o `k-discover` cobre o "Watson" de objetivo vago, mas o incidente do "Sherlok" e o card do
-  "Lestrade" são specs próprias.
+Nenhuma questão em aberto nesta spec.
