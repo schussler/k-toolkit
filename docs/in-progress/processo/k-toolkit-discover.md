@@ -160,7 +160,7 @@ lido, inclusive os `[resolvido]` (vários têm `conferido-em` de hoje e passam s
 
 - [x] A — `docs-check`
 - [x] B — `k-discover`
-- [ ] C — `tarefa-autonoma.md`
+- [x] C — `tarefa-autonoma.md`
 - [ ] D — ensaio
 
 ## Decisões

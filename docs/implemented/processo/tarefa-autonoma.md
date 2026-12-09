@@ -50,9 +50,10 @@ o gist com as dez dicas.
 
 ## Comportamento desejado
 
-### 1. Jeito de trabalhar, no `CLAUDE.md`
+### 1. Jeito de trabalhar, no `AGENTS.md`
 
-Seção nova, "Como trabalhar", que vale em toda sessão. O texto entregue está no
+Seção nova, "Como trabalhar", que vale em toda sessão (nasceu no `CLAUDE.md`; hoje mora no `AGENTS.md`, lido pelos
+dois harnesses). O texto entregue está no
 [`AGENTS.md`](../../../AGENTS.md#como-trabalhar). Ela diz:
 
 - **De quem é o código.** O agente é dono e mantenedor do código que a tarefa toca. Pode reorganizar o que está
@@ -78,6 +79,14 @@ Seção nova, "Como trabalhar", que vale em toda sessão. O texto entregue está
 | Implementação | Até os testes e os portões ficarem verdes | só se o comportamento aprovado tiver de mudar |
 | Verificação | Portões, reviewers e `acceptance-verifier` | não |
 | Entrega | Relatório que começa pelo resultado | pede a graduação, como hoje |
+
+**Descoberta antes da tarefa, opcional** (desde 2026-12-09,
+[`k-toolkit-discover.md`](../../in-progress/processo/k-toolkit-discover.md)). Quando o objetivo ainda é vago e a
+mudança vai pedir spec (editar a spec, delta ou spec nova), a pessoa pode rodar antes a skill `k-discover`, numa
+sessão separada: ela explora, entrevista uma pergunta por vez e, com o ok da pessoa, devolve um bloco que é
+colado como entrada da `k-task` (`/k-task <bloco>`). Ela não substitui nenhum passo da tabela: a investigação,
+a classificação, a entrevista do que faltar e a parada continuam na `k-task`. Nas tarefas sem spec, de correção
+ou de ajuste pontual, não vale o custo.
 
 **Entrevista.**
 
@@ -144,6 +153,8 @@ Os **não conferido** e as mudanças fora da spec vão para a entrega, com esses
 Na mudança sem spec (proposta do agente, aprovada pela pessoa em 2026-11-11), o `acceptance-verifier` recebe o diff e a afirmação "sem efeito de
 comportamento", e procura o efeito de comportamento. É a afirmação que mais custa quando está errada.
 
+Na linha "Faz" acima, onde se lê `CLAUDE.md`, hoje vale o `AGENTS.md`, que diz como rodar o sistema.
+
 O `tdd-guide` continua no toolset para o ciclo vermelho, verde, refatorar conduzido pela própria sessão, fora
 da `k-task`.
 
@@ -165,10 +176,10 @@ da `k-task`.
 A meta de 80% de cobertura e as demais rules ficam como estão.
 
 A segunda conferência por contexto limpo listou o que a `/k0d3r-task` (hoje a `k-task`) trazia e esta spec não dizia. Ficou
-registrado aqui:
+registrado aqui (as Etapas 2 e 3 da `/k0d3r-task` são, na `k-task`, as fases 3, construir, e 4, verificar e revisar):
 
 - Etapa 2 repete a regra de commit por fatia com os portões verdes e push depois de cada commit, que já estava
-  no `CLAUDE.md` e nas rules.
+  no `CLAUDE.md` (hoje no `AGENTS.md`) e nas rules.
 - "Critérios de aceite verificáveis" ganhou "cada um diz o que se observa quando ele é cumprido", porque são os
   critérios que os dois agents de contexto limpo recebem.
 - O item 3 da entrega ("o que você decidiu sozinho") inclui as chamadas escaladas para outro nível de modelo, da
@@ -181,8 +192,10 @@ registrado aqui:
 
 A terceira conferência achou mais três frases do command que esta spec não dizia:
 
-- Entrevista: "Use a ferramenta de pergunta à pessoa quando houver uma; sem ela, pergunte em texto".
-- Testes por contexto limpo: um critério que não virou teste é verificado de outro jeito na Etapa 3, e a
+- Entrevista: "Use a ferramenta de pergunta à pessoa quando houver uma; sem ela, pergunte em texto". Na `k-task`, a
+  frase mora na referência de cada harness (`references/claude.md` nomeia a ferramenta; no OpenCode e no Codex,
+  a pergunta é em texto), não no corpo da skill.
+- Testes por contexto limpo: um critério que não virou teste é verificado de outro jeito na Etapa 3 (hoje a fase 4), e a
   sessão diz qual.
 - Spec: o que a pessoa respondeu na entrevista é decisão dela, registrada com a data.
 
@@ -289,7 +302,7 @@ Comportamento desejado:
 
 **Portões rápidos e lentos** (decisão da pessoa, 2026-11-12: "ele irá servir em outros projetos"):
 
-- A tabela **Portões de verificação** do `CLAUDE.md` ganha a coluna "Quando", com dois valores: "na iteração"
+- A tabela **Portões de verificação** do `CLAUDE.md` (hoje no `AGENTS.md`) ganha a coluna "Quando", com dois valores: "na iteração"
   (rápido) e "antes do commit" (lento). No template: lint, typecheck, teste e os três portões do toolset
   (`docs-check diff`, `docs-check links`, `model-routing check` — removido em 2026-12, `k-toolkit-spike.md`) ficam "na iteração"; build e auditoria de
   dependências ficam "antes do commit". O projeto ajusta a coluna ao preencher a tabela, e um E2E entra como
@@ -382,7 +395,7 @@ minutos em 6 rodadas, com a fatia seguinte esperando. O `test-author` por fatia 
 O que fica: a entrevista, a parada única, "dono do código" e "termine o trabalho"; o roteamento; o
 `test-author` no começo de cada fatia, em primeiro plano; o plano dizendo quais critérios cada fatia entrega,
 que é o que o `test-author` da fatia recebe; os portões "na iteração" e "antes do commit"; o
-`acceptance-verifier` uma vez, na Etapa 3, sobre a spec inteira, com os reviewers.
+`acceptance-verifier` uma vez, na Etapa 3 (hoje a fase 4 da `k-task`), sobre a spec inteira, com os reviewers.
 
 O que sai: o `acceptance-verifier` ao fim de cada fatia, o brief de fatia dele e o limite de duas rodadas.
 
@@ -406,8 +419,9 @@ Na primeira tarefa do repositório, se ainda forem placeholder:
 - "Projeto em um parágrafo" vira **Proposta (agente)** na spec.
 
 A aprovação é a da parada da spec, sem parada nova. Depois dela, a `## Stack`, os portões, o idioma e o
-parágrafo entram no `CLAUDE.md` no primeiro commit da tarefa. Com os trechos preenchidos, nada disso roda. A
-adoção do ECC continua fora da tarefa (seção 7).
+parágrafo entram no `CLAUDE.md` (hoje no `AGENTS.md`) no primeiro commit da tarefa. Com os trechos preenchidos, nada disso roda. A
+adoção do ECC continuava fora da tarefa (seção 7); a seção 12 a trouxe de volta, e hoje a `k-task` adota, depois da
+parada, os itens do catálogo aprovados na spec (`references/construir.md`, "Adote as ferramentas aprovadas").
 
 ### 11. Classificar a tarefa antes de escrever spec
 
