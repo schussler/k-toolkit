@@ -12,7 +12,7 @@ codigo:
   - .agents/skills/k-task/references/construir.md
   - .github/workflows/pull-request.yml
   - scripts/docs-check/docs-check.mjs
-conferido-em: 2026-12-08
+conferido-em: 2026-12-09
 ---
 
 # K Toolkit — itens sob demanda, revisor de TypeScript e portões em PR
@@ -245,8 +245,8 @@ na fatia B. Paridade e forma do workflow de PR são testes estáticos sobre o te
   revisão): resolvido quando o `conferido-em` é igual à data de autor de referência, ou mudou no diff. Rejeitados:
   tirar o `diff` do PR; manter o atalho de hoje e registrar; "igual ou posterior". O porquê e o mecanismo
   (`remerge`, `--no-renames`) estão em [`verificacao-de-docs.md`](../../implemented/processo/verificacao-de-docs.md).
-- **`candidato` e fonte externa viram nota na tarefa** (desvio do agente na fatia D, 2026-12-08, a confirmar na
-  graduação): o `construir.md` antes mandava conferir e adotar o candidato na própria tarefa; agora a spec só
+- **`candidato` e fonte externa viram nota na tarefa** (desvio do agente na fatia D, 2026-12-08, confirmado
+  pela pessoa na graduação, 2026-12-09): o `construir.md` antes mandava conferir e adotar o candidato na própria tarefa; agora a spec só
   anota a lacuna e a `k-retro` a leva ao toolkit. Muda o processo, não só o texto.
 
 ## Fora de escopo / questões em aberto
@@ -257,32 +257,3 @@ na fatia B. Paridade e forma do workflow de PR são testes estáticos sobre o te
   pelo teste de paridade.
 - Seleção de papéis no instalador: com o `opcional` para skills, papéis continuam todos instalados.
 - Windows, Codex e publicação no npm seguem fora, como nas specs anteriores.
-
-## Plano de build (seção de plano)
-
-### Escopo e fatias
-
-| Fatia | Conteúdo | Critérios |
-| --- | --- | --- |
-| A — estado `opcional` | `catalog-check`, `resolveSkills`, `package.json#files`, mensagem de erro, docs do instalador e da biblioteca | 4, 5 |
-| B — `accessibility` | conteúdo em `toolkit/opcional/`, item do catálogo, os dois `candidato` novos | 1, 2, 3 |
-| C — `typescript-reviewer` | contrato, render, contagens, regra `code-review` e tabelas de agents | 6, 7 |
-| D — proposição no dia zero | template do `AGENTS.md`, `feature-lifecycle`, `spec.md`, `construir.md`, template de spec | 8 |
-| E — portões em PR | `pull-request.yml` e teste de paridade | 9, 10 |
-| F — `docs-check diff` sem depender do dia | `isResolved` e `runDiff` pela data de autor do último commit; `verificacao-de-docs.md` | 12 |
-
-O critério 11 vale em cada fatia: commit e push só com todos os portões verdes.
-
-### Definição de pronto
-
-Todos os portões do `AGENTS.md` verdes, os testes de cada fatia verdes, o `acceptance-verifier` com cada
-critério "visto funcionando" ou explicado, e os docs de `implemented/` afetados atualizados.
-
-### Feito vs pendente
-
-- [x] A — estado `opcional`
-- [x] B — `accessibility`
-- [x] C — `typescript-reviewer`
-- [x] D — proposição no dia zero
-- [x] E — portões em PR
-- [x] F — `docs-check diff` sem depender do dia

@@ -1,4 +1,4 @@
-// Critério 4 de docs/in-progress/processo/k-toolkit-revisores-e-portoes.md (fatia A, estado `opcional`): o
+// Critério 4 de docs/implemented/processo/k-toolkit-revisores-e-portoes.md (fatia A, estado `opcional`): o
 // `--with` aceita skill `opcional`, com a mesma expansão de dependências de `stack`, e recusa com 2 e mensagem que
 // nomeia o id o que não é skill instalável (id desconhecido, item que não é skill, candidato).
 // O item `opcional` é de fixture, injetado no catálogo da cópia do pacote (o real, accessibility, é da fatia B):

@@ -12,7 +12,7 @@ codigo:
   - scripts/install/fsutil.mjs
   - scripts/install/diff.mjs
   - scripts/install/jsonc-edit.mjs
-conferido-em: 2026-12-08
+conferido-em: 2026-12-09
 ---
 
 # K Toolkit 4/5 — instalador `k-toolkit` (init, doctor, update, remove) e ensaios T1–T7
@@ -177,7 +177,7 @@ Decisões do agente sobre o que a spec deixava aberto, dentro do escopo aprovado
 - **Interface.** `node scripts/install/k-toolkit.mjs <init|doctor|update|remove> [--target <dir>]
   [--harness claude,opencode,codex] [--with <id>,…] [--yes]`; `--target` padrão é o diretório atual,
   `--harness` padrão é Claude + OpenCode, `--with` aceita ids de skill `stack` ou `opcional` do `toolkit/catalog.json` (o `opcional` desde
-  [`k-toolkit-revisores-e-portoes.md`](../../in-progress/processo/k-toolkit-revisores-e-portoes.md)); id
+  [`k-toolkit-revisores-e-portoes.md`](k-toolkit-revisores-e-portoes.md)); id
   desconhecido ou item de outro tipo ou estado sai com 2 e diz qual. O `package.json` ganha `bin`
   (`k-toolkit`) e `files` (só o payload e o instalador).
 - **Saída.** 0 feito (inclusive "nada a fazer" e itens editados mantidos); 1 o `doctor` achou problema; 2

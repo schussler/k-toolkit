@@ -17,7 +17,7 @@ export const at = (...p) => path.join(ROOT, ...p);
 
 export const ROLES = ['test-author', 'acceptance-verifier'];
 /** Os 16 agents: os 15 de docs/implemented/processo/k-toolkit-migracao.md (fatia 5a) e o typescript-reviewer de
- * docs/in-progress/processo/k-toolkit-revisores-e-portoes.md (fatia C). */
+ * docs/implemented/processo/k-toolkit-revisores-e-portoes.md (fatia C). */
 export const AGENTS = [
   'acceptance-verifier', 'architect', 'code-architect', 'code-reviewer', 'code-simplifier', 'doc-updater',
   'docs-lookup', 'planner', 'pr-test-analyzer', 'refactor-cleaner', 'security-reviewer', 'silent-failure-hunter',

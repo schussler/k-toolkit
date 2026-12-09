@@ -168,7 +168,7 @@ export function localToday(now = new Date()) {
  * Whether a doc tied to the changed code is resolved: its `conferido-em:` equals `refDate` (in the diff or not), or it changed in the diff AND its `conferido-em:` differs from the base version (or the doc is new and has
  * one). `refDate` is the author date of the last branch commit that touched the doc's changed code, or today when
  * that code is changed in the working tree: a date fixed by the commits, so CI on a later day or in another time
- * zone answers the same (spec docs/in-progress/processo/k-toolkit-revisores-e-portoes.md). A doc conferred on the
+ * zone answers the same (spec docs/implemented/processo/k-toolkit-revisores-e-portoes.md). A doc conferred on the
  * day of the change cannot move its date again; the cost (code changed on the day of a conference goes
  * undetected) is written in verificacao-de-docs.md.
  */

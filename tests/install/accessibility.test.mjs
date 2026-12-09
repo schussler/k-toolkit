@@ -1,4 +1,4 @@
-// Critérios 1, 2 e 3 de docs/in-progress/processo/k-toolkit-revisores-e-portoes.md (fatia B, `accessibility`):
+// Critérios 1, 2 e 3 de docs/implemented/processo/k-toolkit-revisores-e-portoes.md (fatia B, `accessibility`):
 // a skill real `accessibility`, `opcional` com conteúdo em toolkit/opcional/accessibility/, instalada só por
 // `--with accessibility`, registrada no manifesto, mantida pelo `update` e com a edição local preservada.
 // Cada teste confere antes, no repositório real, que o item é `opcional` com conteúdo no pacote: sem isso o

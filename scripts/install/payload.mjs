@@ -76,7 +76,7 @@ export function readCatalog(pkg) {
 }
 
 // Estados que o `--with` instala: a stack de linguagem e as skills de especialidade sob demanda (spec
-// docs/in-progress/processo/k-toolkit-revisores-e-portoes.md). O manifesto guarda os ids no campo `stack` sem o estado.
+// docs/implemented/processo/k-toolkit-revisores-e-portoes.md). O manifesto guarda os ids no campo `stack` sem o estado.
 const ON_DEMAND = new Set(['stack', 'opcional']);
 
 /** Ids das skills a instalar: as `padrao` e as `stack`/`opcional` escolhidas, com as dependências delas. */

@@ -26,7 +26,7 @@ const STACK = {
   'k-react': 'react-patterns',
   'k-react-test': 'react-testing',
 };
-// accessibility saiu desta lista: virou `opcional` na fatia B de docs/in-progress/processo/k-toolkit-revisores-e-portoes.md
+// accessibility saiu desta lista: virou `opcional` na fatia B de docs/implemented/processo/k-toolkit-revisores-e-portoes.md
 // (coberta por tests/install/accessibility.test.mjs).
 const CANDIDATOS = [
   'browser-qa', 'design-system', 'security-threat-model', 'harness-eval',

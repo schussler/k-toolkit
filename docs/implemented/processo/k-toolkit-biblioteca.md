@@ -80,7 +80,7 @@ adaptado. O catálogo substitui o ECC como inventário e é o que o dia zero e a
 - **Candidatos por demanda** (só no catálogo, sem conteúdo): `browser-qa`, `design-system`,
   `security-threat-model`, `harness-eval`, `a11y-architect`, `playwright-skill`,
   `make-interfaces-feel-better`, `frontend-a11y` e `web-accessibility`. A `accessibility` era candidata e virou
-  `opcional` ([`k-toolkit-revisores-e-portoes.md`](../../in-progress/processo/k-toolkit-revisores-e-portoes.md)). `e2e-runner` e `ux-checklist` entram com `estado: "rejeitado"` e o motivo.
+  `opcional` ([`k-toolkit-revisores-e-portoes.md`](k-toolkit-revisores-e-portoes.md)). `e2e-runner` e `ux-checklist` entram com `estado: "rejeitado"` e o motivo.
 
 ### Catálogo
 
@@ -103,7 +103,7 @@ adaptado. O catálogo substitui o ECC como inventário e é o que o dia zero e a
 - `estado`: `padrao`, `stack`, `opcional`, `candidato`, `rejeitado` (este com `motivo`). `tipo`: `skill`,
   `agent`, `mcp`, `regra`, `hook`. Agents, MCPs e regras entram no catálogo nas specs 3 e 5. `opcional` é skill
   de especialidade com conteúdo em `toolkit/opcional/<id>/`, instalada só por `--with`
-  ([`k-toolkit-revisores-e-portoes.md`](../../in-progress/processo/k-toolkit-revisores-e-portoes.md)); as
+  ([`k-toolkit-revisores-e-portoes.md`](k-toolkit-revisores-e-portoes.md)); as
   conferências de conteúdo dela são as de `stack`, e agent continua só `padrao`.
 - A procedência das 12 skills sai do `manifest.json` do ECC para o catálogo **antes** de qualquer remoção
   (a máquina do ECC só sai na [spec 5](k-toolkit-migracao.md)).

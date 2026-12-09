@@ -1,4 +1,4 @@
-// Testes do `docs-check diff` sem depender do dia (spec docs/in-progress/processo/k-toolkit-revisores-e-portoes.md,
+// Testes do `docs-check diff` sem depender do dia (spec docs/implemented/processo/k-toolkit-revisores-e-portoes.md,
 // seção "`docs-check diff` sem depender do dia", critério 12). Tudo passa pela linha de comando, com o `TZ` no
 // ambiente do processo filho, sobre repositórios git descartáveis com datas de autor e de commit explícitas.
 

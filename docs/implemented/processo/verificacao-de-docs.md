@@ -4,7 +4,7 @@ codigo:
   - scripts/hooks/docs-staleness.mjs
   - .agents/skills/k-audit-docs/SKILL.md
   - toolkit/rules/docs-writing.md
-conferido-em: 2026-12-08
+conferido-em: 2026-12-09
 ---
 
 # Verificação de docs
@@ -36,7 +36,7 @@ conferido-em: AAAA-MM-DD
 | Modo | O que faz | Saída |
 | --- | --- | --- |
 | `links` | Links markdown relativos resolvem (com âncora); caminhos de `codigo:` existem; o `#símbolo` citado aparece no arquivo fora das linhas de comentário | exit 1 com a lista de problemas |
-| `diff [--base <ref>]` | Código alterado na branch desde a base (padrão `origin/main`, senão `main`; na própria base, só o working tree) mais o working tree, inclusive não rastreado. Lista os docs de `implemented/` e `in-progress/` ligados a ele. Um doc está resolvido se o `conferido-em` é igual à data de referência (esteja ou não no diff), ou se mudou no diff **e** o `conferido-em` mudou. A data de referência é a data de **autor** do último commit da branch que tocou o código ligado alterado, ou hoje quando esse código está alterado no working tree ou não tem data no log; um merge conta só pelo que mudou além do merge automático (`--diff-merges=remerge`, git ≥ 2.36), então o conflito resolvido à mão data o arquivo e o merge limpo da base não; o diff não detecta renomeação, e um `git mv` liga o doc do caminho antigo; assim o resultado não muda com o dia nem com o fuso em que roda (desde [`k-toolkit-revisores-e-portoes.md`](../../in-progress/processo/k-toolkit-revisores-e-portoes.md); antes, valia a data de hoje) | exit 1 com os não resolvidos, no formato "doc ← arquivos" |
+| `diff [--base <ref>]` | Código alterado na branch desde a base (padrão `origin/main`, senão `main`; na própria base, só o working tree) mais o working tree, inclusive não rastreado. Lista os docs de `implemented/` e `in-progress/` ligados a ele. Um doc está resolvido se o `conferido-em` é igual à data de referência (esteja ou não no diff), ou se mudou no diff **e** o `conferido-em` mudou. A data de referência é a data de **autor** do último commit da branch que tocou o código ligado alterado, ou hoje quando esse código está alterado no working tree ou não tem data no log; um merge conta só pelo que mudou além do merge automático (`--diff-merges=remerge`, git ≥ 2.36), então o conflito resolvido à mão data o arquivo e o merge limpo da base não; o diff não detecta renomeação, e um `git mv` liga o doc do caminho antigo; assim o resultado não muda com o dia nem com o fuso em que roda (desde [`k-toolkit-revisores-e-portoes.md`](k-toolkit-revisores-e-portoes.md); antes, valia a data de hoje) | exit 1 com os não resolvidos, no formato "doc ← arquivos" |
 | `stale [--area <área>] [--limit N] [--json]` | Para cada doc de `implemented/`: desatualizado se um arquivo ligado teve commit (data de **commit**, não de autor) depois do `conferido-em`; "nunca conferido" sem a data; também os caminhos de `codigo:` que não existem | relatório, exit 0 |
 
 O símbolo é buscado como texto: um símbolo que sobrou só dentro de uma string passa. As linhas de
@@ -68,7 +68,7 @@ comentário (`//`, `#`, `--`, `*`, `/* … */`) são ignoradas. O `stale` lê a 
 ## Decisões
 
 - **`diff` pela data de autor, com igualdade** (decisão da pessoa, 2026-12-08, em
-  [`k-toolkit-revisores-e-portoes.md`](../../in-progress/processo/k-toolkit-revisores-e-portoes.md)): o atalho
+  [`k-toolkit-revisores-e-portoes.md`](k-toolkit-revisores-e-portoes.md)): o atalho
   "`conferido-em` é hoje" fazia o mesmo PR passar num dia e falhar no seguinte no CI. Um doc está resolvido
   quando o `conferido-em` é igual à data de referência, ou quando a data mudou no diff. Rejeitados: tirar o
   `diff` do workflow de PR (perde a conferência antes do merge); manter e registrar (PR vermelho sem mudança de

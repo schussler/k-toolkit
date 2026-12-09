@@ -1,4 +1,4 @@
-// Fatia E de docs/in-progress/processo/k-toolkit-revisores-e-portoes.md: portões em PR (critérios 9 e 10).
+// Fatia E de docs/implemented/processo/k-toolkit-revisores-e-portoes.md: portões em PR (critérios 9 e 10).
 // Testes estáticos sobre o texto dos YAMLs, sem parser YAML nas dependências: o extrator abaixo lê só a forma
 // que os workflows usam (jobs com dois espaços, steps com `- ` em seis, `run:` de uma linha ou em bloco `|`).
 import { test } from 'node:test';

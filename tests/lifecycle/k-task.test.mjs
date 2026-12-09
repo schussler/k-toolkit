@@ -268,7 +268,7 @@ test('criterio 6: o template de spec tem "Ferramentas do catálogo para esta tar
 });
 
 // O conjunto proponível passou a `opcional` e `stack` na fatia D de
-// docs/in-progress/processo/k-toolkit-revisores-e-portoes.md: `candidato` não tem conteúdo no pacote.
+// docs/implemented/processo/k-toolkit-revisores-e-portoes.md: `candidato` não tem conteúdo no pacote.
 test('criterio 6: a seção do template manda aos itens opcional ou stack de toolkit/catalog.json, como proposta', () => {
   const text = readText(TEMPLATE).replace(/\r\n/g, '\n');
   const section = text.match(/^## Ferramentas do catálogo para esta tarefa\s*\n([\s\S]*?)(?=^## |(?![\s\S]))/m)?.[1];

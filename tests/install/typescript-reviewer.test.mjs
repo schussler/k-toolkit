@@ -1,4 +1,4 @@
-// Critério 6 de docs/in-progress/processo/k-toolkit-revisores-e-portoes.md (fatia C), parte do instalador: o
+// Critério 6 de docs/implemented/processo/k-toolkit-revisores-e-portoes.md (fatia C), parte do instalador: o
 // typescript-reviewer, agent padrão, é instalado nos três harnesses, entra no manifesto e o doctor o confere como
 // instalado. Cada defeito parte de uma instalação cujo doctor sai com 0 (o controle).
 import { test, before, after } from 'node:test';

@@ -1,4 +1,4 @@
-// Critérios 6 e 7 de docs/in-progress/processo/k-toolkit-revisores-e-portoes.md (fatia C — `typescript-reviewer`):
+// Critérios 6 e 7 de docs/implemented/processo/k-toolkit-revisores-e-portoes.md (fatia C — `typescript-reviewer`):
 // o agent padrão com contrato, item do catálogo e adaptadores Claude, OpenCode e Codex iguais ao render, sem
 // modelo nem esforço; as contagens de agents nos textos; a regra code-review nomeando o revisor. O conjunto dos 16
 // papéis nos testes já existentes vem de AGENTS (helpers.mjs). O render só roda em cópias do repositório.

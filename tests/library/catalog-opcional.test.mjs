@@ -1,4 +1,4 @@
-// Critério 5 de docs/in-progress/processo/k-toolkit-revisores-e-portoes.md (fatia A, estado `opcional`):
+// Critério 5 de docs/implemented/processo/k-toolkit-revisores-e-portoes.md (fatia A, estado `opcional`):
 // o `catalog-check` aceita `opcional` com conteúdo em toolkit/opcional/<id> e o recusa pelos mesmos defeitos de
 // `padrao` e `stack`; diretório em toolkit/opcional/ fora do catálogo é órfão.
 // Fixtures descartáveis montadas em tempo de execução, como em catalog-check.test.mjs (uma SKILL.md estática sob

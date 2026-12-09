@@ -1,4 +1,4 @@
-// Fatia D de docs/in-progress/processo/k-toolkit-revisores-e-portoes.md: proposição no dia zero (critério 8).
+// Fatia D de docs/implemented/processo/k-toolkit-revisores-e-portoes.md: proposição no dia zero (critério 8).
 // Os quatro textos que mandam propor e adotar itens do catálogo citam os estados `opcional` e `stack` e não
 // mandam adotar `candidato` no projeto consumidor. A k-retro continua podendo falar de candidatos.
 import { test } from 'node:test';
