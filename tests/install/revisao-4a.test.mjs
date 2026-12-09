@@ -176,7 +176,8 @@ test('init repetido sem --with mantém a stack do manifesto, e o update seguinte
   const target = makeProject();
   assertExit(k('init', target, ['--with', 'k-go', '--yes']), 0, 'init --with k-go');
   assertExit(k('init', target, ['--yes']), 0, 'init sem --with');
-  assert.deepEqual(readManifest(target).stack, ['k-go']);
+  // k-go traz k-go-test (docs/implemented/processo/k-toolkit-agents-por-stack.md, fatia C).
+  assert.deepEqual(readManifest(target).stack, ['k-go', 'k-go-test']);
   assertExit(k('update', target, ['--yes']), 0, 'update');
   assert.ok(existsRel(target, '.agents/skills/k-go/SKILL.md'), 'o update apagou a skill k-go');
 });

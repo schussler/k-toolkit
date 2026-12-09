@@ -1,7 +1,16 @@
+---
+codigo:
+  - .agents/skills/k-discover/SKILL.md
+  - .agents/skills/k-discover/references/opencode.md
+  - .agents/skills/k-task/SKILL.md
+  - tests/lifecycle/k-discover.test.mjs
+conferido-em: 2026-12-09
+---
+
 # K Toolkit — descoberta antes da tarefa
 
-> Spec nova. Uma skill que transforma um objetivo vago num bloco de entrada para a `k-task`, sem virar um
-> segundo fluxo.
+> Entregue em 2026-12-09. Uma skill que transforma um objetivo vago num bloco de entrada para a `k-task`, sem virar
+> um segundo fluxo: `.agents/skills/k-discover/`, item `padrao` do catálogo.
 
 ## Propósito
 
@@ -9,7 +18,7 @@ Evitar que a exploração e a entrevista aconteçam no mesmo contexto que escrev
 objetivo vago um caminho: explorar, perguntar uma coisa por vez, registrar decisões e divergências, e entregar
 o bloco que a `k-task` já espera.
 
-## Comportamento atual e evidências
+## Estado anterior e evidências (antes desta mudança)
 
 - A `k-task` carrega **exploração, entrevista, spec e implementação no mesmo contexto**. No ensaio com o toolkit
   ([`benchmark-de-harnesses.md`](../../implemented/processo/benchmark-de-harnesses.md)), o trabalho do agente
@@ -61,7 +70,7 @@ Entrada: um objetivo vago, em texto.
 
 ## Ferramentas do catálogo para esta tarefa
 
-**Proposta (agente).** Nenhum item adotado. A técnica de entrevista se inspira no `grilling` e no
+**Aprovado pela pessoa em 2026-12-09, por proposta do agente.** Nenhum item adotado. A técnica de entrevista se inspira no `grilling` e no
 `grill-with-docs` do Matt Pocock (MIT), mas o texto é nosso: eles só encadeiam entrevista e modelagem de
 domínio, e não cobrem exploração de código, validação de doc nem o bloco. Fica registrado como candidato para
 quem quiser a versão original da entrevista.
@@ -76,22 +85,43 @@ quem quiser a versão original da entrevista.
    recomendação com o porquê.
 6. A skill não escreve arquivo, não commita, não aprova e não nomeia as vias — o teste que proíbe segundo corpo
    do fluxo continua verde.
-7. O fluxo aparece documentado para quem usa: a referência da `k-task` diz que a descoberta é opcional e quando
+7. O fluxo aparece documentado para quem usa: a seção "Entrada" do `SKILL.md` da `k-task` diz que a descoberta é opcional e quando
    vale, e a skill não é anunciada como substituta.
-8. Uma tarefa de teste percorre o caminho completo: objetivo vago → bloco → `k-task` aprova e implementa, com os
-   turnos humanos e o tempo do `k-task` medidos antes e depois.
+8. Um ensaio por subagente percorre o caminho: (a) a `k-discover` sobre um objetivo vago devolve uma pergunta
+   no formato do critério 5 e não emite o bloco; (b) com as respostas e o ok do operador no brief, ela emite o
+   bloco com as seis seções; (c) a `k-task`, recebendo esse bloco, classifica e chega à parada sem perguntar o
+   que o bloco já responde. Nenhum dos três escreve arquivo (`git status` limpo depois de cada um). Os turnos
+   humanos e o tempo da `k-task` não são medidos no ensaio: viram linha do backlog (decisão da pessoa,
+   2026-12-09: "Ensaio por subagente").
+
+## Verificação
+
+- **Critérios 1 a 7:** testes de leitura em `tests/lifecycle/k-discover.test.mjs` e
+  `tests/library/curadoria.test.mjs`, e o portão Catálogo; o `acceptance-verifier` os viu funcionando em
+  2026-12-09 (2, 4 e 5 por leitura e teste de texto).
+- **Critério 8, ensaio no Claude Code** (2026-12-09, subagente lendo a skill): (a) uma pergunta no formato do
+  critério 5, sem bloco; (b) o bloco com as seis seções; (c) a `k-task` com o bloco classificou, não entrevistou e
+  chegou à parada. Uma sonda com as respostas dadas e o ok retido não emitiu o bloco e listou o que faltava.
+  `git status` sem arquivo novo depois de cada chamada. A invocação `/k-discover` em si não foi exercitada.
+- **Critério 8, ensaio no OpenCode** (2026-12-09, `opencode run --standalone --format json`, 2.2.7, sem a
+  configuração global, como os ensaios T1–T7): a ferramenta `skill` carregou a `k-discover` e a sessão leu
+  `references/opencode.md`; (a) uma pergunta, sem bloco; (b) com as respostas e o ok antecipados, o bloco com as
+  seis seções; nenhuma ferramenta de escrita e `git status` sem mudança. Codex: não testado.
+- **Não medido:** os turnos humanos e o tempo da `k-task` com e sem a descoberta; está no
+  [`backlog.md`](../../planned/backlog.md) ("Medir a descoberta numa tarefa real").
+- As correções do `docs-check diff` entregues junto estão em [`verificacao-de-docs.md`](verificacao-de-docs.md).
 
 ## Decisões
 
-- **Skill separada, não fase embutida na `k-task`** (proposta do agente): só separada se ganha contexto limpo
+- **Skill separada, não fase embutida na `k-task`** (proposta do agente, aprovada pela pessoa em 2026-12-09): só separada se ganha contexto limpo
   para implementar. Rejeitado embutir como fase, que não move a exploração para fora do contexto.
-- **Emissão pelo operador, nunca automática** (proposta do agente): o julgamento de "escopo fechado" é da
+- **Emissão pelo operador, nunca automática** (proposta do agente, aprovada pela pessoa em 2026-12-09): o julgamento de "escopo fechado" é da
   pessoa, e a skill só informa o que falta. Rejeitado emitir ao detectar os três critérios.
-- **Sem arquivo de rascunho** (proposta do agente): a spec de verdade é a da `k-task`; um arquivo intermediário
+- **Sem arquivo de rascunho** (proposta do agente, aprovada pela pessoa em 2026-12-09): a spec de verdade é a da `k-task`; um arquivo intermediário
   é descartável. Rejeitado criar `docs/planned/<área>/` na descoberta.
-- **Validar só os docs usados** (proposta do agente): a reconciliação completa é da fase 1 da `k-task`, e a
+- **Validar só os docs usados** (proposta do agente, aprovada pela pessoa em 2026-12-09): a reconciliação completa é da fase 1 da `k-task`, e a
   auditoria de docs é da `k-audit-docs`. Rejeitado auditar o repositório na descoberta.
-- **Bloco no formato da `k-task`** (proposta do agente): é o que a entrada dela já consome, e `DECISÕES` e
+- **Bloco no formato da `k-task`** (proposta do agente, aprovada pela pessoa em 2026-12-09): é o que a entrada dela já consome, e `DECISÕES` e
   `LACUNAS` evitam a reexploração. Rejeitado um formato próprio de spec.
 - **O bloco é colado na chamada da `k-task`** (decisão da pessoa, 2026-12-09): `/k-task <bloco>`. Rejeitado a
   `k-task` reconhecer o bloco automaticamente por marcador, que exigiria um parser e uma regra nova no contrato.

@@ -30,6 +30,16 @@ Tests and gates run isolated from the machine of the person using it: headless o
 moving the cursor, stealing focus, playing sound or using the person's real browser profile. When a test needs
 one of these, it fakes that capability in test mode.
 
+- **Each test file gets its own logical database**, created from a template database that has the migrations
+  applied once per run (`CREATE DATABASE ... TEMPLATE` in Postgres, or the stack's equivalent), and dropped at
+  the end. No global lock over a shared database and no database server per test file, unless the test needs
+  another image or a database without the migrations, and says why. A shared database with a lock turns the
+  runner's parallelism into a queue, and a server per file repeats every migration for every file.
+- **No wall-clock waits to observe behaviour.** Use a controlled clock or a configurable interval in test mode,
+  without changing production behaviour; a wait for a condition has a short, named deadline. Fixed waits are
+  where timing flakes come from, and raising the wait trades flakiness for slowness.
+- **An interrupted run leaves nothing behind**: no database or container that affects the next run.
+
 ## Troubleshooting Test Failures
 
 1. Check test isolation

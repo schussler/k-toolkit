@@ -1,5 +1,5 @@
 // Contrato neutro do K Toolkit lido de uma raiz (spec docs/implemented/processo/k-toolkit-task.md, fatia 3b, e
-// k-toolkit-instalador.md): papéis de toolkit/agents/, MCPs de toolkit/mcp.json e regras de toolkit/rules/, mais
+// docs/implemented/processo/k-toolkit-instalador.md): papéis de toolkit/agents/, MCPs de toolkit/mcp.json e regras de toolkit/rules/, mais
 // a tradução para cada harness. Sem efeito ao importar; o render e o instalador montam o que escrevem daqui. A
 // saída não depende de fuso, locale nem ordem do readdir: tudo é ordenado explicitamente.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';

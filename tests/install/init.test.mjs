@@ -142,7 +142,7 @@ test('criterio 1: init, doctor, update e remove num projeto descartável saem co
   }
   for (const rel of ['toolkit/rules', 'toolkit/lifecycle', 'toolkit/agents', 'toolkit/templates', 'toolkit/mcp.json',
     'toolkit/catalog.json', 'scripts/docs-check/docs-check.mjs', 'scripts/hooks/guard-shell.mjs',
-    'scripts/hooks/suggest-compact.js', '.claude/agents/test-author.md', '.opencode/agents/test-author.md',
+    'scripts/hooks/suggest-compact.cjs', '.claude/agents/test-author.md', '.opencode/agents/test-author.md',
     '.opencode/commands/k-task.md', 'CLAUDE.md']) {
     assert.ok(!presentRel(target, rel), `${rel} ficou depois do remove`);
   }
@@ -220,7 +220,7 @@ test('criterio 1: init escreve os adaptadores dos dois harnesses, os hooks e o a
     }
   }
   assert.ok(existsRel(target, '.opencode/commands/k-task.md'), '.opencode/commands/k-task.md ausente');
-  for (const rel of ['scripts/hooks/guard-shell.mjs', 'scripts/hooks/suggest-compact.js']) {
+  for (const rel of ['scripts/hooks/guard-shell.mjs', 'scripts/hooks/suggest-compact.cjs']) {
     assert.ok(existsRel(target, rel), `${rel} ausente`);
   }
 
@@ -228,7 +228,7 @@ test('criterio 1: init escreve os adaptadores dos dois harnesses, os hooks e o a
   assert.equal(settings.advisorModel, 'fable');
   assert.ok(settings.permissions.deny.includes(UNSAFE_DENY), 'a negação do Playwright não entrou');
   const hooks = JSON.stringify(settings.hooks ?? {});
-  assert.ok(hooks.includes('guard-shell.mjs') && hooks.includes('suggest-compact.js'), `hooks não registrados: ${hooks}`);
+  assert.ok(hooks.includes('guard-shell.mjs') && hooks.includes('suggest-compact.cjs'), `hooks não registrados: ${hooks}`);
 
   const mcp = readConfig(target, '.mcp.json');
   const declared = JSON.stringify(mcp.mcpServers);
@@ -307,7 +307,8 @@ test('criterio 1: --with <stack> instala a skill de toolkit/stack/<id> em .agent
     assert.equal(readRel(target, rel), readRel(ROOT, f), `${rel} difere de ${f}`);
   }
   linkResolvesTo(target, `.claude/skills/${id}`, `.agents/skills/${id}`);
-  assert.deepEqual(readManifest(target).stack, [id]);
+  // O manifesto guarda as skills resolvidas, com as dependências (k-go traz k-go-test).
+  assert.ok(readManifest(target).stack.includes(id), JSON.stringify(readManifest(target).stack));
 });
 
 test('criterio 1: sem --target, o alvo é o diretório atual', () => {

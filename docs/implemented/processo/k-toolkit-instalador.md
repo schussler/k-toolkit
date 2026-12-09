@@ -12,13 +12,14 @@ codigo:
   - scripts/install/fsutil.mjs
   - scripts/install/diff.mjs
   - scripts/install/jsonc-edit.mjs
-conferido-em: 2026-12-08
+conferido-em: 2026-12-09
 ---
 
 # K Toolkit 4/5 — instalador `k-toolkit` (init, doctor, update, remove) e ensaios T1–T7
 
 > Spec 4 de 5 do K Toolkit. Decisões comuns em
 > [`k-toolkit-biblioteca.md` › Decisões](k-toolkit-biblioteca.md#decisões).
+
 
 ## Propósito
 
@@ -50,11 +51,13 @@ instalado. Depois, repetir T1–T7 sobre um projeto instalado de verdade e só e
   versão, requisitos e permissões, conflitos) e pergunta; responder "não" ou fechar a entrada não escreve nada.
 - macOS e Linux. Em outro SO, ou num sistema de arquivos sem symlink, falha com mensagem explícita, sem cópia.
 - O payload vem do próprio pacote e é o mínimo para `/k-task` rodar no alvo:
-  - os itens `padrao` (e os `stack` escolhidos) do `toolkit/catalog.json`;
+  - os itens `padrao` (e os `stack` e `opcional` escolhidos) do `toolkit/catalog.json`, com os agents `stack`
+    da stack escolhida ([`k-toolkit-agents-por-stack.md`](k-toolkit-agents-por-stack.md));
   - o `toolkit/` de runtime (lifecycle, agents, rules, templates, mcp.json, catalog.json);
-  - os scripts dos portões (`scripts/docs-check/`, `scripts/catalog/`);
-  - os adaptadores renderizados dos harnesses escolhidos;
-  - no Claude, os hooks (`scripts/hooks/guard-shell.mjs`, o hook de docs desatualizados e `suggest-compact.js`)
+  - os scripts dos portões (`scripts/docs-check/` e, desde [`k-toolkit-portoes-rapidos.md`](k-toolkit-portoes-rapidos.md), `scripts/gates/`; `scripts/catalog/` fica
+    fora, ver **Payload**);
+  - os adaptadores renderizados dos harnesses escolhidos, só dos agents instalados;
+  - no Claude, os hooks (`scripts/hooks/guard-shell.mjs`, o hook de docs desatualizados e `suggest-compact.cjs`)
     e o registro deles no `.claude/settings.json`;
   - o esqueleto `docs/` (os `README.md` das três pastas de estado e das três áreas, `docs/README.md`,
     `feature-spec-template.md`, `docs/planned/backlog.md`), criado só onde não existe: o que já existe no alvo
@@ -69,7 +72,7 @@ instalado. Depois, repetir T1–T7 sobre um projeto instalado de verdade e só e
 
 | Tipo | Exemplos | Prova de posse |
 | --- | --- | --- |
-| `arquivo` | `.agents/skills/k-*/**`, `toolkit/**`, `.claude/agents/*.md`, `.opencode/agents/*.md`, `scripts/docs-check/*` | `sha256` do conteúdo instalado |
+| `arquivo` | `.agents/skills/k-*/**`, `toolkit/**`, `.claude/agents/*.md`, `.opencode/agents/*.md`, `scripts/docs-check/*`, `scripts/gates/*` | `sha256` do conteúdo instalado |
 | `link` | `.claude/skills/k-*` | alvo relativo registrado e `readlink` igual |
 | `chave` | `mcpServers.context7` e `.playwright` no `.mcp.json`; entradas de `permissions.deny`, hooks e `advisorModel` no `.claude/settings.json`; servidores MCP, permissões e `instructions` no `.opencode/opencode.jsonc` | caminho da chave + `sha256` do valor canônico (JSON normalizado) |
 | `bloco` | `AGENTS.md`, `CLAUDE.md` | trecho entre `<!-- k-toolkit:begin -->` e `<!-- k-toolkit:end -->` + `sha256` do trecho |
@@ -106,7 +109,7 @@ falha". Sai com ≠ 0 quando há problema e diz qual. Estado por harness: `suppo
 
 ### Ensaios T1–T7 sobre a instalação real
 
-Os mesmos ensaios da [spec 1](k-toolkit-spike.md), agora num projeto descartável instalado pelo tarball do
+Os mesmos ensaios da [spec 1](../../implemented/processo/k-toolkit-spike.md), agora num projeto descartável instalado pelo tarball do
 `pnpm pack`, com `/k-task` real, e T6 (prévia, idempotência, update preservando edição, remove sem apagar alvo de
 link). As linhas entram em `toolkit/compatibility.md` sem a marca `spike`; o README anuncia suporte só para o
 harness com todas as linhas `passou`.
@@ -176,7 +179,10 @@ Decisões do agente sobre o que a spec deixava aberto, dentro do escopo aprovado
   verdadeiro nos dois lugares. `scripts/render/` não vai para o alvo: lá, quem regenera é o `update`.
 - **Interface.** `node scripts/install/k-toolkit.mjs <init|doctor|update|remove> [--target <dir>]
   [--harness claude,opencode,codex] [--with <id>,…] [--yes]`; `--target` padrão é o diretório atual,
-  `--harness` padrão é Claude + OpenCode, `--with` aceita só ids `stack` do `toolkit/catalog.json`. O `package.json` ganha `bin`
+  `--harness` padrão é Claude + OpenCode, `--with` aceita ids de skill `stack` ou `opcional` do `toolkit/catalog.json` (o `opcional` desde
+  [`k-toolkit-revisores-e-portoes.md`](../../implemented/processo/k-toolkit-revisores-e-portoes.md)) e de agent
+  `opcional` ([`k-toolkit-agents-por-stack.md`](k-toolkit-agents-por-stack.md)); id desconhecido ou item de outro tipo ou estado sai com 2 e diz qual. Agent `stack` pedido
+  direto sai com 2 e diz qual `--with` o traz (`--with go-reviewer` → `--with k-go`). O `package.json` ganha `bin`
   (`k-toolkit`) e `files` (só o payload e o instalador).
 - **Saída.** 0 feito (inclusive "nada a fazer" e itens editados mantidos); 1 o `doctor` achou problema; 2
   recusa (argumento inválido, SO sem suporte, sistema de arquivos sem symlink, JSONC inválido, caminho fora do
@@ -213,14 +219,26 @@ Decisões do agente sobre o que a spec deixava aberto, dentro do escopo aprovado
 - **Contenção.** Todo caminho do manifesto, do diário e do payload é relativo, sem `..` e sem raiz, e o
   `realpath` do diretório pai mais próximo que existe fica dentro do `realpath` do alvo (um diretório do alvo
   que é link para fora é recusado). A conferência vem antes de qualquer escrita ou remoção.
-- **Payload.** Skills `padrao` de `.agents/skills/` e as `stack` escolhidas (de `toolkit/stack/<id>/` para
-  `.agents/skills/<id>/`), com link relativo em `.claude/skills/<id>` quando o Claude é harness;
+- **Payload.** Skills `padrao` de `.agents/skills/` e as `stack` e `opcional` escolhidas (de
+  `toolkit/stack/<id>/` ou `toolkit/opcional/<id>/` para `.agents/skills/<id>/`, com os ids no campo `stack` do
+  manifesto), com link relativo em `.claude/skills/<id>` quando o Claude é harness;
   `toolkit/{lifecycle,agents,rules,templates}/`, `toolkit/mcp.json`, `toolkit/catalog.json`;
-  `scripts/docs-check/docs-check.mjs`; os adaptadores dos harnesses escolhidos (agents, `.mcp.json`, chaves e
+  `scripts/docs-check/docs-check.mjs` e `scripts/gates/gates-time.mjs` ([`k-toolkit-portoes-rapidos.md`](k-toolkit-portoes-rapidos.md)); os adaptadores dos harnesses
+  escolhidos (agents, `.mcp.json`, chaves e
   entradas do `.claude/settings.json` e do `.opencode/opencode.jsonc`, `.opencode/commands/k-task.md`); no
   Claude, os três hooks e o registro deles; o esqueleto de `docs/`. **`scripts/catalog/` fica fora**: o
   `catalog-check` confere a biblioteca contra `toolkit/stack/`, que não vai para o alvo, e falharia lá; o
   template do `AGENTS.md` não tem o portão Catálogo.
+- **Seleção de papéis** ([`k-toolkit-agents-por-stack.md`](k-toolkit-agents-por-stack.md)). Os agents instalados são os `padrao`, os `opcional` pedidos por `--with` e os
+  `stack` cujo campo `stack` está entre as skills resolvidas (com dependências). Os adaptadores de Claude,
+  OpenCode e Codex saem só deles; `toolkit/agents/` no alvo leva todos os contratos, como o resto do
+  `toolkit/` de runtime. O campo `stack` do manifesto
+  guarda as skills resolvidas (com dependências) e os agents `opcional` pedidos, e `update`, `remove` e `doctor`
+  seguem dele. Um id do manifesto que o pacote novo não instala mais por `--with` (removido do catálogo, ou agent
+  `opcional` reclassificado) sai do manifesto com aviso no `update` e no `init`, e vira aviso no `doctor`; só o id
+  digitado no `--with` é recusado com 2 (`scripts/install/payload.mjs#resolveSkills`,
+  `tests/install/manifesto-transicao.test.mjs`). Neste repositório, o `render` gera
+  os adaptadores de todos os contratos.
 - **Blocos.** No `CLAUDE.md`, o bloco traz `@AGENTS.md` e um `@toolkit/rules/<regra>.md` por regra; sem
   `CLAUDE.md`, o arquivo nasce só com o bloco. No `AGENTS.md`, o bloco diz onde estão as regras comuns e que a
   `k-task` é o processo de tarefa; sem `AGENTS.md`, o arquivo nasce de `toolkit/templates/AGENTS.md` mais o
@@ -391,7 +409,7 @@ Tudo em diretório temporário, com `HOME` falso. T1–T7 rodam à mão e viram 
 ## Decisões
 
 - **CLI Node, nada gerenciado no home** (rascunho, decisão E; a instalação global por pnpm chegou na
-  [`k-toolkit-scaffolder.md`](k-toolkit-scaffolder.md), que substitui o "sem instalação global").
+  [`k-toolkit-scaffolder.md`](../../implemented/processo/k-toolkit-scaffolder.md), que substitui o "sem instalação global").
 - **Manifesto por hash** (rascunho, decisão F), **estendido para chave e bloco** (proposta do agente): o hash do
   arquivo inteiro não prova posse de `.mcp.json`, `settings.json`, `opencode.jsonc`, `AGENTS.md` e `CLAUDE.md`,
   que o projeto também edita.
@@ -412,6 +430,12 @@ Tudo em diretório temporário, com `HOME` falso. T1–T7 rodam à mão e viram 
   no modo código sem a ferramenta negada (controle à mão: sem a linha `deny`, a mesma listagem a traz); o pedido
   do T7 já é a aprovação, porque a parada é do T5. T2, T4 e T7 rodaram de novo nos dois harnesses. As falhas ficam
   na tabela. Rejeitado: entregar com o OpenCode sem anúncio; esperar o modelo gratuito, que passou antes.
+- **Seleção de papéis no payload** (pedido da pessoa, 2026-12-08, [`k-toolkit-agents-por-stack.md`](k-toolkit-agents-por-stack.md)): cada stack traz o seu revisor, e um
+  projeto sem a stack não recebe o revisor dela. Substitui o "papéis continuam todos instalados" de
+  [`k-toolkit-revisores-e-portoes.md`](../../implemented/processo/k-toolkit-revisores-e-portoes.md). Rejeitado:
+  todos os revisores em todo projeto, que enche a lista de agents com revisores de stack que o projeto não usa.
+- **`gates-time` no payload** (aprovada pela pessoa em 2026-12-09, [`k-toolkit-portoes-rapidos.md`](k-toolkit-portoes-rapidos.md)): o projeto precisa
+  medir os próprios portões para registrar a duração na tabela. Rejeitado: medir só a rodada inteira.
 - **`jsonc-parser` como dependência** (proposta do agente): editar JSONC sem perder comentários exige um parser
   com edição; escrever um à mão é mais código para manter. Rejeitado: reescrever o arquivo como JSON.
 

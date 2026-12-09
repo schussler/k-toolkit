@@ -13,13 +13,16 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const CATALOG = 'toolkit/catalog.json';
 const LIBRARY = '.agents/skills';
 const STACK = 'toolkit/stack';
+const OPCIONAL = 'toolkit/opcional';
 const CLAUDE_LINKS = '.claude/skills';
 const AGENTS = 'toolkit/agents';
 // Onde uma cópia de skill de candidato ou rejeitado apareceria (critério 3: sem licença confirmada, sem conteúdo).
-const SKILL_DIRS = [LIBRARY, STACK, CLAUDE_LINKS, '.opencode/skills'];
-const ESTADOS = new Set(['padrao', 'stack', 'candidato', 'rejeitado']);
+const SKILL_DIRS = [LIBRARY, STACK, OPCIONAL, CLAUDE_LINKS, '.opencode/skills'];
+const ESTADOS = new Set(['padrao', 'stack', 'opcional', 'candidato', 'rejeitado']);
 const TIPOS = new Set(['skill', 'agent', 'mcp', 'regra', 'hook']);
-const WITH_CONTENT = new Set(['padrao', 'stack']);
+const WITH_CONTENT = new Set(['padrao', 'stack', 'opcional']);
+// Onde mora a cópia canônica de cada estado com conteúdo: só a `padrao` fica ativa neste repositório.
+const BASE_BY_ESTADO = { padrao: LIBRARY, stack: STACK, opcional: OPCIONAL };
 // O que é só de um harness vive num arquivo de referência com o nome dele, carregado sob demanda.
 const HARNESS_REFERENCE = /^references\/(claude|opencode|codex)\.md$/;
 // Valem também dentro de bloco de código: um exemplo de comando é instrução da skill.
@@ -168,6 +171,9 @@ function checkDependencies(item, byId, say) {
     if (dep === item.id) say(`dependência ${dep} é o próprio item`);
     else if (!target) say(`dependência ${dep} não está no catálogo`);
     else if (!WITH_CONTENT.has(target.estado)) say(`dependência ${dep} é ${target.estado}, sem conteúdo`);
+    // O instalador só segue dependência de skill para skill (k-toolkit-agents-por-stack.md): o agent vem pelo
+    // estado e pelo campo `stack`, não por dependência.
+    else if (item.tipo !== 'skill' || target.tipo !== 'skill') say(`dependência ${dep} liga ${item.tipo} a ${target.tipo}; só skill depende de skill`);
   }
 }
 
@@ -191,19 +197,31 @@ function checkItem(item, byId, problems) {
     return;
   }
   if (!isText(item.origem?.ref)) say('sem `origem.ref`');
-  if (item.tipo === 'agent') return checkAgentContent(item, say);
+  if (item.tipo === 'agent') return checkAgentContent(item, say, byId);
   if (item.tipo !== 'skill') return say(`tipo ${item.tipo} ainda sem conferência de conteúdo; só skill e agent podem ser ${item.estado}`);
-  const base = item.estado === 'padrao' ? LIBRARY : STACK;
+  const base = BASE_BY_ESTADO[item.estado];
   if (item.caminho !== `${base}/${item.id}`) return say(`caminho deveria ser ${base}/${item.id}, não ${item.caminho}`);
   checkSkillContent(item, byId, problems);
 }
 
+// Agent `stack` vem junto da skill de stack que o campo `stack` nomeia (spec
+// docs/implemented/processo/k-toolkit-agents-por-stack.md): sem ela, o instalador nunca o instalaria.
+function checkAgentStack(item, byId, say) {
+  if (!isText(item.stack)) return say('agent stack sem o campo `stack` com o id da skill de stack que o traz');
+  const target = byId.get(item.stack);
+  if (!target) return say(`stack ${item.stack} não existe no catálogo (agent órfão)`);
+  if (target.tipo !== 'skill' || target.estado !== 'stack') {
+    say(`stack ${item.stack} é ${target.tipo} de estado ${target.estado}, não skill stack (agent órfão)`);
+  }
+}
+
 /**
  * Agent com conteúdo é um contrato neutro em toolkit/agents/ (spec docs/implemented/processo/k-toolkit-migracao.md,
- * fatia 5a); o render dá os adaptadores de cada harness, e não há agent de stack.
+ * fatia 5a); o render dá os adaptadores de cada harness.
  */
-function checkAgentContent(item, say) {
-  if (item.estado !== 'padrao') return say(`agent só pode ser padrao, não ${item.estado}`);
+function checkAgentContent(item, say, byId) {
+  if (item.estado === 'stack') checkAgentStack(item, byId, say);
+  else if (item.stack !== undefined) say(`campo \`stack\` só vale em agent de estado stack, não ${item.estado}`);
   const expected = `${AGENTS}/${item.id}.md`;
   if (item.caminho !== expected) return say(`caminho deveria ser ${expected}, não ${item.caminho}`);
   if (!existsSync(abs(expected))) return say(`${expected} não existe`);
@@ -234,7 +252,7 @@ function checkClaudeLinks(items, problems) {
 
 function checkOrphans(items, problems) {
   const cataloged = new Set(items.map((i) => i?.caminho).filter(isText));
-  for (const base of [LIBRARY, STACK]) {
+  for (const base of [LIBRARY, STACK, OPCIONAL]) {
     if (!isDir(abs(base))) continue;
     // Arquivo oculto (.DS_Store do Finder) não é skill.
     for (const name of readdirSync(abs(base)).filter((n) => !n.startsWith('.'))) {

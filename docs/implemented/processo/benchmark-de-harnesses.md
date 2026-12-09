@@ -1,5 +1,5 @@
 ---
-conferido-em: 2026-12-08
+conferido-em: 2026-12-09
 ---
 
 # Benchmark de harnesses — prompt único e resultados
@@ -198,5 +198,5 @@ parede.
 4. Rodar um harness por vez.
 5. Medir artefato, processo e tokens como descrito acima.
 
-O registro está ligado à spec [`k-toolkit-revisores-e-portoes.md`](../../planned/processo/k-toolkit-revisores-e-portoes.md),
+O registro está ligado à spec [`k-toolkit-revisores-e-portoes.md`](k-toolkit-revisores-e-portoes.md),
 que propõe os portões em PR e o revisor de TypeScript; este ensaio é evidência para ela, não a substitui.

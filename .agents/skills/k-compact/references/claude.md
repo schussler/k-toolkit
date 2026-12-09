@@ -1,6 +1,6 @@
 # k-compact no Claude Code
 
-In this template the hook is already registered: `scripts/hooks/suggest-compact.js` runs on `PreToolUse` for
+In this template the hook is already registered: `scripts/hooks/suggest-compact.cjs` runs on `PreToolUse` for
 `Edit` and `Write`, from the project's `.claude/settings.json`:
 
 ```json
@@ -9,7 +9,7 @@ In this template the hook is already registered: `scripts/hooks/suggest-compact.
     "PreToolUse": [
       {
         "matcher": "Edit|Write",
-        "hooks": [{ "type": "command", "command": "command -v node >/dev/null 2>&1 || { echo '[k-compact] Node não encontrado no PATH; sugestão de /compact desativada' >&2; exit 0; }; node \"$CLAUDE_PROJECT_DIR/scripts/hooks/suggest-compact.js\"", "timeout": 10 }]
+        "hooks": [{ "type": "command", "command": "command -v node >/dev/null 2>&1 || { echo '[k-compact] Node não encontrado no PATH; sugestão de /compact desativada' >&2; exit 0; }; node \"$CLAUDE_PROJECT_DIR/scripts/hooks/suggest-compact.cjs\"", "timeout": 10 }]
       }
     ]
   }

@@ -1,7 +1,17 @@
+---
+codigo:
+  - scripts/install/payload.mjs
+  - package.json
+  - toolkit/rules/feature-lifecycle.md
+  - toolkit/templates/AGENTS.md
+conferido-em: 2026-12-09
+---
+
 # K Toolkit — portões que não custam uma semana
 
-> Spec nova, a partir de uma investigação em dois projetos que usam o template antigo. O custo que ela ataca
-> não é o do `test-author`: é o da **rodada de portões** antes de cada commit.
+> Nasceu de uma investigação em dois projetos que usam o template antigo. O custo que ela ataca não é o do
+> `test-author`: é o da **rodada de portões** antes de cada commit. Graduada em 2026-12-09; a cadência segue em
+> aberto, e a medição das partes do portão de teste ficou no [backlog](../../planned/backlog.md).
 
 ## Propósito
 
@@ -9,7 +19,7 @@ Evitar, nos projetos novos, as três causas de portão lento que apareceram em d
 compartilhado (trava global ou contêiner por arquivo), o teste que espera tempo de relógio, e a cadência que
 roda todos os portões a cada commit sem saber quanto cada um custa.
 
-## Comportamento atual e evidências
+## Evidências
 
 ### Projeto A — backend Go com Postgres, 66 commits em 4 dias
 
@@ -36,8 +46,11 @@ roda todos os portões a cada commit sem saber quanto cada um custa.
 ### O que os dois têm em comum
 
 O banco de teste não é isolado de um jeito barato — um serializa, o outro recria tudo —, os testes esperam
-relógio, e o template não mede nem limita a duração dos portões. As skills de stack do catálogo (`k-go`,
-`k-postgres`, `k-tdd`) não são o lugar da correção: elas vêm do ECC e são substituídas na atualização de stack.
+relógio, e o template não mede nem limita a duração dos portões. As skills de stack do catálogo (`k-go`, e
+`k-postgres` com as suas, que chegam por [`k-toolkit-agents-por-stack.md`](k-toolkit-agents-por-stack.md)) e
+a `k-tdd` (`padrao`) não são o lugar da correção: vêm do ECC com o conteúdo sem mudança, e a regra vale para
+qualquer stack. (Corrigido na integração com a branch `schussler/skills`, 2026-12-08: o texto anterior dava
+`k-postgres` como existente e `k-tdd` como skill de stack.)
 
 ## Comportamento desejado
 
@@ -59,8 +72,8 @@ projeto por conta própria.
 
 ### `toolkit/rules/verification.md`
 
-- **Medição:** um script versionado mede cada portão e, no portão de teste, as partes e os 20 arquivos mais
-  lentos. A coluna Observação da tabela de portões registra a duração medida e a data.
+- **Medição:** um script versionado mede cada portão e, no portão de teste, os 20 arquivos mais lentos
+  quando o runner tem reporter suportado (`node --test` e `go test -json`). A coluna Observação da tabela de portões registra a duração medida e a data.
 - **Orçamento:** portão "na iteração" que passe de **3 min** vira item do backlog do projeto, com a medição.
 - **Instável:** repete só a suíte que falhou, com a evidência no commit e linha no backlog; duas instabilidades
   na mesma suíte viram tarefa; quarentena explícita com dono e prazo.
@@ -80,6 +93,18 @@ projeto por conta própria.
 `AGENTS.md`, roda cada comando com o tempo, imprime a tabela com o total e o nome do portão mais lento. Para os
 20 arquivos mais lentos, usa o reporter do runner de teste do projeto, quando houver.
 
+**Decisão da integração, aprovada pela pessoa em 2026-12-09:**
+- Só módulos `node:*`, como os outros scripts do payload.
+- Pula os portões `n/a`.
+- Sai com o maior código de saída dos portões, sem mascarar nenhum.
+- Os 20 arquivos mais lentos saem para dois runners: `node --test` (durações por arquivo do reporter) e
+  `go test -json` (tempo por pacote). Com outro runner, a linha diz "sem reporter suportado", e nada é inventado.
+- O script não grava no `AGENTS.md`: a pessoa copia a duração para a coluna Observação.
+- Neste repositório, a tabela do próprio `AGENTS.md` passa a ter a duração medida, para o toolkit usar o que
+  manda usar.
+- As regras novas de `testing.md` e `verification.md` entram no idioma de cada arquivo: `testing.md` está em
+  inglês (vem do ECC), `verification.md` em português.
+
 ### `k-retro`
 
 A retro passa a perguntar quanto tempo a sessão esperou em portão e propõe ajuste quando passar do orçamento,
@@ -97,12 +122,6 @@ Hoje a regra é "antes de qualquer commit, todos". Com uma suíte de 30 min, iss
 A decisão é da pessoa e não entra no texto das regras sem aprovação. A spec registra as duas opções com os
 números.
 
-## Ferramentas do catálogo para esta tarefa
-
-**Proposta (agente).** Nenhum item novo. A correção é texto e script do próprio toolkit: `toolkit/rules/`,
-`toolkit/agents/test-author.md`, `toolkit/templates/AGENTS.md` e um script novo no payload. As skills de stack
-do ECC não são tocadas.
-
 ## Critérios de aceite
 
 1. `testing.md` e `test-author.md` trazem as duas regras — banco lógico próprio a partir de um modelo e sem
@@ -111,23 +130,24 @@ do ECC não são tocadas.
 3. `verification.md` diz o limite de 3 min do portão "na iteração" e o que fazer quando estoura, e traz a regra
    do instável e a da carga da máquina.
 4. `scripts/gates/gates-time.mjs` existe, é instalado pelo payload e mede cada portão a partir da tabela.
-5. Nenhuma skill de stack do catálogo é editada: `git diff` nos caminhos de `toolkit/stack/` vazio.
+5. Nenhuma skill de stack do catálogo é editada: no diff das fases desta spec, `toolkit/stack/` vazio.
 6. A cadência aparece como decisão em aberto, com as duas opções e os números, e o texto das regras não muda.
 7. `docs-check diff` e `docs-check links` saem com 0.
 
 ## Decisões
 
-- **Banco modelo + banco lógico por arquivo** (proposta do agente): elimina a fila da trava global e o custo de
+- **Banco modelo + banco lógico por arquivo** (aprovada pela pessoa em 2026-12-09): elimina a fila da trava global e o custo de
   migrar a cada arquivo. Rejeitado manter a serialização, que transforma paralelismo em fila, e o contêiner por
   arquivo, que multiplica migrações.
-- **Sem espera de relógio no teste** (proposta do agente): espera fixa é a fonte dos instáveis de tempo.
+- **Sem espera de relógio no teste** (aprovada pela pessoa em 2026-12-09): espera fixa é a fonte dos instáveis de tempo.
   Rejeitado apenas aumentar o prazo, que troca instabilidade por lentidão.
-- **Script de medição no payload** (proposta do agente): sem número, orçamento é opinião. Rejeitado medir só a
+- **Script de medição no payload** (aprovada pela pessoa em 2026-12-09): sem número, orçamento é opinião. Rejeitado medir só a
   rodada inteira, que não diz qual portão pagar.
-- **Cadência como decisão em aberto** (proposta do agente): muda uma garantia do fluxo e exige aprovação.
+- **Cadência como decisão em aberto** (aprovada pela pessoa em 2026-12-09): muda uma garantia do fluxo e exige aprovação.
   Rejeitado mudar a regra junto com o resto, por ser a mudança de maior risco.
-- **Não tocar nas skills de stack** (proposta do agente): elas vêm do ECC e seriam sobrescritas na atualização.
-  Rejeitado pôr as regras no `k-go`/`k-postgres`.
+- **Não tocar nas skills de stack** (aprovada pela pessoa em 2026-12-09): elas vêm do ECC com o conteúdo sem mudança, e a
+  regra vale para qualquer stack (motivo corrigido na integração, 2026-12-09: o anterior dizia que seriam
+  sobrescritas na atualização, o que o instalador não faz). Rejeitado pôr as regras no `k-go`/`k-postgres`.
 
 ## Fora de escopo / questões em aberto
 

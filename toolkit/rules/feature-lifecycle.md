@@ -37,7 +37,7 @@ Um doc mantém o mesmo caminho relativo ao trocar de estado:
 | Iniciar | `git mv` para `docs/in-progress/<área>/`; plano de build dentro da spec; aprovação humana antes do código; se a stack muda, `## Stack` no mesmo commit; adoção dos itens do catálogo aprovados na spec | `planner`, `k-feature` |
 | Construir | Fatia por fatia até o fim. Em cada uma: testes primeiro, escritos por um agent de contexto limpo a partir só da spec, antes do código da fatia; só os portões "na iteração" enquanto ajusta; todos antes do commit, com commit e push por fatia | agent `test-author`, `k-tdd`, skills de stack adotadas; agent `tdd-guide` fora da `k-task` |
 | Verificar | Portões do `AGENTS.md`, sem mascarar exit code, incluindo o `docs-check diff` (docs ligados ao código alterado, resolvidos) e o `docs-check links`; depois, cada critério de aceite conferido por um agent de contexto limpo | `k-verify`, `docs-check diff`, agent `acceptance-verifier` |
-| Revisar | Revisão do diff; segurança quando tocar auth, entrada de usuário ou segredo | `k-review`, agents `code-reviewer`, `security-reviewer`, `silent-failure-hunter`, reviewers de stack adotados |
+| Revisar | Revisão do diff; segurança quando tocar auth, entrada de usuário ou segredo | `k-review`, agents `code-reviewer`, `security-reviewer`, `silent-failure-hunter`, `typescript-reviewer`, reviewers de stack adotados |
 | Graduar | Só com aprovação humana explícita na sessão: `git mv` para `docs/implemented/<área>/`, frontmatter com `conferido-em`, aparar as seções de plano, atualizar docs | agent `doc-updater`, `k-update-docs` |
 | Encerrar | Commit, PR só se pedirem; retro do toolset, com a consulta ao catálogo antes das fontes externas e do backlog | `k-commit`, `k-pr`, `k-retro` |
 | Manter o toolset | Ver candidatos novos a partir da fricção, com o catálogo primeiro; podar o que pesa; auditar a configuração | `k-retro`, `k-context`, `k-scan` |
@@ -56,11 +56,14 @@ Sessões longas: `k-compact` (com hook) sugere `/compact` nas fronteiras de fase
 
 Se a seção `## Stack` do `AGENTS.md` estiver vazia ou não refletir os arquivos do repositório, antes da primeira
 tarefa de código: detecte a stack, proponha o texto da seção e as linhas da tabela "Portões de verificação" (com
-a coluna "Quando": "na iteração" para os portões rápidos, "antes do commit" para os lentos). Se o idioma de
+a coluna "Quando": "na iteração" para os portões rápidos, "antes do commit" para os lentos), e meça a duração de
+cada portão com `node scripts/gates/gates-time.mjs`, registrada com a data na coluna Observação. Se o idioma de
 "Convenções" e "Projeto em um parágrafo" ainda forem placeholder, o idioma vira pergunta da entrevista e o
-parágrafo vira proposta na spec; tudo entra no `AGENTS.md` no primeiro commit da tarefa. Os itens de `toolkit/catalog.json` que
-ajudariam na tarefa (revisores, skills de padrões e de testes) vão para a spec como proposta, e a `k-task`
-os adota depois da aprovação, num commit à parte. Nada é adotado sem confirmação humana: a confirmação é a da
+parágrafo vira proposta na spec; tudo entra no `AGENTS.md` no primeiro commit da tarefa. Os itens de `toolkit/catalog.json` com conteúdo
+no pacote que ajudariam na tarefa (`stack`: skills de padrões e de testes da linguagem; `opcional`: skills de
+especialidade, como `accessibility`) vão para a spec como proposta, e a `k-task` os adota depois da aprovação,
+com `k-toolkit init --with <id>`, num commit à parte. Item `candidato` não está no pacote: não é proposto para
+adoção na tarefa; promovê-lo é da `k-retro`, no repositório do toolkit. Nada é adotado sem confirmação humana: a confirmação é a da
 parada.
 
 ## 1. Pesquisar e especificar
@@ -109,7 +112,8 @@ Rode os portões da tabela do `AGENTS.md` com `k-verify`, sem mascarar exit code
 lista os docs ligados ao código que a branch mudou: resolva cada um, atualizando-o ou conferindo-o e mudando o
 `conferido-em` ([`docs-writing.md`](./docs-writing.md)); ele e o `docs-check links` saem com 0. Revise o diff com
 a `k-review` e o agent `code-reviewer`; use `security-reviewer` quando o diff tocar auth, entrada de usuário ou
-segredo, `silent-failure-hunter` nos caminhos de erro, e os reviewers da stack que o projeto adotou. Com os
+segredo, `silent-failure-hunter` nos caminhos de erro, `typescript-reviewer` no diff em TypeScript ou JavaScript, e
+os reviewers da stack que o projeto adotou. Com os
 portões verdes, o agent `acceptance-verifier` confere cada critério de aceite com contexto limpo: recebe só a
 spec e a ref base do diff, e devolve, por critério, "visto funcionando", "falhou" ou "não conferido".
 

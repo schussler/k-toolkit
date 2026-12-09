@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 // (`test`, `test:unit`, `check`, `lint:fix`...) ou como nome de script sem a extensão
 // (`scripts/docs-check/docs-check.mjs` → `docs-check`). AJUSTE ao preencher a tabela "Portões de
 // verificação" do AGENTS.md: acrescente os nomes dos seus portões (ex.: `pytest`, `clippy`, `vet`).
-const VERIFY_GATES = ['test', 'lint', 'typecheck', 'build', 'check', 'docs-check', 'catalog-check', 'render', 'e2e', 'audit'];
+const VERIFY_GATES = ['test', 'lint', 'typecheck', 'build', 'check', 'docs-check', 'catalog-check', 'render', 'e2e', 'audit', 'gates-time'];
 
 // Comandos de leitura/busca: um `grep test x | head` procura o texto "test", não roda portão.
 const READ_ONLY_COMMANDS = new Set([

@@ -35,8 +35,8 @@ tem as restrições do papel.
 
 ## Revisores
 
-Os revisores são os mesmos papéis (`.codex/agents/code-reviewer.toml`, `security-reviewer`, `silent-failure-hunter`
-e os da stack adotada). Chame com `fork_turns = "none"`, brief com o diff e a ref base, e espere o relatório antes
+Os revisores são os mesmos papéis (`.codex/agents/code-reviewer.toml`, `security-reviewer`, `silent-failure-hunter`,
+`typescript-reviewer` para diff em TypeScript ou JavaScript e os da stack adotada). Chame com `fork_turns = "none"`, brief com o diff e a ref base, e espere o relatório antes
 de concluir a revisão. Relatório de agente não é evidência: leia o diff.
 
 ## O que o hook cobre

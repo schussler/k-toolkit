@@ -8,7 +8,8 @@ local de skills curadas. Traz:
 - o ciclo de vida das specs `planned → in-progress → implemented` ([`docs/`](docs/README.md) e
   [`feature-lifecycle.md`](toolkit/rules/feature-lifecycle.md));
 - a biblioteca de skills `.agents/skills/k-*`, com origem e licença de cada item em
-  [`toolkit/catalog.json`](toolkit/catalog.json); a `k-task` conduz uma tarefa de ponta a ponta;
+  [`toolkit/catalog.json`](toolkit/catalog.json); a `k-task` conduz uma tarefa de ponta a ponta, e a
+  `k-discover`, opcional, transforma antes um objetivo vago no bloco de entrada dela;
 - os agents, com contrato comum em [`toolkit/agents/`](toolkit/agents/) e adaptadores gerados para cada harness;
 - um [`AGENTS.md`](AGENTS.md) com o acordo de trabalho comum aos harnesses (stack, portões de verificação, regras
   de arquitetura; os placeholders para um projeto novo ficam em `toolkit/templates/AGENTS.md`) e um
@@ -41,7 +42,7 @@ Na máquina de quem usa o harness:
 - **Node.js ≥ 22** e **pnpm ≥ 9** no `PATH`. Os hooks são Node puro (só módulos `node:*`). Sem Node, o `guard-shell`
   bloqueia todo comando de shell com uma mensagem, e os outros hooks apenas se desligam.
 - **Claude Code** e/ou **OpenCode ≥ 2.0**.
-- **`git`**, que o `scripts/docs-check/docs-check.mjs` usa para ligar docs ao código: é o portão de docs da
+- **`git` ≥ 2.36** (o `docs-check diff` usa `--diff-merges=remerge`), que o `scripts/docs-check/docs-check.mjs` usa para ligar docs ao código: é o portão de docs da
   tabela do `AGENTS.md`, usado pela `k-task` e pela `k-audit-docs` (a auditoria dos docs que ficaram para trás).
 - **Playwright no projeto**, para os testes E2E e o Playwright MCP. O `k-toolkit doctor` diz se ele e os
   navegadores faltam e qual comando os prepara, sem mexer nas dependências do projeto.
@@ -73,7 +74,7 @@ Uso: `k-toolkit <init [<destino>]|doctor|update|remove> [--target <dir>] [--harn
 
 | Comando | O que faz |
 | --- | --- |
-| `init` | Instala a biblioteca, o `toolkit/` de runtime, os adaptadores dos harnesses escolhidos, os MCPs, os hooks (no Claude Code) e o esqueleto `docs/` onde ele não existe. `--with` acrescenta itens de stack do catálogo (`k-go`, `k-go-test`, `k-react`, `k-react-test`, `k-vue`). Repetido, não muda nenhum byte. |
+| `init` | Instala a biblioteca, o `toolkit/` de runtime, os adaptadores dos harnesses escolhidos, os MCPs, os hooks (no Claude Code) e o esqueleto `docs/` onde ele não existe. `--with` acrescenta uma stack do catálogo, que traz o agent revisor dela (`k-go`, com `k-go-test`; `k-react`, com `k-react-test`; `k-vue`; `k-postgres`, com `postgres-patterns` e `database-migrations`) e itens `opcional` (as skills `accessibility`, `contract-first`, `docker-patterns` e `deployment-patterns`, e o agent `rag-pipeline-reviewer`). Repetido, não muda nenhum byte. |
 | `doctor` | Só lê. Relata, por harness, versões, links quebrados, conteúdo divergente do manifesto, Playwright, MCPs e seções esperadas do `AGENTS.md`; sai com ≠ 0 e diz qual é o problema. |
 | `update` | Traz a versão nova do pacote e preserva o que foi editado no projeto, relatando cada arquivo editado. |
 | `remove` | Apaga só o que o manifesto lista e ainda não foi editado; um link sai, o alvo dele fica. |
@@ -120,11 +121,11 @@ se o limite estourar, as consultas falham até a janela renovar.
 ## Mantendo o toolset
 
 - **O catálogo é a fonte:** [`toolkit/catalog.json`](toolkit/catalog.json) diz o que cada item é, de onde veio,
-  com ref e licença, e se é `padrao`, `stack` ou `candidato`.
+  com ref e licença, e se é `padrao`, `stack`, `opcional` ou `candidato` (este sem conteúdo no pacote).
 - **A retro propõe:** ao fim de uma sessão substantiva, a `k-retro` parte da fricção observada, consulta o
   catálogo primeiro e só então propõe candidatos das três fontes externas (Tech Leads Club, Matt Pocock, ECC),
   com licença e ref por item.
-- **A pessoa decide:** nada é adotado nem sobrescrito sem confirmação. Um item de stack entra por
+- **A pessoa decide:** nada é adotado nem sobrescrito sem confirmação. Um item `stack` ou `opcional` entra por
   `k-toolkit init --with <id>`.
 - **O hook avisa dos docs:** o `docs-staleness`, no início de cada sessão do Claude Code, imprime uma linha
   quando há docs com código alterado desde a última conferência ou nunca conferidos; o detalhe está em

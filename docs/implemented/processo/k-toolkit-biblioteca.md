@@ -9,13 +9,14 @@ codigo:
   - .agents/skills/k-ui-review/SKILL.md
   - .agents/skills/k-e2e/SKILL.md
   - toolkit/stack/k-react/SKILL.md
-conferido-em: 2026-12-08
+conferido-em: 2026-12-09
 ---
 
 # K Toolkit 2/5 — biblioteca `.agents/skills/k-*` e catálogo local
 
 > Spec 2 de 5 do K Toolkit. Esta spec guarda também as **Decisões comuns**
 > às cinco specs.
+
 
 ## Propósito
 
@@ -39,7 +40,7 @@ adaptado. O catálogo substitui o ECC como inventário e é o que o dia zero e a
     `metadata.origin: ECC`, idênticas nos sete worktrees da MN-Clinic e sem git utilizável (`git rev-parse`
     falha), então a ref é o sha256 do conteúdo.
 - OpenCode 2.2.7 lê `.agents/skills/*/SKILL.md` e `.claude/skills/*/SKILL.md` do projeto
-  ([spec 1](k-toolkit-spike.md) confirma em ensaio).
+  ([spec 1](../../implemented/processo/k-toolkit-spike.md) confirma em ensaio).
 
 ## Comportamento desejado
 
@@ -73,13 +74,21 @@ adaptado. O catálogo substitui o ECC como inventário e é o que o dia zero e a
 
 - **Catálogo por stack** (empacotado, instalado só por escolha): `k-go` (`golang-patterns`), `k-go-test`
   (`golang-testing`), `k-vue` (`vue-patterns`), `k-react` (`react-patterns`), `k-react-test`
-  (`react-testing`). Ficam fisicamente em `toolkit/stack/k-*/`, fora de `.agents/skills/`, para não entrarem em
+  (`react-testing`); desde [`k-toolkit-agents-por-stack.md`](k-toolkit-agents-por-stack.md), `k-postgres` (índice escrito no toolkit, com `dependencias`
+  `postgres-patterns` e `database-migrations`, as duas skills `stack` do ECC com o nome de origem). `k-go`
+  depende de `k-go-test` e `k-react` de `k-react-test`, para a stack vir com a skill de testes. Cada stack
+  traz o seu revisor: `go-reviewer` (`k-go`), `react-reviewer` (`k-react`), `vue-reviewer` (`k-vue`) e
+  `database-reviewer` (`k-postgres`), agents `stack` do ECC. Ficam fisicamente em `toolkit/stack/k-*/`, fora de `.agents/skills/`, para não entrarem em
   toda sessão deste repositório; a instalação por stack é da [spec 4](k-toolkit-instalador.md). O
   `react-performance` da MN-Clinic adapta o `react-best-practices` da Vercel: entra como **referência** de
   `k-react` (`references/performance.md`), não como skill própria, para não duplicar orientação.
 - **Candidatos por demanda** (só no catálogo, sem conteúdo): `browser-qa`, `design-system`,
-  `security-threat-model`, `harness-eval`, `accessibility`, `a11y-architect`, `playwright-skill`,
-  `make-interfaces-feel-better`. `e2e-runner` e `ux-checklist` entram com `estado: "rejeitado"` e o motivo.
+  `security-threat-model`, `harness-eval`, `a11y-architect`, `playwright-skill`,
+  `make-interfaces-feel-better`, `frontend-a11y` e `web-accessibility`. A `accessibility` era candidata e virou
+  `opcional` ([`k-toolkit-revisores-e-portoes.md`](../../implemented/processo/k-toolkit-revisores-e-portoes.md)). `e2e-runner` e `ux-checklist` entram com `estado: "rejeitado"` e o motivo.
+- **Opcionais** (instalados só por `--with`): as skills `accessibility`, `contract-first`, `docker-patterns` e
+  `deployment-patterns`, em `toolkit/opcional/<id>/`, e o agent `rag-pipeline-reviewer` ([`k-toolkit-agents-por-stack.md`](k-toolkit-agents-por-stack.md)). Contratos de
+  agent: 21 em `toolkit/agents/`, 16 `padrao`, 4 `stack` e 1 `opcional`.
 
 ### Catálogo
 
@@ -99,10 +108,14 @@ adaptado. O catálogo substitui o ECC como inventário e é o que o dia zero e a
 }
 ```
 
-- `estado`: `padrao`, `stack`, `candidato`, `rejeitado` (este com `motivo`). `tipo`: `skill`, `agent`, `mcp`,
-  `regra`, `hook`. Agents, MCPs e regras entram no catálogo nas specs 3 e 5.
+- `estado`: `padrao`, `stack`, `opcional`, `candidato`, `rejeitado` (este com `motivo`). `tipo`: `skill`,
+  `agent`, `mcp`, `regra`, `hook`. Agents, MCPs e regras entram no catálogo nas specs 3 e 5. `opcional` é skill
+  de especialidade com conteúdo em `toolkit/opcional/<id>/`, instalada só por `--with`
+  ([`k-toolkit-revisores-e-portoes.md`](../../implemented/processo/k-toolkit-revisores-e-portoes.md)); as
+  conferências de conteúdo dela são as de `stack`. Agent pode ser `padrao`, `stack` ou `opcional` ([`k-toolkit-agents-por-stack.md`](k-toolkit-agents-por-stack.md)): o
+  agent `stack` tem o campo `stack: "<id>"`, que aponta para uma skill `stack` do catálogo.
 - A procedência das 12 skills sai do `manifest.json` do ECC para o catálogo **antes** de qualquer remoção
-  (a máquina do ECC só sai na [spec 5](k-toolkit-migracao.md)).
+  (a máquina do ECC só sai na [spec 5](../../implemented/processo/k-toolkit-migracao.md)).
 - **Nenhum conteúdo é copiado sem licença confirmada por item.** Se a licença de um upstream não se confirma
   (hoje: Vercel), o item entra como `candidato` com `motivo`, e a sessão diz isso na entrega; não para a spec.
 - `scripts/catalog/catalog-check.mjs` (portão "Catálogo") falha quando: um item `padrao` ou `stack` não tem
@@ -110,7 +123,7 @@ adaptado. O catálogo substitui o ECC como inventário e é o que o dia zero e a
   interno da skill está quebrado; um `SKILL.md` cita caminho específico de harness (`.claude/`, `.opencode/`,
   `CLAUDE.md`, ferramenta `Agent`/`Task`) fora de `references/<harness>.md`; uma dependência declarada não existe;
   um symlink de `.claude/skills/k-*` está quebrado, não é relativo ou não aponta para `.agents/skills/k-*`;
-  existe skill em `.agents/skills/` ou `toolkit/stack/` fora do catálogo. A varredura não segue symlinks: o
+  existe skill em `.agents/skills/`, `toolkit/stack/` ou `toolkit/opcional/` fora do catálogo. A varredura não segue symlinks: o
   link do Claude é conferido como link, e o conteúdo, só na cópia canônica.
 - **Conferências acrescentadas pela revisão da fatia 2b** (desvio técnico, sem mudar o que a skill faz): o
   marcador "ferramenta `Agent`/`Task`" pega a chamada (`Agent(`), o nome entre crases e "`Task` tool" /
@@ -121,10 +134,13 @@ adaptado. O catálogo substitui o ECC como inventário e é o que o dia zero e a
   campo de texto em branco, `licenca` e `atribuicao` ausentes em **qualquer** item (critério 3), dependência que
   é candidato, rejeitado ou o próprio item, `dependencias` que não é lista, item `padrao`/`stack` de tipo que
   ainda não tem conferência de conteúdo (só `skill`, até a spec 3; `agent` também, desde a fatia 5a), cópia de candidato ou rejeitado em
-  `.agents/skills/`, `toolkit/stack/`, `.claude/skills/` ou `.opencode/skills/`, e catálogo vazio. Arquivo oculto
-  (`.DS_Store`) não conta como skill fora do catálogo. Desde a fatia 5a ([spec 5](k-toolkit-migracao.md)), um `agent` é conferido pelo
-  contrato em `toolkit/agents/<id>.md`: só `padrao`, `caminho` igual a esse arquivo, `name` igual ao `id` e
-  `description`; contrato em `toolkit/agents/` fora do catálogo também falha. Candidatos e rejeitados sem licença confirmada registram
+  `.agents/skills/`, `toolkit/stack/`, `toolkit/opcional/`, `.claude/skills/` ou `.opencode/skills/`, e catálogo vazio. Arquivo oculto
+  (`.DS_Store`) não conta como skill fora do catálogo. Desde a fatia 5a ([spec 5](../../implemented/processo/k-toolkit-migracao.md)), um `agent` é conferido pelo
+  contrato em `toolkit/agents/<id>.md`: `padrao`, `stack` ou `opcional` (desde [`k-toolkit-agents-por-stack.md`](k-toolkit-agents-por-stack.md); antes, só `padrao`),
+  `caminho` igual a esse arquivo, `name` igual ao `id` e `description`; agent `stack` sem `stack`, com `stack`
+  inexistente ou que aponta para item que não é skill `stack` falha (agent órfão), e o campo `stack` em agent de
+  outro estado também; dependência só liga skill a skill (o instalador não segue dependência de agent nem copia
+  agent como skill); contrato em `toolkit/agents/` fora do catálogo também falha. Candidatos e rejeitados sem licença confirmada registram
   `licenca` como "não confirmada (…)".
 - **Origem das skills do ECC** (desvio técnico da fatia 2a): o item guarda `origem.fonte`, `origem.ref` e
   `origem.nomeOriginal`, sem `origem.caminho`, que no ECC é sempre `skills/<nomeOriginal>`; assim o nome antigo
@@ -162,7 +178,7 @@ A `/k0d3r-task` continua funcionando, agora citando os IDs novos (até sair na f
 4. [C7] Uma busca pelos 12 nomes antigos (`search-first`, `tdd-workflow`, …) como nome inteiro (sem letra,
    dígito ou hífen colado antes ou depois: `security-review` não casa com `security-reviewer`) em `.claude/`,
    `.agents/`, `scripts/`, `tests/`, `CLAUDE.md` e `README.md` não acha nada, fora da máquina do ECC que só sai
-   na [spec 5](k-toolkit-migracao.md) (`.claude/ecc-sync/` e `scripts/ecc-sync/`) e do
+   na [spec 5](../../implemented/processo/k-toolkit-migracao.md) (`.claude/ecc-sync/` e `scripts/ecc-sync/`) e do
    próprio arquivo de teste que faz a busca; em `toolkit/catalog.json`, só em `origem.nomeOriginal`; os docs de `implemented/` que descrevem comportamento atual citam os IDs novos (linhas
    históricas de tabela ficam). Todos os portões saem com 0.
 5. `k-docs-lookup` diz, no texto, como relatar Context7 ausente ou indisponível sem tratar isso como "biblioteca
@@ -195,7 +211,7 @@ specs distribuem:
 
 **Mapa do rascunho.** Os 15 critérios do rascunho `toolkit-multiharness-curado.md` (substituído por estas specs)
 foram absorvidos assim: 1, 9, 11 e 13 nas specs 3 a 5 só para Claude e OpenCode, com a parte Codex na
-[`k-toolkit-codex.md`](./k-toolkit-codex.md); 2 e 12 na spec 3; 3 e 10 na spec 2; 4 na spec 5 (`k-retro`); 5, 14 e
+[`k-toolkit-codex.md`](../../implemented/processo/k-toolkit-codex.md); 2 e 12 na spec 3; 3 e 10 na spec 2; 4 na spec 5 (`k-retro`); 5, 14 e
 15 na spec 4 (15 menos "sem instalação global", que vale, e `/k0d3r-task`, que sai na spec 5); 6 e 7 no contrato
 da `k-task` (spec 3) e nos T2/T5; 8 nas specs 2 (`k-docs-lookup`) e 4 (nada no home).
 
@@ -210,7 +226,7 @@ da `k-task` (spec 3) e nos T2/T5; 8 nas specs 2 (`k-docs-lookup`) e 4 (nada no h
   React no catálogo por stack. Context7 permanece. Playwright MCP integrado.
 - **IDs `k-<capacidade>`** para tudo que o toolkit distribui e mantém; agents têm nome de papel, não `/k-*`.
 - **Uma skill canônica de tarefa com adaptadores finos.**
-- **Liberação Claude Code + OpenCode juntos; Codex depois** ([`k-toolkit-codex.md`](./k-toolkit-codex.md)).
+- **Liberação Claude Code + OpenCode juntos; Codex depois** ([`k-toolkit-codex.md`](../../implemented/processo/k-toolkit-codex.md)).
 - **macOS e Linux** na primeira versão; Windows fora, com falha explícita.
 - **Stack instalável por escolha, inclusive React** (decisão da pessoa, 2026-12-06): fonte React na MN-Clinic.
 - **Um PR para as cinco specs, executadas em sequência pelo roadmap** (decisão da pessoa, 2026-12-06).
@@ -225,4 +241,4 @@ da `k-task` (spec 3) e nos T2/T5; 8 nas specs 2 (`k-docs-lookup`) e 4 (nada no h
 ## Fora de escopo / questões em aberto
 
 - Instalação por stack e em outros projetos: [spec 4](k-toolkit-instalador.md).
-- Pesquisa em fontes externas (TLC, Matt Pocock, ECC) na retro: [spec 5](k-toolkit-migracao.md) (`/k-retro`).
+- Pesquisa em fontes externas (TLC, Matt Pocock, ECC) na retro: [spec 5](../../implemented/processo/k-toolkit-migracao.md) (`/k-retro`).

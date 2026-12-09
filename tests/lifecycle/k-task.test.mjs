@@ -267,13 +267,16 @@ test('criterio 6: o template de spec tem "Ferramentas do catálogo para esta tar
   assert.doesNotMatch(text, new RegExp(`${ECC_SYNC}|adopted: false`), 'o template ainda manda ao catálogo do ECC');
 });
 
-test('criterio 6: a seção do template manda aos itens candidato ou stack de toolkit/catalog.json, como proposta', () => {
+// O conjunto proponível passou a `opcional` e `stack` na fatia D de
+// docs/implemented/processo/k-toolkit-revisores-e-portoes.md: `candidato` não tem conteúdo no pacote.
+test('criterio 6: a seção do template manda aos itens opcional ou stack de toolkit/catalog.json, como proposta', () => {
   const text = readText(TEMPLATE).replace(/\r\n/g, '\n');
   const section = text.match(/^## Ferramentas do catálogo para esta tarefa\s*\n([\s\S]*?)(?=^## |(?![\s\S]))/m)?.[1];
   assert.ok(section, 'seção "Ferramentas do catálogo para esta tarefa" ausente');
   assert.match(section, /toolkit\/catalog\.json/);
-  assert.match(section, /\bcandidato\b/);
-  assert.match(section, /\bstack\b/);
+  assert.match(section, /`opcional`/);
+  assert.match(section, /`stack`/);
+  assert.doesNotMatch(section.replace(/\s+/g, ' '), /`candidato`\s*(?:,|\bou\b|\be\b|\/)\s*`(?:stack|opcional)`/);
   assert.match(section, /[Pp]roposta/);
 });
 

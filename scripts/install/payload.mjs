@@ -16,8 +16,8 @@ export const DEFAULT_HARNESSES = ['claude', 'opencode'];
 
 const TOOLKIT_DIRS = ['toolkit/lifecycle', 'toolkit/agents', 'toolkit/rules', 'toolkit/templates'];
 const TOOLKIT_FILES = ['toolkit/mcp.json', 'toolkit/catalog.json'];
-const GATE_SCRIPTS = ['scripts/docs-check/docs-check.mjs'];
-const CLAUDE_HOOK_SCRIPTS = ['scripts/hooks/guard-shell.mjs', 'scripts/hooks/docs-staleness.mjs', 'scripts/hooks/suggest-compact.js'];
+const GATE_SCRIPTS = ['scripts/docs-check/docs-check.mjs', 'scripts/gates/gates-time.mjs'];
+const CLAUDE_HOOK_SCRIPTS = ['scripts/hooks/guard-shell.mjs', 'scripts/hooks/docs-staleness.mjs', 'scripts/hooks/suggest-compact.cjs'];
 const OPENCODE_FILES = ['.opencode/commands/k-task.md'];
 const DOCS_TEMPLATE_DIR = 'toolkit/templates/docs';
 const SPEC_TEMPLATE = 'docs/implemented/processo/feature-spec-template.md';
@@ -43,7 +43,7 @@ const CLAUDE_HOOKS = [
     matcher: 'Edit|Write',
     hooks: [{
       type: 'command',
-      command: "command -v node >/dev/null 2>&1 || { echo '[k-compact] Node não encontrado no PATH; sugestão de /compact desativada' >&2; exit 0; }; node \"$CLAUDE_PROJECT_DIR/scripts/hooks/suggest-compact.js\"",
+      command: "command -v node >/dev/null 2>&1 || { echo '[k-compact] Node não encontrado no PATH; sugestão de /compact desativada' >&2; exit 0; }; node \"$CLAUDE_PROJECT_DIR/scripts/hooks/suggest-compact.cjs\"",
       timeout: 10,
     }],
   }],
@@ -75,15 +75,37 @@ export function readCatalog(pkg) {
   return items;
 }
 
-/** Ids das skills a instalar: as `padrao` e as `stack` escolhidas, com as dependências delas. */
-export function resolveSkills(pkg, withIds) {
+// Estados que o `--with` instala: a stack de linguagem e as skills de especialidade sob demanda (spec
+// docs/implemented/processo/k-toolkit-revisores-e-portoes.md). O manifesto guarda os ids no campo `stack` sem o estado.
+const ON_DEMAND = new Set(['stack', 'opcional']);
+
+/**
+ * O que instalar: as skills `padrao` e as `stack`/`opcional` escolhidas, com as dependências delas, e os agents
+ * pedidos por `--with` (só `opcional`; o agent `stack` vem com a skill que o campo `stack` dele nomeia).
+ */
+export function resolveSkills(pkg, withIds, { typed = withIds } = {}) {
   const catalog = readCatalog(pkg);
   const byId = new Map(catalog.map((i) => [i.id, i]));
+  const agents = [];
+  const skillIds = [];
+  const dropped = [];
+  // Id digitado no --with é recusado; id que veio do manifesto e que o pacote novo não instala mais (removido ou
+  // reclassificado) sai do manifesto com aviso: recusar travaria update, doctor e init sem saída pelo CLI.
+  const typedSet = new Set(typed);
+  const refuse = (id, reason) => {
+    if (typedSet.has(id)) throw new InstallError(`--with ${id}: ${reason}`);
+    dropped.push({ id, reason });
+  };
   for (const id of withIds) {
     const item = byId.get(id);
-    if (!item || item.tipo !== 'skill' || item.estado !== 'stack') {
-      throw new InstallError(`--with ${id}: não é skill de estado stack no toolkit/catalog.json`);
+    if (!item) { refuse(id, 'id desconhecido no toolkit/catalog.json'); continue; }
+    if (item.tipo === 'agent' && item.estado === 'stack') { refuse(id, `é agent de stack; ele vem com --with ${item.stack}`); continue; }
+    if (item.tipo === 'agent' && item.estado === 'opcional') { agents.push(id); continue; }
+    if (item.tipo !== 'skill' || !ON_DEMAND.has(item.estado)) {
+      refuse(id, `é ${item.tipo} de estado ${item.estado}; o --with só instala skill de estado stack ou opcional, ou agent opcional, do toolkit/catalog.json`);
+      continue;
     }
+    skillIds.push(id);
   }
   const padrao = catalog.filter((i) => i.tipo === 'skill' && i.estado === 'padrao').map((i) => i.id);
   const stack = new Set();
@@ -93,8 +115,20 @@ export function resolveSkills(pkg, withIds) {
     stack.add(id);
     for (const dep of item.dependencias ?? []) visit(dep);
   };
-  withIds.forEach(visit);
-  return { padrao, stack: [...stack].sort(), byId };
+  skillIds.forEach(visit);
+  return { padrao, stack: [...stack].sort(), agents: [...new Set(agents)].sort(), byId, dropped };
+}
+
+/**
+ * Papéis instalados (spec docs/implemented/processo/k-toolkit-agents-por-stack.md): os `padrao`, os `opcional`
+ * pedidos e os `stack` cuja skill foi resolvida. Papel sem item no catálogo fica, como antes da seleção.
+ */
+function installedRole(role, resolved) {
+  const item = resolved.byId.get(role);
+  if (!item || item.tipo !== 'agent' || item.estado === 'padrao') return true;
+  if (item.estado === 'opcional') return resolved.agents.includes(role);
+  if (item.estado === 'stack') return resolved.stack.includes(item.stack);
+  return false;
 }
 
 function skillArtifacts(pkg, ids, byId, harness) {
@@ -173,9 +207,10 @@ function blockArtifacts(pkg, plan, harness) {
 }
 
 /** Artefatos desejados no alvo, na ordem de escrita. */
-export function desiredArtifacts(pkg, { harness, stack }) {
-  const plan = loadPlan(pkg);
-  const skills = resolveSkills(pkg, stack);
+export function desiredArtifacts(pkg, { harness, stack, typed = stack }) {
+  const fullPlan = loadPlan(pkg);
+  const skills = resolveSkills(pkg, stack, { typed });
+  const plan = { ...fullPlan, roles: fullPlan.roles.filter((r) => installedRole(r.role, skills)) };
   const out = [
     ...skillArtifacts(pkg, [...skills.padrao, ...skills.stack], skills.byId, harness),
     ...TOOLKIT_DIRS.flatMap((d) => filesUnder(pkg, d).map((f) => file(pkg, f))),
@@ -187,5 +222,5 @@ export function desiredArtifacts(pkg, { harness, stack }) {
   if (harness.includes('opencode')) out.push(...opencodeArtifacts(pkg, plan));
   if (harness.includes('codex')) out.push(...codexArtifacts(plan));
   out.push(...blockArtifacts(pkg, plan, harness));
-  return { artifacts: out, stack: skills.stack, servers: plan.servers };
+  return { artifacts: out, stack: [...skills.stack, ...skills.agents], servers: plan.servers, dropped: skills.dropped };
 }

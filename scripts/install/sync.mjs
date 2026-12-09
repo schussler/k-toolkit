@@ -278,7 +278,7 @@ export function sync(pkg, pkgInfo, target, { mode, harness: argHarness, stack: a
   if (mode === 'update' && !manifest) throw new InstallError(`${MANIFEST_REL} não existe no alvo: nada instalado para atualizar (rode o init)`);
   const harness = mode === 'update' ? manifest.harness : union(HARNESSES, argHarness, manifest?.harness ?? []);
   const stack = mode === 'update' ? manifest.stack : unionIds(argStack, manifest?.stack ?? []);
-  const desired = desiredArtifacts(pkg, { harness, stack });
+  const desired = desiredArtifacts(pkg, { harness, stack, typed: mode === 'update' ? [] : argStack });
   for (const a of desired.artifacts) safePath(target, itemPath(a));
 
   const manifestIds = new Set((manifest?.itens ?? []).map(identity));
@@ -304,6 +304,7 @@ export function sync(pkg, pkgInfo, target, { mode, harness: argHarness, stack: a
   const asks = mode === 'update' && actions.some((x) => x.kind === 'editado');
 
   out(`k-toolkit ${mode} em ${target} (pacote ${pkgInfo.nome} ${pkgInfo.versao}; harness: ${harness.join(', ')})`);
+  for (const d of desired.dropped) out(`Aviso: ${d.id} sai do manifesto, porque o pacote não o instala mais por --with (${d.reason})`);
   if (create) {
     out(`Criar pasta: ${target}`);
     out(`git init: ${target}`);

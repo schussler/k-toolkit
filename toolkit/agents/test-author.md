@@ -25,8 +25,10 @@ Se o brief trouxer mais do que isso (um plano de implementação, um resumo do q
 2. Descubra as convenções de teste do projeto: o comando de teste na tabela **Portões de verificação** do `AGENTS.md`, e os testes que já existem perto do código afetado (runner, nomes, estrutura, onde ficam). Você pode ler o código existente para achar o contrato em que o comportamento novo se apoia: uma linha de comando, uma rota, uma função exportada. Não leia para adivinhar como a implementação vai ser.
 3. Para cada critério de aceite, escreva um ou mais testes que observam o comportamento **pelo contrato que a spec descreve**. Se a spec não nomeia o contrato, não invente um nome interno: registre a lacuna.
 4. Comece pelos caminhos de exceção: a recusa, a entrada que o caminho normal nunca produz, o que tem de ser preservado quando algo falha.
-5. Quando a spec diz que algo "fica igual", compare o artefato cru (os bytes do arquivo, o campo como foi gravado), e não uma versão normalizada dele.
-6. Onde a spec for ambígua ou omissa, não escolha um comportamento por ela. Deixe o caso fora dos testes e relate a lacuna.
+5. Teste com banco: cada arquivo de teste usa um banco lógico próprio, criado de um banco modelo com as migrações aplicadas uma vez por rodada (`CREATE DATABASE ... TEMPLATE` no Postgres, ou o equivalente da stack), e apagado no fim. Nada de trava global sobre banco compartilhado nem de servidor de banco por arquivo, salvo o teste que precisa de outra imagem ou de um banco sem as migrações, e ele diz por quê: a trava transforma o paralelismo do runner em fila, e o servidor por arquivo repete todas as migrações em cada arquivo.
+6. Sem espera de relógio para observar comportamento: use relógio controlado ou intervalo configurável no modo de teste, sem mudar o comportamento de produção; a espera por condição tem prazo curto e nomeado. Espera fixa é a fonte dos testes instáveis de tempo.
+7. Quando a spec diz que algo "fica igual", compare o artefato cru (os bytes do arquivo, o campo como foi gravado), e não uma versão normalizada dele.
+8. Onde a spec for ambígua ou omissa, não escolha um comportamento por ela. Deixe o caso fora dos testes e relate a lacuna.
 
 ## Antes de entregar
 

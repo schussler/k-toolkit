@@ -39,14 +39,17 @@ Nenhuma regra registrada ainda. Cada regra entra numerada, com **o porquê** e o
 - Testes: <runner de teste e de e2e>
 
 > **Gatilho:** se esta seção estiver vazia ou não refletir os arquivos do repositório, antes da primeira tarefa
-> de código: detecte a stack e proponha o texto desta seção e as linhas da tabela de portões. Na mesma tarefa, o
+> de código: detecte a stack e proponha o texto desta seção e as linhas da tabela de portões, e meça a duração
+> de cada portão com `node scripts/gates/gates-time.mjs` para a coluna Observação. Na mesma tarefa, o
 > idioma de "Convenções" vira pergunta da entrevista e "Projeto em um parágrafo" vira proposta. A tarefa também
-> propõe na spec os itens de `toolkit/catalog.json` (`candidato` ou `stack`) que ajudariam nela.
+> propõe na spec os itens de `toolkit/catalog.json` com conteúdo no pacote (`opcional` ou `stack`) que ajudariam
+> nela; a adoção é `k-toolkit init --with <id>`, depois da aprovação.
 
 ## Portões de verificação
 
 Fonte única dos comandos de verificação. Skills e agents apontam para esta tabela em vez de repetir comandos.
-Marque `n/a` no portão que a stack não tem.
+Marque `n/a` no portão que a stack não tem. A coluna Observação registra a duração medida e a data
+(`node scripts/gates/gates-time.mjs`); portão "na iteração" acima de 3 min vai para o backlog.
 
 | Portão | Comando | Quando | Observação |
 | --- | --- | --- | --- |

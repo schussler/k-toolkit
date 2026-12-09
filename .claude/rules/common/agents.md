@@ -5,9 +5,11 @@
 Located in this repo's `.claude/agents/` and invoked through the Agent tool by name
 (`Agent(subagent_type: "planner", prompt: "...")`). They are generated from the neutral contracts in
 `toolkit/agents/` by `node scripts/render/render.mjs`, which also writes the OpenCode versions; edit the contract,
-never the generated file. Only the agents present there exist; a stack-specific
-agent (language reviewer, build resolver) enters through the catalog (`toolkit/catalog.json`): the `k-retro`
-proposes candidates from the external sources, and nothing is adopted without the person's yes.
+never the generated file. Only the agents present there exist; `typescript-reviewer` is the JS/TS reviewer. The reviewers of each stack (`go-reviewer`,
+`react-reviewer`, `vue-reviewer`, `database-reviewer`) come with their stack, and `rag-pipeline-reviewer` is optional: in an
+installed project they exist only if `k-toolkit init --with` brought them. Any other stack-specific agent enters through
+the catalog (`toolkit/catalog.json`): the `k-retro` proposes candidates from the external sources, and nothing is adopted
+without the person's yes.
 
 | Agent | Purpose | When to Use |
 |-------|---------|-------------|
@@ -22,6 +24,12 @@ proposes candidates from the external sources, and nothing is adopted without th
 | silent-failure-hunter | Swallowed errors and bad fallbacks | Reviewing error paths |
 | code-simplifier | Simplification without behaviour change | After a change works |
 | type-design-analyzer | Type design and invariants | New or changed types |
+| typescript-reviewer | TypeScript/JavaScript review: types, async, Node/web security | A diff that touches TypeScript or JavaScript |
+| go-reviewer | Go review (stack `k-go`) | A diff that touches Go |
+| react-reviewer | React review (stack `k-react`) | A diff that touches React components |
+| vue-reviewer | Vue review (stack `k-vue`) | A diff that touches Vue |
+| database-reviewer | PostgreSQL review (stack `k-postgres`) | A diff that writes SQL, migrations or schemas |
+| rag-pipeline-reviewer | RAG pipeline review (optional) | A RAG system or vector store change |
 | pr-test-analyzer | Test coverage quality of a PR | Before merging |
 | refactor-cleaner | Dead code cleanup | Code maintenance |
 | doc-updater | Documentation | Updating docs |

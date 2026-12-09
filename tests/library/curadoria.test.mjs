@@ -25,10 +25,16 @@ const STACK = {
   'k-vue': 'vue-patterns',
   'k-react': 'react-patterns',
   'k-react-test': 'react-testing',
+  // Stack PostgreSQL (docs/implemented/processo/k-toolkit-agents-por-stack.md, fatia C).
+  'k-postgres': 'k-postgres',
+  'postgres-patterns': 'postgres-patterns',
+  'database-migrations': 'database-migrations',
 };
+// accessibility saiu desta lista: virou `opcional` na fatia B de docs/implemented/processo/k-toolkit-revisores-e-portoes.md
+// (coberta por tests/install/accessibility.test.mjs).
 const CANDIDATOS = [
   'browser-qa', 'design-system', 'security-threat-model', 'harness-eval',
-  'accessibility', 'a11y-architect', 'playwright-skill', 'make-interfaces-feel-better',
+  'a11y-architect', 'playwright-skill', 'make-interfaces-feel-better',
 ];
 const REJEITADOS = ['e2e-runner', 'ux-checklist'];
 const TLC = { fonte: 'tech-leads-club/agent-skills', ref: 'dfcc75e' };
@@ -151,7 +157,7 @@ test('criterio 3: e2e-runner e ux-checklist são rejeitado, com motivo', () => {
   assert.deepEqual(problems, []);
 });
 
-test('criterio 3: os oito candidatos por demanda estão no catálogo como candidato', () => {
+test('criterio 3: os sete candidatos por demanda estão no catálogo como candidato', () => {
   const items = catalogItems();
   const problems = [];
   for (const name of CANDIDATOS) {
@@ -184,10 +190,12 @@ const PADRAO_3A = ['k-task', 'k-audit-docs'];
 const PADRAO_5B = [
   'k-feature', 'k-review', 'k-build-fix', 'k-coverage', 'k-refactor', 'k-update-docs', 'k-scan', 'k-retro',
 ];
+// docs/implemented/processo/k-toolkit-discover.md: a k-discover entra como padrao.
+const PADRAO_DISCOVER = ['k-discover'];
 
-test('criterio 3: o conjunto padrao é o da tabela (12 da fatia 2a, k-ui-design, k-e2e, k-ui-review se a licença confirmar, k-task e k-audit-docs da spec 3 e os 8 comandos da fatia 5b)', () => {
+test('criterio 3: o conjunto padrao é o da tabela (12 da fatia 2a, k-ui-design, k-e2e, k-ui-review se a licença confirmar, k-task e k-audit-docs da spec 3, os 8 comandos da fatia 5b e a k-discover)', () => {
   const items = catalogItems();
-  const expected = [...PADRAO_2A, ...Object.keys(PADRAO_2B), ...PADRAO_3A, ...PADRAO_5B];
+  const expected = [...PADRAO_2A, ...Object.keys(PADRAO_2B), ...PADRAO_3A, ...PADRAO_5B, ...PADRAO_DISCOVER];
   if (byId(items, UI_REVIEW.id)?.estado === 'padrao') expected.push(UI_REVIEW.id);
   const padrao = items.filter((x) => x.tipo === 'skill' && x.estado === 'padrao').map((x) => x.id);
   assert.deepEqual([...padrao].sort(), [...expected].sort());
@@ -229,7 +237,7 @@ test('criterio 3: k-e2e, k-go, k-go-test e k-vue (cópias do ECC) têm licenca M
   assert.deepEqual(problems, []);
 });
 
-test('criterio 3: o conjunto stack é exatamente k-go, k-go-test, k-vue, k-react e k-react-test, com origem da tabela', () => {
+test('criterio 3: o conjunto stack é exatamente k-go, k-go-test, k-vue, k-react, k-react-test e a stack k-postgres, com origem da tabela', () => {
   const items = catalogItems();
   const stack = items.filter((x) => x.tipo === 'skill' && x.estado === 'stack').map((x) => x.id);
   assert.deepEqual([...stack].sort(), Object.keys(STACK).sort());

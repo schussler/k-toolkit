@@ -21,15 +21,17 @@ da tarefa. Se esses trechos já estão preenchidos, nada disso roda.
 ## Ferramentas do catálogo para esta tarefa
 
 Cruze as linguagens e camadas que a spec vai tocar com `toolkit/catalog.json`: para cada item com `estado`
-`candidato` ou `stack`, julgue pela descrição, pelo `motivo` e pela origem se ele ajuda nesta tarefa (os de
-costume: as skills de padrões e de testes da linguagem e do framework, um revisor, uma skill de E2E). Escreva a
-lista na seção "Ferramentas do catálogo para esta tarefa" da spec, como **Proposta (agente)**: uma linha por item,
-com o que ele faz, por que ajuda aqui e em qual fase entra. Item `candidato` não tem conteúdo copiado: diga que
-adotá-lo exige conferir conteúdo, caminhos e licença.
+`opcional` ou `stack` (os que têm conteúdo no pacote), julgue pela descrição, pela `adaptacao` e pela origem se
+ele ajuda nesta tarefa (os de costume: as skills de padrões e de testes da linguagem e do framework; uma skill de
+especialidade, como `accessibility`). Escreva a lista na seção "Ferramentas do catálogo para esta tarefa" da spec,
+como **Proposta (agente)**: uma linha por item, com o que ele faz, por que ajuda aqui e em qual fase entra.
 
-Fonte externa (fora do catálogo) só entra quando o catálogo tem uma lacuna para esta tarefa, também como
-**Proposta (agente)**, com a origem e a licença. Se nada serve, a seção diz isso e onde você procurou. Nada é
-adotado antes da parada.
+Ao propor `accessibility`, diga por que a `k-ui-review` não cobre o critério daquela tarefa; sem essa
+justificativa, não a proponha.
+
+Item `candidato` e fonte externa não estão no pacote e não são adotados na tarefa. Se um deles cobriria uma
+lacuna, a seção registra isso como nota, com a origem e a licença, para a `k-retro` levar ao toolkit. Se nada
+serve, a seção diz isso e onde você procurou. Nada é adotado antes da parada.
 
 ## Entreviste
 

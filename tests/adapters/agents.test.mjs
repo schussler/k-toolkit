@@ -1,4 +1,4 @@
-// Critérios 1 e 6 da fatia 5a de docs/implemented/processo/k-toolkit-migracao.md: os 15 agents com contrato em
+// Critérios 1 e 6 da fatia 5a de docs/implemented/processo/k-toolkit-migracao.md: os 16 agents com contrato em
 // toolkit/agents/ e adaptadores iguais ao render, sem campo de modelo e sem ordem de delegar sempre; o campo
 // opcional `mcp` do contrato (seção "Desvios técnicos decididos antes dos testes da 5a"). O render só roda em
 // cópias do repositório (helpers.mjs); o repositório real só é lido.
@@ -28,6 +28,8 @@ const FORBIDDEN_PHRASES = ['PROACTIVELY', 'MUST BE USED', 'Automatically activat
 
 // "Ferramentas por capacidade": as tools do Claude de antes da migração, que para 11 papéis "já batem com as
 // capacidades"; tdd-guide e docs-lookup ganham Glob, e o docs-lookup alcança o Context7 por mcp__context7__*.
+// Só os papéis migrados: o typescript-reviewer não tinha tools "de antes"; as dele vêm das capacidades, conferidas
+// no laço por papel e em typescript-reviewer.test.mjs.
 const READ = ['Read', 'Grep', 'Glob'];
 const READ_SHELL = [...READ, 'Bash'];
 const READ_EDIT_SHELL = [...READ, 'Write', 'Edit', 'Bash'];
@@ -70,7 +72,7 @@ function setMcp(root, role, mcpValue) {
   writeFileSync(file, text.replace('\ncapacidades:', `\nmcp: ${mcpValue}\ncapacidades:`));
 }
 
-/** Os 15 arquivos existem em cada uma das três pastas: sem isso, um "nenhum X" passaria no vazio. */
+/** Os 21 arquivos existem em cada uma das três pastas: sem isso, um "nenhum X" passaria no vazio. */
 function assertAllAgentsPresent() {
   const missing = AGENTS.flatMap(agentFiles).filter((rel) => !existsSync(at(rel)));
   assert.deepEqual(missing, [], 'agents sem contrato ou sem adaptador');
@@ -117,9 +119,9 @@ test('criterio 1: mcp acrescenta mcp__<servidor>__* às tools do Claude e deixa 
   assert.equal(runRender(root, ['--check']).status, 0, 'o --check acusou deriva logo depois do render');
 });
 
-// --- critério 1: os 15 contratos ---------------------------------------------------------------------
+// --- critério 1: os 21 contratos ---------------------------------------------------------------------
 
-test('criterio 1: toolkit/agents/ tem exatamente os 15 papéis, cada um com name, description, capacidades conhecidas e corpo', () => {
+test('criterio 1: toolkit/agents/ tem exatamente os 21 papéis (os 16 da fatia 5a e os 5 de k-toolkit-agents-por-stack.md), cada um com name, description, capacidades conhecidas e corpo', () => {
   assert.deepEqual(mdIn('toolkit/agents').map((f) => f.replace(/\.md$/, '')).sort(), [...AGENTS].sort());
   for (const role of AGENTS) {
     const { data, body } = contractOf(role);
@@ -138,7 +140,7 @@ test('criterio 1: o docs-lookup declara mcp: context7 no contrato', () => {
 });
 
 test('criterio 1: as tools do Claude de cada papel são as de antes da migração, com Glob no tdd-guide e no docs-lookup e o Context7 no docs-lookup', () => {
-  const wrong = AGENTS.flatMap((role) => {
+  const wrong = Object.keys(EXPECTED_CLAUDE_TOOLS).flatMap((role) => {
     const rel = `.claude/agents/${role}.md`;
     const tools = [...toolList(adapterOf(rel).data.tools)].sort();
     const expected = [...EXPECTED_CLAUDE_TOOLS[role]].sort();
@@ -149,7 +151,7 @@ test('criterio 1: as tools do Claude de cada papel são as de antes da migraçã
 
 // --- critério 1: adaptadores iguais ao render --------------------------------------------------------
 
-test('criterio 1: os 30 adaptadores apagados de uma cópia voltam do render iguais, byte a byte, aos versionados', () => {
+test('criterio 1: os 32 adaptadores apagados de uma cópia voltam do render iguais, byte a byte, aos versionados', () => {
   const root = copyRepo();
   const adapters = AGENTS.flatMap((role) => [`.claude/agents/${role}.md`, `.opencode/agents/${role}.md`]);
   const missing = adapters.filter((rel) => !existsSync(at(rel)));

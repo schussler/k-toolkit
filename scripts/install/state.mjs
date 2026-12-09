@@ -10,7 +10,7 @@ const HARNESSES = ['claude', 'opencode', 'codex'];
 
 // Onde o instalador escreve: um manifesto adulterado não consegue apontar para outro lugar do alvo (`.git/`,
 // código do projeto). Chave só nos três arquivos de configuração, bloco só no AGENTS.md e no CLAUDE.md.
-const ROOT_DIRS = ['.agents/skills/', '.claude/', '.opencode/', '.codex/', 'toolkit/', 'docs/', 'scripts/hooks/', 'scripts/docs-check/'];
+const ROOT_DIRS = ['.agents/skills/', '.claude/', '.opencode/', '.codex/', 'toolkit/', 'docs/', 'scripts/hooks/', 'scripts/docs-check/', 'scripts/gates/'];
 const CONFIG_FILES = ['.mcp.json', '.claude/settings.json', '.opencode/opencode.jsonc', '.codex/config.toml'];
 const BLOCK_FILES = ['AGENTS.md', 'CLAUDE.md'];
 const SHA256 = /^[0-9a-f]{64}$/;

@@ -35,6 +35,7 @@ um link relativo em `.claude/skills/k-*`. Origem, licença e adaptação de cada
 | `k-ui-review` | toolkit + regras da Vercel (MIT) | Revisar código de UI com achados fundamentados. |
 | `k-e2e` | ECC (adapt) | Testes Playwright versionados; descoberta pelo MCP vira teste. |
 | `k-task` | local | O contrato de tarefa multi-harness (vias, parada de aprovação, papéis independentes, portões): o caminho padrão para qualquer mudança de código. |
+| `k-discover` | local | Opcional, antes da `k-task`: objetivo vago vira bloco de entrada (explora, entrevista uma pergunta por vez, emite só com o ok); roda numa sessão separada da que implementa. |
 | `k-feature` | ECC (adapt, do `/feature-dev`) | Feature guiada fora da `k-task`: descoberta, exploração, arquitetura, implementação, revisão. |
 | `k-review` | ECC (adapt, do `/code-review`) | Revisão local (sem argumento) ou de PR (exige o `gh`). |
 | `k-build-fix` | ECC (adapt, do `/build-fix`) | Build ou typecheck quebrado. |
@@ -47,7 +48,7 @@ um link relativo em `.claude/skills/k-*`. Origem, licença e adaptação de cada
 
 ## Agents
 
-Os 15 são gerados de `toolkit/agents/<agent>.md` (contrato neutro, com procedência em
+Os 21 são gerados de `toolkit/agents/<agent>.md` (contrato neutro, com procedência em
 [`toolkit/catalog.json`](../toolkit/catalog.json)) por `node scripts/render/render.mjs`, que escreve também a versão do
 OpenCode em `.opencode/agents/`: mude o contrato e rode o render, nunca edite o gerado.
 
@@ -64,6 +65,12 @@ OpenCode em `.opencode/agents/`: mude o contrato e rode o render, nunca edite o 
 | `silent-failure-hunter` | ECC (adapt) | Erros engolidos, fallbacks perigosos. |
 | `code-simplifier` | ECC (adapt) | Simplificar sem mudar comportamento. |
 | `type-design-analyzer` | ECC (adapt) | Invariantes e encapsulamento dos tipos. |
+| `typescript-reviewer` | ECC (adapt) | Diff que toca TypeScript ou JavaScript: tipos, async, segurança de Node/web. |
+| `go-reviewer` | ECC (adapt), stack `k-go` | Diff que toca Go. Num projeto instalado, vem com `--with k-go`. |
+| `react-reviewer` | ECC (adapt), stack `k-react` | Diff que toca componente React. Vem com `--with k-react`. |
+| `vue-reviewer` | ECC (adapt), stack `k-vue` | Diff que toca Vue. Vem com `--with k-vue`. |
+| `database-reviewer` | ECC (adapt), stack `k-postgres` | Diff que escreve SQL, migração ou esquema PostgreSQL. Vem com `--with k-postgres`. |
+| `rag-pipeline-reviewer` | ECC (adapt), opcional | Pipeline de RAG. Só com `--with rag-pipeline-reviewer`. |
 | `pr-test-analyzer` | ECC (adapt) | Qualidade da cobertura de testes de um PR. |
 | `refactor-cleaner` | ECC (adapt) | Código morto e duplicação. |
 | `doc-updater` | ECC (adapt) | Atualizar docs e codemaps; graduação de spec. |
@@ -100,14 +107,14 @@ As regras comuns aos dois harnesses ficam em [`toolkit/rules/`](../toolkit/rules
 |---|---|---|
 | `guard-shell.mjs` | local | `PreToolUse` em `Bash`: bloqueia portão com pipe, operação destrutiva, `--no-verify` e push em `main`. Sem Node, bloqueia com mensagem. Ajuste `VERIFY_GATES` e `PROTECTED_BRANCHES` no topo. |
 | `docs-staleness.mjs` | local | `SessionStart`: uma linha quando há docs desatualizados ou nunca conferidos (`docs-check`). Sem nada a dizer ou sem Node, não imprime nada; nunca bloqueia. |
-| `suggest-compact.js` | ECC (adapt) | `PreToolUse` em `Edit`/`Write`: sugere `/compact` pelo tamanho do contexto. Só avisa; sem Node, não faz nada. |
+| `suggest-compact.cjs` | ECC (adapt) | `PreToolUse` em `Edit`/`Write`: sugere `/compact` pelo tamanho do contexto. Só avisa; sem Node, não faz nada. |
 
 ## Scripts (`scripts/`)
 
 | Script | Origem | O que faz |
 |---|---|---|
 | `docs-check/docs-check.mjs` | local | `links`, `diff` e `stale`: liga docs ao código e aponta os que ficaram para trás ([`verificacao-de-docs.md`](../docs/implemented/processo/verificacao-de-docs.md)). |
-| `render/render.mjs` | local | Gera de `toolkit/` os 15 agents (Claude e OpenCode), o `.mcp.json`, o `.opencode/opencode.jsonc` e as negações do `settings.json`; `--check` é o portão "Adaptadores". |
+| `render/render.mjs` | local | Gera de `toolkit/` os 21 agents (Claude, OpenCode e Codex), o `.mcp.json`, o `.opencode/opencode.jsonc` e as negações do `settings.json`; `--check` é o portão "Adaptadores". |
 
 ## MCP
 

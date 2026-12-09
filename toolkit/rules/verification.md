@@ -116,3 +116,17 @@ Numa ferramenta que escreve dados reais, os caminhos de exceção (flag de forç
 no pior dia e costumam ser os menos testados. Eles vêm **antes** do caminho normal na lista de testes, e cada
 um precisa de um teste que prove **o que ele preserva**, não só que ele roda. A pergunta que pega a classe: "o
 que este caminho faz com a entrada que o caminho normal nunca produz?"
+
+## 11. Portão tem duração medida, orçamento e dono para o instável
+
+- **Medição.** `node scripts/gates/gates-time.mjs` mede cada portão da tabela do `AGENTS.md` e, no portão de
+  teste, os 20 arquivos mais lentos quando o runner tem reporter suportado. A coluna Observação da tabela
+  registra a duração medida e a data. Sem número, orçamento é opinião.
+- **Orçamento.** Portão "na iteração" que passe de **3 min** vira item do backlog do projeto, com a medição
+  (duração do portão e os arquivos mais lentos).
+- **Instável.** Um teste instável repete só a suíte que falhou, com a evidência (a falha e a repetição verde) no
+  commit e uma linha no backlog. Duas instabilidades na mesma suíte viram tarefa. Quarentena só explícita, com
+  dono e prazo.
+- **Carga da máquina.** Suíte que sobe banco em contêiner pede ao Docker local pelo menos 4 CPUs e 8 GB de
+  memória. Antes de culpar o código por um teste lento ou instável, confira os outros contêineres de pé na
+  máquina (`docker ps`): outro projeto rodando divide a CPU com a sua suíte.

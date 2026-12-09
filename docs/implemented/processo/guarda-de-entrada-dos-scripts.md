@@ -3,7 +3,7 @@ codigo:
   - scripts/docs-check/docs-check.mjs
   - scripts/hooks/guard-shell.mjs
   - scripts/hooks/docs-staleness.mjs
-conferido-em: 2026-12-07
+conferido-em: 2026-12-09
 ---
 
 # Guarda de entrada dos scripts do toolset
@@ -44,7 +44,7 @@ Conferido e fora do defeito:
 
 - **Caminho com caixa trocada** (o APFS do macOS não diferencia caixa): os scripts rodam. O carregador de módulos
   do Node mantém a caixa que recebeu, e ela bate com a da linha de comando.
-- **`scripts/hooks/suggest-compact.js`**: não tem guarda, chama `main()` sempre, e roda pelo link.
+- **`scripts/hooks/suggest-compact.cjs`**: não tem guarda, chama `main()` sempre, e roda pelo link.
 
 Num hook `PreToolUse`, só o código de saída 2 bloqueia o comando; 0, 1, uma exceção ou um timeout deixam o
 comando seguir (documentação de hooks do Claude Code, lida em 2026-11-11). Por isso a guarda do `guard-shell` não
@@ -68,7 +68,7 @@ pode sair com 0 nem quebrar.
 
 - **Dentro:** a guarda de entrada dos quatro scripts, o alinhamento da guarda do `model-routing.mjs` (removido em 2026-12, `k-toolkit-spike.md`), os testes,
   a linha do backlog.
-- **Fora:** qualquer outra mudança nesses scripts; o `suggest-compact.js`; o `onFailure: "block"` (abaixo).
+- **Fora:** qualquer outra mudança nesses scripts; o `suggest-compact.cjs`; o `onFailure: "block"` (abaixo).
 
 ## Contratos e documentos afetados
 

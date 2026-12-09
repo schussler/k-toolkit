@@ -179,7 +179,7 @@
     },
     "licenca": "MIT",
     "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
-    "adaptacao": "Configuração do hook (scripts/hooks/suggest-compact.js, só no Claude Code) em references/claude.md; tabela de trigger com os IDs k-*. Renomeada para o ID k-*; caminhos e ferramentas de um harness só movidos para references/<harness>.md. O override de janela e as ferramentas de tarefa do Claude Code também estão em references/claude.md.",
+    "adaptacao": "Configuração do hook (scripts/hooks/suggest-compact.cjs, só no Claude Code) em references/claude.md; tabela de trigger com os IDs k-*. Renomeada para o ID k-*; caminhos e ferramentas de um harness só movidos para references/<harness>.md. O override de janela e as ferramentas de tarefa do Claude Code também estão em references/claude.md.",
     "dependencias": []
   },
   {
@@ -264,6 +264,21 @@
     "dependencias": []
   },
   {
+    "id": "k-discover",
+    "tipo": "skill",
+    "estado": "padrao",
+    "caminho": ".agents/skills/k-discover",
+    "origem": {
+      "fonte": "k0d3r-template (local)",
+      "ref": "b41b1d2",
+      "nomeOriginal": "k-discover"
+    },
+    "licenca": "própria do k0d3r-template (o repositório não tem arquivo LICENSE)",
+    "atribuicao": "k0d3r-template (local)",
+    "adaptacao": "Escrita no toolkit (docs/implemented/processo/k-toolkit-discover.md). A técnica de entrevista se inspira no grilling e no grill-with-docs de mattpocock/skills (MIT), sem copiar texto; o jeito de perguntar de cada harness fica em references/<harness>.md.",
+    "dependencias": []
+  },
+  {
     "id": "k-go",
     "tipo": "skill",
     "estado": "stack",
@@ -276,8 +291,10 @@
     },
     "licenca": "MIT",
     "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
-    "adaptacao": "Renomeada para o ID k-*; conteúdo sem mudança.",
-    "dependencias": []
+    "adaptacao": "Renomeada para o ID k-*; conteúdo sem mudança. Depende de k-go-test, para a stack vir com a skill de testes (k-toolkit-agents-por-stack.md).",
+    "dependencias": [
+      "k-go-test"
+    ]
   },
   {
     "id": "k-go-test",
@@ -326,8 +343,10 @@
     },
     "licenca": "MIT",
     "atribuicao": "affaan-m/ECC (MIT), via MN-Clinic; references/performance.md adapta Vercel Labs react-best-practices (MIT)",
-    "adaptacao": "Renomeada para o ID k-*; react-performance entra como references/performance.md, sem frontmatter de skill, para não haver duas skills de performance React; links para skills ausentes saíram.",
-    "dependencias": []
+    "adaptacao": "Renomeada para o ID k-*; react-performance entra como references/performance.md, sem frontmatter de skill, para não haver duas skills de performance React; links para skills ausentes saíram. Depende de k-react-test, para a stack vir com a skill de testes (k-toolkit-agents-por-stack.md).",
+    "dependencias": [
+      "k-react-test"
+    ]
   },
   {
     "id": "k-react-test",
@@ -712,6 +731,22 @@
     "dependencias": []
   },
   {
+    "id": "typescript-reviewer",
+    "tipo": "agent",
+    "estado": "padrao",
+    "caminho": "toolkit/agents/typescript-reviewer.md",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "agents/typescript-reviewer.md",
+      "nomeOriginal": "typescript-reviewer"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Sem `model:`/`effort:` no frontmatter: herda da sessão. Contrato neutro em toolkit/agents/ com capacidades (ler e shell) em vez de tools; adaptadores gerados pelo render. Descrição reescrita para dizer quando usar, sem o MUST BE USED do upstream. A nota que mandava ao react-reviewer e a seção Reference, que citavam itens fora do toolkit, apontam para k-react, k-ui-review, accessibility, k-coding e k-api.",
+    "dependencias": []
+  },
+  {
     "id": "browser-qa",
     "tipo": "skill",
     "estado": "candidato",
@@ -742,7 +777,8 @@
   {
     "id": "accessibility",
     "tipo": "skill",
-    "estado": "candidato",
+    "estado": "opcional",
+    "caminho": "toolkit/opcional/accessibility",
     "origem": {
       "fonte": "affaan-m/ECC",
       "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
@@ -750,8 +786,9 @@
       "nomeOriginal": "accessibility"
     },
     "licenca": "MIT",
-    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT; conteúdo não copiado",
-    "motivo": "Por demanda: Auditoria de acessibilidade além da k-ui-review. Não instalado em todo projeto; adotar exige conferir conteúdo, caminhos e licença."
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Conteúdo sem mudança, exceto Related Skills, que citava skills fora do toolkit e passa a citar k-ui-review e k-ui-design. Opcional: instalada só por `k-toolkit init --with accessibility`, quando um critério da tarefa pede auditoria de acessibilidade que a k-ui-review não cobre.",
+    "dependencias": []
   },
   {
     "id": "make-interfaces-feel-better",
@@ -780,6 +817,34 @@
     "licenca": "MIT",
     "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT; conteúdo não copiado",
     "motivo": "Só com um critério de aceite que exija auditoria especializada de acessibilidade; a k-ui-review e o acceptance-verifier cobrem os critérios declarados."
+  },
+  {
+    "id": "frontend-a11y",
+    "tipo": "skill",
+    "estado": "candidato",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "skills/frontend-a11y",
+      "nomeOriginal": "frontend-a11y"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT no LICENSE do repositório (frontmatter: origin community); conteúdo não copiado",
+    "motivo": "Por demanda: padrões de acessibilidade para React e Next.js. Não serve como padrão do toolkit, que é agnóstico de framework; serve a projeto React que queira profundidade além da accessibility. Adotar exige conferir conteúdo, caminhos e licença."
+  },
+  {
+    "id": "web-accessibility",
+    "tipo": "skill",
+    "estado": "candidato",
+    "origem": {
+      "fonte": "tech-leads-club/agent-skills",
+      "ref": "dfcc75e",
+      "caminho": "packages/skills-catalog/skills/(quality)/web-accessibility",
+      "nomeOriginal": "web-accessibility"
+    },
+    "licenca": "MIT",
+    "atribuicao": "web-quality-skills, distribuída pelo Tech Leads Club (license: MIT no frontmatter); conteúdo não copiado",
+    "motivo": "Por demanda: auditoria WCAG 2.1 com a referência normativa em references/WCAG.md (10,7 KB). O upstream usa `name: accessibility`, que colide com a skill opcional; adotar exige renomear, conferir conteúdo, caminhos e licença."
   },
   {
     "id": "security-threat-model",
@@ -849,5 +914,182 @@
     "licenca": "MIT (LICENSE.upstream da origem: Copyright (c) 2024 Next Level Builder)",
     "atribuicao": "MN-Clinic, subconjunto curado de nextlevelbuilder/ui-ux-pro-max-skill (MIT, commit dcc40ff); conteúdo não copiado",
     "motivo": "Cita componentes, hooks e regras próprios da MN-Clinic; não serve como requisito genérico."
+  },
+  {
+    "id": "go-reviewer",
+    "tipo": "agent",
+    "estado": "stack",
+    "stack": "k-go",
+    "caminho": "toolkit/agents/go-reviewer.md",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "agents/go-reviewer.md",
+      "nomeOriginal": "go-reviewer"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Sem `model:`/`effort:`/`tools:` no frontmatter: herda da sessão. Contrato neutro em toolkit/agents/ com capacidades (ler e shell); adaptadores gerados pelo render. Descrição reescrita para dizer quando usar, sem o MUST BE USED do upstream. Vem com --with k-go. A citação a golang-patterns aponta para k-go.",
+    "dependencias": []
+  },
+  {
+    "id": "react-reviewer",
+    "tipo": "agent",
+    "estado": "stack",
+    "stack": "k-react",
+    "caminho": "toolkit/agents/react-reviewer.md",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "agents/react-reviewer.md",
+      "nomeOriginal": "react-reviewer"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Sem `model:`/`effort:`/`tools:` no frontmatter: herda da sessão. Contrato neutro em toolkit/agents/ com capacidades (ler e shell); adaptadores gerados pelo render. Descrição reescrita para dizer quando usar, sem o MUST BE USED do upstream. Vem com --with k-react. Na seção Related, saem rules/react/* e os comandos /react-*; as skills citadas passam a ser k-react, k-react-test e accessibility (opcional).",
+    "dependencias": []
+  },
+  {
+    "id": "vue-reviewer",
+    "tipo": "agent",
+    "estado": "stack",
+    "stack": "k-vue",
+    "caminho": "toolkit/agents/vue-reviewer.md",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "agents/vue-reviewer.md",
+      "nomeOriginal": "vue-reviewer"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Sem `model:`/`effort:`/`tools:` no frontmatter: herda da sessão. Contrato neutro em toolkit/agents/ com capacidades (ler e shell); adaptadores gerados pelo render. Descrição reescrita para dizer quando usar, sem o MUST BE USED do upstream. Vem com --with k-vue. Na seção Related, saem rules/vue/* e o comando /vue-review; a skill citada passa a ser k-vue.",
+    "dependencias": []
+  },
+  {
+    "id": "database-reviewer",
+    "tipo": "agent",
+    "estado": "stack",
+    "stack": "k-postgres",
+    "caminho": "toolkit/agents/database-reviewer.md",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "agents/database-reviewer.md",
+      "nomeOriginal": "database-reviewer"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Sem `model:`/`effort:`/`tools:` no frontmatter: herda da sessão. Contrato neutro em toolkit/agents/ com capacidades (ler e shell); adaptadores gerados pelo render. Descrição reescrita para dizer quando usar, sem o MUST BE USED do upstream. Vem com --with k-postgres. Corpo sem mudança: já cita postgres-patterns e database-migrations.",
+    "dependencias": []
+  },
+  {
+    "id": "rag-pipeline-reviewer",
+    "tipo": "agent",
+    "estado": "opcional",
+    "caminho": "toolkit/agents/rag-pipeline-reviewer.md",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "caminho": "agents/rag-pipeline-reviewer.md",
+      "nomeOriginal": "rag-pipeline-reviewer"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Sem `model:`/`effort:`/`tools:` no frontmatter: herda da sessão. Contrato neutro em toolkit/agents/ com capacidades (ler e shell); adaptadores gerados pelo render. Descrição reescrita para dizer quando usar, sem o MUST BE USED do upstream. Opcional: instalado só por --with rag-pipeline-reviewer. Corpo sem mudança.",
+    "dependencias": []
+  },
+  {
+    "id": "k-postgres",
+    "tipo": "skill",
+    "estado": "stack",
+    "caminho": "toolkit/stack/k-postgres",
+    "origem": {
+      "fonte": "k-toolkit",
+      "ref": "escrita no toolkit (k-toolkit-agents-por-stack.md)",
+      "nomeOriginal": "k-postgres"
+    },
+    "licenca": "MIT",
+    "atribuicao": "K Toolkit",
+    "adaptacao": "Índice escrito no toolkit: diz quando usar postgres-patterns, database-migrations e o database-reviewer. Instalado por --with k-postgres, que puxa as duas skills e o revisor.",
+    "dependencias": [
+      "postgres-patterns",
+      "database-migrations"
+    ]
+  },
+  {
+    "id": "postgres-patterns",
+    "tipo": "skill",
+    "estado": "stack",
+    "caminho": "toolkit/stack/postgres-patterns",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "nomeOriginal": "postgres-patterns"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Conteúdo sem mudança, exceto o Related, de onde saem clickhouse-io e backend-patterns, que o toolkit não tem. Vem como dependência de k-postgres.",
+    "dependencias": []
+  },
+  {
+    "id": "database-migrations",
+    "tipo": "skill",
+    "estado": "stack",
+    "caminho": "toolkit/stack/database-migrations",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "nomeOriginal": "database-migrations"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Conteúdo sem mudança. Vem como dependência de k-postgres.",
+    "dependencias": []
+  },
+  {
+    "id": "contract-first",
+    "tipo": "skill",
+    "estado": "opcional",
+    "caminho": "toolkit/opcional/contract-first",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "nomeOriginal": "contract-first"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Conteúdo sem mudança, exceto as citações a skills fora do toolkit: a skill de desenho de API e a de TDD passam a ser k-api e k-tdd, e saem ai-regression-testing, backend-patterns e frontend-patterns. Opcional: instalada só por --with contract-first.",
+    "dependencias": []
+  },
+  {
+    "id": "docker-patterns",
+    "tipo": "skill",
+    "estado": "opcional",
+    "caminho": "toolkit/opcional/docker-patterns",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "nomeOriginal": "docker-patterns"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Sai a parte do harness de instalação do próprio ECC (plugin-setup, sessão nomeada, autenticação do Codex), que citava arquivos do repositório ECC; as variáveis ECC_* viram texto genérico. O resto sem mudança. Opcional: instalada só por --with docker-patterns.",
+    "dependencias": []
+  },
+  {
+    "id": "deployment-patterns",
+    "tipo": "skill",
+    "estado": "opcional",
+    "caminho": "toolkit/opcional/deployment-patterns",
+    "origem": {
+      "fonte": "affaan-m/ECC",
+      "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "nomeOriginal": "deployment-patterns"
+    },
+    "licenca": "MIT",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
+    "adaptacao": "Conteúdo sem mudança. Opcional: instalada só por --with deployment-patterns.",
+    "dependencias": []
   }
 ]

@@ -23,6 +23,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const DOC_STATES_FOR_DIFF = ['docs/implemented/', 'docs/in-progress/'];
+// The lifecycle folders: a doc keeps its relative path when it moves between them.
+const DOC_STATES = ['implemented', 'in-progress', 'planned'];
 const STALE_ROOT = 'docs/implemented/';
 // Folder indexes describe the tree, not code; they are never audited.
 const INDEX_FILE = 'README.md';
@@ -165,15 +167,20 @@ export function localToday(now = new Date()) {
 }
 
 /**
- * Whether a doc tied to the changed code is resolved: its `conferido-em:` is today (in the diff or not), or it
- * changed in the diff AND its `conferido-em:` differs from the base version (or the doc is new and has one).
- * The "is today" case exists because a doc already conferred today cannot move its date again; its cost (code
- * changed on the day of a conference goes undetected) is written in verificacao-de-docs.md.
+ * Whether a doc tied to the changed code is resolved: its `conferido-em:` equals `refDate` (in the diff or not), or it changed in the diff AND its `conferido-em:` differs from the base version (or the doc is new and has
+ * one). `refDate` is the author date of the last branch commit that touched the doc's changed code, or today when
+ * that code is changed in the working tree: a date fixed by the commits, so CI on a later day or in another time
+ * zone answers the same (spec docs/implemented/processo/k-toolkit-revisores-e-portoes.md). A doc conferred on the
+ * day of the change cannot move its date again; the cost (code changed on the day of a conference goes
+ * undetected) is written in verificacao-de-docs.md.
  */
-export function isResolved(changedSet, docPath, baseText, currentText, today = localToday()) {
+export function isResolved(changedSet, docPath, baseText, currentText, refDate = localToday()) {
   const now = parseDocFrontmatter(currentText).conferidoEm;
-  if (!now) return false;
-  if (now === today) return true;
+  // Placeholder (`AAAA-MM-DD`) ou texto livre comparariam acima de qualquer data e resolveriam sempre.
+  if (!now || !DATE.test(now)) return false;
+  // Equal, not "on or after": a later date inherited from the base (an audit that never saw this branch's change,
+  // or an amend that kept an old author date) is not a conference of this code.
+  if (now === refDate) return true;
   if (!changedSet.has(docPath)) return false;
   if (baseText == null) return true;
   return parseDocFrontmatter(baseText).conferidoEm !== now;
@@ -297,10 +304,80 @@ export function runLinks(root) {
   return problems;
 }
 
+/**
+ * Per file, the latest author date (`YYYY-MM-DD`, in the author's zone) among the commits in `ref..HEAD`, without
+ * renames, like the diff. A merge lists only what it changed beyond the automatic merge (`remerge`, git ≥ 2.36): a
+ * clean merge from the base does not date the branch's files, a conflict resolved by hand does. Git skips remerge
+ * for octopus merges (3+ parents), so a hand edit inside one is not dated; octopus refuses conflicts, so that edit
+ * is rare and the cost is written in verificacao-de-docs.md. The \x01 marker cannot start a path in this output.
+ */
+function lastAuthorDates(root, ref) {
+  const dates = new Map();
+  let date = null;
+  const args = ['log', '--format=%x01%as', '--name-only', '--no-renames', '--diff-merges=remerge', `${ref}..HEAD`];
+  for (const raw of git(root, args).split('\n')) {
+    const line = raw.trim();
+    if (raw.startsWith('\x01')) date = raw.slice(1);
+    else if (line && date && !(dates.get(line) >= date)) dates.set(line, date);
+  }
+  return dates;
+}
+
 /** The base for `diff`: --base, else origin/main if it exists, else main. */
 function resolveBase(root, base) {
   if (base) return base;
   return gitOrNull(root, ['rev-parse', '--verify', '--quiet', 'origin/main']) ? 'origin/main' : 'main';
+}
+
+/**
+ * Where a doc of the working tree came from in the base: the path git sees it renamed from, else the same path,
+ * else the same `<área>/x.md` under another state folder (a `git mv` plus a heavy rewrite that git does not pair).
+ * Among homonyms in several state folders, the one that left the working tree wins: that is the one moved.
+ * Null when the doc is absent from the base in all of them: only then it counts as new.
+ */
+export function baseOrigin(doc, renamedFrom, baseDocs, existsNow = () => false) {
+  if (renamedFrom.has(doc)) return renamedFrom.get(doc);
+  if (baseDocs.has(doc)) return doc;
+  const m = doc.match(/^docs\/[^/]+\/(.+)$/);
+  if (!m) return null;
+  const inBase = DOC_STATES.map((s) => `docs/${s}/${m[1]}`).filter((p) => baseDocs.has(p));
+  return inBase.find((p) => !existsNow(p)) ?? inBase[0] ?? null;
+}
+
+/** Map new path -> old path from `git diff --name-status -M` output. */
+export function parseRenames(out) {
+  const renamedFrom = new Map();
+  for (const line of String(out ?? '').split('\n')) {
+    const [status, from, to] = line.split('\t');
+    if (status?.startsWith('R') && from && to) renamedFrom.set(to, from);
+  }
+  return renamedFrom;
+}
+
+/**
+ * Reads a doc's base text by its origin. A doc absent from the base reads as null (new); any other git failure
+ * throws, so a broken read never resolves a doc as if it were new.
+ */
+function baseDocReader(root, ref) {
+  // Renames only for the base text: the `changed` set stays without renames, so moved code still ties its old path.
+  const renamedFrom = parseRenames(git(root, ['diff', '--name-status', '-M', ref, '--', 'docs/']));
+  const baseDocs = new Set(git(root, ['ls-tree', '-r', '--name-only', ref, '--', 'docs/']).split('\n').filter(Boolean));
+  const existsNow = (p) => fs.existsSync(path.join(root, p));
+  const usedOrigins = new Set();
+  const read = (doc) => {
+    const origin = baseOrigin(doc, renamedFrom, baseDocs, existsNow);
+    if (origin != null) usedOrigins.add(origin);
+    if (origin == null) return null;
+    try {
+      return git(root, ['show', `${ref}:${origin}`]);
+    } catch (err) {
+      throw new Error(`não li ${origin} na base ${ref}: ${String(err.stderr || err.message).trim()}`);
+    }
+  };
+  /** Lifecycle docs of the base that left the working tree without any doc read from them: a rename without a pair. */
+  read.vanished = () => [...baseDocs].filter((p) => DOC_STATES.some((s) => p.startsWith(`docs/${s}/`)) && p.endsWith('.md')
+    && path.posix.basename(p) !== INDEX_FILE && !existsNow(p) && !usedOrigins.has(p) && ![...renamedFrom.values()].includes(p)).sort();
+  return read;
 }
 
 /** diff: docs tied to the code changed on this branch (and in the working tree), resolved or not. */
@@ -309,23 +386,45 @@ export function runDiff(root, baseArg) {
   const branch = (gitOrNull(root, ['rev-parse', '--abbrev-ref', 'HEAD']) || '').trim();
   const onBase = branch === base || `origin/${branch}` === base;
   const ref = onBase ? 'HEAD' : git(root, ['merge-base', base, 'HEAD']).trim();
-  const tracked = git(root, ['diff', '--name-only', ref]).split('\n').map((s) => s.trim()).filter(Boolean);
-  const untracked = git(root, ['ls-files', '--others', '--exclude-standard']).split('\n').map((s) => s.trim()).filter(Boolean);
+  const lines = (out) => out.split('\n').map((s) => s.trim()).filter(Boolean);
+  // Without renames: a `git mv` lists the old path too, so a doc citing it still ties.
+  const tracked = lines(git(root, ['diff', '--name-only', '--no-renames', ref]));
+  const untracked = lines(git(root, ['ls-files', '--others', '--exclude-standard']));
   const changed = new Set([...tracked, ...untracked]);
+  const inWorkingTree = new Set([...lines(git(root, ['diff', '--name-only', '--no-renames', 'HEAD'])), ...untracked]);
+  const authorDates = lastAuthorDates(root, ref);
+  const today = localToday();
+  // A later date wins: "the last commit" by date, so a rebase that reorders commits does not change the answer.
+  // Arquivos fora do working tree sem data de autor no log: caem em hoje, e a saída avisa quais.
+  const fellToToday = new Set();
+  const refDateOf = (paths) => paths.reduce((max, p) => {
+    // Sem data no log (hoje só a edição à mão num merge octopus): hoje, o lado que não resolve à toa.
+    if (!inWorkingTree.has(p) && !authorDates.has(p)) fellToToday.add(p);
+    const d = inWorkingTree.has(p) ? today : (authorDates.get(p) ?? today);
+    return d > max ? d : max;
+  }, '');
+  const baseTextOf = baseDocReader(root, ref);
   const changedCode = [...changed].filter(isCodePath);
   // Deleted code still ties: a doc citing a removed file must be looked at.
   const known = new Set([...knownFiles(root), ...changedCode]);
   const rows = [];
+  const newDocs = [];
   for (const doc of [...known].filter((p) => DOC_STATES_FOR_DIFF.some((s) => p.startsWith(s)) && p.endsWith('.md') && path.posix.basename(p) !== INDEX_FILE).sort()) {
     const text = readText(root, doc);
     if (text == null || parseDocFrontmatter(text).ignore) continue;
     const { linked } = linkedCode(doc, text, known);
     const by = linked.filter((p) => changed.has(p));
     if (!by.length) continue;
-    const baseText = gitOrNull(root, ['show', `${ref}:${doc}`]);
-    rows.push({ doc, by, resolved: isResolved(changed, doc, baseText, text) });
+    const refDate = refDateOf(by);
+    const baseText = baseTextOf(doc);
+    const resolved = isResolved(changed, doc, baseText, text, refDate);
+    // Detector: a doc renamed without a pair (plain `mv`, new name plus heavy rewrite) also lands here.
+    if (resolved && baseText == null) newDocs.push(doc);
+    rows.push({ doc, by, refDate, resolved });
   }
-  return { base, ref, onBase, changedCode, rows };
+  // Only with a base doc gone unpaired: a new doc next to it may be that doc renamed; without one, it is just new.
+  const vanished = newDocs.length ? baseTextOf.vanished() : [];
+  return { base, ref, onBase, changedCode, rows, fellToToday: [...fellToToday].sort(), newDocs: vanished.length ? newDocs : [], vanished };
 }
 
 /** stale: per doc of docs/implemented, whether its tied code changed after `conferido-em`. */
@@ -405,7 +504,16 @@ function main() {
     const r = runDiff(root, opts.base);
     const open = r.rows.filter((x) => !x.resolved);
     process.stdout.write(`docs-check diff (base ${r.base}${r.onBase ? ', só o working tree' : ''}): ${r.changedCode.length} arquivo(s) de código alterado(s), ${r.rows.length} doc(s) ligado(s), ${open.length} sem resolver\n`);
-    for (const x of r.rows) process.stdout.write(`- [${x.resolved ? 'resolvido' : 'SEM RESOLVER'}] ${x.doc} ← ${x.by.join(', ')}\n`);
+    for (const x of r.rows) {
+      process.stdout.write(`- [${x.resolved ? 'resolvido' : 'SEM RESOLVER'}] ${x.doc} ← ${x.by.join(', ')}\n`);
+      if (!x.resolved) process.stdout.write(`  esperado conferido-em ${x.refDate}\n`);
+    }
+    if (r.newDocs.length) {
+      process.stdout.write(`Aviso: ${r.newDocs.length} doc(s) ausente(s) da base, resolvido(s) só pelo conferido-em: ${r.newDocs.join(', ')}; e ${r.vanished.length} doc(s) da base sumiram sem par: ${r.vanished.join(', ')} (se um é o outro renomeado, confira-o)\n`);
+    }
+    if (r.fellToToday.length) {
+      process.stdout.write(`Aviso: ${r.fellToToday.length} arquivo(s) ligado(s) sem data de autor no log valeram hoje: ${r.fellToToday.join(', ')}\n`);
+    }
     if (open.length) process.stdout.write('Resolva cada doc: atualize-o ou confira-o e mude o `conferido-em` (toolkit/rules/docs-writing.md).\n');
     process.exit(open.length ? 1 : 0);
   }
