@@ -62,6 +62,8 @@ migração e o `update` não perde a lista.
 - O passo 4 do prompt de migração deixa de mandar editar o `VERIFY_GATES`; ele só leva a tabela para o
   `AGENTS.md` e mede com o `gates-time`.
 - A spec de migração dos quatro projetos atualiza o passo e o critério do `doctor`.
+- A [correção de 2026-12-09](k-toolkit-guard-shell-correcoes.md) cobre a linha com variável na frente, as
+  variantes de comando de várias palavras e as branches protegidas lidas da seção `## Branches protegidas`.
 
 ## Ferramentas do catálogo para esta tarefa
 

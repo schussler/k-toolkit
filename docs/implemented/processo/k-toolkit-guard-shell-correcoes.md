@@ -10,9 +10,9 @@ conferido-em: 2026-12-09
 
 # K Toolkit — correções do guard-shell: variável, variantes e branches protegidas
 
-> Spec delta da [`k-toolkit-guard-shell-tabela.md`](../../implemented/processo/k-toolkit-guard-shell-tabela.md), a
-> partir da migração da nina-v1 (2026-12-09). A tabela passou a ser a fonte dos portões; a migração expôs três
-> casos que ela ainda não cobre.
+> Spec delta da [`k-toolkit-guard-shell-tabela.md`](k-toolkit-guard-shell-tabela.md), entregue em 2026-12-09 a
+> partir da migração da nina-v1. A tabela passou a ser a fonte dos portões; esta correção cobre os três casos
+> que a migração expôs.
 
 ## Propósito
 
@@ -120,25 +120,16 @@ Nenhum item. É correção e delta de um script do toolkit, não adoção de cat
   exigindo prefixo exato. Se aparecer caso real, vira delta.
 - Windows.
 
-## Plano de build — seções de plano
+## Verificação
 
-### Escopo e fatias
-
-| Fatia | Entrega | Critérios |
-| --- | --- | --- |
-| A — o guard | prefixo no segmento cru e no sem atribuições, prefixo sem os caminhos finais, branches protegidas lidas do `AGENTS.md` com reserva `main`; testes | 1–5 |
-| B — template e migração | seção no `toolkit/templates/AGENTS.md`; passo 4 do prompt e da spec de migração copiando a lista do guard antigo | 6, 7 |
-
-Ordem: A e B. O `test-author` recebe a spec e a fatia A antes do código.
-
-### Definição de pronto
-
-Critérios 1 a 7 verificados, portões do `AGENTS.md` verdes, `docs-check diff` e `links` em 0, e verificação
-independente sem **falhou**.
-
-### Feito vs pendente
-
-- [x] Spec aprovada (2026-12-09).
-- [x] Fatia A — o guard (962 testes verdes).
-- [x] Fatia B — template e migração.
-- [x] Verificação independente e entrega (critérios 1–5, 6a, 6b e 7 vistos; 6c visto na árvore-fonte, não contra o pacote publicado).
+- `pnpm test` → 962/962, incluindo os 7 testes de `scripts/hooks/guard-shell-correcoes.test.mjs`.
+- Probes no guard real (projeto descartável, payload por stdin): os dois comandos da nina saem com 2 (o guard de
+  `origin/main` saía com 0); `make test-go` com 2; com tabela só de `make test`, `npm run typecheck | tail` e
+  `cargo check | tail` com 0.
+- Branches: com a seção `main`/`master`/`develop`, `git push origin master` e `develop` saem com 2; sem a seção,
+  `main` com 2 e `master`/`develop` com 0; `feature` com 0.
+- Os portões do `AGENTS.md` saíram com 0: teste, E2E, auditoria, `docs-check diff`, `docs-check links`, catálogo
+  e adaptadores.
+- A verificação independente viu os critérios 1–5, 6a, 6b e 7. O 6c foi visto contra a árvore-fonte (`init` +
+  `doctor` 0, guard instalado idêntico ao fonte); contra o pacote publicado ficou **não conferido**, porque o
+  0.1.7 é anterior a esta correção.
