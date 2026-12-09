@@ -1,4 +1,4 @@
-// Manifesto e diário do alvo (spec docs/in-progress/processo/k-toolkit-instalador.md, "Manifesto" e "Falha
+// Manifesto e diário do alvo (spec docs/implemented/processo/k-toolkit-instalador.md, "Manifesto" e "Falha
 // parcial"): leitura validada antes de qualquer escrita ou remoção, e gravação atômica.
 import { lstatSync, readFileSync, unlinkSync } from 'node:fs';
 import path from 'node:path';

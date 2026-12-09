@@ -1,4 +1,4 @@
-// init, update e remove (spec docs/in-progress/processo/k-toolkit-instalador.md): classificam cada artefato
+// init, update e remove (spec docs/implemented/processo/k-toolkit-instalador.md): classificam cada artefato
 // contra o manifesto, o diário e o disco, mostram a prévia, pedem confirmação e só então escrevem. Toda leitura
 // e conferência de caminho acontece antes da primeira escrita; a escrita segue a ordem do payload, e cada
 // artefato é conferido de novo logo antes de ser escrito.

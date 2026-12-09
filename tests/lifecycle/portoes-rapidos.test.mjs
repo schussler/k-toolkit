@@ -1,4 +1,4 @@
-// Fatia P1 de docs/in-progress/processo/k-toolkit-portoes-rapidos.md (regras e dia zero): critérios 1, 2, 3 e 6.
+// Fatia P1 de docs/implemented/processo/k-toolkit-portoes-rapidos.md (regras e dia zero): critérios 1, 2, 3 e 6.
 // O critério 5 (toolkit/stack/ fora do diff das fases) não é um teste daqui: depende de uma ref base que a spec
 // não nomeia e de um histórico que o checkout raso do CI não tem; fica para a conferência do diff.
 //

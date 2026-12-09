@@ -1,7 +1,7 @@
 # K Toolkit — compatibilidade por harness
 
 Evidência datada dos ensaios T1–T7 ([`k-toolkit-spike.md`](../docs/implemented/processo/k-toolkit-spike.md),
-repetidos sobre a instalação real em [`k-toolkit-instalador.md`](../docs/in-progress/processo/k-toolkit-instalador.md)).
+repetidos sobre a instalação real em [`k-toolkit-instalador.md`](../docs/implemented/processo/k-toolkit-instalador.md)).
 **Sem `passou` na linha mais recente de cada ensaio de um harness, não há anúncio de suporte para ele.** Linhas marcadas
 `spike` provam o desenho com um protótipo à mão; não anunciam suporte. As linhas sem a marca vêm depois das
 `spike` e são as que valem para o anúncio; de cada ensaio e harness, decide a mais recente (a última da tabela):
@@ -155,7 +155,7 @@ Os dois executores imprimem o veredito, o observável, o controle e a evidência
 
 Os 21 agents de `toolkit/agents/` são gerados para os três harnesses
 ([`k-toolkit-migracao.md`](../docs/implemented/processo/k-toolkit-migracao.md), fatia 5a; os 5 por stack e opcionais, de
-[`k-toolkit-agents-por-stack.md`](../docs/in-progress/processo/k-toolkit-agents-por-stack.md), só no projeto que os
+[`k-toolkit-agents-por-stack.md`](../docs/implemented/processo/k-toolkit-agents-por-stack.md), só no projeto que os
 instala por `--with`). Exercitados de fato:
 
 - **`test-author` e `acceptance-verifier`**, nos três harnesses: pelo T2 da tabela acima (no Codex, como custom

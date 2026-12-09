@@ -1,4 +1,4 @@
-// Critérios 7 e 8 de docs/in-progress/processo/k-toolkit-instalador.md (fatia 4b), lidos do artefato cru
+// Critérios 7 e 8 de docs/implemented/processo/k-toolkit-instalador.md (fatia 4b), lidos do artefato cru
 // toolkit/compatibility.md e do README.md. As linhas sem spike convivem com as do spike: nenhuma asserção daqui
 // toma a primeira linha que casa; cada uma filtra as linhas sem a marca spike na coluna Resultado.
 import { test } from 'node:test';

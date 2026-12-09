@@ -1,4 +1,4 @@
-// Critério 5 e o porte mínimo da fatia B de docs/in-progress/processo/k-toolkit-agents-por-stack.md (agents): os
+// Critério 5 e o porte mínimo da fatia B de docs/implemented/processo/k-toolkit-agents-por-stack.md (agents): os
 // cinco revisores novos com contrato em toolkit/agents/, item do catálogo com estado e stack da tabela, licença,
 // origem e adaptação, e adaptadores Claude, OpenCode e Codex iguais ao render, sem modelo nem esforço. O render só
 // roda em cópias do repositório. Um teste por agent, para a falha nomear qual deles falta.

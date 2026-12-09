@@ -1,4 +1,4 @@
-// Apoio dos testes da fatia 4a de docs/in-progress/processo/k-toolkit-instalador.md (instalador k-toolkit).
+// Apoio dos testes da fatia 4a de docs/implemented/processo/k-toolkit-instalador.md (instalador k-toolkit).
 // O instalador roda sempre a partir de uma cópia do pacote em os.tmpdir() (com o node_modules real por link, para
 // o jsonc-parser), sobre um projeto descartável próprio, com HOME, XDG_* e PATH falsos. No começo do PATH ficam
 // stubs de `node`, `claude`, `opencode` e `pnpm`: as versões que o doctor lê vêm do teste, não da máquina de

@@ -1,4 +1,4 @@
-// Critério 1 de docs/in-progress/processo/k-toolkit-agents-por-stack.md (fatia A, modelo do catálogo): o
+// Critério 1 de docs/implemented/processo/k-toolkit-agents-por-stack.md (fatia A, modelo do catálogo): o
 // `catalog-check` aceita agent `stack` cujo campo `stack` aponta para uma skill `stack` do catálogo e agent
 // `opcional` sem `stack`; recusa o agent `stack` órfão (sem `stack`, com `stack` inexistente, ou apontando para
 // item que não é skill `stack`); mantém para todo agent as conferências do contrato (`caminho`, `name`,

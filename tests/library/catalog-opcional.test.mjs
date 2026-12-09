@@ -181,7 +181,7 @@ for (const dir of ['.agents/skills', 'toolkit/stack']) {
   });
 }
 
-// Agent opcional passou a valer: docs/in-progress/processo/k-toolkit-agents-por-stack.md, critério 1, em
+// Agent opcional passou a valer: docs/implemented/processo/k-toolkit-agents-por-stack.md, critério 1, em
 // catalog-agents-stack.test.mjs.
 
 test('criterio 5: diretório em toolkit/opcional/ fora do catálogo é órfão', () => {

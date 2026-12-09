@@ -1,4 +1,4 @@
-// Critério 4 da fatia P2 de docs/in-progress/processo/k-toolkit-portoes-rapidos.md: `scripts/gates/gates-time.mjs`
+// Critério 4 da fatia P2 de docs/implemented/processo/k-toolkit-portoes-rapidos.md: `scripts/gates/gates-time.mjs`
 // é instalado pelo payload, junto de `scripts/docs-check/`, e roda no alvo. O comportamento do script em si está
 // em scripts/gates/gates-time.test.mjs; aqui, só o caminho do pacote até o projeto: o `init` (pela cópia do
 // pacote e pelo tarball do `pnpm pack`, que cobre o `files` do package.json), o manifesto e o `remove`.

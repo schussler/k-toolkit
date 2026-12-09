@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Mede cada portão da tabela "Portões de verificação" do AGENTS.md (spec
-// docs/in-progress/processo/k-toolkit-portoes-rapidos.md, "Script de medição"). Roda cada comando na raiz do
+// docs/implemented/processo/k-toolkit-portoes-rapidos.md, "Script de medição"). Roda cada comando na raiz do
 // projeto, imprime a duração de cada um, o total e o mais lento e, no portão de teste, os 20 arquivos mais
 // lentos quando o runner é `node --test` ou `go test -json`. Não grava no AGENTS.md: a pessoa copia a duração
 // para a coluna Observação. Sai com o maior código de saída dos portões, para nunca ler verde um portão

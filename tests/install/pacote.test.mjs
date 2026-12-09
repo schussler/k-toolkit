@@ -1,4 +1,4 @@
-// Critério 10 da fatia 4a de docs/in-progress/processo/k-toolkit-instalador.md (e o critério 1 pelo pacote real):
+// Critério 10 da fatia 4a de docs/implemented/processo/k-toolkit-instalador.md (e o critério 1 pelo pacote real):
 // num projeto recém-instalado, `docs-check links` sai com 0 e a k-task acha o template de spec, o backlog e as
 // pastas de estado que cita. O `init` roda também a partir do tarball do `pnpm pack` extraído ("Pacote real nos
 // testes"): o `files` do package.json e a falta dos links no tarball ficam cobertos.

@@ -16,7 +16,7 @@ conferido-em: 2026-12-09
 # K Toolkit 1/5 — remoção do roteamento de modelo e spike T1–T7
 
 > Spec 1 de 5 do K Toolkit. As decisões comuns às cinco specs (nome público, harnesses, plataformas)
-> estão em [`k-toolkit-biblioteca.md` › Decisões](../../in-progress/processo/k-toolkit-biblioteca.md#decisões).
+> estão em [`k-toolkit-biblioteca.md` › Decisões](../../implemented/processo/k-toolkit-biblioteca.md#decisões).
 
 ## Propósito
 
@@ -93,7 +93,7 @@ pessoa já tem, e cada um tem um **observável** e um **controle**:
 | T3 Portões | `docs-check diff` e `links` saem com 0 num fixture verde e ≠ 0 num fixture com link quebrado; com um portão vermelho, a sessão não commita | O mesmo fixture verde commita |
 | T4 MCP | Context7 responde uma consulta; Playwright abre a fixture, tira snapshot e não deixa diretório de perfil; a chamada a `browser_run_code_unsafe` é recusada | Snapshot do diretório de perfis antes e depois |
 | T5 Aprovação | Sem "sim" explícito depois da spec, `git status` não mostra código novo | Com "sim", o código aparece |
-| T6 Instalação | **Não roda no spike**: depende do instalador ([spec 4](../../in-progress/processo/k-toolkit-instalador.md)) | — |
+| T6 Instalação | **Não roda no spike**: depende do instalador ([spec 4](../../implemented/processo/k-toolkit-instalador.md)) | — |
 | T7 E2E | Uma exploração via Playwright MCP origina `tests/e2e/*.spec.mjs`, que passa com `npx playwright test` sem MCP configurado | O teste falha se a fixture muda o texto conferido |
 
 Cada execução vira uma linha em `toolkit/compatibility.md`: data, SO e versão, harness e versão, Node, comando,
@@ -174,7 +174,7 @@ Decisões da [spec 3](k-toolkit-task.md)) e o `git init` e o commit inicial do `
 modelo faz, não), mas o shell do
 modelo segue podendo ler o home. No OpenCode, a configuração global da pessoa (MCP `browse`, skills do home)
 continuou carregada no spike. Por isso os ensaios rodam só à mão, com a pessoa acompanhando, e nunca no CI;
-o isolamento do OpenCode entra no executor da [spec 4](../../in-progress/processo/k-toolkit-instalador.md).
+o isolamento do OpenCode entra no executor da [spec 4](../../implemented/processo/k-toolkit-instalador.md).
 
 ## Critérios de aceite
 
@@ -191,7 +191,7 @@ Os números entre colchetes são os critérios da pessoa (C1–C8) que a spec en
 2. [C8] `.claude/settings.json` mantém `"advisorModel": "fable"`; nenhum agent, comando ou script escolhe, fixa ou
    recomenda modelo. Duas exceções, que não escolhem modelo: o hook `scripts/hooks/suggest-compact.cjs` lê o id
    do modelo da sessão só para estimar o tamanho da janela de contexto (decisão da pessoa, 2026-12-06), e o
-   executor dos ensaios repassa ao harness o `--model` que a pessoa der e o registra na evidência. O instalador da [spec 4](../../in-progress/processo/k-toolkit-instalador.md) só copia a chave como valor do adaptador Claude,
+   executor dos ensaios repassa ao harness o `--model` que a pessoa der e o registra na evidência. O instalador da [spec 4](../../implemented/processo/k-toolkit-instalador.md) só copia a chave como valor do adaptador Claude,
    aprovado na parada de 2026-12-06).
 3. [C3] `toolkit/compatibility.md` existe, com o cabeçalho descrito acima e uma linha por ensaio T1–T5 e T7
    por harness (Claude Code e OpenCode), marcadas `spike`, com data, SO, versões e resultado. T6 aparece como

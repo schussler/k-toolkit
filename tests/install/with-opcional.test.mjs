@@ -102,7 +102,7 @@ test('criterio 4: --with de item que não é skill (agent padrao) sai com 2, nom
   assertRefused('code-reviewer');
 });
 
-// O --with de agent opcional passou a valer: docs/in-progress/processo/k-toolkit-agents-por-stack.md, em
+// O --with de agent opcional passou a valer: docs/implemented/processo/k-toolkit-agents-por-stack.md, em
 // tests/install/agents-stack.test.mjs.
 
 test('criterio 4: --with de skill candidato continua recusado com 2, nomeia o id e não escreve', () => {

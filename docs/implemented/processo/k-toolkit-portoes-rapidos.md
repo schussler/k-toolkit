@@ -9,10 +9,9 @@ conferido-em: 2026-12-09
 
 # K Toolkit — portões que não custam uma semana
 
-> Spec nova, a partir de uma investigação em dois projetos que usam o template antigo. O custo que ela ataca
-> não é o do `test-author`: é o da **rodada de portões** antes de cada commit.
-> Spec aprovada pela pessoa em 2026-12-09, com as correções e propostas da integração; a cadência segue em
-> aberto.
+> Nasceu de uma investigação em dois projetos que usam o template antigo. O custo que ela ataca não é o do
+> `test-author`: é o da **rodada de portões** antes de cada commit. Graduada em 2026-12-09; a cadência segue em
+> aberto, e a medição das partes do portão de teste ficou no [backlog](../../planned/backlog.md).
 
 ## Propósito
 
@@ -20,7 +19,7 @@ Evitar, nos projetos novos, as três causas de portão lento que apareceram em d
 compartilhado (trava global ou contêiner por arquivo), o teste que espera tempo de relógio, e a cadência que
 roda todos os portões a cada commit sem saber quanto cada um custa.
 
-## Comportamento atual e evidências
+## Evidências
 
 ### Projeto A — backend Go com Postgres, 66 commits em 4 dias
 
@@ -73,8 +72,8 @@ projeto por conta própria.
 
 ### `toolkit/rules/verification.md`
 
-- **Medição:** um script versionado mede cada portão e, no portão de teste, as partes e os 20 arquivos mais
-  lentos. A coluna Observação da tabela de portões registra a duração medida e a data.
+- **Medição:** um script versionado mede cada portão e, no portão de teste, os 20 arquivos mais lentos
+  quando o runner tem reporter suportado (`node --test` e `go test -json`). A coluna Observação da tabela de portões registra a duração medida e a data.
 - **Orçamento:** portão "na iteração" que passe de **3 min** vira item do backlog do projeto, com a medição.
 - **Instável:** repete só a suíte que falhou, com a evidência no commit e linha no backlog; duas instabilidades
   na mesma suíte viram tarefa; quarentena explícita com dono e prazo.
@@ -123,12 +122,6 @@ Hoje a regra é "antes de qualquer commit, todos". Com uma suíte de 30 min, iss
 A decisão é da pessoa e não entra no texto das regras sem aprovação. A spec registra as duas opções com os
 números.
 
-## Ferramentas do catálogo para esta tarefa
-
-**Proposta (agente), aprovada pela pessoa em 2026-12-09.** Nenhum item novo. A correção é texto e script do próprio toolkit: `toolkit/rules/`,
-`toolkit/agents/test-author.md`, `toolkit/templates/AGENTS.md` e um script novo no payload. As skills de stack
-do ECC não são tocadas.
-
 ## Critérios de aceite
 
 1. `testing.md` e `test-author.md` trazem as duas regras — banco lógico próprio a partir de um modelo e sem
@@ -162,15 +155,3 @@ do ECC não são tocadas.
 - Migrar ou otimizar os dois projetos que geraram a evidência: cada um tem a sua tarefa.
 - Acelerar os portões do próprio toolkit, que levam cerca de um minuto.
 - Testes em Windows.
-
-## Plano de build (seção de plano)
-
-Primeira spec do [`roadmap-portoes-e-agents.md`](../roadmap-portoes-e-agents.md), antes de [`k-toolkit-agents-por-stack.md`](k-toolkit-agents-por-stack.md): o
-ensaio daquela mede os portões de cada projeto com o `gates-time`.
-
-| Fatia | Conteúdo | Critérios |
-| --- | --- | --- |
-| P1 — regras e dia zero | `testing.md`, `test-author.md` (e `render`), `verification.md`, template do `AGENTS.md`, `feature-lifecycle` §0, `k-retro` | 1, 2, 3, 5, 6 |
-| P2 — medição | `scripts/gates/gates-time.mjs`, payload, `package.json#files`, testes, durações na tabela deste repositório | 4 |
-
-O critério 7 vale em cada commit.

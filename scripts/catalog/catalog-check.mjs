@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Portão "Catálogo" (docs/in-progress/processo/k-toolkit-biblioteca.md, seção Catálogo): confere que
+// Portão "Catálogo" (docs/implemented/processo/k-toolkit-biblioteca.md, seção Catálogo): confere que
 // toolkit/catalog.json e as skills do toolkit dizem a mesma coisa. Sai com 1 e uma linha por defeito, cada uma
 // começando pelo id do item ou pelo caminho da skill.
 // Uso: node scripts/catalog/catalog-check.mjs
@@ -205,7 +205,7 @@ function checkItem(item, byId, problems) {
 }
 
 // Agent `stack` vem junto da skill de stack que o campo `stack` nomeia (spec
-// docs/in-progress/processo/k-toolkit-agents-por-stack.md): sem ela, o instalador nunca o instalaria.
+// docs/implemented/processo/k-toolkit-agents-por-stack.md): sem ela, o instalador nunca o instalaria.
 function checkAgentStack(item, byId, say) {
   if (!isText(item.stack)) return say('agent stack sem o campo `stack` com o id da skill de stack que o traz');
   const target = byId.get(item.stack);

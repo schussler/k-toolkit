@@ -1,4 +1,4 @@
-// Fatia C de docs/in-progress/processo/k-toolkit-agents-por-stack.md (skills), lado do catálogo: k-postgres como
+// Fatia C de docs/implemented/processo/k-toolkit-agents-por-stack.md (skills), lado do catálogo: k-postgres como
 // skill stack índice com as duas dependências, postgres-patterns e database-migrations como stack em toolkit/stack/,
 // contract-first, docker-patterns e deployment-patterns como opcional em toolkit/opcional/, k-go dependendo de
 // k-go-test e k-react de k-react-test, e cada item novo com licenca, origem.ref e adaptacao (critério 5, parte das

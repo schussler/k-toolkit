@@ -1,4 +1,4 @@
-// Critério 2, parte dos agents, da fatia B de docs/in-progress/processo/k-toolkit-agents-por-stack.md: com o pacote
+// Critério 2, parte dos agents, da fatia B de docs/implemented/processo/k-toolkit-agents-por-stack.md: com o pacote
 // real, `--with <skill stack>` instala os adaptadores do revisor daquela stack e `--with rag-pipeline-reviewer`
 // instala o agent opcional; os adaptadores saem só para os harnesses escolhidos. As skills que as dependências
 // novas trazem (k-go-test, k-react-test, postgres-patterns, database-migrations) são da fatia C e não entram aqui.

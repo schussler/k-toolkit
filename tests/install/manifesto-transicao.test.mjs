@@ -1,4 +1,4 @@
-// Regressões da revisão da fatia A de docs/in-progress/processo/k-toolkit-agents-por-stack.md: um id do manifesto
+// Regressões da revisão da fatia A de docs/implemented/processo/k-toolkit-agents-por-stack.md: um id do manifesto
 // que o pacote novo não instala mais por --with (agent opcional reclassificado, item removido) sai do manifesto com
 // aviso no update, no doctor e no init sem --with; só o id digitado no --with é recusado com 2.
 import { test, after } from 'node:test';

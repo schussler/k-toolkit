@@ -1,4 +1,4 @@
-// Critérios 2 (parte das skills) e 3 da fatia C de docs/in-progress/processo/k-toolkit-agents-por-stack.md, com o
+// Critérios 2 (parte das skills) e 3 da fatia C de docs/implemented/processo/k-toolkit-agents-por-stack.md, com o
 // pacote real: a tabela "Resultado da instalação" conferida como conjunto exato do que cada `--with` instala além de
 // um `init` sem `--with` no mesmo pacote (skills em .agents/skills e adaptadores de agent em .claude/agents); init sem
 // `--with` sem nenhum item novo; segundo init sem mudar byte; update mantendo o que o `--with` trouxe; doctor com 0.

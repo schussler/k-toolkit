@@ -1,4 +1,4 @@
-// Regressões dos achados da revisão do `gates-time` (spec docs/in-progress/processo/k-toolkit-portoes-rapidos.md,
+// Regressões dos achados da revisão do `gates-time` (spec docs/implemented/processo/k-toolkit-portoes-rapidos.md,
 // fatia P2): cada caso é um jeito de o script ler verde um portão vermelho, ou vermelho um portão verde.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';

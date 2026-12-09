@@ -1,4 +1,4 @@
-// Regressões dos achados da revisão da fatia 4a (docs/in-progress/processo/k-toolkit-instalador.md, "Correções
+// Regressões dos achados da revisão da fatia 4a (docs/implemented/processo/k-toolkit-instalador.md, "Correções
 // da revisão da 4a"): cada teste refaz um cenário que os revisores reproduziram contra o b450aad e falhava lá.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -176,7 +176,7 @@ test('init repetido sem --with mantém a stack do manifesto, e o update seguinte
   const target = makeProject();
   assertExit(k('init', target, ['--with', 'k-go', '--yes']), 0, 'init --with k-go');
   assertExit(k('init', target, ['--yes']), 0, 'init sem --with');
-  // k-go traz k-go-test (docs/in-progress/processo/k-toolkit-agents-por-stack.md, fatia C).
+  // k-go traz k-go-test (docs/implemented/processo/k-toolkit-agents-por-stack.md, fatia C).
   assert.deepEqual(readManifest(target).stack, ['k-go', 'k-go-test']);
   assertExit(k('update', target, ['--yes']), 0, 'update');
   assert.ok(existsRel(target, '.agents/skills/k-go/SKILL.md'), 'o update apagou a skill k-go');

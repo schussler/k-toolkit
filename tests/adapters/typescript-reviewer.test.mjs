@@ -115,7 +115,7 @@ test('criterio 6: cada adaptador do typescript-reviewer leva o corpo do contrato
 // --- critério 6 (texto que acompanha): contagens e tabela de agents ----------------------------------------
 
 for (const rel of ['.claude/README.md', 'toolkit/compatibility.md']) {
-  // O total passou a 21 com docs/in-progress/processo/k-toolkit-agents-por-stack.md; a contagem nova é conferida
+  // O total passou a 21 com docs/implemented/processo/k-toolkit-agents-por-stack.md; a contagem nova é conferida
   // em tests/library/contagens-agents-por-stack.test.mjs, e aqui fica só o resto desta spec.
   test(`criterio 6: ${rel} não sobra "15 agents"`, () => {
     const text = readRequired(rel);

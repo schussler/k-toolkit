@@ -20,8 +20,6 @@ conferido-em: 2026-12-09
 > Spec 4 de 5 do K Toolkit. Decisões comuns em
 > [`k-toolkit-biblioteca.md` › Decisões](k-toolkit-biblioteca.md#decisões).
 
-> **Em `in-progress/` pelo [roadmap](../roadmap-portoes-e-agents.md)** (fase 1, 2026-12-09): reescrito no estado alvo de [`k-toolkit-portoes-rapidos.md`](k-toolkit-portoes-rapidos.md) e [`k-toolkit-agents-por-stack.md`](k-toolkit-agents-por-stack.md). Até a fase 11,
-> o que este doc diz dessas specs está à frente do código; volta a `implemented/` quando as duas graduarem.
 
 ## Propósito
 

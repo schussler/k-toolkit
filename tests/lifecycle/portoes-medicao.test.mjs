@@ -1,4 +1,4 @@
-// Fatia P2 de docs/in-progress/processo/k-toolkit-portoes-rapidos.md (medição), proposta aprovada em "Script de
+// Fatia P2 de docs/implemented/processo/k-toolkit-portoes-rapidos.md (medição), proposta aprovada em "Script de
 // medição": "Neste repositório, a tabela do próprio AGENTS.md passa a ter a duração medida". A regra
 // (toolkit/rules/verification.md, Medição) diz que a coluna Observação registra a duração medida e a data. A
 // spec não fixa o formato: o teste pede uma data AAAA-MM-DD e um número com unidade de tempo.

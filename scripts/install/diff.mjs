@@ -1,5 +1,5 @@
 // Diferença por linha que o update mostra antes de perguntar o que fazer com um item editado (spec
-// docs/in-progress/processo/k-toolkit-instalador.md, "update"): `-` é o que está no projeto, `+` o do pacote.
+// docs/implemented/processo/k-toolkit-instalador.md, "update"): `-` é o que está no projeto, `+` o do pacote.
 import { show } from './fsutil.mjs';
 
 const MAX_CELLS = 4_000_000;

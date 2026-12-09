@@ -1,4 +1,4 @@
-// Critério 4 e a parte do critério 3 que é da fatia A de docs/in-progress/processo/k-toolkit-agents-por-stack.md
+// Critério 4 e a parte do critério 3 que é da fatia A de docs/implemented/processo/k-toolkit-agents-por-stack.md
 // (modelo do catálogo): `--with` aceita agent `opcional` e recusa com 2 o agent `stack` pedido direto, dizendo qual
 // stack o traz; os agents instalados são os `padrao`, os `opcional` pedidos e os `stack` cuja skill está entre as
 // resolvidas; os adaptadores de Claude, OpenCode e Codex saem só desses; init repetido, update, doctor e remove

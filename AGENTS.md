@@ -63,7 +63,7 @@ comandos. `n/a` marca o portão que a stack não tem.
 | Auditoria de dependências | `pnpm audit --audit-level=high` | antes do commit | medido: 0,6 s em 2026-12-09 (`node scripts/gates/gates-time.mjs`) |
 | Docs ligados ao código alterado | `node scripts/docs-check/docs-check.mjs diff` | na iteração | todo doc listado resolvido ([`docs-writing.md`](toolkit/rules/docs-writing.md)); medido: 0,4 s em 2026-12-09 (`node scripts/gates/gates-time.mjs`) |
 | Links e âncoras dos docs | `node scripts/docs-check/docs-check.mjs links` | na iteração | medido: 0,1 s em 2026-12-09 (`node scripts/gates/gates-time.mjs`) |
-| Catálogo | `node scripts/catalog/catalog-check.mjs` | na iteração | `toolkit/catalog.json` e as skills `k-*` dizem a mesma coisa ([`k-toolkit-biblioteca.md`](docs/in-progress/processo/k-toolkit-biblioteca.md)); medido: 0,1 s em 2026-12-09 (`node scripts/gates/gates-time.mjs`) |
+| Catálogo | `node scripts/catalog/catalog-check.mjs` | na iteração | `toolkit/catalog.json` e as skills `k-*` dizem a mesma coisa ([`k-toolkit-biblioteca.md`](docs/implemented/processo/k-toolkit-biblioteca.md)); medido: 0,1 s em 2026-12-09 (`node scripts/gates/gates-time.mjs`) |
 | Adaptadores | `node scripts/render/render.mjs --check` | na iteração | `.claude/agents`, `.opencode/agents`, `.mcp.json`, `.opencode/opencode.jsonc` e `permissions.deny` iguais ao render de `toolkit/`; para corrigir, rode sem `--check`; medido: 0,1 s em 2026-12-09 (`node scripts/gates/gates-time.mjs`) |
 
 - **Quando rodar.** Enquanto itera numa mudança, rode só os portões "na iteração", que são rápidos. Antes de

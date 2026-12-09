@@ -1,4 +1,4 @@
-// O que o instalador quer no alvo (spec docs/in-progress/processo/k-toolkit-instalador.md, "Payload" e "Blocos"),
+// O que o instalador quer no alvo (spec docs/implemented/processo/k-toolkit-instalador.md, "Payload" e "Blocos"),
 // montado do próprio pacote: uma lista ordenada de artefatos. A ordem é fixa, para que um init retomado depois de
 // uma falha escreva os mesmos bytes que um init limpo.
 import { existsSync, lstatSync, readFileSync, readdirSync } from 'node:fs';
@@ -120,7 +120,7 @@ export function resolveSkills(pkg, withIds, { typed = withIds } = {}) {
 }
 
 /**
- * Papéis instalados (spec docs/in-progress/processo/k-toolkit-agents-por-stack.md): os `padrao`, os `opcional`
+ * Papéis instalados (spec docs/implemented/processo/k-toolkit-agents-por-stack.md): os `padrao`, os `opcional`
  * pedidos e os `stack` cuja skill foi resolvida. Papel sem item no catálogo fica, como antes da seleção.
  */
 function installedRole(role, resolved) {

@@ -1,4 +1,4 @@
-// Fatia P2 de docs/in-progress/processo/k-toolkit-portoes-rapidos.md (medição): critério 4 e o que a seção
+// Fatia P2 de docs/implemented/processo/k-toolkit-portoes-rapidos.md (medição): critério 4 e o que a seção
 // "Script de medição" e a proposta aprovada abaixo dela dizem do script. Run: node --test scripts/gates/gates-time.test.mjs
 //
 // O script roda sempre como no alvo: copiado sozinho para `scripts/gates/` de um projeto descartável fora do

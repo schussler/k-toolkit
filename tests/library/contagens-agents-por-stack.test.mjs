@@ -1,4 +1,4 @@
-// Critérios 6 e 7 da fatia D de docs/in-progress/processo/k-toolkit-agents-por-stack.md (contagens e docs): os
+// Critérios 6 e 7 da fatia D de docs/implemented/processo/k-toolkit-agents-por-stack.md (contagens e docs): os
 // números de agents e de skills `opcional` conferidos contra o catálogo, nos contratos, nos adaptadores deste
 // repositório e nos docs que os contam; e o pacote sem os itens que "ficam locais", sem item de licença não
 // confirmada com conteúdo e sem item novo `padrao`. As conferências do critério 7 são funções sobre (catálogo,

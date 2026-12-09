@@ -24,7 +24,7 @@ export const PADRAO_AGENTS = [
   'tdd-guide', 'test-author', 'type-design-analyzer', 'typescript-reviewer',
 ];
 /** Os 21 contratos de toolkit/agents/, que o render deste repositório gera: os 16 `padrao`, os 4 `stack` e o
- * `opcional` de docs/in-progress/processo/k-toolkit-agents-por-stack.md. */
+ * `opcional` de docs/implemented/processo/k-toolkit-agents-por-stack.md. */
 export const AGENTS = [
   ...PADRAO_AGENTS,
   'go-reviewer', 'react-reviewer', 'vue-reviewer', 'database-reviewer', 'rag-pipeline-reviewer',

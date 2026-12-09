@@ -140,8 +140,8 @@ Os dois critérios originais são mantidos e detalhados pelos demais:
 das skills padrão afetadas; `toolkit/lifecycle/papeis.md`; `toolkit/compatibility.md`; `README.md`, `AGENTS.md` e
 templates de instruções. Conferir e atualizar as seções pertinentes de
 [`k-toolkit-task.md`](../../implemented/processo/k-toolkit-task.md),
-[`k-toolkit-instalador.md`](../../in-progress/processo/k-toolkit-instalador.md),
-[`k-toolkit-biblioteca.md`](../../in-progress/processo/k-toolkit-biblioteca.md) e
+[`k-toolkit-instalador.md`](../../implemented/processo/k-toolkit-instalador.md),
+[`k-toolkit-biblioteca.md`](../../implemented/processo/k-toolkit-biblioteca.md) e
 [`k-toolkit-migracao.md`](../../implemented/processo/k-toolkit-migracao.md), sem apagar decisões históricas.
 
 ## Resultado da implementação (2026-12-07)

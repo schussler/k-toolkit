@@ -9,7 +9,7 @@ codigo:
   - .agents/skills/k-ui-review/SKILL.md
   - .agents/skills/k-e2e/SKILL.md
   - toolkit/stack/k-react/SKILL.md
-conferido-em: 2026-12-08
+conferido-em: 2026-12-09
 ---
 
 # K Toolkit 2/5 — biblioteca `.agents/skills/k-*` e catálogo local
@@ -17,8 +17,6 @@ conferido-em: 2026-12-08
 > Spec 2 de 5 do K Toolkit. Esta spec guarda também as **Decisões comuns**
 > às cinco specs.
 
-> **Em `in-progress/` pelo [roadmap](../roadmap-portoes-e-agents.md)** (fase 1, 2026-12-09): reescrito no estado alvo de [`k-toolkit-agents-por-stack.md`](k-toolkit-agents-por-stack.md). Até a fase 11,
-> o que este doc diz dessas specs está à frente do código; volta a `implemented/` quando as duas graduarem.
 
 ## Propósito
 
