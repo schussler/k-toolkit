@@ -332,14 +332,16 @@ function resolveBase(root, base) {
 /**
  * Where a doc of the working tree came from in the base: the path git sees it renamed from, else the same path,
  * else the same `<área>/x.md` under another state folder (a `git mv` plus a heavy rewrite that git does not pair).
+ * Among homonyms in several state folders, the one that left the working tree wins: that is the one moved.
  * Null when the doc is absent from the base in all of them: only then it counts as new.
  */
-export function baseOrigin(doc, renamedFrom, baseDocs) {
+export function baseOrigin(doc, renamedFrom, baseDocs, existsNow = () => false) {
   if (renamedFrom.has(doc)) return renamedFrom.get(doc);
   if (baseDocs.has(doc)) return doc;
   const m = doc.match(/^docs\/[^/]+\/(.+)$/);
   if (!m) return null;
-  return DOC_STATES.map((s) => `docs/${s}/${m[1]}`).find((p) => baseDocs.has(p)) ?? null;
+  const inBase = DOC_STATES.map((s) => `docs/${s}/${m[1]}`).filter((p) => baseDocs.has(p));
+  return inBase.find((p) => !existsNow(p)) ?? inBase[0] ?? null;
 }
 
 /** Map new path -> old path from `git diff --name-status -M` output. */
@@ -361,7 +363,7 @@ function baseDocReader(root, ref) {
   const renamedFrom = parseRenames(git(root, ['diff', '--name-status', '-M', ref, '--', 'docs/']));
   const baseDocs = new Set(git(root, ['ls-tree', '-r', '--name-only', ref, '--', 'docs/']).split('\n').filter(Boolean));
   return (doc) => {
-    const origin = baseOrigin(doc, renamedFrom, baseDocs);
+    const origin = baseOrigin(doc, renamedFrom, baseDocs, (p) => fs.existsSync(path.join(root, p)));
     if (origin == null) return null;
     try {
       return git(root, ['show', `${ref}:${origin}`]);
@@ -399,6 +401,7 @@ export function runDiff(root, baseArg) {
   // Deleted code still ties: a doc citing a removed file must be looked at.
   const known = new Set([...knownFiles(root), ...changedCode]);
   const rows = [];
+  const newDocs = [];
   for (const doc of [...known].filter((p) => DOC_STATES_FOR_DIFF.some((s) => p.startsWith(s)) && p.endsWith('.md') && path.posix.basename(p) !== INDEX_FILE).sort()) {
     const text = readText(root, doc);
     if (text == null || parseDocFrontmatter(text).ignore) continue;
@@ -406,9 +409,13 @@ export function runDiff(root, baseArg) {
     const by = linked.filter((p) => changed.has(p));
     if (!by.length) continue;
     const refDate = refDateOf(by);
-    rows.push({ doc, by, refDate, resolved: isResolved(changed, doc, baseTextOf(doc), text, refDate) });
+    const baseText = baseTextOf(doc);
+    const resolved = isResolved(changed, doc, baseText, text, refDate);
+    // Detector: a doc renamed without a pair (plain `mv`, new name plus heavy rewrite) also lands here.
+    if (resolved && baseText == null) newDocs.push(doc);
+    rows.push({ doc, by, refDate, resolved });
   }
-  return { base, ref, onBase, changedCode, rows, fellToToday: [...fellToToday].sort() };
+  return { base, ref, onBase, changedCode, rows, fellToToday: [...fellToToday].sort(), newDocs };
 }
 
 /** stale: per doc of docs/implemented, whether its tied code changed after `conferido-em`. */
@@ -491,6 +498,9 @@ function main() {
     for (const x of r.rows) {
       process.stdout.write(`- [${x.resolved ? 'resolvido' : 'SEM RESOLVER'}] ${x.doc} ← ${x.by.join(', ')}\n`);
       if (!x.resolved) process.stdout.write(`  esperado conferido-em ${x.refDate}\n`);
+    }
+    if (r.newDocs.length) {
+      process.stdout.write(`Aviso: ${r.newDocs.length} doc(s) ausente(s) da base, resolvido(s) só pelo conferido-em: ${r.newDocs.join(', ')} (se veio de um doc renomeado, confira-o)\n`);
     }
     if (r.fellToToday.length) {
       process.stdout.write(`Aviso: ${r.fellToToday.length} arquivo(s) ligado(s) sem data de autor no log valeram hoje: ${r.fellToToday.join(', ')}\n`);

@@ -358,3 +358,30 @@ test('diff: arquivo ligado alterado só no working tree cai em hoje sem gerar o 
   assertUnresolved(res, 'docs/implemented/x.md', 'src/a.js', 'working tree');
   assert.ok(!extraLines(res.stdout).join('\n').includes('src/a.js'), `sem aviso para o working tree; stdout=${res.stdout}`);
 });
+
+// --- Casos de borda decididos na implementação (revisão, 2026-12-09) ----------------------------------
+
+test('diff: sem renomeação detectada e com homônimos em duas pastas de estado na base, vale o que saiu do working tree', () => {
+  const r = baseRepo({
+    'scripts/a.mjs': 'v1\n',
+    'docs/implemented/p/d.md': longDoc('2020-01-01'),
+    'docs/planned/p/d.md': longDoc('2020-02-02', 'scripts/a.mjs', 'versão planejada'),
+  });
+  r.run(['rm', '-q', 'docs/planned/p/d.md']);
+  r.write('docs/in-progress/p/d.md', longDoc('2020-02-02', 'scripts/a.mjs', 'reescrito do zero, outra redação inteira'));
+  r.write('scripts/a.mjs', 'v2\n');
+  r.commit('move de planned e reescreve', '2026-10-05T12:00:00+00:00');
+  assert.ok(!nameStatus(r).some(([s, p]) => s.startsWith('R') && p.endsWith('in-progress/p/d.md')), 'fixture: o git não detecta a renomeação');
+  assertUnresolved(diffCli(r.root), 'docs/in-progress/p/d.md', 'scripts/a.mjs', 'homônimo: vale o de planned/, que saiu');
+});
+
+test('diff: doc ausente da base resolvido só pelo conferido-em gera aviso com o nome dele', () => {
+  const r = baseRepo({ 'scripts/a.mjs': 'v1\n' });
+  r.write('docs/in-progress/p/novo.md', longDoc('2020-01-01'));
+  r.write('scripts/a.mjs', 'v2\n');
+  r.commit('doc novo', '2026-10-05T12:00:00+00:00');
+  const res = diffCli(r.root);
+  assertResolved(res, 'docs/in-progress/p/novo.md', 'scripts/a.mjs', 'doc novo');
+  const aviso = res.stdout.split('\n').find((l) => l.startsWith('Aviso:') && l.includes('ausente'));
+  assert.ok(aviso && aviso.includes('docs/in-progress/p/novo.md'), `aviso do doc novo; stdout=${res.stdout}`);
+});

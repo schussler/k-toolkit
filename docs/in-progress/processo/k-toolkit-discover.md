@@ -103,12 +103,15 @@ comportamento durável dos critérios 9 a 11 vai para verificacao-de-docs.md; aq
    no `conferido-em`: o doc sai **SEM RESOLVER** e o exit é 1. O mesmo cenário com o `conferido-em` mudado sai
    **resolvido**. O texto da base é lido pelo caminho de origem: primeiro pela renomeação que o git detecta;
    se ele não detectar (doc movido e muito reescrito), pelo mesmo caminho relativo em outra pasta de estado
-   (`docs/<estado>/<área>/x.md`).
+   (`docs/<estado>/<área>/x.md`); entre homônimos em duas pastas, vale o que saiu do working tree (caso de borda
+   decidido na implementação, 2026-12-09).
 10. **Erro do git não vira "doc novo".** Um doc só conta como novo quando ele não existe na base; uma falha do
     `git show` por outro motivo sai com exit 2 e a mensagem do git, em vez de resolver o doc.
 11. **Data esperada e o caso de hoje.** Cada doc **SEM RESOLVER** ganha, na linha seguinte, `esperado
     conferido-em <data de referência>`. Quando algum arquivo ligado não tem data de autor no log e caiu em hoje
-    (fora do working tree), a saída diz quantos e quais. A linha `- [estado] doc ← arquivos` não muda de forma.
+    (fora do working tree), a saída diz quantos e quais; e um doc ausente da base resolvido só pelo `conferido-em`
+    gera aviso com o nome dele (caso de borda decidido na implementação, 2026-12-09: o detector do doc renomeado
+    sem par). A linha `- [estado] doc ← arquivos` não muda de forma.
 12. **`tarefa-autonoma.md` reconciliado.** Cada afirmação do backlog sobre ele foi conferida no disco: as que
     valem estão corrigidas no padrão do doc ("antes, no `CLAUDE.md`"), as que não valem estão na entrega com o
     motivo, e as seções **Decisões** e as linhas de tabela não foram reescritas nem fundidas. O doc cita a
@@ -161,6 +164,8 @@ lido, inclusive os `[resolvido]` (vários têm `conferido-em` de hoje e passam s
 - [x] A — `docs-check`
 - [x] B — `k-discover`
 - [x] C — `tarefa-autonoma.md`
+- [ ] Na graduação: tirar os testes de preservação do critério 12 (`tests/lifecycle/tarefa-autonoma.test.mjs`,
+  hash das linhas da base), que são da reconciliação desta tarefa e travariam edição legítima depois.
 - [x] D — ensaio. Objetivo: "quero que o doctor ajude mais quem acabou de instalar o toolkit num projeto".
   (a) uma pergunta no formato do critério 5, sem bloco; (b) cinco perguntas com as recomendações aceitas, o que
   faltava e o bloco com as seis seções; (c) a `k-task` com o bloco classificou em "editar a spec", não

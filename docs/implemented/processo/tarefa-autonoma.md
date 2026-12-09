@@ -514,6 +514,9 @@ entrega. Um hook que confira a chamada continua no backlog, para o caso de o des
 
 ## Critérios de aceite
 
+Nos critérios abaixo, o `CLAUDE.md` é onde as peças estavam na entrega; a seção "Como trabalhar", a `## Stack`, a
+tabela de portões e o gatilho da stack moram hoje no `AGENTS.md`. O texto dos critérios fica como foi conferido.
+
 1. A `k-task` descreve a entrevista com as cinco regras da seção 2 (`references/spec.md`, "Entreviste"), e a
    entrevista vem depois da investigação e antes da spec.
 2. A `k-task` tem uma única parada de aprovação antes da entrega, e diz em que caso a implementação volta
