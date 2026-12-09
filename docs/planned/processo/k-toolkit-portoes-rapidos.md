@@ -2,6 +2,8 @@
 
 > Spec nova, a partir de uma investigação em dois projetos que usam o template antigo. O custo que ela ataca
 > não é o do `test-author`: é o da **rodada de portões** antes de cada commit.
+> Spec aprovada pela pessoa em 2026-12-09, com as correções e propostas da integração; a cadência segue em
+> aberto.
 
 ## Propósito
 
@@ -36,8 +38,11 @@ roda todos os portões a cada commit sem saber quanto cada um custa.
 ### O que os dois têm em comum
 
 O banco de teste não é isolado de um jeito barato — um serializa, o outro recria tudo —, os testes esperam
-relógio, e o template não mede nem limita a duração dos portões. As skills de stack do catálogo (`k-go`,
-`k-postgres`, `k-tdd`) não são o lugar da correção: elas vêm do ECC e são substituídas na atualização de stack.
+relógio, e o template não mede nem limita a duração dos portões. As skills de stack do catálogo (`k-go`, e
+`k-postgres` com as suas, que chegam por [`k-toolkit-agents-por-stack.md`](k-toolkit-agents-por-stack.md)) e
+a `k-tdd` (`padrao`) não são o lugar da correção: vêm do ECC com o conteúdo sem mudança, e a regra vale para
+qualquer stack. (Corrigido na integração com a branch `schussler/skills`, 2026-12-08: o texto anterior dava
+`k-postgres` como existente e `k-tdd` como skill de stack.)
 
 ## Comportamento desejado
 
@@ -80,6 +85,18 @@ projeto por conta própria.
 `AGENTS.md`, roda cada comando com o tempo, imprime a tabela com o total e o nome do portão mais lento. Para os
 20 arquivos mais lentos, usa o reporter do runner de teste do projeto, quando houver.
 
+**Proposta (agente), na integração, aprovada pela pessoa em 2026-12-09:**
+- Só módulos `node:*`, como os outros scripts do payload.
+- Pula os portões `n/a`.
+- Sai com o maior código de saída dos portões, sem mascarar nenhum.
+- Os 20 arquivos mais lentos saem para dois runners: `node --test` (durações por arquivo do reporter) e
+  `go test -json` (tempo por pacote). Com outro runner, a linha diz "sem reporter suportado", e nada é inventado.
+- O script não grava no `AGENTS.md`: a pessoa copia a duração para a coluna Observação.
+- Neste repositório, a tabela do próprio `AGENTS.md` passa a ter a duração medida, para o toolkit usar o que
+  manda usar.
+- As regras novas de `testing.md` e `verification.md` entram no idioma de cada arquivo: `testing.md` está em
+  inglês (vem do ECC), `verification.md` em português.
+
 ### `k-retro`
 
 A retro passa a perguntar quanto tempo a sessão esperou em portão e propõe ajuste quando passar do orçamento,
@@ -99,7 +116,7 @@ números.
 
 ## Ferramentas do catálogo para esta tarefa
 
-**Proposta (agente).** Nenhum item novo. A correção é texto e script do próprio toolkit: `toolkit/rules/`,
+**Proposta (agente), aprovada pela pessoa em 2026-12-09.** Nenhum item novo. A correção é texto e script do próprio toolkit: `toolkit/rules/`,
 `toolkit/agents/test-author.md`, `toolkit/templates/AGENTS.md` e um script novo no payload. As skills de stack
 do ECC não são tocadas.
 
@@ -111,23 +128,24 @@ do ECC não são tocadas.
 3. `verification.md` diz o limite de 3 min do portão "na iteração" e o que fazer quando estoura, e traz a regra
    do instável e a da carga da máquina.
 4. `scripts/gates/gates-time.mjs` existe, é instalado pelo payload e mede cada portão a partir da tabela.
-5. Nenhuma skill de stack do catálogo é editada: `git diff` nos caminhos de `toolkit/stack/` vazio.
+5. Nenhuma skill de stack do catálogo é editada: no diff das fases desta spec, `toolkit/stack/` vazio.
 6. A cadência aparece como decisão em aberto, com as duas opções e os números, e o texto das regras não muda.
 7. `docs-check diff` e `docs-check links` saem com 0.
 
 ## Decisões
 
-- **Banco modelo + banco lógico por arquivo** (proposta do agente): elimina a fila da trava global e o custo de
+- **Banco modelo + banco lógico por arquivo** (proposta do agente, aprovada pela pessoa em 2026-12-09): elimina a fila da trava global e o custo de
   migrar a cada arquivo. Rejeitado manter a serialização, que transforma paralelismo em fila, e o contêiner por
   arquivo, que multiplica migrações.
-- **Sem espera de relógio no teste** (proposta do agente): espera fixa é a fonte dos instáveis de tempo.
+- **Sem espera de relógio no teste** (proposta do agente, aprovada pela pessoa em 2026-12-09): espera fixa é a fonte dos instáveis de tempo.
   Rejeitado apenas aumentar o prazo, que troca instabilidade por lentidão.
-- **Script de medição no payload** (proposta do agente): sem número, orçamento é opinião. Rejeitado medir só a
+- **Script de medição no payload** (proposta do agente, aprovada pela pessoa em 2026-12-09): sem número, orçamento é opinião. Rejeitado medir só a
   rodada inteira, que não diz qual portão pagar.
-- **Cadência como decisão em aberto** (proposta do agente): muda uma garantia do fluxo e exige aprovação.
+- **Cadência como decisão em aberto** (proposta do agente, aprovada pela pessoa em 2026-12-09): muda uma garantia do fluxo e exige aprovação.
   Rejeitado mudar a regra junto com o resto, por ser a mudança de maior risco.
-- **Não tocar nas skills de stack** (proposta do agente): elas vêm do ECC e seriam sobrescritas na atualização.
-  Rejeitado pôr as regras no `k-go`/`k-postgres`.
+- **Não tocar nas skills de stack** (proposta do agente, aprovada pela pessoa em 2026-12-09): elas vêm do ECC com o conteúdo sem mudança, e a
+  regra vale para qualquer stack (motivo corrigido na integração, 2026-12-09: o anterior dizia que seriam
+  sobrescritas na atualização, o que o instalador não faz). Rejeitado pôr as regras no `k-go`/`k-postgres`.
 
 ## Fora de escopo / questões em aberto
 
@@ -135,3 +153,15 @@ do ECC não são tocadas.
 - Migrar ou otimizar os dois projetos que geraram a evidência: cada um tem a sua tarefa.
 - Acelerar os portões do próprio toolkit, que levam cerca de um minuto.
 - Testes em Windows.
+
+## Plano de build (seção de plano)
+
+Primeira spec do [`roadmap-portoes-e-agents.md`](../roadmap-portoes-e-agents.md), antes de [`k-toolkit-agents-por-stack.md`](k-toolkit-agents-por-stack.md): o
+ensaio daquela mede os portões de cada projeto com o `gates-time`.
+
+| Fatia | Conteúdo | Critérios |
+| --- | --- | --- |
+| P1 — regras e dia zero | `testing.md`, `test-author.md` (e `render`), `verification.md`, template do `AGENTS.md`, `feature-lifecycle` §0, `k-retro` | 1, 2, 3, 5, 6 |
+| P2 — medição | `scripts/gates/gates-time.mjs`, payload, `package.json#files`, testes, durações na tabela deste repositório | 4 |
+
+O critério 7 vale em cada commit.
