@@ -1,8 +1,19 @@
+---
+codigo:
+  - scripts/catalog/catalog-check.mjs
+  - scripts/install/payload.mjs
+  - toolkit/catalog.json
+conferido-em: 2026-12-09
+---
+
 # K Toolkit — revisores por stack, opcionais e paridade de migração
 
 > Spec nova, a partir do inventário dos quatro projetos que migram para o toolkit (Extractor-webdiet,
 > mn-clinic, CRM-v0, nina-v1). Depende de [`k-toolkit-revisores-e-portoes.md`](../../implemented/processo/k-toolkit-revisores-e-portoes.md),
 > que criou o estado `opcional` para skills e o `typescript-reviewer` como `padrao`.
+> Construção autorizada pela pessoa em 2026-12-09 ("faça todas as fases"), depois de aprovar o roadmap que
+> põe a parada desta spec na fase 5. As decisões marcadas "proposta do agente" seguem como propostas até a
+> graduação.
 
 ## Propósito
 
@@ -202,7 +213,7 @@ sessão, com o log de cada projeto. O `acceptance-verifier` confere todos os cri
 
 ## Plano de build (seção de plano)
 
-Segunda spec do [`roadmap-portoes-e-agents.md`](../../in-progress/roadmap-portoes-e-agents.md): começa depois de [`k-toolkit-portoes-rapidos.md`](../../in-progress/processo/k-toolkit-portoes-rapidos.md)
+Segunda spec do [`roadmap-portoes-e-agents.md`](../roadmap-portoes-e-agents.md): começa depois de [`k-toolkit-portoes-rapidos.md`](k-toolkit-portoes-rapidos.md)
 graduada, e o ensaio usa o `gates-time` que ela entrega.
 
 | Fatia | Conteúdo | Critérios | Commit |

@@ -20,7 +20,7 @@ conferido-em: 2026-12-09
 > Spec 4 de 5 do K Toolkit. Decisões comuns em
 > [`k-toolkit-biblioteca.md` › Decisões](k-toolkit-biblioteca.md#decisões).
 
-> **Em `in-progress/` pelo [roadmap](../roadmap-portoes-e-agents.md)** (fase 1, 2026-12-09): reescrito no estado alvo de [`k-toolkit-portoes-rapidos.md`](k-toolkit-portoes-rapidos.md) e [`k-toolkit-agents-por-stack.md`](../../planned/processo/k-toolkit-agents-por-stack.md). Até a fase 11,
+> **Em `in-progress/` pelo [roadmap](../roadmap-portoes-e-agents.md)** (fase 1, 2026-12-09): reescrito no estado alvo de [`k-toolkit-portoes-rapidos.md`](k-toolkit-portoes-rapidos.md) e [`k-toolkit-agents-por-stack.md`](k-toolkit-agents-por-stack.md). Até a fase 11,
 > o que este doc diz dessas specs está à frente do código; volta a `implemented/` quando as duas graduarem.
 
 ## Propósito
@@ -54,7 +54,7 @@ instalado. Depois, repetir T1–T7 sobre um projeto instalado de verdade e só e
 - macOS e Linux. Em outro SO, ou num sistema de arquivos sem symlink, falha com mensagem explícita, sem cópia.
 - O payload vem do próprio pacote e é o mínimo para `/k-task` rodar no alvo:
   - os itens `padrao` (e os `stack` e `opcional` escolhidos) do `toolkit/catalog.json`, com os agents `stack`
-    da stack escolhida ([`k-toolkit-agents-por-stack.md`](../../planned/processo/k-toolkit-agents-por-stack.md));
+    da stack escolhida ([`k-toolkit-agents-por-stack.md`](k-toolkit-agents-por-stack.md));
   - o `toolkit/` de runtime (lifecycle, agents, rules, templates, mcp.json, catalog.json);
   - os scripts dos portões (`scripts/docs-check/` e, desde [`k-toolkit-portoes-rapidos.md`](k-toolkit-portoes-rapidos.md), `scripts/gates/`; `scripts/catalog/` fica
     fora, ver **Payload**);
@@ -183,7 +183,7 @@ Decisões do agente sobre o que a spec deixava aberto, dentro do escopo aprovado
   [--harness claude,opencode,codex] [--with <id>,…] [--yes]`; `--target` padrão é o diretório atual,
   `--harness` padrão é Claude + OpenCode, `--with` aceita ids de skill `stack` ou `opcional` do `toolkit/catalog.json` (o `opcional` desde
   [`k-toolkit-revisores-e-portoes.md`](../../implemented/processo/k-toolkit-revisores-e-portoes.md)) e de agent
-  `opcional` ([`k-toolkit-agents-por-stack.md`](../../planned/processo/k-toolkit-agents-por-stack.md)); id desconhecido ou item de outro tipo ou estado sai com 2 e diz qual. Agent `stack` pedido
+  `opcional` ([`k-toolkit-agents-por-stack.md`](k-toolkit-agents-por-stack.md)); id desconhecido ou item de outro tipo ou estado sai com 2 e diz qual. Agent `stack` pedido
   direto sai com 2 e diz qual `--with` o traz (`--with go-reviewer` → `--with k-go`). O `package.json` ganha `bin`
   (`k-toolkit`) e `files` (só o payload e o instalador).
 - **Saída.** 0 feito (inclusive "nada a fazer" e itens editados mantidos); 1 o `doctor` achou problema; 2
@@ -231,7 +231,7 @@ Decisões do agente sobre o que a spec deixava aberto, dentro do escopo aprovado
   Claude, os três hooks e o registro deles; o esqueleto de `docs/`. **`scripts/catalog/` fica fora**: o
   `catalog-check` confere a biblioteca contra `toolkit/stack/`, que não vai para o alvo, e falharia lá; o
   template do `AGENTS.md` não tem o portão Catálogo.
-- **Seleção de papéis** ([`k-toolkit-agents-por-stack.md`](../../planned/processo/k-toolkit-agents-por-stack.md)). Os agents instalados são os `padrao`, os `opcional` pedidos por `--with` e os
+- **Seleção de papéis** ([`k-toolkit-agents-por-stack.md`](k-toolkit-agents-por-stack.md)). Os agents instalados são os `padrao`, os `opcional` pedidos por `--with` e os
   `stack` cujo campo `stack` está entre as skills resolvidas (com dependências). Os adaptadores de Claude,
   OpenCode e Codex saem só deles; `toolkit/agents/` no alvo leva os mesmos contratos. O manifesto continua com os
   ids pedidos no campo `stack`, e `update`, `remove` e `doctor` seguem dele. Neste repositório, o `render` gera
@@ -427,7 +427,7 @@ Tudo em diretório temporário, com `HOME` falso. T1–T7 rodam à mão e viram 
   no modo código sem a ferramenta negada (controle à mão: sem a linha `deny`, a mesma listagem a traz); o pedido
   do T7 já é a aprovação, porque a parada é do T5. T2, T4 e T7 rodaram de novo nos dois harnesses. As falhas ficam
   na tabela. Rejeitado: entregar com o OpenCode sem anúncio; esperar o modelo gratuito, que passou antes.
-- **Seleção de papéis no payload** (pedido da pessoa, 2026-12-08, [`k-toolkit-agents-por-stack.md`](../../planned/processo/k-toolkit-agents-por-stack.md)): cada stack traz o seu revisor, e um
+- **Seleção de papéis no payload** (pedido da pessoa, 2026-12-08, [`k-toolkit-agents-por-stack.md`](k-toolkit-agents-por-stack.md)): cada stack traz o seu revisor, e um
   projeto sem a stack não recebe o revisor dela. Substitui o "papéis continuam todos instalados" de
   [`k-toolkit-revisores-e-portoes.md`](../../implemented/processo/k-toolkit-revisores-e-portoes.md). Rejeitado:
   todos os revisores em todo projeto, que enche a lista de agents com revisores de stack que o projeto não usa.

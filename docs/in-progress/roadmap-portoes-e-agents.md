@@ -11,7 +11,7 @@ conferido-em: 2026-12-09
 
 > Roadmap de iniciativa ([`feature-lifecycle.md` › Iniciativas grandes](../../toolkit/rules/feature-lifecycle.md#iniciativas)):
 > implementa em sequência [`k-toolkit-portoes-rapidos.md`](processo/k-toolkit-portoes-rapidos.md) e
-> [`k-toolkit-agents-por-stack.md`](../planned/processo/k-toolkit-agents-por-stack.md). Aprovado pela pessoa em
+> [`k-toolkit-agents-por-stack.md`](processo/k-toolkit-agents-por-stack.md). Aprovado pela pessoa em
 > 2026-12-09, junto com a spec dos portões; a spec dos agents tem a parada dela na fase 5. A última fase o
 > apaga.
 
@@ -40,6 +40,12 @@ conferido-em: 2026-12-09
 `stack` e `opcional`, contagens). Seguindo a regra de iniciativa, vão para `in-progress/` reescritos no estado
 alvo na fase 1, em dois commits (só o `git mv`; depois as edições), e voltam na última fase. Os outros docs que
 o `docs-check diff` listar em cada fase são resolvidos na própria fase.
+
+## Desvio registrado (2026-12-09)
+
+A pessoa pediu todas as fases de uma vez. A graduação pede um sim explícito na sessão, então as fases 4 e 11
+ficam para o fim: a fase 4 tem a verificação e as revisões feitas, e só falta o `git mv` depois do sim. Por
+isso, a spec dos agents começou com a dos portões ainda em `in-progress/`.
 
 ## Fases (seção de plano)
 

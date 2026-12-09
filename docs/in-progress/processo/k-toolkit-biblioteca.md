@@ -17,7 +17,7 @@ conferido-em: 2026-12-08
 > Spec 2 de 5 do K Toolkit. Esta spec guarda também as **Decisões comuns**
 > às cinco specs.
 
-> **Em `in-progress/` pelo [roadmap](../roadmap-portoes-e-agents.md)** (fase 1, 2026-12-09): reescrito no estado alvo de [`k-toolkit-agents-por-stack.md`](../../planned/processo/k-toolkit-agents-por-stack.md). Até a fase 11,
+> **Em `in-progress/` pelo [roadmap](../roadmap-portoes-e-agents.md)** (fase 1, 2026-12-09): reescrito no estado alvo de [`k-toolkit-agents-por-stack.md`](k-toolkit-agents-por-stack.md). Até a fase 11,
 > o que este doc diz dessas specs está à frente do código; volta a `implemented/` quando as duas graduarem.
 
 ## Propósito
@@ -76,7 +76,7 @@ adaptado. O catálogo substitui o ECC como inventário e é o que o dia zero e a
 
 - **Catálogo por stack** (empacotado, instalado só por escolha): `k-go` (`golang-patterns`), `k-go-test`
   (`golang-testing`), `k-vue` (`vue-patterns`), `k-react` (`react-patterns`), `k-react-test`
-  (`react-testing`); desde [`k-toolkit-agents-por-stack.md`](../../planned/processo/k-toolkit-agents-por-stack.md), `k-postgres` (índice escrito no toolkit, com `dependencias`
+  (`react-testing`); desde [`k-toolkit-agents-por-stack.md`](k-toolkit-agents-por-stack.md), `k-postgres` (índice escrito no toolkit, com `dependencias`
   `postgres-patterns` e `database-migrations`, as duas skills `stack` do ECC com o nome de origem). `k-go`
   depende de `k-go-test` e `k-react` de `k-react-test`, para a stack vir com a skill de testes. Cada stack
   traz o seu revisor: `go-reviewer` (`k-go`), `react-reviewer` (`k-react`), `vue-reviewer` (`k-vue`) e
@@ -89,7 +89,7 @@ adaptado. O catálogo substitui o ECC como inventário e é o que o dia zero e a
   `make-interfaces-feel-better`, `frontend-a11y` e `web-accessibility`. A `accessibility` era candidata e virou
   `opcional` ([`k-toolkit-revisores-e-portoes.md`](../../implemented/processo/k-toolkit-revisores-e-portoes.md)). `e2e-runner` e `ux-checklist` entram com `estado: "rejeitado"` e o motivo.
 - **Opcionais** (instalados só por `--with`): as skills `accessibility`, `contract-first`, `docker-patterns` e
-  `deployment-patterns`, em `toolkit/opcional/<id>/`, e o agent `rag-pipeline-reviewer` ([`k-toolkit-agents-por-stack.md`](../../planned/processo/k-toolkit-agents-por-stack.md)). Contratos de
+  `deployment-patterns`, em `toolkit/opcional/<id>/`, e o agent `rag-pipeline-reviewer` ([`k-toolkit-agents-por-stack.md`](k-toolkit-agents-por-stack.md)). Contratos de
   agent: 21 em `toolkit/agents/`, 16 `padrao`, 4 `stack` e 1 `opcional`.
 
 ### Catálogo
@@ -114,7 +114,7 @@ adaptado. O catálogo substitui o ECC como inventário e é o que o dia zero e a
   `agent`, `mcp`, `regra`, `hook`. Agents, MCPs e regras entram no catálogo nas specs 3 e 5. `opcional` é skill
   de especialidade com conteúdo em `toolkit/opcional/<id>/`, instalada só por `--with`
   ([`k-toolkit-revisores-e-portoes.md`](../../implemented/processo/k-toolkit-revisores-e-portoes.md)); as
-  conferências de conteúdo dela são as de `stack`. Agent pode ser `padrao`, `stack` ou `opcional` ([`k-toolkit-agents-por-stack.md`](../../planned/processo/k-toolkit-agents-por-stack.md)): o
+  conferências de conteúdo dela são as de `stack`. Agent pode ser `padrao`, `stack` ou `opcional` ([`k-toolkit-agents-por-stack.md`](k-toolkit-agents-por-stack.md)): o
   agent `stack` tem o campo `stack: "<id>"`, que aponta para uma skill `stack` do catálogo.
 - A procedência das 12 skills sai do `manifest.json` do ECC para o catálogo **antes** de qualquer remoção
   (a máquina do ECC só sai na [spec 5](../../implemented/processo/k-toolkit-migracao.md)).
@@ -138,7 +138,7 @@ adaptado. O catálogo substitui o ECC como inventário e é o que o dia zero e a
   ainda não tem conferência de conteúdo (só `skill`, até a spec 3; `agent` também, desde a fatia 5a), cópia de candidato ou rejeitado em
   `.agents/skills/`, `toolkit/stack/`, `toolkit/opcional/`, `.claude/skills/` ou `.opencode/skills/`, e catálogo vazio. Arquivo oculto
   (`.DS_Store`) não conta como skill fora do catálogo. Desde a fatia 5a ([spec 5](../../implemented/processo/k-toolkit-migracao.md)), um `agent` é conferido pelo
-  contrato em `toolkit/agents/<id>.md`: `padrao`, `stack` ou `opcional` (desde [`k-toolkit-agents-por-stack.md`](../../planned/processo/k-toolkit-agents-por-stack.md); antes, só `padrao`),
+  contrato em `toolkit/agents/<id>.md`: `padrao`, `stack` ou `opcional` (desde [`k-toolkit-agents-por-stack.md`](k-toolkit-agents-por-stack.md); antes, só `padrao`),
   `caminho` igual a esse arquivo, `name` igual ao `id` e `description`; agent `stack` sem `stack`, com `stack`
   inexistente ou que aponta para item que não é skill `stack` falha (agent órfão); contrato em `toolkit/agents/` fora do catálogo também falha. Candidatos e rejeitados sem licença confirmada registram
   `licenca` como "não confirmada (…)".
