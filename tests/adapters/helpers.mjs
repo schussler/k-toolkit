@@ -16,12 +16,18 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 export const at = (...p) => path.join(ROOT, ...p);
 
 export const ROLES = ['test-author', 'acceptance-verifier'];
-/** Os 16 agents: os 15 de docs/implemented/processo/k-toolkit-migracao.md (fatia 5a) e o typescript-reviewer de
- * docs/implemented/processo/k-toolkit-revisores-e-portoes.md (fatia C). */
-export const AGENTS = [
+/** Os 16 agents `padrao`: os 15 de docs/implemented/processo/k-toolkit-migracao.md (fatia 5a) e o typescript-reviewer
+ * de docs/implemented/processo/k-toolkit-revisores-e-portoes.md (fatia C). São os que todo `init` instala. */
+export const PADRAO_AGENTS = [
   'acceptance-verifier', 'architect', 'code-architect', 'code-reviewer', 'code-simplifier', 'doc-updater',
   'docs-lookup', 'planner', 'pr-test-analyzer', 'refactor-cleaner', 'security-reviewer', 'silent-failure-hunter',
   'tdd-guide', 'test-author', 'type-design-analyzer', 'typescript-reviewer',
+];
+/** Os 21 contratos de toolkit/agents/, que o render deste repositório gera: os 16 `padrao`, os 4 `stack` e o
+ * `opcional` de docs/in-progress/processo/k-toolkit-agents-por-stack.md. */
+export const AGENTS = [
+  ...PADRAO_AGENTS,
+  'go-reviewer', 'react-reviewer', 'vue-reviewer', 'database-reviewer', 'rag-pipeline-reviewer',
 ];
 export const RENDER_REL = path.join('scripts', 'render', 'render.mjs');
 export const UNSAFE_TOOL = 'browser_run_code_unsafe';

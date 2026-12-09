@@ -152,10 +152,10 @@ test('criterio 4: o render rodado duas vezes, com fuso e locale diferentes, não
 
 // --- critério 4: os 16 papéis ------------------------------------------------------------------------
 
-test('criterio 4: os 16 papéis Codex têm name, description e developer_instructions do contrato, sem modelo nem esforço', () => {
+test('criterio 4: os 21 papéis Codex têm name, description e developer_instructions do contrato, sem modelo nem esforço', () => {
   assert.ok(existsSync(at(AGENT_DIR)), `${AGENT_DIR}/ não existe`);
   const files = readdirSync(at(AGENT_DIR)).filter((f) => f.endsWith('.toml')).map((f) => f.slice(0, -'.toml'.length)).sort();
-  assert.deepEqual(files, [...AGENTS].sort(), 'conjunto de papéis Codex difere dos 16');
+  assert.deepEqual(files, [...AGENTS].sort(), 'conjunto de papéis Codex difere dos 21');
 
   const problems = [];
   for (const role of AGENTS) {

@@ -60,7 +60,7 @@ pessoa). Comentários no código citam a spec, nunca este roadmap.
 | ✅ | 3 — P2 medição | portões | `scripts/gates/gates-time.mjs`, `GATE_SCRIPTS`, `package.json#files`, testes, durações na tabela deste `AGENTS.md` | 4, 7 | `ef61196` |
 | ⬜ | 4 — graduar portões | portões | `acceptance-verifier`, revisões, graduação com o sim da pessoa | todos | |
 | ✅ | 5 — iniciar agents | agents | `git mv` da spec dos agents para `in-progress/`; aprovação dela | — | `7b01fce` |
-| ⬜ | 6 — A modelo do catálogo | agents | `catalog-check` (agent `stack`/`opcional`, campo `stack`), `resolveSkills`, seleção de papéis | 1, 4, parte do 3 | |
+| ✅ | 6 — A modelo do catálogo | agents | `catalog-check` (agent `stack`/`opcional`, campo `stack`), `resolveSkills`, seleção de papéis | 1, 4, parte do 3 | `05637d6` |
 | ⬜ | 7 — B agents | agents | 5 contratos, catálogo, `render` | 2, 5 | |
 | ⬜ | 8 — C skills | agents | `k-postgres` e as duas skills, 3 `opcional`, dependências de `k-go`/`k-react` | 2, 3 | |
 | ⬜ | 9 — D contagens e docs | agents | testes e docs com 21/16/4/1/4 | 6, 7 | |

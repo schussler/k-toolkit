@@ -121,7 +121,7 @@ test('criterio 1: mcp acrescenta mcp__<servidor>__* às tools do Claude e deixa 
 
 // --- critério 1: os 16 contratos ---------------------------------------------------------------------
 
-test('criterio 1: toolkit/agents/ tem exatamente os 16 papéis, cada um com name, description, capacidades conhecidas e corpo', () => {
+test('criterio 1: toolkit/agents/ tem exatamente os 21 papéis (os 16 da fatia 5a e os 5 de k-toolkit-agents-por-stack.md), cada um com name, description, capacidades conhecidas e corpo', () => {
   assert.deepEqual(mdIn('toolkit/agents').map((f) => f.replace(/\.md$/, '')).sort(), [...AGENTS].sort());
   for (const role of AGENTS) {
     const { data, body } = contractOf(role);

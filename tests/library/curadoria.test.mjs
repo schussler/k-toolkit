@@ -25,6 +25,10 @@ const STACK = {
   'k-vue': 'vue-patterns',
   'k-react': 'react-patterns',
   'k-react-test': 'react-testing',
+  // Stack PostgreSQL (docs/in-progress/processo/k-toolkit-agents-por-stack.md, fatia C).
+  'k-postgres': 'k-postgres',
+  'postgres-patterns': 'postgres-patterns',
+  'database-migrations': 'database-migrations',
 };
 // accessibility saiu desta lista: virou `opcional` na fatia B de docs/implemented/processo/k-toolkit-revisores-e-portoes.md
 // (coberta por tests/install/accessibility.test.mjs).
@@ -231,7 +235,7 @@ test('criterio 3: k-e2e, k-go, k-go-test e k-vue (cópias do ECC) têm licenca M
   assert.deepEqual(problems, []);
 });
 
-test('criterio 3: o conjunto stack é exatamente k-go, k-go-test, k-vue, k-react e k-react-test, com origem da tabela', () => {
+test('criterio 3: o conjunto stack é exatamente k-go, k-go-test, k-vue, k-react, k-react-test e a stack k-postgres, com origem da tabela', () => {
   const items = catalogItems();
   const stack = items.filter((x) => x.tipo === 'skill' && x.estado === 'stack').map((x) => x.id);
   assert.deepEqual([...stack].sort(), Object.keys(STACK).sort());

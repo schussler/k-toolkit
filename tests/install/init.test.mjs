@@ -307,7 +307,8 @@ test('criterio 1: --with <stack> instala a skill de toolkit/stack/<id> em .agent
     assert.equal(readRel(target, rel), readRel(ROOT, f), `${rel} difere de ${f}`);
   }
   linkResolvesTo(target, `.claude/skills/${id}`, `.agents/skills/${id}`);
-  assert.deepEqual(readManifest(target).stack, [id]);
+  // O manifesto guarda as skills resolvidas, com as dependências (k-go traz k-go-test).
+  assert.ok(readManifest(target).stack.includes(id), JSON.stringify(readManifest(target).stack));
 });
 
 test('criterio 1: sem --target, o alvo é o diretório atual', () => {

@@ -204,11 +204,9 @@ export function desiredArtifacts(pkg, { harness, stack }) {
   const fullPlan = loadPlan(pkg);
   const skills = resolveSkills(pkg, stack);
   const plan = { ...fullPlan, roles: fullPlan.roles.filter((r) => installedRole(r.role, skills)) };
-  const keptContract = (f) => !f.startsWith('toolkit/agents/') || !f.endsWith('.md')
-    || installedRole(path.basename(f, '.md'), skills);
   const out = [
     ...skillArtifacts(pkg, [...skills.padrao, ...skills.stack], skills.byId, harness),
-    ...TOOLKIT_DIRS.flatMap((d) => filesUnder(pkg, d).filter(keptContract).map((f) => file(pkg, f))),
+    ...TOOLKIT_DIRS.flatMap((d) => filesUnder(pkg, d).map((f) => file(pkg, f))),
     ...TOOLKIT_FILES.map((f) => file(pkg, f)),
     ...GATE_SCRIPTS.map((f) => file(pkg, f)),
     ...docsArtifacts(pkg),

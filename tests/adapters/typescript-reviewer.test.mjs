@@ -126,9 +126,9 @@ test('criterio 6: a tabela de .claude/rules/common/agents.md tem a linha do type
   assert.match(readRequired('.claude/rules/common/agents.md'), /^\|\s*`?typescript-reviewer`?\s*\|/m);
 });
 
-test('criterio 6: toolkit/agents tem exatamente 16 contratos', () => {
+test('criterio 6: toolkit/agents tem exatamente 21 contratos (16 padrao, 4 stack e 1 opcional, desde k-toolkit-agents-por-stack.md)', () => {
   const files = readdirSync(at('toolkit/agents')).filter((f) => f.endsWith('.md') && f !== 'README.md');
-  assert.equal(files.length, 16, files.join(', '));
+  assert.equal(files.length, 21, files.join(', '));
   assert.ok(files.includes(`${ROLE}.md`), `${ROLE}.md fora de toolkit/agents`);
 });
 
