@@ -194,7 +194,7 @@ function checkItem(item, byId, problems) {
     return;
   }
   if (!isText(item.origem?.ref)) say('sem `origem.ref`');
-  if (item.tipo === 'agent') return checkAgentContent(item, say);
+  if (item.tipo === 'agent') return checkAgentContent(item, say, byId);
   if (item.tipo !== 'skill') return say(`tipo ${item.tipo} ainda sem conferência de conteúdo; só skill e agent podem ser ${item.estado}`);
   const base = BASE_BY_ESTADO[item.estado];
   if (item.caminho !== `${base}/${item.id}`) return say(`caminho deveria ser ${base}/${item.id}, não ${item.caminho}`);
@@ -205,8 +205,19 @@ function checkItem(item, byId, problems) {
  * Agent com conteúdo é um contrato neutro em toolkit/agents/ (spec docs/implemented/processo/k-toolkit-migracao.md,
  * fatia 5a); o render dá os adaptadores de cada harness, e não há agent de stack.
  */
-function checkAgentContent(item, say) {
-  if (item.estado !== 'padrao') return say(`agent só pode ser padrao, não ${item.estado}`);
+// Agent `stack` vem junto da skill de stack que o campo `stack` nomeia (spec
+// docs/in-progress/processo/k-toolkit-agents-por-stack.md): sem ela, o instalador nunca o instalaria.
+function checkAgentStack(item, byId, say) {
+  if (!isText(item.stack)) return say('agent stack sem o campo `stack` com o id da skill de stack que o traz');
+  const target = byId.get(item.stack);
+  if (!target) return say(`stack ${item.stack} não existe no catálogo (agent órfão)`);
+  if (target.tipo !== 'skill' || target.estado !== 'stack') {
+    say(`stack ${item.stack} é ${target.tipo} de estado ${target.estado}, não skill stack (agent órfão)`);
+  }
+}
+
+function checkAgentContent(item, say, byId) {
+  if (item.estado === 'stack') checkAgentStack(item, byId, say);
   const expected = `${AGENTS}/${item.id}.md`;
   if (item.caminho !== expected) return say(`caminho deveria ser ${expected}, não ${item.caminho}`);
   if (!existsSync(abs(expected))) return say(`${expected} não existe`);

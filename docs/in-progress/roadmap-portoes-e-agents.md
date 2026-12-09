@@ -59,7 +59,7 @@ pessoa). Comentários no código citam a spec, nunca este roadmap.
 | ✅ | 2 — P1 regras e dia zero | portões | `testing.md`, `test-author.md` + `render`, `verification.md`, template do `AGENTS.md`, `feature-lifecycle` §0, `k-retro` | 1, 2, 3, 5, 6 | `839cea4` |
 | ✅ | 3 — P2 medição | portões | `scripts/gates/gates-time.mjs`, `GATE_SCRIPTS`, `package.json#files`, testes, durações na tabela deste `AGENTS.md` | 4, 7 | `ef61196` |
 | ⬜ | 4 — graduar portões | portões | `acceptance-verifier`, revisões, graduação com o sim da pessoa | todos | |
-| ⬜ | 5 — iniciar agents | agents | `git mv` da spec dos agents para `in-progress/`; aprovação dela | — | |
+| ✅ | 5 — iniciar agents | agents | `git mv` da spec dos agents para `in-progress/`; aprovação dela | — | `7b01fce` |
 | ⬜ | 6 — A modelo do catálogo | agents | `catalog-check` (agent `stack`/`opcional`, campo `stack`), `resolveSkills`, seleção de papéis | 1, 4, parte do 3 | |
 | ⬜ | 7 — B agents | agents | 5 contratos, catálogo, `render` | 2, 5 | |
 | ⬜ | 8 — C skills | agents | `k-postgres` e as duas skills, 3 `opcional`, dependências de `k-go`/`k-react` | 2, 3 | |

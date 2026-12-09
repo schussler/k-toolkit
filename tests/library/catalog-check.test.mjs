@@ -440,10 +440,7 @@ test('agents: agent cujo name difere do arquivo é recusado', () => {
   assertRefuses(fx, 'revisor', /name: outro/);
 });
 
-test('agents: agent stack é recusado', () => {
-  const fx = editItem(withAgent(baseline()), 'revisor', (it) => ({ ...it, estado: 'stack' }));
-  assertRefuses(fx, 'revisor', /agent só pode ser padrao/);
-});
+// Agent stack e opcional: docs/in-progress/processo/k-toolkit-agents-por-stack.md, em catalog-agents-stack.test.mjs.
 
 test('agents: contrato em toolkit/agents/ fora do catálogo é recusado', () => {
   const fx = withFiles(baseline(), { 'toolkit/agents/solto.md': agentMd('solto') });

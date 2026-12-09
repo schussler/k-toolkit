@@ -17,7 +17,6 @@ import {
 const OPC = 'opc-fixture';
 const OPC_DEP = 'opc-com-dep';
 const CAND = 'cand-fixture';
-const AGENT_OPC = 'agent-opc';
 
 const skillMd = (name) =>
   `---\nname: ${name}\ndescription: Use quando o teste pedir a skill ${name}.\n---\n\n# ${name}\n\nVeja o [guia](references/guia.md).\n`;
@@ -33,14 +32,13 @@ const fixtureItem = (id, extra) => ({
   ...extra,
 });
 
-/** Cópia do pacote com dois `opcional`, um candidato e um agent `opcional` (entrada que o catalog-check recusaria). */
+/** Cópia do pacote com dois `opcional` e um candidato. */
 function packageWithOpcional() {
   const pkg = makePackage();
   for (const id of [OPC, OPC_DEP]) {
     writeRel(pkg, `toolkit/opcional/${id}/SKILL.md`, skillMd(id));
     writeRel(pkg, `toolkit/opcional/${id}/references/guia.md`, `# Guia de ${id}\n`);
   }
-  // Sem o arquivo do contrato: um .md em toolkit/agents/ vira papel no render e mudaria o pacote inteiro.
   const catalogFile = path.join(pkg, 'toolkit', 'catalog.json');
   const catalog = JSON.parse(readFileSync(catalogFile, 'utf8'));
   const stackDep = catalog.find((i) => i.tipo === 'skill' && i.estado === 'stack' && !(i.dependencias ?? []).length);
@@ -49,7 +47,6 @@ function packageWithOpcional() {
     fixtureItem(OPC, { estado: 'opcional', caminho: `toolkit/opcional/${OPC}` }),
     fixtureItem(OPC_DEP, { estado: 'opcional', caminho: `toolkit/opcional/${OPC_DEP}`, dependencias: [stackDep.id] }),
     fixtureItem(CAND, { estado: 'candidato', motivo: 'por demanda' }),
-    fixtureItem(AGENT_OPC, { tipo: 'agent', estado: 'opcional', caminho: `toolkit/agents/${AGENT_OPC}.md` }),
   ];
   writeFileSync(catalogFile, `${JSON.stringify([...catalog, ...extra], null, 2)}\n`);
   return { pkg, stackDep: stackDep.id };
@@ -105,9 +102,8 @@ test('criterio 4: --with de item que não é skill (agent padrao) sai com 2, nom
   assertRefused('code-reviewer');
 });
 
-test('criterio 4: --with de agent marcado opcional no catálogo sai com 2, nomeia o id e não escreve', () => {
-  assertRefused(AGENT_OPC);
-});
+// O --with de agent opcional passou a valer: docs/in-progress/processo/k-toolkit-agents-por-stack.md, em
+// tests/install/agents-stack.test.mjs.
 
 test('criterio 4: --with de skill candidato continua recusado com 2, nomeia o id e não escreve', () => {
   assertRefused(CAND);

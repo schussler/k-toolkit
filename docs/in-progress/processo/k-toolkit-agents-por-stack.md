@@ -55,8 +55,10 @@ declarado local, com o motivo.
   com dependências, como hoje. Os agents instalados são os `padrao`, os `opcional` pedidos e os `stack` cujo
   `stack` está entre as skills resolvidas. `--with` direto de agent `stack` sai com 2 e diz qual stack o traz.
 - **Seleção de papéis no payload.** Os adaptadores de Claude, OpenCode e Codex saem só dos agents instalados.
-  O manifesto continua registrando os ids pedidos no campo `stack`, sem estado. `update`, `remove` e `doctor`
-  seguem o manifesto.
+  O campo `stack` do manifesto guarda, como antes, as skills resolvidas (com dependências) e passa a guardar
+  também os agents `opcional` pedidos, sem estado. `update`, `remove` e `doctor` seguem o manifesto. (Corrigido
+  na fatia A, 2026-12-09: o texto aprovado dizia "os ids pedidos", mas o campo já guardava as skills
+  resolvidas; o comportamento não mudou.)
 - Neste repositório, o `render` continua gerando os adaptadores de todos os contratos de `toolkit/agents/`.
 
 ### Agents (fatia B)

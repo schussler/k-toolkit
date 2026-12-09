@@ -233,8 +233,9 @@ Decisões do agente sobre o que a spec deixava aberto, dentro do escopo aprovado
   template do `AGENTS.md` não tem o portão Catálogo.
 - **Seleção de papéis** ([`k-toolkit-agents-por-stack.md`](k-toolkit-agents-por-stack.md)). Os agents instalados são os `padrao`, os `opcional` pedidos por `--with` e os
   `stack` cujo campo `stack` está entre as skills resolvidas (com dependências). Os adaptadores de Claude,
-  OpenCode e Codex saem só deles; `toolkit/agents/` no alvo leva os mesmos contratos. O manifesto continua com os
-  ids pedidos no campo `stack`, e `update`, `remove` e `doctor` seguem dele. Neste repositório, o `render` gera
+  OpenCode e Codex saem só deles; `toolkit/agents/` no alvo leva os mesmos contratos. O campo `stack` do manifesto
+  guarda as skills resolvidas (com dependências) e os agents `opcional` pedidos, e `update`, `remove` e `doctor`
+  seguem dele. Neste repositório, o `render` gera
   os adaptadores de todos os contratos.
 - **Blocos.** No `CLAUDE.md`, o bloco traz `@AGENTS.md` e um `@toolkit/rules/<regra>.md` por regra; sem
   `CLAUDE.md`, o arquivo nasce só com o bloco. No `AGENTS.md`, o bloco diz onde estão as regras comuns e que a

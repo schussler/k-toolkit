@@ -181,15 +181,8 @@ for (const dir of ['.agents/skills', 'toolkit/stack']) {
   });
 }
 
-test('criterio 5: opcional como agent é recusado', () => {
-  const agentMd = `---\nname: ${OPC}\ndescription: Use quando o teste pedir o agent ${OPC}.\ncapacidades:\n  ler: true\n---\n\nCorpo.\n`;
-  const base = withoutFiles(comOpcional(), `toolkit/opcional/${OPC}/`);
-  const fx = withFiles(
-    editItem(base, OPC, (it) => ({ ...it, tipo: 'agent', caminho: `toolkit/agents/${OPC}.md` })),
-    { [`toolkit/agents/${OPC}.md`]: agentMd },
-  );
-  assertRefuses(fx, OPC, /agent só pode ser padrao/);
-});
+// Agent opcional passou a valer: docs/in-progress/processo/k-toolkit-agents-por-stack.md, critério 1, em
+// catalog-agents-stack.test.mjs.
 
 test('criterio 5: diretório em toolkit/opcional/ fora do catálogo é órfão', () => {
   // Sobre a fixture sem nenhum `opcional` no catálogo: o único defeito é o diretório solto.
