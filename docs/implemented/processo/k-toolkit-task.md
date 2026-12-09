@@ -234,7 +234,7 @@ apontar para `k-task` como o contrato multi-harness.
   `permission`) e, no `.claude/settings.json`, só a chave `permissions.deny`, preservando o resto do arquivo.
   `node scripts/render/render.mjs` escreve; `node scripts/render/render.mjs --check` não escreve e sai com ≠ 0
   listando cada arquivo que difere: é o comando do portão "Adaptadores" (na iteração), que entra na tabela do
-  `AGENTS.md` e no `VERIFY_GATES` do `guard-shell`.
+  `AGENTS.md`.
 
 ### Desvios técnicos da implementação da 3b
 

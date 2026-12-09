@@ -105,7 +105,7 @@ As regras comuns aos dois harnesses ficam em [`toolkit/rules/`](../toolkit/rules
 
 | Hook | Origem | O que faz |
 |---|---|---|
-| `guard-shell.mjs` | local | `PreToolUse` em `Bash`: bloqueia portão com pipe, operação destrutiva, `--no-verify` e push em `main`. Sem Node, bloqueia com mensagem. Ajuste `VERIFY_GATES` e `PROTECTED_BRANCHES` no topo. |
+| `guard-shell.mjs` | local | `PreToolUse` em `Bash`: bloqueia portão com pipe, operação destrutiva, `--no-verify` e push em `main`. Sem Node, bloqueia com mensagem. Os portões vêm da tabela do `AGENTS.md`; ajuste só `PROTECTED_BRANCHES` no topo. |
 | `docs-staleness.mjs` | local | `SessionStart`: uma linha quando há docs desatualizados ou nunca conferidos (`docs-check`). Sem nada a dizer ou sem Node, não imprime nada; nunca bloqueia. |
 | `suggest-compact.cjs` | ECC (adapt) | `PreToolUse` em `Edit`/`Write`: sugere `/compact` pelo tamanho do contexto. Só avisa; sem Node, não faz nada. |
 

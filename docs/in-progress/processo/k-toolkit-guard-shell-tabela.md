@@ -117,5 +117,5 @@ independente sem **falhou**.
 
 - [x] Spec aprovada (2026-12-09).
 - [x] Fatia A — o guard lê a tabela (955 testes verdes).
-- [ ] Fatia B — migração e docs (`docs-check diff` e `links` em 0).
-- [ ] Verificação independente e entrega.
+- [x] Fatia B — migração e docs (`docs-check diff` e `links` em 0).
+- [x] Verificação independente e entrega (critérios 1–4, 6 e 7 vistos; 5 visto contra a árvore-fonte, não contra o pacote publicado).

@@ -156,8 +156,8 @@ adaptado. O catálogo substitui o ECC como inventário e é o que o dia zero e a
   - As cópias React da MN-Clinic tinham linhas próprias do projeto (SPA em Vite, camada de dados, roteador,
     `CLAUDE.md`): viraram texto genérico; links para skills ausentes viraram o ID do toolkit em texto.
 - **Candidatos e rejeitados** têm o nome de origem como `id` (sem `k-`): não são distribuídos.
-- O portão "Catálogo" (`node scripts/catalog/catalog-check.mjs`, "na iteração") entra na tabela do `CLAUDE.md`,
-  e `catalog-check` entra no `VERIFY_GATES` do `guard-shell`.
+- O portão "Catálogo" (`node scripts/catalog/catalog-check.mjs`, "na iteração") entra na tabela do `AGENTS.md`,
+  e o `guard-shell` o lê junto com os outros portões.
 
 ### Migração sem quebrar
 

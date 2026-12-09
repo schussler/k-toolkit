@@ -15,7 +15,7 @@ verde. O único idioma seguro é não usar pipe:
 
 Não confie em variáveis de status de pipe como saída de emergência: o nome e a indexação mudam de um shell para
 outro, e a grafia errada expande para vazio, o que lê como sucesso. O hook `guard-shell` bloqueia portão com
-pipe; ajuste os padrões dele (`VERIFY_GATES`) ao preencher a tabela do `AGENTS.md`.
+pipe; ele lê os portões da tabela do `AGENTS.md`, e a lista embutida só vale quando a tabela não é legível.
 
 ## 2. O commit depende do código de saída, não de você ter lido o `echo`
 

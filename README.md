@@ -111,8 +111,8 @@ se o limite estourar, as consultas falham até a janela renovar.
       spec e depois vai até a entrega. Na primeira tarefa, ela também propõe o **Projeto em um parágrafo**, a
       seção `## Stack`, as linhas da tabela **Portões de verificação** e o idioma em **Convenções** do
       `AGENTS.md`, e os itens do catálogo que ajudam na tarefa; nada é adotado sem a sua aprovação.
-- [ ] No Claude Code, ajustar `VERIFY_GATES` (e, se preciso, `PROTECTED_BRANCHES`) no topo de
-      `scripts/hooks/guard-shell.mjs` quando a tabela de portões mudar.
+- [ ] No Claude Code, ajustar `PROTECTED_BRANCHES` no topo de `scripts/hooks/guard-shell.mjs` se o projeto
+      tiver outra branch protegida; os portões vêm da tabela do `AGENTS.md`, sem edição.
 - [ ] Registrar as primeiras **Regras de arquitetura** no `AGENTS.md`, cada uma com o porquê e o doc que a
       detalha.
 - [ ] Rodar `node scripts/docs-check/docs-check.mjs links` e `stale` para ver o estado dos docs; a
