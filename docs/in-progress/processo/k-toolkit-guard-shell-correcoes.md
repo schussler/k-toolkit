@@ -140,5 +140,5 @@ independente sem **falhou**.
 
 - [x] Spec aprovada (2026-12-09).
 - [x] Fatia A — o guard (962 testes verdes).
-- [ ] Fatia B — template e migração.
-- [ ] Verificação independente e entrega.
+- [x] Fatia B — template e migração.
+- [x] Verificação independente e entrega (critérios 1–5, 6a, 6b e 7 vistos; 6c visto na árvore-fonte, não contra o pacote publicado).

@@ -10,8 +10,8 @@ Regra normativa. O detalhe de uso está em `toolkit/rules/verification.md`; o de
 - **Nunca mascare o código de saída.** Nada de pipe para `tail`, `head` ou `grep` num portão: redirecione para
   arquivo, imprima o código e só então leia o log. Rode da raiz do repositório.
 - **Commit só com todos os portões verdes**, condicionado ao código de saída de cada um, não à leitura do eco.
-- **Uma branch por sessão, commit por fatia e push depois de cada commit.** Nunca push em `main`, nunca
-  `--no-verify`, nunca force-push.
+- **Uma branch por sessão, commit por fatia e push depois de cada commit.** Nunca push em branch protegida (a
+  seção `Branches protegidas` do `AGENTS.md`; `main` por padrão), nunca `--no-verify`, nunca force-push.
 - **A regra vale com ou sem hook.** Um harness pode ter hook que barra parte disto; onde não há, a sessão cumpre
   a regra pelas instruções e pelos scripts. Comando barrado por hook é bloqueio deliberado: não contorne.
 - **Portões verdes antes da entrega.** O `acceptance-verifier` só é chamado com os portões verdes

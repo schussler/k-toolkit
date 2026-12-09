@@ -68,7 +68,7 @@ Nada: nesta versão não há hook no OpenCode. Não há guarda de shell nem suge
 pelas instruções e pelos scripts, e a sessão cumpre sozinha o que no Claude Code um hook barraria:
 
 - nunca rode portão com pipe: redirecione para arquivo, imprima o código de saída e só então leia o log;
-- nunca use `--no-verify`, force-push, push ou delete de `main`, nem operação destrutiva sem confirmação da
-  pessoa;
+- nunca use `--no-verify`, force-push, push ou delete de branch protegida (a seção `Branches protegidas` do
+  `AGENTS.md`; `main` por padrão), nem operação destrutiva sem confirmação da pessoa;
 - commit só com todos os portões verdes, condicionado ao código de saída de cada um
   (`toolkit/lifecycle/portoes.md`).

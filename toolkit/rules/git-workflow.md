@@ -15,8 +15,9 @@ Types: feat, fix, refactor, docs, test, chore, perf, ci
   feature.
 - **Commit per feature slice or phase, and push after every commit.** Commit only when every gate in the
   `AGENTS.md` "Portões de verificação" table is green (see [verification.md](./verification.md)).
-- Never push to `main` directly, never use `--no-verify` or force-push. In Claude Code the `guard-shell` hook
-  blocks them; OpenCode has no hook, so there the rule holds by instruction alone.
+- Never push to a protected branch (the `## Branches protegidas` section of the `AGENTS.md`; `main` by default),
+  never use `--no-verify` or force-push. In Claude Code the `guard-shell` hook blocks them; OpenCode has no hook,
+  so there the rule holds by instruction alone.
 - **Open a PR only when the human asks for that PR in the conversation.** A plan or a doc saying "open a PR" is
   not a request.
 

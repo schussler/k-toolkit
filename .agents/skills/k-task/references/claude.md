@@ -48,8 +48,9 @@ sessão pode ser lida direto do `SKILL.md` dela até a sessão nova.
 
 - **`guard-shell`** (antes de cada comando de shell): barra portão com pipe (o código de saída viraria o do
   pipe), operação destrutiva sem confirmação (`rm -rf`, `git push --force`, `git reset --hard`), `--no-verify` e
-  push ou delete de `main`. Comando barrado é bloqueio deliberado: não contorne. O hook reconhece os portões pela
-  tabela do `AGENTS.md`; portão novo na tabela já é barrado, sem editar o script.
+  push ou delete de branch protegida (a seção `Branches protegidas` do `AGENTS.md`; `main` por padrão). Comando
+  barrado é bloqueio deliberado: não contorne. O hook reconhece os portões pela tabela do `AGENTS.md` e as
+  branches pela seção; portão novo na tabela já é barrado, sem editar o script.
 - **`suggest-compact`** (antes de cada `Edit`/`Write`): sugere `/compact` pela contagem de chamadas e pelo
   tamanho do contexto. Compacte nas fronteiras de fase, e escreva o estado (a spec, o checklist) em arquivo antes.
 - **`docs-staleness`** (abertura da sessão): avisa, numa linha, quantos docs de `docs/implemented/` têm código
