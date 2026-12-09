@@ -1,5 +1,5 @@
 // Testes do `docs-check diff` para o doc movido entre pastas de estado, o erro do git ao ler a base e a data
-// esperada (spec docs/in-progress/processo/k-toolkit-discover.md, critérios 9, 10 e 11). Tudo passa pela linha
+// esperada (docs/implemented/processo/verificacao-de-docs.md, modo `diff`; entregue com docs/implemented/processo/k-toolkit-discover.md). Tudo passa pela linha
 // de comando, sobre repositórios git descartáveis com datas de autor e de commit explícitas.
 
 import { after, test } from 'node:test';
@@ -110,7 +110,7 @@ function assertExpectedDate(res, docPath, by, date, label) {
   assert.ok(next.includes(`esperado conferido-em ${date}`), `${label}: linha seguinte "${next}"; stdout=${res.stdout}`);
 }
 
-// --- Critério 9: o texto da base do doc movido vem do caminho de origem --------------------------------
+// --- Doc movido: o texto da base do doc movido vem do caminho de origem --------------------------------
 
 test('diff: doc movido com git mv de implemented/ para in-progress/, código ligado mudado e conferido-em intocado, sai SEM RESOLVER', () => {
   const r = baseRepo({
@@ -226,7 +226,7 @@ test('diff: doc novo, ausente da base em qualquer pasta de estado, com conferido
   assert.equal(res.status, 0, res.stdout);
 });
 
-// --- Critério 10: erro do git não vira "doc novo" ------------------------------------------------------
+// --- Erro do git não vira "doc novo" ------------------------------------------------------
 
 test('diff: falha do git ao ler o texto da base de um doc que existe nela sai com exit 2 e a mensagem do git, em vez de resolver', () => {
   const r = baseRepo({
@@ -263,7 +263,7 @@ test('diff: falha do git ao ler o texto da base de um doc que existe nela sai co
   assert.doesNotMatch(res.stdout, lineOf('resolvido', 'docs/implemented/x.md', 'scripts/a.mjs'), `não resolve o doc; stdout=${res.stdout}`);
 });
 
-// --- Critério 11: data esperada e o aviso de hoje -----------------------------------------------------
+// --- Data esperada e o aviso de hoje -----------------------------------------------------
 
 test('diff: cada doc SEM RESOLVER ganha, na linha seguinte, o esperado conferido-em com a data de autor de referência', () => {
   const r = baseRepo({

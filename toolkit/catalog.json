@@ -275,7 +275,7 @@
     },
     "licenca": "própria do k0d3r-template (o repositório não tem arquivo LICENSE)",
     "atribuicao": "k0d3r-template (local)",
-    "adaptacao": "Escrita no toolkit (docs/in-progress/processo/k-toolkit-discover.md). A técnica de entrevista se inspira no grilling e no grill-with-docs de mattpocock/skills (MIT), sem copiar texto; o jeito de perguntar de cada harness fica em references/<harness>.md.",
+    "adaptacao": "Escrita no toolkit (docs/implemented/processo/k-toolkit-discover.md). A técnica de entrevista se inspira no grilling e no grill-with-docs de mattpocock/skills (MIT), sem copiar texto; o jeito de perguntar de cada harness fica em references/<harness>.md.",
     "dependencias": []
   },
   {

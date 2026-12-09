@@ -81,7 +81,7 @@ dois harnesses). O texto entregue está no
 | Entrega | Relatório que começa pelo resultado | pede a graduação, como hoje |
 
 **Descoberta antes da tarefa, opcional** (desde 2026-12-09,
-[`k-toolkit-discover.md`](../../in-progress/processo/k-toolkit-discover.md)). Quando o objetivo ainda é vago e a
+[`k-toolkit-discover.md`](k-toolkit-discover.md)). Quando o objetivo ainda é vago e a
 mudança vai pedir spec (editar a spec, delta ou spec nova), a pessoa pode rodar antes a skill `k-discover`, numa
 sessão separada: ela explora, entrevista uma pergunta por vez e, com o ok da pessoa, devolve um bloco que é
 colado como entrada da `k-task` (`/k-task <bloco>`). Ela não substitui nenhum passo da tabela: a investigação,

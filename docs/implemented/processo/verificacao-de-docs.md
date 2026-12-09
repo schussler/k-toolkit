@@ -78,7 +78,7 @@ comentário (`//`, `#`, `--`, `*`, `/* … */`) são ignoradas. O `stale` lê a 
   sem renomeação, um `git mv` liga o doc do caminho antigo. Rejeitado `--diff-merges=first-parent`, que datava
   pelo merge os arquivos que a base também tocou.
 - **Doc movido: a base pelo caminho de origem** (proposta do agente, aprovada com a spec
-  [`k-toolkit-discover.md`](../../in-progress/processo/k-toolkit-discover.md), 2026-12-09): a renomeação (`-M`)
+  [`k-toolkit-discover.md`](k-toolkit-discover.md), 2026-12-09): a renomeação (`-M`)
   vale só para ler o texto da base, e o conjunto alterado continua sem renomeação, para o código movido ainda ligar o
   caminho antigo; sem par do git, vale o mesmo `<área>/x.md` noutra pasta de estado, pela regra do ciclo de vida;
   um erro do git ao ler a base sai com 2, e o doc ausente da base gera aviso. Rejeitados: tratar a falha do

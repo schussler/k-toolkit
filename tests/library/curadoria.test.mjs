@@ -190,7 +190,7 @@ const PADRAO_3A = ['k-task', 'k-audit-docs'];
 const PADRAO_5B = [
   'k-feature', 'k-review', 'k-build-fix', 'k-coverage', 'k-refactor', 'k-update-docs', 'k-scan', 'k-retro',
 ];
-// Fatia B de docs/in-progress/processo/k-toolkit-discover.md: a k-discover entra como padrao.
+// docs/implemented/processo/k-toolkit-discover.md: a k-discover entra como padrao.
 const PADRAO_DISCOVER = ['k-discover'];
 
 test('criterio 3: o conjunto padrao é o da tabela (12 da fatia 2a, k-ui-design, k-e2e, k-ui-review se a licença confirmar, k-task e k-audit-docs da spec 3, os 8 comandos da fatia 5b e a k-discover)', () => {

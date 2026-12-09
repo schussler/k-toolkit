@@ -1,4 +1,4 @@
-// Fatias B e D de docs/in-progress/processo/k-toolkit-discover.md: a skill k-discover (critérios 1 a 7) e a
+// docs/implemented/processo/k-toolkit-discover.md: a skill k-discover (critérios 1 a 7) e a
 // linha do backlog do ensaio (critério 8, só essa parte).
 // Lê só o repositório real: uma SKILL.md de fixture sob tests/ seria segunda cópia com o mesmo name: e quebraria o
 // critério 1 da biblioteca (tests/library/biblioteca.test.mjs). Os critérios 2, 4, 5 e 7 são semânticos: aqui fica
