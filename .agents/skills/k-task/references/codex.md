@@ -44,7 +44,8 @@ de concluir a revisão. Relatório de agente não é evidência: leia o diff.
 Nada: o Codex não tem os hooks do Claude Code. Os portões valem pelas instruções e pelos scripts:
 
 - nunca rode portão com pipe: redirecione para arquivo, imprima o código de saída e só então leia o log;
-- nunca use `--no-verify`, force-push, push ou delete de `main`, nem operação destrutiva sem confirmação;
+- nunca use `--no-verify`, force-push, push ou delete de branch protegida (a seção `Branches protegidas` do
+  `AGENTS.md`; `main` por padrão), nem operação destrutiva sem confirmação;
 - commit só com todos os portões verdes, condicionado ao código de saída de cada um.
 
 ## Limitações declaradas

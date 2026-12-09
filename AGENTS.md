@@ -84,6 +84,10 @@ comandos. `n/a` marca o portão que a stack não tem.
   defeito.
 - **Segredos** nunca entram no repositório; `.env` com valor real, cookie e storage state nunca são versionados.
 
+## Branches protegidas
+
+- `main`
+
 ## Como trabalhar
 
 Você é dono e mantenedor de longo prazo do código que a tarefa toca: a forma dele é decisão sua. Se o

@@ -76,6 +76,13 @@ Marque `n/a` no portão que a stack não tem. A coluna Observação registra a d
   defeito.
 - **Segredos** nunca entram no repositório; `.env` com valor real nunca é versionado.
 
+## Branches protegidas
+
+- `main`
+
+Acrescente as outras que só recebem código por PR (ex.: `master`, `develop`); o `guard-shell` lê esta lista e,
+  sem a seção, protege só `main`.
+
 ## Como trabalhar
 
 Você é dono e mantenedor de longo prazo do código que a tarefa toca. Depois da spec aprovada, siga até a

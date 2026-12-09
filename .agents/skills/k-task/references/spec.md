@@ -7,7 +7,7 @@ a seção "Parada", com o plano curto.
 
 Se a seção de stack do `AGENTS.md` está vazia, não reflete o repositório ou muda com esta tarefa, a tarefa propõe
 o texto da seção e as linhas da tabela de portões (coluna "Quando": "na iteração" para os rápidos, "antes do
-commit" para os lentos).
+commit" para os lentos), mais a seção "Branches protegidas" (padrão `main`).
 
 Na primeira tarefa do repositório, dois outros trechos do `AGENTS.md` costumam ainda ser placeholder:
 

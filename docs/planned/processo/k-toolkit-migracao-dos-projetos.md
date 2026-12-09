@@ -31,7 +31,9 @@ e a seção "Perdas aceitas e itens que ficam locais" de
 4. Leve a tabela de portões do CLAUDE.md para o AGENTS.md, um comando por célula, e meça com
    `node scripts/gates/gates-time.mjs`. O `guard-shell` lê essa tabela, então não edite o
    scripts/hooks/guard-shell.mjs: ele é gerenciado, e a edição deixa o `doctor` em 1. Tire da tabela os
-   portões que perderam a razão de ser (model-routing).
+   portões que perderam a razão de ser (model-routing). Leve também a lista de `PROTECTED_BRANCHES` do guard
+   antigo para a seção `## Branches protegidas` do `AGENTS.md`, uma branch por bullet; sem a seção, o guard
+   protege só `main`.
 5. Se um teste do projeto varre os arquivos do git e quebra com EISDIR nos links de .claude/skills/, ajuste o
    teste para pular links de diretório.
 6. Rode os portões de novo: o resultado de cada um tem de ser igual ao do passo 1. Resolva os docs que o
