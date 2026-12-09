@@ -161,7 +161,11 @@ lido, inclusive os `[resolvido]` (vários têm `conferido-em` de hoje e passam s
 - [x] A — `docs-check`
 - [x] B — `k-discover`
 - [x] C — `tarefa-autonoma.md`
-- [ ] D — ensaio
+- [x] D — ensaio. Objetivo: "quero que o doctor ajude mais quem acabou de instalar o toolkit num projeto".
+  (a) uma pergunta no formato do critério 5, sem bloco; (b) cinco perguntas com as recomendações aceitas, o que
+  faltava e o bloco com as seis seções; (c) a `k-task` com o bloco classificou em "editar a spec", não
+  entrevistou ("a entrada já respondia tudo o que mudaria a forma") e chegou à parada. `git status` sem arquivo
+  novo depois de cada chamada.
 
 ## Decisões
 

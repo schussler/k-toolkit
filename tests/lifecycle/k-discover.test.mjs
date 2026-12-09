@@ -1,4 +1,5 @@
-// Fatia B de docs/in-progress/processo/k-toolkit-discover.md: a skill k-discover (critérios 1 a 7).
+// Fatias B e D de docs/in-progress/processo/k-toolkit-discover.md: a skill k-discover (critérios 1 a 7) e a
+// linha do backlog do ensaio (critério 8, só essa parte).
 // Lê só o repositório real: uma SKILL.md de fixture sob tests/ seria segunda cópia com o mesmo name: e quebraria o
 // critério 1 da biblioteca (tests/library/biblioteca.test.mjs). Os critérios 2, 4, 5 e 7 são semânticos: aqui fica
 // o piso lido no texto; o resto se confere por leitura (acceptance-verifier) e pelo ensaio do critério 8.
@@ -234,4 +235,19 @@ test('criterio 7: o inventário do Claude (.claude/README.md) tem a linha da k-d
 
 test('criterio 7: o README.md da raiz cita a k-discover', () => {
   assert.match(readText(at('README.md')), /\bk-discover\b/);
+});
+
+// --- critério 8 (fatia D) --------------------------------------------------------------------------
+// O ensaio em si (três chamadas de subagente, com `git status` limpo depois de cada uma) não é determinístico e
+// se confere pela saída na entrega. Aqui fica só a parte durável: a medição que o ensaio não faz vira linha do
+// backlog. A spec não fixa a redação nem a coluna; o piso é uma linha de dados que fale de turnos e de tempo.
+
+test('criterio 8 (só a linha do backlog): turnos e tempo, não medidos no ensaio, viram linha do backlog', () => {
+  const backlog = at('docs', 'planned', 'backlog.md');
+  assert.ok(existsSync(backlog), 'docs/planned/backlog.md não existe');
+  const rows = readText(backlog).split('\n').filter((l) => l.startsWith('|'));
+  assert.ok(rows.some((l) => /^\|\s*Item\s*\|/.test(l)), 'backlog sem o cabeçalho da tabela');
+  const data = rows.filter((l) => !/^\|\s*Item\s*\|/.test(l) && !/^\|\s*-{3}/.test(l));
+  const hits = data.filter((l) => /\bturnos?\b/i.test(l) && /\btempo\b/i.test(l));
+  assert.ok(hits.length >= 1, 'nenhuma linha do backlog registra a medição de turnos e tempo que o ensaio não faz');
 });
