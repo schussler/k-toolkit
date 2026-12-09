@@ -8,8 +8,9 @@ conferido-em: 2026-12-09
 
 # K Toolkit — o `guard-shell` lê os portões da tabela
 
-> Spec nova, a partir da migração do CRM-v0 (2026-12-09). O `guard-shell` mantém a lista de portões no próprio
-> arquivo, que é gerenciado; editá-la faz o `doctor` acusar divergência e o `update` apagá-la.
+> Entregue em 2026-12-09, a partir da migração do CRM-v0. O `guard-shell` lia os portões de uma lista fixa no
+> próprio arquivo, que é gerenciado; editá-la fazia o `doctor` acusar divergência e o `update` apagar a lista.
+> Agora a tabela do `AGENTS.md` é a fonte.
 
 ## Propósito
 
@@ -17,7 +18,7 @@ Fazer o `guard-shell` bloquear portão mascarado a partir da **tabela de portõe
 lista fixa no script. Assim o arquivo deixa de precisar de edição no projeto, o `doctor` fica em 0 depois da
 migração e o `update` não perde a lista.
 
-## Comportamento atual e evidências
+## Estado anterior e evidências (antes desta mudança)
 
 - O `guard-shell` traz `VERIFY_GATES` fixo no arquivo, com um comentário que manda ajustá-lo ao preencher a
   tabela. O arquivo é artefato **gerenciado**: o manifesto guarda o hash do que o pacote instalou.
@@ -64,7 +65,7 @@ migração e o `update` não perde a lista.
 
 ## Ferramentas do catálogo para esta tarefa
 
-**Proposta (agente).** Nenhum item. É correção de um script do toolkit, não adoção de catálogo.
+Nenhum item. É correção de um script do toolkit, não adoção de catálogo.
 
 ## Critérios de aceite
 
@@ -78,16 +79,23 @@ migração e o `update` não perde a lista.
    alcançável.
 7. Os testes do `guard-shell` cobrem os quatro casos acima, e os portões do repositório saem com 0.
 
+## Verificação
+
+- `pnpm test` → 955/955, incluindo os 7 testes de `scripts/hooks/guard-shell-tabela.test.mjs`.
+- Os portões do `AGENTS.md` saíram com 0: teste, E2E, auditoria de dependências, `docs-check diff`, `docs-check links`, catálogo e adaptadores.
+- No repositório, `pnpm test | tail`, `pnpm test:unit | tail` e `node scripts/docs-check/docs-check.mjs diff | tail` bloqueiam; a forma redirecionada com `EXIT: $?` passa.
+- A verificação independente viu os critérios 1–4, 6 e 7. O 5 foi visto contra a árvore-fonte (`init` + `doctor` 0 num projeto temporário, inclusive depois de mudar só a tabela); contra o pacote publicado 0.1.6 ficou **não conferido**, porque ele ainda não foi republicado.
+
 ## Decisões
 
-- **Ler a tabela em vez de manter lista fixa** (proposta do agente): a tabela já é a fonte única e o `gates-time`
+- **Ler a tabela em vez de manter lista fixa** (aprovada pela pessoa em 2026-12-09): a tabela já é a fonte única e o `gates-time`
   já a lê. Rejeitado manter a lista e ensinar o `doctor` a aceitar a edição, que transformaria cada projeto numa
   exceção.
-- **Casamento por prefixo do comando** (proposta do agente): cobre a sub-suíte que a tabela não lista sem voltar
+- **Casamento por prefixo do comando** (aprovada pela pessoa em 2026-12-09): cobre a sub-suíte que a tabela não lista sem voltar
   a uma lista manual. Rejeitado casar por token solto, que é o que exige a lista.
-- **Lista conservadora quando a tabela não é legível** (proposta do agente): tabela quebrada não pode desligar o
+- **Lista conservadora quando a tabela não é legível** (aprovada pela pessoa em 2026-12-09): tabela quebrada não pode desligar o
   guard. Rejeitado falhar aberto.
-- **Migração deixa de editar o script** (proposta do agente): é o que fecha o `doctor` em 0 sem exceção.
+- **Migração deixa de editar o script** (aprovada pela pessoa em 2026-12-09): é o que fecha o `doctor` em 0 sem exceção.
   Rejeitado manter a edição e documentar a divergência como aceita.
 
 ## Fora de escopo / questões em aberto
@@ -96,26 +104,3 @@ migração e o `update` não perde a lista.
   por célula. Fica no backlog.
 - Otimizar o portão de teste dos projetos: cada projeto tem a sua tarefa.
 - Windows.
-
-## Plano de build — seções de plano
-
-### Escopo e fatias
-
-| Fatia | Entrega | Critérios |
-| --- | --- | --- |
-| A — o guard lê a tabela | parser da tabela do `AGENTS.md`, casamento por prefixo, lista conservadora com aviso quando a tabela não é legível; testes do `guard-shell` | 1–4, 7 |
-| B — migração e docs | passo 4 do prompt e critério do `doctor` na spec de migração; doc do guard atualizado; `docs-check` resolvido | 5, 6 |
-
-Ordem: A e B. O `test-author` recebe a spec e a fatia antes do código correspondente.
-
-### Definição de pronto
-
-Critérios 1 a 7 verificados, portões do `AGENTS.md` verdes, `docs-check diff` e `links` em 0, e verificação
-independente sem **falhou**.
-
-### Feito vs pendente
-
-- [x] Spec aprovada (2026-12-09).
-- [x] Fatia A — o guard lê a tabela (955 testes verdes).
-- [x] Fatia B — migração e docs (`docs-check diff` e `links` em 0).
-- [x] Verificação independente e entrega (critérios 1–4, 6 e 7 vistos; 5 visto contra a árvore-fonte, não contra o pacote publicado).
