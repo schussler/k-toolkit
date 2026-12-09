@@ -11,7 +11,7 @@ A short, honest review of how the project's AI toolset served *this* session, so
 time instead of drifting. Keep it grounded in what actually happened: cite specific tools and files, and do not
 invent praise.
 
-## 1. The friction observed: three questions
+## 1. The friction observed: four questions
 
 1. **Did you use the toolset?** Which skills, agents, rules, hooks and MCPs you actually used (invoked vs.
    passively followed). Be honest about what was **written but not runnable** in this harness (an agent you
@@ -19,10 +19,13 @@ invent praise.
 2. **Benefit, or in the way?** Both, usually. Concrete wins ("the guard hook blocked a piped test run that
    would have read green") and concrete friction (noise, stale or generic content, token cost, a mandate that
    could not be executed).
-3. **What would you change?** Prioritized. Prefer changes that *prevent a recurrence* of something that bit
+3. **How long did the session wait on gates?** Sum the gate runs (the logs, or `node scripts/gates/gates-time.mjs`
+   when the table has no measured duration). When a gate "na iteração" goes over the 3-minute budget, or the
+   full round dominates the session, propose the adjustment with the measurement beside it.
+4. **What would you change?** Prioritized. Prefer changes that *prevent a recurrence* of something that bit
    you in this session.
 
-Everything below starts from the answer to question 3. A retro with no friction to fix says so and stops.
+Everything below starts from the answer to question 4. A retro with no friction to fix says so and stops.
 
 ## 2. A missing tool? `toolkit/catalog.json` first
 

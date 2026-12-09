@@ -49,7 +49,7 @@ pessoa). Comentários no código citam a spec, nunca este roadmap.
 | ✓ | Fase | Spec | Conteúdo | Critérios | SHA |
 | --- | --- | --- | --- | --- | --- |
 | ✅ | 0 — iniciar | ambas | `git mv` do roadmap e da spec dos portões para `in-progress/`; aprovação da spec dos portões | — | `5737632` |
-| ⬜ | 1 — docs alvo | ambas | `git mv` de `k-toolkit-instalador.md` e `k-toolkit-biblioteca.md` para `in-progress/`; reescrita no estado alvo | — | |
+| ✅ | 1 — docs alvo | ambas | `git mv` de `k-toolkit-instalador.md` e `k-toolkit-biblioteca.md` para `in-progress/`; reescrita no estado alvo | — | `a5419ff`, `8733143` |
 | ⬜ | 2 — P1 regras e dia zero | portões | `testing.md`, `test-author.md` + `render`, `verification.md`, template do `AGENTS.md`, `feature-lifecycle` §0, `k-retro` | 1, 2, 3, 5, 6 | |
 | ⬜ | 3 — P2 medição | portões | `scripts/gates/gates-time.mjs`, `GATE_SCRIPTS`, `package.json#files`, testes, durações na tabela deste `AGENTS.md` | 4, 7 | |
 | ⬜ | 4 — graduar portões | portões | `acceptance-verifier`, revisões, graduação com o sim da pessoa | todos | |

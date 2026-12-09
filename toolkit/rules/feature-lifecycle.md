@@ -56,7 +56,8 @@ Sessões longas: `k-compact` (com hook) sugere `/compact` nas fronteiras de fase
 
 Se a seção `## Stack` do `AGENTS.md` estiver vazia ou não refletir os arquivos do repositório, antes da primeira
 tarefa de código: detecte a stack, proponha o texto da seção e as linhas da tabela "Portões de verificação" (com
-a coluna "Quando": "na iteração" para os portões rápidos, "antes do commit" para os lentos). Se o idioma de
+a coluna "Quando": "na iteração" para os portões rápidos, "antes do commit" para os lentos), e meça a duração de
+cada portão com `node scripts/gates/gates-time.mjs`, registrada com a data na coluna Observação. Se o idioma de
 "Convenções" e "Projeto em um parágrafo" ainda forem placeholder, o idioma vira pergunta da entrevista e o
 parágrafo vira proposta na spec; tudo entra no `AGENTS.md` no primeiro commit da tarefa. Os itens de `toolkit/catalog.json` com conteúdo
 no pacote que ajudariam na tarefa (`stack`: skills de padrões e de testes da linguagem; `opcional`: skills de
