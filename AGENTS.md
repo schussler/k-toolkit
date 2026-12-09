@@ -63,7 +63,7 @@ comandos. `n/a` marca o portão que a stack não tem.
 | Auditoria de dependências | `pnpm audit --audit-level=high` | antes do commit | |
 | Docs ligados ao código alterado | `node scripts/docs-check/docs-check.mjs diff` | na iteração | todo doc listado resolvido ([`docs-writing.md`](toolkit/rules/docs-writing.md)) |
 | Links e âncoras dos docs | `node scripts/docs-check/docs-check.mjs links` | na iteração | |
-| Catálogo | `node scripts/catalog/catalog-check.mjs` | na iteração | `toolkit/catalog.json` e as skills `k-*` dizem a mesma coisa ([`k-toolkit-biblioteca.md`](docs/implemented/processo/k-toolkit-biblioteca.md)) |
+| Catálogo | `node scripts/catalog/catalog-check.mjs` | na iteração | `toolkit/catalog.json` e as skills `k-*` dizem a mesma coisa ([`k-toolkit-biblioteca.md`](docs/in-progress/processo/k-toolkit-biblioteca.md)) |
 | Adaptadores | `node scripts/render/render.mjs --check` | na iteração | `.claude/agents`, `.opencode/agents`, `.mcp.json`, `.opencode/opencode.jsonc` e `permissions.deny` iguais ao render de `toolkit/`; para corrigir, rode sem `--check` |
 
 - **Quando rodar.** Enquanto itera numa mudança, rode só os portões "na iteração", que são rápidos. Antes de

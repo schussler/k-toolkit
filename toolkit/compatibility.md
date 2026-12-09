@@ -1,7 +1,7 @@
 # K Toolkit — compatibilidade por harness
 
 Evidência datada dos ensaios T1–T7 ([`k-toolkit-spike.md`](../docs/implemented/processo/k-toolkit-spike.md),
-repetidos sobre a instalação real em [`k-toolkit-instalador.md`](../docs/implemented/processo/k-toolkit-instalador.md)).
+repetidos sobre a instalação real em [`k-toolkit-instalador.md`](../docs/in-progress/processo/k-toolkit-instalador.md)).
 **Sem `passou` na linha mais recente de cada ensaio de um harness, não há anúncio de suporte para ele.** Linhas marcadas
 `spike` provam o desenho com um protótipo à mão; não anunciam suporte. As linhas sem a marca vêm depois das
 `spike` e são as que valem para o anúncio; de cada ensaio e harness, decide a mais recente (a última da tabela):

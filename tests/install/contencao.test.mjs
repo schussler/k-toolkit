@@ -1,4 +1,4 @@
-// Critério 5 da fatia 4a de docs/implemented/processo/k-toolkit-instalador.md: nada é escrito fora de --target
+// Critério 5 da fatia 4a de docs/in-progress/processo/k-toolkit-instalador.md: nada é escrito fora de --target
 // (HOME falso, pacote de origem e vizinhos do alvo comparados antes e depois de cada comando) e caminho de
 // manifesto com `..`, absoluto ou que atravessa um diretório do alvo que é link para fora é recusado antes de
 // qualquer escrita ou remoção. A vítima fora do alvo existe e tem o hash registrado: sem isso, o comando a

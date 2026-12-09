@@ -4,13 +4,13 @@ codigo:
   - scripts/render/render.mjs
   - toolkit/catalog.json
   - scripts/hooks/docs-staleness.mjs
-conferido-em: 2026-12-08
+conferido-em: 2026-12-09
 ---
 
 # K Toolkit 5/5 — migração dos agents e comandos restantes, saída do ECC e de `/k0d3r-task`
 
 > Spec 5 de 5 do K Toolkit. Decisões comuns em
-> [`k-toolkit-biblioteca.md` › Decisões](k-toolkit-biblioteca.md#decisões).
+> [`k-toolkit-biblioteca.md` › Decisões](../../in-progress/processo/k-toolkit-biblioteca.md#decisões).
 
 ## Propósito
 
@@ -58,7 +58,7 @@ Todas entram como `padrao` no catálogo, na biblioteca `.agents/skills/` e no in
 ### Saída do ECC
 
 Saem `/sync-ecc-tools`, `scripts/ecc-sync/` (script e testes), `.claude/ecc-sync/` (catálogo e manifesto, cuja
-procedência já está em `toolkit/catalog.json` desde a [spec 2](k-toolkit-biblioteca.md)) e a linha de sync do
+procedência já está em `toolkit/catalog.json` desde a [spec 2](../../in-progress/processo/k-toolkit-biblioteca.md)) e a linha de sync do
 hook de abertura, que passa a se chamar `scripts/hooks/docs-staleness.mjs` e só avisa dos docs desatualizados.
 `docs/implemented/processo/ecc-sync.md` sai, com a troca de contrato nas **Decisões** desta spec; o
 [`toolset-backlog.md`](../../planned/processo/toolset-backlog.md) deixa de mandar consultar o catálogo do ECC. O ECC continua como
@@ -73,7 +73,7 @@ históricas de tabela ficam, com a nota "removido em 2026-12 (`k-toolkit-migraca
 
 ### Saída de `/k0d3r-task`
 
-Só depois de `/k-task` ter T1–T7 `passou` nos dois harnesses ([spec 4](k-toolkit-instalador.md)): sai
+Só depois de `/k-task` ter T1–T7 `passou` nos dois harnesses ([spec 4](../../in-progress/processo/k-toolkit-instalador.md)): sai
 `.claude/commands/k0d3r-task.md`, sem shim, e todas as referências (README, `AGENTS.md`, regras, docs de
 `implemented/`, [`tarefa-autonoma.md`](../../implemented/processo/tarefa-autonoma.md)) passam a `/k-task`. Se
 algum ensaio da spec 4 não passou, esta parte não roda e a sessão pergunta.

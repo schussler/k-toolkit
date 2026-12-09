@@ -31,7 +31,7 @@ Conferência em 2026-12-07, antes da implementação:
 
 - `scripts/install/k-toolkit.mjs#parseArgs` só aceita `--target <dir>`; um posicional cai em "opção
   desconhecida", e `resolveTarget` recusa caminho inexistente (`alvo … não existe (ENOENT)`).
-- `docs/implemented/processo/k-toolkit-instalador.md` registra "CLI Node, sem instalação global, nada no home"
+- `docs/in-progress/processo/k-toolkit-instalador.md` registra "CLI Node, sem instalação global, nada no home"
   (decisão E) e "nada é instalado globalmente" na interface.
 - `package.json` usa npm (`package-lock.json`, sem `packageManager`); os portões do `AGENTS.md` são `npm test`,
   `npm run e2e` e `npm audit`; `tests/multiharness/real/projeto.mjs` e `tests/install/pacote.test.mjs` chamam
@@ -128,7 +128,7 @@ já tem o toolkit instalado.
 `scripts/install/payload.mjs` e `scripts/render/plan.mjs` (MCP `pnpm dlx`), `scripts/install/doctor.mjs`
 (pnpm/dlx e repositório do Codex), `tests/install/`, `tests/adapters/`, `tests/multiharness/`,
 `tests/lifecycle/`, `package.json`/lockfile, `toolkit/compatibility.md`, `AGENTS.md` (stack e portões), `README.md`,
-[`k-toolkit-instalador.md`](../../implemented/processo/k-toolkit-instalador.md) (interface e decisão E),
+[`k-toolkit-instalador.md`](../../in-progress/processo/k-toolkit-instalador.md) (interface e decisão E),
 [`k-toolkit-task.md`](../../implemented/processo/k-toolkit-task.md) e [`k-toolkit-codex.md`](../../implemented/processo/k-toolkit-codex.md)
 (exemplos de MCP), e `toolkit/templates/AGENTS.md`.
 

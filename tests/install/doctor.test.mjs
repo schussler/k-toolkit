@@ -1,4 +1,4 @@
-// Critério 6 da fatia 4a de docs/implemented/processo/k-toolkit-instalador.md: o doctor sai com 1 (o código de
+// Critério 6 da fatia 4a de docs/in-progress/processo/k-toolkit-instalador.md: o doctor sai com 1 (o código de
 // "achou problema" decidido antes dos testes) e nomeia o problema para link quebrado, conteúdo divergente, MCP
 // sem versão exata, Node < 22 e OpenCode < 2.0; e só lê. Cada caso parte de uma instalação cujo doctor sai com 0
 // (o controle), com um defeito só. As versões vêm dos stubs no começo do PATH (helpers.mjs).

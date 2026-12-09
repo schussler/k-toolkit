@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// CLI do instalador (spec docs/implemented/processo/k-toolkit-instalador.md, "Interface"):
+// CLI do instalador (spec docs/in-progress/processo/k-toolkit-instalador.md, "Interface"):
 //   k-toolkit init [<destino>] | doctor | update | remove  [--target <dir>] [--harness claude,opencode,codex]
 //   [--with <ids>] [--yes] [--no-update]  (o init cria a pasta e roda git init quando o destino não existe)
 // Saídas: 0 feito; 1 o doctor achou problema; 2 recusa ou falha; 3 cancelado na prévia.

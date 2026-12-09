@@ -1,5 +1,5 @@
 // Leitura crua de toolkit/compatibility.md e do README.md para os critérios 7 e 8 de
-// docs/implemented/processo/k-toolkit-instalador.md. Cada campo é lido na própria coluna, achada pelo cabeçalho:
+// docs/in-progress/processo/k-toolkit-instalador.md. Cada campo é lido na própria coluna, achada pelo cabeçalho:
 // "Context7 4.9.6" na evidência não é versão de harness, e "Contador do spike" na evidência não é marca spike.
 
 export const RESULTS = ['passou', 'falhou', 'não testado'];

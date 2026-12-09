@@ -1,4 +1,4 @@
-// Critério 4 da fatia 4a de docs/implemented/processo/k-toolkit-instalador.md: AGENTS.md, CLAUDE.md, .mcp.json,
+// Critério 4 da fatia 4a de docs/in-progress/processo/k-toolkit-instalador.md: AGENTS.md, CLAUDE.md, .mcp.json,
 // .claude/settings.json e .opencode/opencode.jsonc do projeto mantêm o conteúdo (inclusive os comentários do
 // JSONC) depois de `init` e de `remove`; mais o JSONC inválido (recusa sem reescrever) e o arquivo preexistente
 // num caminho que o `init` escreveria (conflito, do critério 2).

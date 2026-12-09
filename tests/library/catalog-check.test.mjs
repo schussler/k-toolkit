@@ -1,4 +1,4 @@
-// Critério 2 (e o portão "Catálogo") de docs/implemented/processo/k-toolkit-biblioteca.md, fatia 2a.
+// Critério 2 (e o portão "Catálogo") de docs/in-progress/processo/k-toolkit-biblioteca.md, fatia 2a.
 // Cada fixture é um repositório descartável montado em tempo de execução, com ids fictícios (k-alfa…): uma
 // SKILL.md estática sob tests/ seria uma segunda cópia com o mesmo name: e quebraria o critério 1.
 // O checador é exercitado só pela linha de comando que a spec nomeia, `node scripts/catalog/catalog-check.mjs`,

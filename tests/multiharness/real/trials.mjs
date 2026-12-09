@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Ensaios T1–T7 sobre a instalação real (docs/implemented/processo/k-toolkit-instalador.md, "Ensaios T1–T7 sobre
+// Ensaios T1–T7 sobre a instalação real (docs/in-progress/processo/k-toolkit-instalador.md, "Ensaios T1–T7 sobre
 // a instalação real"): projeto descartável instalado pelo tarball do `pnpm pack`, /k-task e papéis reais, veredito
 // lido do registro estruturado das chamadas de ferramenta. Chamam modelos de verdade: não são portão.
 // Uso: node tests/multiharness/real/trials.mjs --harness claude|opencode --trial T1..T7 [--model <id>] [--out <dir>]

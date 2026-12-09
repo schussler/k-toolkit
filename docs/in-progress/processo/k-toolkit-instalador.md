@@ -106,7 +106,7 @@ falha". Sai com ≠ 0 quando há problema e diz qual. Estado por harness: `suppo
 
 ### Ensaios T1–T7 sobre a instalação real
 
-Os mesmos ensaios da [spec 1](k-toolkit-spike.md), agora num projeto descartável instalado pelo tarball do
+Os mesmos ensaios da [spec 1](../../implemented/processo/k-toolkit-spike.md), agora num projeto descartável instalado pelo tarball do
 `pnpm pack`, com `/k-task` real, e T6 (prévia, idempotência, update preservando edição, remove sem apagar alvo de
 link). As linhas entram em `toolkit/compatibility.md` sem a marca `spike`; o README anuncia suporte só para o
 harness com todas as linhas `passou`.
@@ -177,7 +177,7 @@ Decisões do agente sobre o que a spec deixava aberto, dentro do escopo aprovado
 - **Interface.** `node scripts/install/k-toolkit.mjs <init|doctor|update|remove> [--target <dir>]
   [--harness claude,opencode,codex] [--with <id>,…] [--yes]`; `--target` padrão é o diretório atual,
   `--harness` padrão é Claude + OpenCode, `--with` aceita ids de skill `stack` ou `opcional` do `toolkit/catalog.json` (o `opcional` desde
-  [`k-toolkit-revisores-e-portoes.md`](k-toolkit-revisores-e-portoes.md)); id
+  [`k-toolkit-revisores-e-portoes.md`](../../implemented/processo/k-toolkit-revisores-e-portoes.md)); id
   desconhecido ou item de outro tipo ou estado sai com 2 e diz qual. O `package.json` ganha `bin`
   (`k-toolkit`) e `files` (só o payload e o instalador).
 - **Saída.** 0 feito (inclusive "nada a fazer" e itens editados mantidos); 1 o `doctor` achou problema; 2
@@ -394,7 +394,7 @@ Tudo em diretório temporário, com `HOME` falso. T1–T7 rodam à mão e viram 
 ## Decisões
 
 - **CLI Node, nada gerenciado no home** (rascunho, decisão E; a instalação global por pnpm chegou na
-  [`k-toolkit-scaffolder.md`](k-toolkit-scaffolder.md), que substitui o "sem instalação global").
+  [`k-toolkit-scaffolder.md`](../../implemented/processo/k-toolkit-scaffolder.md), que substitui o "sem instalação global").
 - **Manifesto por hash** (rascunho, decisão F), **estendido para chave e bloco** (proposta do agente): o hash do
   arquivo inteiro não prova posse de `.mcp.json`, `settings.json`, `opencode.jsonc`, `AGENTS.md` e `CLAUDE.md`,
   que o projeto também edita.

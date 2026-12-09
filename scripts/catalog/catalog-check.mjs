@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Portão "Catálogo" (docs/implemented/processo/k-toolkit-biblioteca.md, seção Catálogo): confere que
+// Portão "Catálogo" (docs/in-progress/processo/k-toolkit-biblioteca.md, seção Catálogo): confere que
 // toolkit/catalog.json e as skills do toolkit dizem a mesma coisa. Sai com 1 e uma linha por defeito, cada uma
 // começando pelo id do item ou pelo caminho da skill.
 // Uso: node scripts/catalog/catalog-check.mjs

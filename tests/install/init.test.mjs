@@ -1,4 +1,4 @@
-// Critério 1 da fatia 4a de docs/implemented/processo/k-toolkit-instalador.md: init, doctor, update e remove num
+// Critério 1 da fatia 4a de docs/in-progress/processo/k-toolkit-instalador.md: init, doctor, update e remove num
 // projeto descartável, idempotência e prévia cancelada; mais a interface decidida em "Desvios técnicos decididos
 // antes dos testes da 4a" (prévia sem TTY, códigos de saída, --harness, --with, --target, payload, manifesto).
 // Os cancelamentos vêm antes do caminho feliz.

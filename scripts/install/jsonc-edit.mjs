@@ -1,4 +1,4 @@
-// Edição cirúrgica de JSON e JSONC para o instalador (docs/implemented/processo/k-toolkit-instalador.md › Posse:
+// Edição cirúrgica de JSON e JSONC para o instalador (docs/in-progress/processo/k-toolkit-instalador.md › Posse:
 // "preservando comentários e formatação"). O jsonc-parser acha os nós; o texto é emendado só no trecho do valor
 // gerenciado. O `modify` do jsonc-parser não serve: com formatação, ele reformata a linha inteira em volta da
 // edição (um valor compacto do projeto na mesma linha vira multilinha); sem formatação, a remoção dele quebra o

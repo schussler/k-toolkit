@@ -1,4 +1,4 @@
-// Regressões dos achados da revisão da fatia 4a (docs/implemented/processo/k-toolkit-instalador.md, "Correções
+// Regressões dos achados da revisão da fatia 4a (docs/in-progress/processo/k-toolkit-instalador.md, "Correções
 // da revisão da 4a"): cada teste refaz um cenário que os revisores reproduziram contra o b450aad e falhava lá.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';

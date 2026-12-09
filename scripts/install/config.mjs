@@ -1,4 +1,4 @@
-// Edição dos arquivos que o projeto divide com o instalador (spec docs/implemented/processo/k-toolkit-instalador.md):
+// Edição dos arquivos que o projeto divide com o instalador (spec docs/in-progress/processo/k-toolkit-instalador.md):
 // chaves e entradas de JSON e JSONC por jsonc-edit.mjs, preservando comentários e formatação, e o bloco entre
 // marcadores no AGENTS.md e no CLAUDE.md.
 import { parse, printParseErrorCode } from 'jsonc-parser';

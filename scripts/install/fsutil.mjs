@@ -1,4 +1,4 @@
-// Utilitários do instalador (spec docs/implemented/processo/k-toolkit-instalador.md): erro de recusa, hash,
+// Utilitários do instalador (spec docs/in-progress/processo/k-toolkit-instalador.md): erro de recusa, hash,
 // JSON canônico, contenção de caminho no alvo, escrita atômica e leitura de linha da entrada sem TTY.
 import { createHash, randomBytes } from 'node:crypto';
 import {
