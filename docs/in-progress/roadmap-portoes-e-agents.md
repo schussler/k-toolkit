@@ -61,8 +61,8 @@ pessoa). Comentários no código citam a spec, nunca este roadmap.
 | ⬜ | 4 — graduar portões | portões | `acceptance-verifier`, revisões, graduação com o sim da pessoa | todos | |
 | ✅ | 5 — iniciar agents | agents | `git mv` da spec dos agents para `in-progress/`; aprovação dela | — | `7b01fce` |
 | ✅ | 6 — A modelo do catálogo | agents | `catalog-check` (agent `stack`/`opcional`, campo `stack`), `resolveSkills`, seleção de papéis | 1, 4, parte do 3 | `05637d6` |
-| ⬜ | 7 — B agents | agents | 5 contratos, catálogo, `render` | 2, 5 | |
-| ⬜ | 8 — C skills | agents | `k-postgres` e as duas skills, 3 `opcional`, dependências de `k-go`/`k-react` | 2, 3 | |
+| ✅ | 7 — B agents | agents | 5 contratos, catálogo, `render` | 2, 5 | `897d131` |
+| ✅ | 8 — C skills | agents | `k-postgres` e as duas skills, 3 `opcional`, dependências de `k-go`/`k-react` | 2, 3 | `897d131` (com a B) |
 | ⬜ | 9 — D contagens e docs | agents | testes e docs com 21/16/4/1/4 | 6, 7 | |
 | ⬜ | 10 — E ensaio | agents | quatro cópias; paridade; portões medidos com o `gates-time` antes e depois | 8, 9 | |
 | ⬜ | 11 — graduar agents e fechar | ambas | `acceptance-verifier`, revisões, graduação com o sim da pessoa; docs da fase 1 de volta a `implemented/`; links; roadmap apagado | todos | |

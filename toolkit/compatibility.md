@@ -153,8 +153,10 @@ Os dois executores imprimem o veredito, o observável, o controle e a evidência
 
 ## Agents por harness
 
-Os 16 agents de `toolkit/agents/` são gerados para os três harnesses
-([`k-toolkit-migracao.md`](../docs/implemented/processo/k-toolkit-migracao.md), fatia 5a). Exercitados de fato:
+Os 21 agents de `toolkit/agents/` são gerados para os três harnesses
+([`k-toolkit-migracao.md`](../docs/implemented/processo/k-toolkit-migracao.md), fatia 5a; os 5 por stack e opcionais, de
+[`k-toolkit-agents-por-stack.md`](../docs/in-progress/processo/k-toolkit-agents-por-stack.md), só no projeto que os
+instala por `--with`). Exercitados de fato:
 
 - **`test-author` e `acceptance-verifier`**, nos três harnesses: pelo T2 da tabela acima (no Codex, como custom
   agents de `.codex/agents/`, chamados por `spawn_agent` com `fork_turns="none"`).
@@ -168,5 +170,7 @@ Os 16 agents de `toolkit/agents/` são gerados para os três harnesses
 - os outros 13 agents (`architect`, `code-architect`, `code-reviewer`, `code-simplifier`, `doc-updater`,
   `planner`, `pr-test-analyzer`, `refactor-cleaner`, `security-reviewer`, `silent-failure-hunter`, `tdd-guide`,
   `type-design-analyzer`, `typescript-reviewer`), nos três harnesses, e o `docs-lookup` no OpenCode e no Codex;
+- os 5 agents por stack e opcionais (`go-reviewer`, `react-reviewer`, `vue-reviewer`, `database-reviewer`,
+  `rag-pipeline-reviewer`), nos três harnesses;
 - restringir os MCPs por agent no OpenCode: o adaptador do OpenCode não muda com o campo `mcp`, e os agents de lá
   alcançam os MCPs pelo `execute` sem permissão por agent (visto nos ensaios T4 e T7).

@@ -72,7 +72,7 @@ function setMcp(root, role, mcpValue) {
   writeFileSync(file, text.replace('\ncapacidades:', `\nmcp: ${mcpValue}\ncapacidades:`));
 }
 
-/** Os 16 arquivos existem em cada uma das três pastas: sem isso, um "nenhum X" passaria no vazio. */
+/** Os 21 arquivos existem em cada uma das três pastas: sem isso, um "nenhum X" passaria no vazio. */
 function assertAllAgentsPresent() {
   const missing = AGENTS.flatMap(agentFiles).filter((rel) => !existsSync(at(rel)));
   assert.deepEqual(missing, [], 'agents sem contrato ou sem adaptador');
@@ -119,7 +119,7 @@ test('criterio 1: mcp acrescenta mcp__<servidor>__* às tools do Claude e deixa 
   assert.equal(runRender(root, ['--check']).status, 0, 'o --check acusou deriva logo depois do render');
 });
 
-// --- critério 1: os 16 contratos ---------------------------------------------------------------------
+// --- critério 1: os 21 contratos ---------------------------------------------------------------------
 
 test('criterio 1: toolkit/agents/ tem exatamente os 21 papéis (os 16 da fatia 5a e os 5 de k-toolkit-agents-por-stack.md), cada um com name, description, capacidades conhecidas e corpo', () => {
   assert.deepEqual(mdIn('toolkit/agents').map((f) => f.replace(/\.md$/, '')).sort(), [...AGENTS].sort());

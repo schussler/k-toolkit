@@ -73,7 +73,7 @@ Uso: `k-toolkit <init [<destino>]|doctor|update|remove> [--target <dir>] [--harn
 
 | Comando | O que faz |
 | --- | --- |
-| `init` | Instala a biblioteca, o `toolkit/` de runtime, os adaptadores dos harnesses escolhidos, os MCPs, os hooks (no Claude Code) e o esqueleto `docs/` onde ele não existe. `--with` acrescenta itens `stack` do catálogo (`k-go`, `k-go-test`, `k-react`, `k-react-test`, `k-vue`) e `opcional` (`accessibility`). Repetido, não muda nenhum byte. |
+| `init` | Instala a biblioteca, o `toolkit/` de runtime, os adaptadores dos harnesses escolhidos, os MCPs, os hooks (no Claude Code) e o esqueleto `docs/` onde ele não existe. `--with` acrescenta uma stack do catálogo, que traz o agent revisor dela (`k-go`, com `k-go-test`; `k-react`, com `k-react-test`; `k-vue`; `k-postgres`, com `postgres-patterns` e `database-migrations`) e itens `opcional` (as skills `accessibility`, `contract-first`, `docker-patterns` e `deployment-patterns`, e o agent `rag-pipeline-reviewer`). Repetido, não muda nenhum byte. |
 | `doctor` | Só lê. Relata, por harness, versões, links quebrados, conteúdo divergente do manifesto, Playwright, MCPs e seções esperadas do `AGENTS.md`; sai com ≠ 0 e diz qual é o problema. |
 | `update` | Traz a versão nova do pacote e preserva o que foi editado no projeto, relatando cada arquivo editado. |
 | `remove` | Apaga só o que o manifesto lista e ainda não foi editado; um link sai, o alvo dele fica. |
