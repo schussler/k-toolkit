@@ -4,10 +4,15 @@ codigo:
   - pnpm-lock.yaml
   - README.md
   - .github/workflows/publish-package.yml
-conferido-em: 2026-12-15
+conferido-em: 2026-12-16
 ---
 
 # K Toolkit — publicação automática no GitHub Packages
+
+O comando principal passou a ser `k-speckit`. `k-toolkit` segue como alias para manter as
+instalações anteriores, os marcadores de bloco e o pacote `@schussler/k-toolkit` compatíveis.
+As referências históricas ao comando antigo continuam executáveis.
+
 
 ## Propósito
 

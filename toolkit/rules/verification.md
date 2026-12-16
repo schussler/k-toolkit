@@ -36,6 +36,10 @@ Um commit vermelho que já subiu custa um `fix:` a mais no histórico; um que en
 rodam a cada ajuste ("na iteração") dos que demoram e rodam só antes do commit ("antes do commit"). Ela não
 muda a regra acima: o comando que commita roda todos os portões, os dois grupos.
 
+A tabela local pode autorizar o recorte do portão Teste por pacote e dependentes em commit
+intermediário isolado, conforme `toolkit/lifecycle/portoes.md`. Preserve todos os demais portões
+e rode a suíte completa antes de PR, entrega e no CI. Uma seleção vazia não vale como prova.
+
 **"Rodei os portões locais" e "o CI vai passar" são afirmações diferentes.** Se o CI roda portões que a tabela
 não lista, a tabela está incompleta: acrescente-os.
 

@@ -208,7 +208,7 @@ function checkPayload(pkg, target, manifest, problems, warnings) {
     const where = { harness: harnessOf(rel), all: harnessOf(rel) === null };
     const cur = inspectSafe(target, a, where, problems);
     if (cur === null || (cur.present && cur.mark === desiredMark(a))) continue;
-    const msg = `não instalado pelo k-toolkit (${cur.present ? 'o projeto tem outro conteúdo no lugar' : 'ausente'}): ${label(a)}`;
+    const msg = `não instalado pelo k-speckit (${cur.present ? 'o projeto tem outro conteúdo no lugar' : 'ausente'}): ${label(a)}`;
     if (a.preferencia) warnings.push(msg);
     else problems.push({ ...where, msg });
   }
@@ -240,9 +240,9 @@ function checkPlaywright(target, warnings) {
 export function doctor(pkg, target) {
   safePath(target, MANIFEST_REL);
   const manifest = readManifest(target);
-  out(`k-toolkit doctor em ${target}`);
+  out(`k-speckit doctor em ${target}`);
   if (!manifest) {
-    out(`problema: ${MANIFEST_REL} não existe; nada instalado pelo k-toolkit (rode o init)`);
+    out(`problema: ${MANIFEST_REL} não existe; nada instalado pelo k-speckit (rode o init)`);
     return 1;
   }
   const problems = [];

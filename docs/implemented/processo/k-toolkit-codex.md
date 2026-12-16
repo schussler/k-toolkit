@@ -1,5 +1,5 @@
 ---
-conferido-em: 2026-12-15
+conferido-em: 2026-12-16
 ---
 
 # K Toolkit — adaptador Codex

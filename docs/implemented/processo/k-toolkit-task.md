@@ -18,7 +18,7 @@ codigo:
   - toolkit/mcp.json
   - scripts/render/render.mjs
   - scripts/render/plan.mjs
-conferido-em: 2026-12-15
+conferido-em: 2026-12-16
 ---
 
 # K Toolkit 3/5 — `/k-task`, contrato do lifecycle e adaptadores Claude e OpenCode

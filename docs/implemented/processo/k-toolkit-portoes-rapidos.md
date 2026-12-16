@@ -1,5 +1,6 @@
 ---
 codigo:
+  - scripts/gates/benchmark.mjs
   - scripts/gates/iterate.mjs
   - scripts/gates/affected.mjs
   - tests/e2e/versionado.test.mjs
@@ -196,3 +197,31 @@ e aceite independente permanecem iguais.
    propagar falhas. Recorte parcial não prova ausência de regressões indiretas.
 4. Validar instalação e atualização, comparar tempos de iteração e detecção de mutações em
    consumidores isolados. Não instalar o mapa específico deste repositório nos consumidores.
+
+## K Speckit em monorepos
+
+Fatia única. Preservar aprovação, papéis independentes, portões críticos e suíte completa no PR e CI.
+
+1. Estender iterate.mjs com `--commit` opcional antes de `--`, combinável com `--list`.
+   Para `pnpm test` na raiz com script test exatamente `vitest run` ou `jest`, selecionar
+   fontes src/*.ts, tsx, js e jsx (incluindo subpastas). Vitest usa related com --run,
+   Jest --findRelatedTests. Teste editado diretamente ou commit em projeto simples usa suíte completa.
+2. Para workspace com pnpm-workspace.yaml e script raiz `pnpm -r --if-present test && pnpm test:scripts`,
+   uma única origem de pacote (pasta direta, ou functions/nome) com package.json e test Vitest ou Jest
+   usa o runner local via `pnpm --dir <pasta> exec` na iteração. No commit intermediário,
+   `pnpm --filter ...{./<pasta>} --fail-if-no-match test` cobre pacote e dependentes.
+   Edição de teste local também pode selecionar o pacote e dependentes. Alterações sem vínculo seguro,
+   scripts de raiz, configuração ou múltiplos pacotes mantêm o comando integral.
+3. O recorte de commit é opt-in pela política local. Mantê-lo desativado para mudanças críticas,
+   compartilhadas ou incertas. Rodar suíte completa antes do PR, entrega final e CI.
+   Orientar no bloco instalado e lifecycle sem sobrescrever a tabela. Testar em clone isolado do Clinic.
+4. Nome público K Speckit e comando k-speckit no pacote e README. Preservar alias k-toolkit,
+   identidade de distribuição e manifestos para atualizações. README com convite à colaboração,
+   histórico comparável de benchmarks identificando versões e limitações. Renomear GitHub se permitido.
+
+### Decisões
+
+Usar os runners existentes e habilitar o recorte de commit por política explícita. Trocar
+automaticamente a tabela de cada consumidor poderia suprimir validações críticas.
+Vincular o histórico do README ao hash do seletor identifica versões ainda não publicadas.
+A coleta roda localmente em clone autorizado, sem expor dados do consumidor no CI.

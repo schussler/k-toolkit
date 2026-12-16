@@ -7,6 +7,11 @@ Regra normativa. O detalhe de uso está em `toolkit/rules/verification.md`; o de
   repete os comandos; tabela ainda em placeholder vira pergunta à pessoa, não chute.
 - **Na iteração, só os portões marcados "na iteração"; antes de qualquer commit, todos**, mais
   `node scripts/docs-check/docs-check.mjs diff` e `node scripts/docs-check/docs-check.mjs links`, ambos com 0.
+- **Exceção local só para o alcance de Teste.** Se a tabela autorizar expressamente, um commit
+  intermediário de uma mudança isolada pode usar `--commit` no seletor instalado para testar
+  o pacote e seus dependentes. Os outros portões continuam obrigatórios. Exija suíte completa
+  em mudanças clínicas, segurança, dados, contratos compartilhados, impacto incerto, antes do
+  PR, na entrega final e no CI. Sem autorização explícita, mantenha a suíte completa por commit.
 - Na iteração, use o recorte de testes definido pelo projeto quando existir. Na dúvida sobre
   o impacto, rode a suíte completa. O recorte não substitui o portão final nem o aceite independente.
 - **Nunca mascare o código de saída.** Nada de pipe para `tail`, `head` ou `grep` num portão: redirecione para

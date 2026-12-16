@@ -12,10 +12,15 @@ codigo:
   - scripts/install/fsutil.mjs
   - scripts/install/diff.mjs
   - scripts/install/jsonc-edit.mjs
-conferido-em: 2026-12-15
+conferido-em: 2026-12-16
 ---
 
 # K Toolkit 4/5 — instalador `k-toolkit` (init, doctor, update, remove) e ensaios T1–T7
+
+O comando principal passou a ser `k-speckit`. `k-toolkit` segue como alias para manter as
+instalações anteriores, os marcadores de bloco e o pacote `@schussler/k-toolkit` compatíveis.
+As referências históricas ao comando antigo continuam executáveis.
+
 
 > Spec 4 de 5 do K Toolkit. Decisões comuns em
 > [`k-toolkit-biblioteca.md` › Decisões](k-toolkit-biblioteca.md#decisões).

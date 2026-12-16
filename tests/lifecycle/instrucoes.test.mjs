@@ -143,10 +143,10 @@ test('criterio 5: AGENTS.md tem Convenções com o idioma deste repositório (in
   assert.match(idioma, /portugu[êe]s/i);
 });
 
-test('criterio 5: AGENTS.md descreve este repositório (K Toolkit) no parágrafo do projeto, sem placeholder', () => {
+test('criterio 5: AGENTS.md descreve este repositório (K Speckit) no parágrafo do projeto, sem placeholder', () => {
   const para = section(readRequired('AGENTS.md'), 'Projeto em um parágrafo');
   assert.ok(para, 'AGENTS.md sem ## Projeto em um parágrafo');
-  assert.match(para, /K Toolkit/);
+  assert.match(para, /K Speckit/);
   assert.doesNotMatch(para, /<[^>]+>/, 'o parágrafo do projeto ainda é placeholder');
 });
 
@@ -194,7 +194,7 @@ test('criterio 5: toolkit/templates/AGENTS.md guarda os placeholders (stack vazi
   const para = section(text, 'Projeto em um parágrafo');
   assert.ok(para, 'template sem ## Projeto em um parágrafo');
   assert.match(para, /<[^>]+>/, 'o parágrafo do projeto do template não é placeholder');
-  assert.doesNotMatch(para, /K Toolkit:/, 'o template descreve o próprio toolkit');
+  assert.doesNotMatch(para, /K Speckit:/, 'o template descreve o próprio toolkit');
   const conv = section(text, 'Convenções');
   assert.ok(conv, 'template sem ## Convenções');
   assert.match(conv.split(/\n(?=- )/).find((item) => /Idioma/.test(item)) ?? '', /<[^>]+>/, 'o idioma do template não é placeholder');

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync, execFileSync } from 'node:child_process';
@@ -146,3 +147,122 @@ for (const phase of ['init', 'update']) {
     assert.match(agents.split(MARK_BEGIN)[1].split(MARK_END)[0], /scripts\/gates\/iterate\.mjs/);
   });
 }
+
+const full = ['pnpm', 'test'];
+const recursive = 'pnpm -r --if-present test && pnpm test:scripts';
+
+function pnpmProject(script = recursive) {
+  const { git, run, write } = fixture();
+  const pkg = (name, test) => JSON.stringify({ name, scripts: { test } });
+  write('package.json', pkg('root', script));
+  if (script === recursive) {
+    write('pnpm-workspace.yaml', 'packages:\n  - web\n  - functions/*\n');
+    write('web/package.json', pkg('web', 'vitest run'));
+    write('demo/package.json', pkg('demo', 'vitest run'));
+    write('demo/src/a.ts', '');
+    write('functions/api/package.json', pkg('api', 'jest'));
+    write('web/src/a.ts', '');
+    write('functions/api/src/a.ts', '');
+  }
+  git('add', '.');
+  git('-c', 'user.name=Teste', '-c', 'user.email=test@example.org', 'commit', '-qm', 'pnpm');
+  function select(...flags) {
+    const result = run('--list', ...flags, '--', ...full);
+    assert.equal(result.status, 0, result.stderr);
+    return JSON.parse(result.stdout);
+  }
+  return { write, select };
+}
+
+test('Speckit mantém suíte para pacote válido fora do workspace pnpm', () => {
+  const { write, select } = pnpmProject();
+  write('demo/src/a.ts');
+  assert.deepEqual([select(), select('--commit')], [full, full]);
+});
+
+test('Speckit mantém suíte para impacto incerto no workspace', () => {
+  for (const file of ['scripts/check.js', 'web/vitest.config.ts', 'functions/api/src/a.ts', 'shared/a.ts']) {
+    const { write, select } = pnpmProject();
+    write('web/src/a.ts');
+    write(file);
+    assert.deepEqual(select(), full, file);
+    assert.deepEqual(select('--commit'), full, file);
+  }
+});
+
+for (const file of ['src/test.js', 'src/spec.ts']) {
+  test('Speckit mantém suíte Jest para edição direta de ' + file, () => {
+    const { write, select } = pnpmProject('jest');
+    write(file);
+    assert.deepEqual(select(), full);
+  });
+}
+
+test('Speckit mantém suíte em projeto simples para commit, teste ou script não exato', () => {
+  const { write, select } = pnpmProject('jest');
+  write('src/a.js');
+  assert.deepEqual(select('--commit'), full);
+  write('src/a.test.js');
+  assert.deepEqual(select(), full);
+  const custom = pnpmProject('vitest run --coverage');
+  custom.write('src/a.js');
+  assert.deepEqual(custom.select(), full);
+});
+
+for (const [dir, script, runner] of [
+  ['web', 'vitest run', ['vitest', 'related']],
+  ['functions/api', 'jest', ['jest', '--findRelatedTests']],
+]) {
+  function related(args, prefix, files) {
+    const start = [...prefix, ...runner];
+    assert.deepEqual(args.slice(0, start.length), start);
+    const expected = script === 'jest' ? files : [...files, '--run'];
+    assert.deepEqual(args.slice(start.length).sort(), [...expected].sort());
+  }
+
+  test('Speckit seleciona fontes para ' + script, () => {
+    const { write, select } = pnpmProject(script);
+    const files = ['src/a.js', 'src/b.ts', 'src/view/c.jsx', 'src/view/d.tsx'];
+    for (const file of files) write(file);
+    const args = select();
+    related(args, args.slice(0, Math.max(0, args.indexOf(runner[0]))), files);
+  });
+
+  test('Speckit executa runner local em ' + dir, () => {
+    const { write, select } = pnpmProject();
+    write(dir + '/src/a.ts');
+    related(select(), ['pnpm', '--dir', dir, 'exec'], ['src/a.ts']);
+  });
+
+  test('Speckit inclui dependentes no commit de ' + dir, () => {
+    const { write, select } = pnpmProject();
+    write(dir + '/src/a.ts');
+    assert.deepEqual(select('--commit'), ['pnpm', '--filter', '...{./' + dir + '}', '--fail-if-no-match', 'test']);
+  });
+}
+
+test('Speckit orienta --commit no bloco e no lifecycle e preserva tabela', () => {
+  const agents = readRel(base, 'AGENTS.md');
+  assert.ok(agents.includes(table));
+  assert.match(agents.split(MARK_BEGIN)[1].split(MARK_END)[0], /--commit/);
+  assert.match(readRel(base, 'toolkit/lifecycle/portoes.md'), /--commit/);
+});
+
+test('Speckit preserva distribuição e alias e divulga o comando', () => {
+  const pkg = readPkgJson('.');
+  assert.equal(pkg.name, '@schussler/k-toolkit');
+  assert.ok(pkg.bin['k-toolkit']);
+  assert.equal(pkg.bin['k-speckit'], pkg.bin['k-toolkit']);
+  assert.match(pkg.description, /K Speckit/);
+  const readme = readRel('.', 'README.md');
+  assert.match(readme, /K Speckit/);
+  assert.match(readme, /k-speckit/);
+});
+
+test('Speckit mantém o benchmark da revisão do seletor junto ao histórico', () => {
+  const hash = createHash('sha256').update(readRel('.', cli)).digest('hex').slice(0, 12);
+  const rows = readRel('.', 'README.md').split('## Benchmarks')[1].split('## ')[0]
+    .split('\n').filter(line => /^\| (?:[a-f0-9]{12}|\d+\.\d+\.\d+) \|/.test(line));
+  assert.ok(rows.length >= 2, 'preserve a comparação anterior');
+  assert.ok(rows.at(-1).startsWith('| ' + hash + ' |'), 'atualize o benchmark de ' + hash);
+});
