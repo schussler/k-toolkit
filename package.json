@@ -3,13 +3,14 @@
   "version": "0.1.9",
   "private": false,
   "packageManager": "pnpm@11.10.0",
-  "description": "Lifecycle docs-first de tarefa para Claude Code e OpenCode, com biblioteca local de skills curadas.",
+  "description": "K Speckit — lifecycle docs-first de tarefa para Claude Code e OpenCode, com biblioteca local de skills curadas.",
   "type": "module",
   "repository": "https://github.com/schussler/k0d3r-template.git",
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
   },
   "bin": {
+    "k-speckit": "scripts/install/k-toolkit.mjs",
     "k-toolkit": "scripts/install/k-toolkit.mjs"
   },
   "files": [

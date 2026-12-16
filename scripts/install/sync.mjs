@@ -303,7 +303,7 @@ export function sync(pkg, pkgInfo, target, { mode, harness: argHarness, stack: a
     !== manifestText(manifest);
   const asks = mode === 'update' && actions.some((x) => x.kind === 'editado');
 
-  out(`k-toolkit ${mode} em ${target} (pacote ${pkgInfo.nome} ${pkgInfo.versao}; harness: ${harness.join(', ')})`);
+  out(`k-speckit ${mode} em ${target} (pacote ${pkgInfo.nome} ${pkgInfo.versao}; harness: ${harness.join(', ')})`);
   for (const d of desired.dropped) out(`Aviso: ${d.id} sai do manifesto, porque o pacote não o instala mais por --with (${d.reason})`);
   if (create) {
     out(`Criar pasta: ${target}`);
@@ -383,7 +383,7 @@ export function remove(target, { yes }) {
     return cur.mark === recordedMark(item) ? { kind: 'remover', a: item, seen: seenOf(cur) } : { kind: 'editado', a: item, item };
   });
 
-  out(`k-toolkit remove em ${target}${manifest ? '' : ` (sem manifesto: itens de ${PENDING_REL}, de um init que falhou no meio)`}`);
+  out(`k-speckit remove em ${target}${manifest ? '' : ` (sem manifesto: itens de ${PENDING_REL}, de um init que falhou no meio)`}`);
   printActions(actions, 'remove');
   if (!yes && !confirm('Remover?')) throw new Cancelled();
 

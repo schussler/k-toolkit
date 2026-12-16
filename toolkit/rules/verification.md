@@ -36,6 +36,25 @@ Um commit vermelho que já subiu custa um `fix:` a mais no histórico; um que en
 rodam a cada ajuste ("na iteração") dos que demoram e rodam só antes do commit ("antes do commit"). Ela não
 muda a regra acima: o comando que commita roda todos os portões, os dois grupos.
 
+A tabela local pode autorizar o recorte do portão Teste por pacote e dependentes em commit
+intermediário isolado, conforme `toolkit/lifecycle/portoes.md`. Preserve todos os demais portões
+e rode a suíte completa antes de PR, entrega e no CI. Uma seleção vazia não vale como prova.
+
+### E2E local por jornada
+
+Durante a edição e antes do commit, rode apenas os E2E das jornadas afetadas pelo diff da tarefa,
+incluindo commits anteriores. Sem impacto em jornada, dispense o E2E opcional e diga por quê.
+A suíte completa do portão Teste não implica executar todos os E2E. Respeite exigências explícitas
+de execução integral do projeto e mantenha os portões do CI.
+
+- Relacione as mudanças às telas e ações que as consomem, inclusive por API, permissão ou
+  componente compartilhado. Se o impacto for incerto, amplie primeiro para o módulo e só rode
+  a suíte inteira se não conseguir delimitar as jornadas.
+- Use o filtro previsto pelo projeto (arquivo, título ou rota). Confira se os casos esperados
+  rodaram. Se a seleção vier vazia, corrija o filtro ou registre a lacuna e valide a jornada
+  diretamente quando possível. Nunca declare verde um E2E ausente.
+- Informe filtro, jornadas, contagem e resultado. Após uma correção, repita os casos afetados.
+
 **"Rodei os portões locais" e "o CI vai passar" são afirmações diferentes.** Se o CI roda portões que a tabela
 não lista, a tabela está incompleta: acrescente-os.
 

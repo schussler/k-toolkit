@@ -43,7 +43,7 @@ Nenhuma regra registrada ainda. Cada regra entra numerada, com **o porquê** e o
 > de cada portão com `node scripts/gates/gates-time.mjs` para a coluna Observação. Na mesma tarefa, o
 > idioma de "Convenções" vira pergunta da entrevista e "Projeto em um parágrafo" vira proposta. A tarefa também
 > propõe na spec os itens de `toolkit/catalog.json` com conteúdo no pacote (`opcional` ou `stack`) que ajudariam
-> nela; a adoção é `k-toolkit init --with <id>`, depois da aprovação.
+> nela; a adoção é `k-speckit init --with <id>`, depois da aprovação.
 
 ## Portões de verificação
 

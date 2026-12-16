@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // CLI do instalador (spec docs/implemented/processo/k-toolkit-instalador.md, "Interface"):
-//   k-toolkit init [<destino>] | doctor | update | remove  [--target <dir>] [--harness claude,opencode,codex]
+//   k-speckit init [<destino>] | doctor | update | remove  [--target <dir>] [--harness claude,opencode,codex]
 //   [--with <ids>] [--yes] [--no-update]  (o init cria a pasta e roda git init quando o destino não existe)
 // Saídas: 0 feito; 1 o doctor achou problema; 2 recusa ou falha; 3 cancelado na prévia.
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
@@ -23,7 +23,7 @@ const ALLOWED = {
   doctor: ['--target'],
 };
 const PKG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const USAGE = 'uso: k-toolkit <init [<destino>]|doctor|update|remove> [--target <dir>] [--harness claude,opencode,codex] [--with <ids>] [--yes] [--no-update]';
+const USAGE = 'uso: k-speckit <init [<destino>]|doctor|update|remove> [--target <dir>] [--harness claude,opencode,codex] [--with <ids>] [--yes] [--no-update]';
 
 const list = (v) => v.split(',').map((x) => x.trim()).filter(Boolean);
 
@@ -124,11 +124,11 @@ try {
     process.exitCode = 3;
   } else if (err instanceof InstallError || err instanceof PlanError || err.syscall) {
     // Erro de sistema de arquivos (EACCES, ENOSPC...) também é recusa: a mensagem diz o caminho, sem stack trace.
-    process.stderr.write(`k-toolkit: ${err.message}\n`);
+    process.stderr.write(`k-speckit: ${err.message}\n`);
     process.exitCode = 2;
   } else {
     // Defeito do instalador, não recusa prevista: saída 2 (nunca o 1 do doctor) e o stack só com K_TOOLKIT_DEBUG.
-    process.stderr.write(`k-toolkit: erro interno: ${err?.message ?? err}\n`);
+    process.stderr.write(`k-speckit: erro interno: ${err?.message ?? err}\n`);
     if (process.env.K_TOOLKIT_DEBUG) process.stderr.write(`${err?.stack}\n`);
     process.exitCode = 2;
   }

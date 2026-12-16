@@ -1,6 +1,6 @@
 # AGENTS.md
 
-> Acordo de trabalho para quem constrói este repositório, pessoa ou agente, em qualquer harness (Claude Code,
+> Acordo de trabalho para quem constrói este repositório, pessoa ou agente, em qualquer harness (Claude Code, Codex,
 > OpenCode). O que é só do Claude Code fica no [`CLAUDE.md`](CLAUDE.md); as regras comuns, em
 > [`toolkit/rules/`](toolkit/rules/).
 
@@ -26,11 +26,11 @@ design**. O código implementa a spec e é revisado contra ela.
 
 ## Projeto em um parágrafo
 
-K Toolkit: instala e mantém, em projetos existentes, um lifecycle docs-first de tarefa (spec, aprovação, testes
-por contexto limpo, portões, verificação independente) para Claude Code e OpenCode, a partir de uma biblioteca
+K Speckit: instala e mantém, em projetos existentes, um lifecycle docs-first de tarefa (spec, aprovação, testes
+por contexto limpo, portões, verificação independente) para Claude Code, Codex e OpenCode, a partir de uma biblioteca
 local de skills curadas. Partes: a biblioteca `.agents/skills/k-*`, o contrato `toolkit/`, os adaptadores por
-harness e o instalador `k-toolkit`. Fora do escopo: Windows, Codex nesta versão, publicação no npm. As specs
-do K Toolkit estão em `docs/implemented/processo/`.
+harness e o instalador `k-speckit`. Fora do escopo: Windows, publicação no npm. As specs
+do K Speckit estão em `docs/implemented/processo/`.
 
 ## Regras de arquitetura
 

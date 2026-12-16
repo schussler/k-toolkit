@@ -190,9 +190,9 @@ const block = (lines) => [MARK_BEGIN, ...lines, MARK_END].join('\n');
 
 function blockArtifacts(pkg, plan, harness) {
   const agents = block([
-    '## K Toolkit',
+    '## K Speckit',
     '',
-    'O processo de tarefa é a skill `k-task`. Instalado e mantido pelo `k-toolkit`',
+    'O processo de tarefa é a skill `k-task`. Instalado e mantido pelo `k-speckit`',
     '(manifesto em `toolkit/manifest.json`): este bloco é regravado pelo `update`; escreva fora dele.',
     '',
     '### Ativação seletiva',
@@ -213,9 +213,11 @@ function blockArtifacts(pkg, plan, harness) {
     'necessárias à decisão atual.',
     '',
     'Entre edições locais, use `node scripts/gates/iterate.mjs --` seguido do comando Teste da tabela',
-    'para `node --test`, `go test ./...` ou `python3 -m pytest`. Prefira o seletor próprio do projeto se houver.',
+    'para `pnpm test` (Vitest/Jest), `node --test`, `go test ./...` ou `python3 -m pytest`. Prefira o seletor próprio do projeto se houver.',
     'Para suítes já rápidas, impacto indireto, commits anteriores ou outros comandos, rode o Teste original. Antes do commit,',
-    'rode todos os portões completos. O recorte não substitui o aceite independente.',
+    'rode todos os portões. Só com autorização local para commit intermediário não crítico, use',
+    '`node scripts/gates/iterate.mjs --commit -- pnpm test` no portão Teste. Suíte completa antes de PR, entrega e no CI.',
+    'O recorte não substitui o aceite independente.',
     ...(harness.includes('codex')
       ? [
         '',

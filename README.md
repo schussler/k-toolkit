@@ -1,9 +1,55 @@
-# K Toolkit
+# K Speckit
 
-Instala e mantém, num projeto que já existe, um processo **docs-first** de tarefa para o Claude Code, o
-OpenCode e o Codex: spec, uma parada de aprovação, testes escritos por um papel de contexto limpo, portões de verificação,
-verificação independente dos critérios de aceite e entrega com os docs resolvidos. Tudo vem de uma biblioteca
-local de skills curadas. Traz:
+**Da spec ao aceite independente, com feedback de testes a cada edição.**
+
+[Instale no seu projeto](#instalação) · [Compare os tempos](#benchmarks) · [Contribua](#como-colaborar)
+
+Para equipes que usam Claude Code, Codex ou OpenCode. Registre o que precisa mudar,
+deixe um agente independente escrever os testes e valide a entrega contra os critérios acordados.
+Durante a edição, execute primeiro os testes ligados à mudança.
+
+## Benchmarks
+
+Em um monorepo real com pnpm e Vitest, uma alteração de navegação selecionou **18 testes**
+durante a edição e **113 testes** no pacote para um commit intermediário. Os dois modos
+detectaram uma regressão introduzida no destino da navegação.
+
+| Versão ou revisão do seletor | Suíte completa | Edição | Commit intermediário |
+| --- | ---: | ---: | ---: |
+| 0.1.9 | timeout em outro pacote | integral | integral |
+| 58d81ac90b37 | mesmo comando | 14,98 s | 17,15 s |
+| 597e69af9ca9 | falha fora do pacote | 2,70 s | 9,61 s |
+| bfb40e88cada | falha fora do pacote | 4,91 s | 10,10 s |
+| 041c516050f5 | falha fora do pacote | 2,77 s | 9,95 s |
+
+**De 113 para 18 testes** representa 84% menos casos durante a edição em relação ao pacote.
+São escopos diferentes. A versão 0.1.9 encaminhou `pnpm test` integralmente. Duas tentativas
+da suíte completa pararam após 119,48 s e 145,30 s por timeout em outro pacote.
+Na nova rodada a suíte também acusou falha fora do pacote selecionado. A revisão
+`597e69af9ca9` valida a participação do pacote no workspace. Sua mediana de edição ficou
+abaixo da revisão anterior, mas a carga da máquina variou. Não atribuímos a diferença
+à mudança de código nem calculamos ganho contra uma suíte que falhou.
+
+Medição de 16/12/2026 em clone isolado, macOS, Vitest 4.1.11 e paralelismo padrão.
+Tempos de parede dos recortes em três execuções por modo, usando a mediana. Houve carga
+concorrente na máquina. O controle negativo falhou nos dois recortes, como esperado.
+A suíte completa continua obrigatória antes do PR, na entrega e no CI.
+
+## Como colaborar
+
+**Traga um caso real.** Abra uma issue com a stack, o comando de teste e o cenário lento,
+ou envie um PR com uma reprodução mínima e um controle que falhe quando o defeito voltar.
+Remova dados privados, credenciais e identificadores de clientes.
+
+Ao mudar o seletor, preserve as linhas anteriores e acrescente a nova medição na tabela.
+Na raiz deste repositório, execute `node scripts/gates/benchmark.mjs /caminho/do/clone`
+em uma cópia de confiança com a mesma edição local. Repita no mesmo ambiente, registre
+a versão anterior, a variação, o número de testes e falhas. Use `--record` depois do caminho para acrescentar a linha ao README só
+quando os comandos passam. O teste de atualização confere a revisão do seletor no histórico.
+
+## O que acompanha o projeto
+
+A instalação inclui
 
 - o ciclo de vida das specs `planned → in-progress → implemented` ([`docs/`](docs/README.md) e
   [`feature-lifecycle.md`](toolkit/rules/feature-lifecycle.md));
@@ -18,7 +64,7 @@ local de skills curadas. Traz:
   `main`), `suggest-compact` (sugere `/compact` nas fronteiras de fase) e `docs-staleness` (avisa dos docs por
   conferir);
 - os MCPs Context7 e Playwright, com versão fixada (no Codex, `disabled_tools` no lugar do `deny`);
-- o instalador `k-toolkit` (`init`, `doctor`, `update`, `remove`).
+- o instalador `k-speckit` (`init`, `doctor`, `update`, `remove`).
 
 O modelo e o esforço são escolha da sessão (`/model`, `/effort`): nenhum agent fixa modelo. O
 `.claude/settings.json` liga o conselheiro (`advisorModel`) quando a sessão é Claude Code e a conta tem o Fable;
@@ -26,7 +72,7 @@ sem isso, a sessão roda sem conselheiro e sem erro.
 
 ## Harnesses suportados
 
-O K Toolkit instalado pelo `k-toolkit` é suportado no Claude Code 2.1.337 e no OpenCode 2.2.7, em macOS: a linha
+O K Speckit instalado pelo `k-speckit` é suportado no Claude Code 2.1.337 e no OpenCode 2.2.7, em macOS: a linha
 mais recente de cada ensaio T1–T7 sobre a instalação real saiu `passou` nos dois em 2026-12-07, com data, versões,
 modelo e evidência em [`toolkit/compatibility.md`](toolkit/compatibility.md). No OpenCode, os ensaios que dependem
 de modelo rodaram com `openai/gpt-6.1-sol` (e o T5 também com `opencode/deepseek-v4.1-flash-free`). Linux e outras
@@ -44,11 +90,16 @@ Na máquina de quem usa o harness:
 - **Claude Code** e/ou **OpenCode ≥ 2.0**.
 - **`git` ≥ 2.36** (o `docs-check diff` usa `--diff-merges=remerge`), que o `scripts/docs-check/docs-check.mjs` usa para ligar docs ao código: é o portão de docs da
   tabela do `AGENTS.md`, usado pela `k-task` e pela `k-audit-docs` (a auditoria dos docs que ficaram para trás).
-- **Playwright no projeto**, para os testes E2E e o Playwright MCP. O `k-toolkit doctor` diz se ele e os
+- **Playwright no projeto**, para os testes E2E e o Playwright MCP. O `k-speckit doctor` diz se ele e os
   navegadores faltam e qual comando os prepara, sem mexer nas dependências do projeto.
 - **`gh`** (opcional): só o modo PR da `k-review` precisa dele.
 
 ## Instalação
+
+O pacote mantém o identificador `@schussler/k-toolkit` para atualizar instalações existentes.
+O CLI desta revisão é `k-speckit`. A versão 0.1.9 e automações anteriores usam o alias
+`k-toolkit`. Para testar antes da publicação, rode `node scripts/install/k-toolkit.mjs`
+no checkout em vez do comando global.
 
 A distribuição usa o GitHub Packages. O pacote é privado inicialmente e exige autenticação no escopo
 `@schussler`. O caminho mais curto é pedir o escopo de leitura de pacotes ao login do `gh` e reaproveitar o
@@ -60,7 +111,7 @@ pnpm config set --location=user @schussler:registry https://npm.pkg.github.com
 pnpm config set --location=user //npm.pkg.github.com/:_authToken "$(gh auth token)"
 
 pnpm add -g @schussler/k-toolkit
-k-toolkit init ~/projetos/novo             # cria a pasta, git init e o toolkit
+k-speckit init ~/projetos/novo             # cria a pasta, git init e o toolkit
 ```
 
 Sem o `gh`, troque `"$(gh auth token)"` por um token classic com `read:packages`, mantido fora do repositório.
@@ -70,7 +121,7 @@ está no `PATH`, rode `pnpm setup` e reabra o shell.
 O pacote é publicado automaticamente quando um merge chega à `main`. Isso não atualiza instalações globais já
 existentes: use `pnpm update -g @schussler/k-toolkit` explicitamente.
 
-Uso: `k-toolkit <init [<destino>]|doctor|update|remove> [--target <dir>] [--harness claude,opencode,codex] [--with <ids>] [--yes] [--no-update]`.
+Uso: `k-speckit <init [<destino>]|doctor|update|remove> [--target <dir>] [--harness claude,opencode,codex] [--with <ids>] [--yes] [--no-update]`.
 
 | Comando | O que faz |
 | --- | --- |
@@ -111,7 +162,7 @@ se o limite estourar, as consultas falham até a janela renovar.
 
 ## Checklist da primeira sessão no projeto
 
-- [ ] Rodar `k-toolkit doctor` e resolver o que ele apontar.
+- [ ] Rodar `k-speckit doctor` e resolver o que ele apontar.
 - [ ] Fazer a primeira tarefa de código com a **`k-task`**: ela entrevista você, para uma vez para aprovar a
       spec e depois vai até a entrega. Na primeira tarefa, ela também propõe o **Projeto em um parágrafo**, a
       seção `## Stack`, as linhas da tabela **Portões de verificação** e o idioma em **Convenções** do
@@ -131,12 +182,28 @@ se o limite estourar, as consultas falham até a janela renovar.
   catálogo primeiro e só então propõe candidatos das três fontes externas (Tech Leads Club, Matt Pocock, ECC),
   com licença e ref por item.
 - **A pessoa decide:** nada é adotado nem sobrescrito sem confirmação. Um item `stack` ou `opcional` entra por
-  `k-toolkit init --with <id>`.
+  `k-speckit init --with <id>`.
 - **O hook avisa dos docs:** o `docs-staleness`, no início de cada sessão do Claude Code, imprime uma linha
   quando há docs com código alterado desde a última conferência ou nunca conferidos; o detalhe está em
   [`verificacao-de-docs.md`](docs/implemented/processo/verificacao-de-docs.md).
 
 ## Testes durante a edição em projetos consumidores
+
+No monorepo pnpm, use o comando da tabela local. Um projeto com `vitest run` ou `jest` pode
+selecionar fontes JS/TS em `src/`. No workspace com `pnpm -r --if-present test && pnpm test:scripts`,
+o seletor reconhece uma pasta de pacote ou `functions/<pacote>`. Mudanças em vários pacotes,
+configurações, scripts de raiz ou comandos personalizados preservam a suíte completa.
+
+```sh
+node scripts/gates/iterate.mjs --list -- pnpm test
+node scripts/gates/iterate.mjs -- pnpm test
+# Somente se a política local autorizar um commit intermediário por pacote e dependentes
+node scripts/gates/iterate.mjs --commit -- pnpm test
+```
+
+A seleção por imports estáticos pode deixar de fora dependências dinâmicas. Se não encontrar
+testes, rode o comando integral. Mantenha todos os demais portões e a suíte completa para
+mudanças críticas ou compartilhadas, antes do PR, na entrega e no CI.
 
 Na raiz Git, use o comando **Teste** da tabela local depois de `--`. Para consultar a seleção
 sem rodar, acrescente `--list` antes de `--`.
@@ -154,7 +221,7 @@ não tiver par, houver remoção, renomeação ou o comando for diferente, roda 
 
 Esse recorte não percorre dependências. Para alterações compartilhadas, commits anteriores,
 comandos compostos de shell ou suítes já rápidas, use diretamente o portão original.
-Antes do commit, execute todos os portões completos. O mapa de `test:affected` deste repositório
+Por padrão, execute todos os portões completos antes do commit. O mapa de `test:affected` deste repositório
 não é instalado no consumidor.
 
 ## Desenvolvendo o toolkit
