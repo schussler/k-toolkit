@@ -117,13 +117,7 @@ ferramenta nem os arquivos abertos.
 
 ## Workflow
 
-A **`k-task`** é o caminho padrão para qualquer mudança de código, de Especificar a Encerrar, nos dois
-harnesses: investigação, entrevista (uma pergunta por vez, só o que o repositório não responde), spec, **uma
-parada para aprovação**, testes escritos pelo papel independente `test-author`, implementação até o fim,
-verificação pelo papel independente `acceptance-verifier` e entrega. Antes de tudo, ela põe a tarefa numa via
-(sem spec, correção, ajuste pontual, editar a spec, delta ou spec nova); o contrato está em `toolkit/lifecycle/`.
-Se um pedido chegar fora da `k-task` e mudar comportamento ou contrato, sugira a `k-task` antes de implementar.
-Em qualquer caso, os portões valem, incluindo `docs-check diff` e `docs-check links`.
+O contrato da `k-task` está em `toolkit/lifecycle/`. Os portões incluem `docs-check diff` e `docs-check links`.
 
 As etapas, as peças de cada uma e as iniciativas com roadmap estão em
 [`feature-lifecycle.md`](toolkit/rules/feature-lifecycle.md). Os docs seguem
@@ -136,6 +130,18 @@ As etapas, as peças de cada uma e as iniciativas com roadmap estão em
 - **PR só quando a pessoa pede** aquele PR na conversa.
 - **Graduação só com aprovação humana explícita na sessão**; o agente pergunta e nunca se autogradua.
 - Detalhe de git: [`git-workflow.md`](toolkit/rules/git-workflow.md).
+
+### Ativação seletiva
+
+Para diagnóstico, verificação local ou ajuste delimitado e reversível com escopo já autorizado,
+trabalhe diretamente. Inspecione o caminho afetado, teste, revise o diff e relate evidências.
+Mantenha os portões e aprovações do projeto. Em UI, confira teclado e largura afetada.
+Use `k-task` por pedido explícito, requisito em aberto, mudança de contrato, risco de segurança,
+migração ou impacto entre módulos. Se surgir um desses sinais, reavalie antes de ampliar o escopo.
+Na `k-task`, preserve as fases e os papéis independentes.
+Carregue outras skills só por pedido ou lacuna concreta. Use `k-ui-design` para composição nova
+ou referência visual e `k-verify` para base incerta ou verificação complexa. Leia só as referências
+necessárias à decisão atual.
 
 ## Decisões
 

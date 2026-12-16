@@ -4,7 +4,7 @@ codigo:
   - pnpm-lock.yaml
   - README.md
   - .github/workflows/publish-package.yml
-conferido-em: 2026-12-09
+conferido-em: 2026-12-15
 ---
 
 # K Toolkit — publicação automática no GitHub Packages

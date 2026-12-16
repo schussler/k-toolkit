@@ -3,7 +3,7 @@ codigo:
   - scripts/hooks/guard-shell.mjs
   - scripts/hooks/guard-shell.test.mjs
   - scripts/hooks/guard-shell-tabela.test.mjs
-conferido-em: 2026-12-09
+conferido-em: 2026-12-15
 ---
 
 # K Toolkit — o `guard-shell` lê os portões da tabela

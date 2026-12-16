@@ -1,6 +1,6 @@
 ---
 name: k-task
-description: "Processo de tarefa docs-first: investigação, classificação em vias, entrevista, spec, uma parada de aprovação, testes por papel independente, implementação até o fim, verificação independente e entrega com os docs resolvidos. Use para qualquer mudança de código, com a entrada OBJETIVO, FLUXO DESEJADO e CRITÉRIOS DE ACEITE."
+description: "Processo docs-first para pedido explícito, requisitos em aberto, contrato, segurança, migração ou impacto entre módulos. Entrada OBJETIVO, FLUXO DESEJADO e CRITÉRIOS DE ACEITE. Dispense em trabalho local simples já autorizado."
 ---
 
 # k-task — processo de tarefa

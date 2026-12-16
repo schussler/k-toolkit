@@ -244,6 +244,10 @@ test('criterio 1: num projeto sem AGENTS.md nem CLAUDE.md, os dois nascem com o 
   const agents = readRel(target, 'AGENTS.md');
   assert.ok(agents.startsWith(readRel(ROOT, 'toolkit/templates/AGENTS.md')), 'o AGENTS.md não nasce do template');
   assert.ok(agents.includes(MARK_BEGIN) && agents.includes(MARK_END), 'AGENTS.md sem o bloco');
+  const policy = readRel(ROOT, 'AGENTS.md').split('### Ativação seletiva')[1]?.split('\n##')[0].trim();
+  assert.ok(policy?.includes('k-task') && policy.includes('portões'), 'política ausente na raiz');
+  const managed = agents.split(MARK_BEGIN)[1].split(MARK_END)[0];
+  assert.ok(managed.includes(policy), 'o bloco gerenciado deve distribuir a mesma política da raiz');
   const claude = readRel(target, 'CLAUDE.md');
   assert.ok(claude.includes(MARK_BEGIN) && claude.includes(MARK_END), 'CLAUDE.md sem o bloco');
   assert.ok(claude.includes('@AGENTS.md'), 'CLAUDE.md sem @AGENTS.md');

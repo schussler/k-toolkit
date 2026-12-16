@@ -1,6 +1,6 @@
 ---
 name: k-ui-design
-description: Builds or changes frontend interfaces (components, pages, screens) with care for hierarchy, spacing, type, color, motion and copy, inside the project's existing design system, tokens and brand. Use when asked to build or restyle UI. Not for reviewing finished UI (use k-ui-review).
+description: "Design new screens, substantial layout changes or visual reference implementations using project tokens and components. For isolated fixes check the affected layout and keyboard path directly."
 ---
 
 # k-ui-design

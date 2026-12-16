@@ -84,6 +84,11 @@ para o home nem para a configuração global dos harnesses, e o manifesto com ha
 projeto. O contrato completo está em
 [`k-toolkit-instalador.md`](docs/implemented/processo/k-toolkit-instalador.md).
 
+**Ativação seletiva.** Diagnósticos e ajustes locais autorizados seguem direto com testes e revisão.
+Use `k-task` para mudanças de contrato, migrações, segurança, impacto entre módulos, decisões em aberto
+ou por pedido explícito. O bloco gerenciado do `AGENTS.md` traz os critérios. Em projetos antigos, confira
+se há uma regra local fora do bloco exigindo a skill em toda mudança. O instalador preserva esse texto.
+
 **De `/k0d3r-task` para `/k-task`:** a `k-task` é o processo de tarefa nos dois harnesses e substituiu a `/k0d3r-task`,
 que saiu em 2026-12, sem shim, depois que os ensaios T1–T7 passaram nos dois harnesses.
 

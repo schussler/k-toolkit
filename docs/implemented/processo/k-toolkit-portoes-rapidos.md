@@ -4,7 +4,7 @@ codigo:
   - package.json
   - toolkit/rules/feature-lifecycle.md
   - toolkit/templates/AGENTS.md
-conferido-em: 2026-12-09
+conferido-em: 2026-12-15
 ---
 
 # K Toolkit — portões que não custam uma semana

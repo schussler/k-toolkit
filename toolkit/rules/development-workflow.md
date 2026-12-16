@@ -1,6 +1,6 @@
 # Development Workflow
 
-Use the route in [feature-lifecycle.md](feature-lifecycle.md). Start with the affected path,
+Follow selective activation in AGENTS.md. For k-task use [feature-lifecycle.md](feature-lifecycle.md). Start with the affected path,
 existing tests and local components. Consult primary docs for uncertain API behavior.
 Research external alternatives only for a real gap, keeping private context local.
 
@@ -18,7 +18,7 @@ specific uncertainty. Follow the route’s approval and independent review requi
    - Check the project coverage policy
 
 2. **Code Review**
-   - Use **code-reviewer** agent immediately after writing code
+   - Review local edits directly. Use **code-reviewer** for k-task or a concrete review risk
    - In a `k-task`, the **acceptance-verifier** agent checks each acceptance criterion with a clean context
    - Address CRITICAL and HIGH issues
    - Fix MEDIUM issues when possible

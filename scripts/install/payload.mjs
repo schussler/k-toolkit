@@ -195,8 +195,25 @@ function blockArtifacts(pkg, plan, harness) {
     'Regras comuns em `toolkit/rules/`: o Claude Code as importa pelo `CLAUDE.md`; o OpenCode, pelo `instructions`',
     'do `.opencode/opencode.jsonc`. O processo de tarefa é a skill `k-task`. Instalado e mantido pelo `k-toolkit`',
     '(manifesto em `toolkit/manifest.json`): este bloco é regravado pelo `update`; escreva fora dele.',
+    '',
+    '### Ativação seletiva',
+    '',
+    'Para diagnóstico, verificação local ou ajuste delimitado e reversível com escopo já autorizado,',
+    'trabalhe diretamente. Inspecione o caminho afetado, teste, revise o diff e relate evidências.',
+    'Mantenha os portões e aprovações do projeto. Em UI, confira teclado e largura afetada.',
+    'Use `k-task` por pedido explícito, requisito em aberto, mudança de contrato, risco de segurança,',
+    'migração ou impacto entre módulos. Se surgir um desses sinais, reavalie antes de ampliar o escopo.',
+    'Na `k-task`, preserve as fases e os papéis independentes.',
+    'Carregue outras skills só por pedido ou lacuna concreta. Use `k-ui-design` para composição nova',
+    'ou referência visual e `k-verify` para base incerta ou verificação complexa. Leia só as referências',
+    'necessárias à decisão atual.',
     ...(harness.includes('codex')
-      ? ['', 'O Codex não importa as regras: leia em `toolkit/rules/` a regra citada quando ela valer para o trabalho.']
+      ? [
+        '',
+        'No Codex, em trabalho direto, comece pelos arquivos da tarefa e pela tabela de portões.',
+        'Não liste nem carregue o catálogo, regras ou skills por rotina. Em caso de dúvida concreta',
+        'ou exigência explícita, leia apenas a seção necessária em `toolkit/rules/`.',
+      ]
       : []),
   ]);
   const out = [{ tipo: 'bloco', arquivo: 'AGENTS.md', conteudo: agents, base: read(pkg, 'toolkit/templates/AGENTS.md').toString('utf8') }];

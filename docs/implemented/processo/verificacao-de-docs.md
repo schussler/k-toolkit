@@ -4,7 +4,7 @@ codigo:
   - scripts/hooks/docs-staleness.mjs
   - .agents/skills/k-audit-docs/SKILL.md
   - toolkit/rules/docs-writing.md
-conferido-em: 2026-12-09
+conferido-em: 2026-12-15
 ---
 
 # Verificação de docs
@@ -19,7 +19,7 @@ ficaram para trás. As regras de quem escreve estão em
 ---
 codigo:
   - caminho/relativo/arquivo.ext
-conferido-em: AAAA-MM-DD
+conferido-em: 2026-12-15
 ---
 ```
 

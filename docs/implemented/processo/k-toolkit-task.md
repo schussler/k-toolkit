@@ -18,7 +18,7 @@ codigo:
   - toolkit/mcp.json
   - scripts/render/render.mjs
   - scripts/render/plan.mjs
-conferido-em: 2026-12-09
+conferido-em: 2026-12-15
 ---
 
 # K Toolkit 3/5 — `/k-task`, contrato do lifecycle e adaptadores Claude e OpenCode
@@ -290,6 +290,13 @@ modelo), `tests/lifecycle/k-task.test.mjs` (estrutura da skill, referências exi
 harness no `SKILL.md`). Invocação real e papéis independentes: T1, T2 e T5 da [spec 4](../../implemented/processo/k-toolkit-instalador.md).
 
 ## Decisões
+
+- A entrada é seletiva. A sessão resolve trabalho local autorizado com testes e revisão própria.
+  Pedido expresso, ambiguidade, contrato, segurança, migração ou impacto entre módulos acionam
+  a `k-task` completa. O bloco gerenciado distribui a política também a projetos existentes.
+  As vias e garantias dentro da skill permanecem iguais. O benchmark de carrinho e verificação
+  teve acerto igual com custo adicional de leitura, por isso evitamos carregar o fluxo por padrão.
+  Não introduzimos níveis paralelos nem um classificador executável.
 
 - **`AGENTS.md` como instrução comum e `CLAUDE.md` mínimo** (aprovado no rascunho, 2026-12-06).
 - **Contrato do papel neutro, render por harness, sem modelo** (rascunho e decisão da pessoa de 2026-12-06 sobre

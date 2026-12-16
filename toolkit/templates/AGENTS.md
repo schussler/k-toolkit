@@ -93,7 +93,7 @@ operação destrutiva. Só diga que algo funciona se viu funcionar.
 
 ## Workflow
 
-A `k-task` é o caminho padrão para qualquer mudança de código: investigação, entrevista, spec, uma parada para
+Quando acionada, a `k-task` conduz a mudança de código pelo fluxo docs-first: investigação, entrevista, spec, uma parada para
 aprovação, testes pelo papel independente `test-author`, implementação até o fim, verificação pelo papel
 independente `acceptance-verifier` e entrega. PR só quando a pessoa pede; graduação só com aprovação humana
 explícita na sessão. Commits em Conventional Commits, uma branch por sessão, push depois de cada commit.

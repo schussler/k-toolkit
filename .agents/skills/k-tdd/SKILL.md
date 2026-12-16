@@ -1,6 +1,6 @@
 ---
 name: k-tdd
-description: "Test-driven development workflow: write a failing test first, watch it fail, implement the smallest change to green, then refactor with 80%+ coverage across unit, integration, and E2E tests. Use when writing a new feature, fixing a bug, refactoring, or when told to write failing tests first."
+description: "Use for explicit test-driven development coaching or difficult test design. Routine regression tests follow the local suite directly. In k-task preserve the independent test-author role."
 argument-hint: <path/to/*.plan.md>
 metadata:
   origin: ECC
@@ -8,16 +8,9 @@ metadata:
 
 # Test-Driven Development Workflow
 
-This skill ensures all code development follows TDD principles with comprehensive test coverage.
-
-## When to Activate
-
-- Writing new features or functionality
-- Fixing bugs or issues
-- Refactoring existing code
-- Adding API endpoints
-- Creating new components
-- Continuing from a build plan written into an in-progress spec, or another `*.plan.md` implementation plan
+Use this guide for explicit TDD coaching or difficult test design. For routine changes
+write a regression test in the existing suite. In a k-task with a spec, leave the initial
+failing tests to test-author.
 
 ## Plan Handoff
 
