@@ -52,3 +52,19 @@ test('clicar duas vezes em "Somar um" exibe 2', async ({ page }) => {
   await somarUm.click();
   await expect(valor).toHaveText('2');
 });
+
+test('contador cabe em tela estreita e funciona por teclado', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 600 });
+  await page.goto(baseUrl);
+
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#valor')).toHaveText('1');
+
+  const overflow = await page.evaluate(() => {
+    const root = document.documentElement;
+    return root.scrollWidth - root.clientWidth;
+  });
+  expect(overflow).toBe(0);
+});

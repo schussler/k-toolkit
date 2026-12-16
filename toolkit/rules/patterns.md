@@ -1,31 +1,12 @@
 # Common Patterns
 
-## Skeleton Projects
+Follow the nearest working example and preserve public contracts. For a new project,
+consider a maintained starter only when it solves concrete setup needs. Check its license,
+dependencies and fit before adoption.
 
-When implementing new functionality:
-1. Search for battle-tested skeleton projects
-2. Use parallel agents to evaluate options:
-   - Security assessment
-   - Extensibility analysis
-   - Relevance scoring
-   - Implementation planning
-3. Clone best match as foundation
-4. Iterate within proven structure
+Keep data access direct when there is one straightforward operation. Extract a repository
+when callers share persistence policy or need isolation from distinct storage backends.
+Expose only operations callers use.
 
-## Design Patterns
-
-### Repository Pattern
-
-Encapsulate data access behind a consistent interface:
-- Define standard operations: findAll, findById, create, update, delete
-- Concrete implementations handle storage details (database, API, file, etc.)
-- Business logic depends on the abstract interface, not the storage mechanism
-- Enables easy swapping of data sources and simplifies testing with mocks
-
-### API Response Format
-
-Use a consistent envelope for all API responses:
-- Include a success/status indicator
-- Include the data payload (nullable on error)
-- Include an error message field (nullable on success)
-- Include metadata for paginated responses (total, page, limit)
+Match existing API status, error and pagination conventions. Add an envelope only when
+the contract needs it. Test what clients actually receive.

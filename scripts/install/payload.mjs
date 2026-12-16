@@ -16,7 +16,7 @@ export const DEFAULT_HARNESSES = ['claude', 'opencode'];
 
 const TOOLKIT_DIRS = ['toolkit/lifecycle', 'toolkit/agents', 'toolkit/rules', 'toolkit/templates'];
 const TOOLKIT_FILES = ['toolkit/mcp.json', 'toolkit/catalog.json'];
-const GATE_SCRIPTS = ['scripts/docs-check/docs-check.mjs', 'scripts/gates/gates-time.mjs'];
+const GATE_SCRIPTS = ['scripts/docs-check/docs-check.mjs', 'scripts/gates/gates-time.mjs', 'scripts/gates/iterate.mjs'];
 const CLAUDE_HOOK_SCRIPTS = ['scripts/hooks/guard-shell.mjs', 'scripts/hooks/docs-staleness.mjs', 'scripts/hooks/suggest-compact.cjs'];
 const OPENCODE_FILES = ['.opencode/commands/k-task.md'];
 const DOCS_TEMPLATE_DIR = 'toolkit/templates/docs';
@@ -192,11 +192,37 @@ function blockArtifacts(pkg, plan, harness) {
   const agents = block([
     '## K Toolkit',
     '',
-    'Regras comuns em `toolkit/rules/`: o Claude Code as importa pelo `CLAUDE.md`; o OpenCode, pelo `instructions`',
-    'do `.opencode/opencode.jsonc`. O processo de tarefa é a skill `k-task`. Instalado e mantido pelo `k-toolkit`',
+    'O processo de tarefa é a skill `k-task`. Instalado e mantido pelo `k-toolkit`',
     '(manifesto em `toolkit/manifest.json`): este bloco é regravado pelo `update`; escreva fora dele.',
+    '',
+    '### Ativação seletiva',
+    '',
+    'Em `toolkit/rules/`, Claude Code e OpenCode carregam de início `security.md` e `verification.md`.',
+    'Rode portões sem pipe e confira o código de saída. Leia a seção aplicável antes de agir. Use `testing.md` para testes, `code-review.md` para revisão,',
+    '`docs-writing.md` para docs, `git-workflow.md` para Git e `verification.md` para portões.',
+    'Na `k-task`, siga também as leituras obrigatórias por fase. Não percorra a pasta por rotina.',
+    '',
+    'Para diagnóstico, verificação local ou ajuste delimitado e reversível com escopo já autorizado,',
+    'trabalhe diretamente. Inspecione o caminho afetado, teste, revise o diff e relate evidências.',
+    'Mantenha os portões e aprovações do projeto. Em UI, confira teclado e largura afetada.',
+    'Use `k-task` por pedido explícito, requisito em aberto, mudança de contrato, risco de segurança,',
+    'migração ou impacto entre módulos. Se surgir um desses sinais, reavalie antes de ampliar o escopo.',
+    'Na `k-task`, preserve as fases e os papéis independentes.',
+    'Carregue outras skills só por pedido ou lacuna concreta. Use `k-ui-design` para composição nova',
+    'ou referência visual e `k-verify` para base incerta ou verificação complexa. Leia só as referências',
+    'necessárias à decisão atual.',
+    '',
+    'Entre edições locais, use `node scripts/gates/iterate.mjs --` seguido do comando Teste da tabela',
+    'para `node --test`, `go test ./...` ou `python3 -m pytest`. Prefira o seletor próprio do projeto se houver.',
+    'Para suítes já rápidas, impacto indireto, commits anteriores ou outros comandos, rode o Teste original. Antes do commit,',
+    'rode todos os portões completos. O recorte não substitui o aceite independente.',
     ...(harness.includes('codex')
-      ? ['', 'O Codex não importa as regras: leia em `toolkit/rules/` a regra citada quando ela valer para o trabalho.']
+      ? [
+        '',
+        'No Codex, em trabalho direto, comece pelos arquivos da tarefa e pela tabela de portões.',
+        'Não liste nem carregue o catálogo, regras ou skills por rotina. Em caso de dúvida concreta',
+        'ou exigência explícita, leia apenas a seção necessária em `toolkit/rules/`.',
+      ]
       : []),
   ]);
   const out = [{ tipo: 'bloco', arquivo: 'AGENTS.md', conteudo: agents, base: read(pkg, 'toolkit/templates/AGENTS.md').toString('utf8') }];

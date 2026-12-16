@@ -144,7 +144,9 @@ test('criterio 7: a tabela de portões do AGENTS.md tem Teste, E2E e Auditoria c
   const rows = read('AGENTS.md').split('\n').filter((l) => l.startsWith('|'));
   const row = (name) => rows.find((l) => l.split('|')[1].trim() === name);
   assert.match(row('Teste') ?? '', /`pnpm test`/);
-  assert.match(row('Teste') ?? '', /na iteração/);
+  assert.match(row('Teste') ?? '', /antes do commit/);
+  assert.match(read('AGENTS.md'), /Teste na iteração.*`pnpm run test:affected`/);
+  assert.equal(JSON.parse(read('package.json')).scripts['test:affected'], 'node scripts/gates/affected.mjs');
   assert.match(row('E2E') ?? '', /`pnpm run e2e`/);
   assert.match(row('E2E') ?? '', /antes do commit/);
   assert.match(row('Auditoria de dependências') ?? '', /`pnpm audit --audit-level=high`/);

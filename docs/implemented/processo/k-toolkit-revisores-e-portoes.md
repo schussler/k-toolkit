@@ -12,7 +12,7 @@ codigo:
   - .agents/skills/k-task/references/construir.md
   - .github/workflows/pull-request.yml
   - scripts/docs-check/docs-check.mjs
-conferido-em: 2026-12-09
+conferido-em: 2026-12-15
 ---
 
 # K Toolkit — itens sob demanda, revisor de TypeScript e portões em PR

@@ -10,7 +10,7 @@ codigo:
   - tests/e2e/contador.spec.mjs
   - tests/e2e/fixture/server.mjs
   - toolkit/compatibility.md
-conferido-em: 2026-12-09
+conferido-em: 2026-12-15
 ---
 
 # K Toolkit 1/5 — remoção do roteamento de modelo e spike T1–T7
@@ -105,6 +105,9 @@ O teste do T7 (fixture e `*.spec.mjs`) entra versionado em `tests/e2e/`, com `@p
 como dependência de desenvolvimento, e roda no portão "E2E" (ver Portões).
 
 ### Portões que esta spec acrescenta
+
+A tabela abaixo é histórica. Para a cadência vigente de teste por impacto e suíte completa, veja
+[portões rápidos](k-toolkit-portoes-rapidos.md#iteração-por-impacto-no-próprio-toolkit).
 
 **Proposta (agente).** Entra um `package.json` na raiz (`"name": "k-toolkit"`, `"private": true`,
 `"type": "module"`, `engines.node >= 22`), que não muda o `guard-shell` nem os hooks (continuam Node puro).
@@ -214,6 +217,9 @@ Os números entre colchetes são os critérios da pessoa (C1–C8) que a spec en
   `compatibility.md` mais a saída guardada no scratchpad e resumida na entrega.
 
 ## Decisões
+
+- Além do clique do T7, o contador deve caber em 320 px e funcionar por Tab e Enter. Um botão
+  de 480 px ainda aceita ativação. Medir a largura detecta o recorte sem fixar a aparência por pixels.
 
 - **Sem roteamento de modelo no toolkit** (decisão da pessoa, 2026-12-06): o modelo e o esforço são da sessão
   e do harness; adaptadores podem usar o campo nativo, mas nenhum agent, comando ou script depende de modelo

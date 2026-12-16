@@ -378,7 +378,7 @@
     },
     "licenca": "MIT",
     "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
-    "adaptacao": "Comando do Claude reescrito como skill dos dois harnesses e renomeado para o ID k-*. Agent code-explorer (inexistente) trocado por um subagent de exploração só de leitura; o modo de chamar subagents de cada harness em references/claude.md e references/opencode.md; diz que a k-task segue o caminho padrão.",
+    "adaptacao": "Comando do Claude reescrito como skill dos dois harnesses e renomeado para o ID k-*. Agent code-explorer (inexistente) trocado por um subagent de exploração só de leitura; o modo de chamar subagents de cada harness em references/claude.md e references/opencode.md; segue a ativação seletiva do projeto.",
     "dependencias": []
   },
   {

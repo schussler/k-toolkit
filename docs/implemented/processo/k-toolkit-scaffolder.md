@@ -4,7 +4,7 @@ codigo:
   - scripts/install/doctor.mjs
   - scripts/install/sync.mjs
   - package.json
-conferido-em: 2026-12-09
+conferido-em: 2026-12-15
 ---
 
 # K Toolkit — scaffolder, instalação global e atualização

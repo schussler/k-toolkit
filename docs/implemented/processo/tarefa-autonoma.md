@@ -5,7 +5,7 @@ codigo:
   - toolkit/agents/test-author.md
   - toolkit/agents/acceptance-verifier.md
   - .agents/skills/k-task/SKILL.md
-conferido-em: 2026-12-09
+conferido-em: 2026-12-15
 ---
 
 # Tarefa autônoma: entrevista, uma parada e conferência com contexto limpo
@@ -718,11 +718,17 @@ tabela de portões e o gatilho da stack moram hoje no `AGENTS.md`. O texto dos c
   "dos 13 agents"; a contagem no código deu 7 (`planner`, `architect`, `code-reviewer`, `security-reviewer`,
   `tdd-guide`, `doc-updater`, `refactor-cleaner`).
 
+### Revisão de escopo em dezembro de 2026
+
+O plano fica na spec ou no plano curto da via. Exigir cinco documentos, buscar esqueletos e
+criar uma camada de dados em toda feature duplicava decisões antes de conhecer a necessidade.
+As regras de desenvolvimento e padrões passam a partir do código e do contrato locais.
+
 ## Fora de escopo / questões em aberto
 
 - Reescrever os prompts dos agents e as demais rules do ECC.
 - O passo 1 do `development-workflow.md` ("PRD, architecture, system_design, tech_doc, task_list"), que
-  contradiz a spec única do docs-first. Divergência anterior a esta mudança; vai para o backlog.
+  contradizia a spec única do docs-first, foi resolvido na revisão de dezembro.
 - Fixar o esforço e o modelo da sessão principal: a spec 1 os trata como recomendação com aviso.
 - Hook que force os agents de contexto limpo a receber só a spec: hoje é disciplina do brief.
 - Não conferido numa tarefa real: as vias de correção e de ajuste pontual, a proposta e a adoção das

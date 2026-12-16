@@ -3,7 +3,7 @@ codigo:
   - scripts/docs-check/docs-check.mjs
   - scripts/hooks/guard-shell.mjs
   - scripts/hooks/docs-staleness.mjs
-conferido-em: 2026-12-09
+conferido-em: 2026-12-15
 ---
 
 # Guarda de entrada dos scripts do toolset

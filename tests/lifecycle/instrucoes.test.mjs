@@ -157,14 +157,17 @@ test('criterio 5: CLAUDE.md importa @AGENTS.md numa linha própria', () => {
   readRequired('AGENTS.md');
 });
 
-test('criterio 5: CLAUDE.md importa cada uma das dez regras de toolkit/rules/, e cada alvo existe', () => {
-  const text = readRequired('CLAUDE.md');
-  const problems = [];
-  for (const r of MOVED_RULES) {
-    if (!new RegExp(`^@toolkit/rules/${r}\\.md\\s*$`, 'm').test(text)) problems.push(`sem @toolkit/rules/${r}.md`);
-    if (!existsSync(at('toolkit', 'rules', `${r}.md`))) problems.push(`toolkit/rules/${r}.md não existe`);
+test('Claude e OpenCode iniciam com segurança e verificação e a tarefa referencia todas as demais regras', () => {
+  const initial = ['toolkit/rules/security.md', 'toolkit/rules/verification.md'];
+  const imports = readRequired('CLAUDE.md').split('\n').filter(line => line.startsWith('@toolkit/'));
+  assert.deepEqual(imports, initial.map(file => '@' + file));
+  const config = readRequired('.opencode', 'opencode.jsonc').split('\n').slice(1).join('\n');
+  assert.deepEqual(JSON.parse(config).instructions, initial);
+  const task = readRequired('.agents', 'skills', 'k-task', 'SKILL.md');
+  for (const rule of MOVED_RULES) {
+    readRequired('toolkit', 'rules', rule + '.md');
+    if (rule !== 'security') assert.ok(task.includes(rule + '.md'), rule);
   }
-  assert.deepEqual(problems, []);
 });
 
 test('criterio 5: CLAUDE.md não importa de toolkit/rules/ as regras que são só do Claude', () => {

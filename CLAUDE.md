@@ -2,20 +2,8 @@
 
 @AGENTS.md
 
-## Regras comuns
-
-O OpenCode as recebe pelo `instructions`; aqui, por import:
-
-@toolkit/rules/feature-lifecycle.md
-@toolkit/rules/verification.md
-@toolkit/rules/docs-writing.md
-@toolkit/rules/git-workflow.md
-@toolkit/rules/development-workflow.md
-@toolkit/rules/testing.md
-@toolkit/rules/code-review.md
-@toolkit/rules/coding-style.md
 @toolkit/rules/security.md
-@toolkit/rules/patterns.md
+@toolkit/rules/verification.md
 
 ## Só no Claude Code
 

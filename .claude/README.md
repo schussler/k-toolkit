@@ -84,8 +84,8 @@ Nenhum: os comandos viraram skills `k-*` da biblioteca, e o processo de tarefa �
 
 ## Rules
 
-As regras comuns aos dois harnesses ficam em [`toolkit/rules/`](../toolkit/rules/): o Claude as recebe por
-`@toolkit/rules/<regra>.md` no `CLAUDE.md`. Ficam em `rules/common/` só as do Claude: `agents.md`, `hooks.md` e
+Das regras comuns de [`toolkit/rules/`](../toolkit/rules/), só `security.md` e `verification.md` são importadas pelo
+`CLAUDE.md`. As demais seguem a atividade e a fase da tarefa. Ficam em `rules/common/` só as do Claude: `agents.md`, `hooks.md` e
 `performance.md`.
 
 | Rule | Origem | O que cobre |

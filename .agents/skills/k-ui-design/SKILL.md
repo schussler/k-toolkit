@@ -1,6 +1,6 @@
 ---
 name: k-ui-design
-description: Builds or changes frontend interfaces (components, pages, screens) with care for hierarchy, spacing, type, color, motion and copy, inside the project's existing design system, tokens and brand. Use when asked to build or restyle UI. Not for reviewing finished UI (use k-ui-review).
+description: "Design new screens, substantial layout changes or visual reference implementations using project tokens and components. For isolated fixes check the affected layout and keyboard path directly."
 ---
 
 # k-ui-design
@@ -27,9 +27,21 @@ What exists wins over taste, including over the guidance below. If the existing 
 references call weak (a generic font, a pure-black text color), follow the system and mention the trade-off in
 one line; changing the system is the person's decision, not a side effect of a component.
 
-**Only when nothing exists** (a new project, a prototype with no brand), propose a direction in two or three
-lines (purpose, tone, type, palette) and ask before building on it. Prefer system fonts and a small palette
-until the person chooses otherwise.
+## Match the task
+
+For a supplied reference, inspect each width before styling. Map visible regions to the actual
+markup. Match the outer bounds, reading order, column proportions and stacking first, then
+align baselines, line breaks, controls and whitespace. Check what appears above the fold.
+Keep secondary and initially hidden UI in its intended state. Avoid adding a new visual theme.
+
+For a new composition, start with the user's primary action and group supporting information
+around it. Reuse the product's visual language. If none exists, choose a coherent direction
+based on audience and content. Ask only when a missing decision would materially change it.
+
+Budget the available width inside each container. Include padding, borders, intrinsic control
+sizes and every gap. A grid with N tracks pays for N−1 gaps even when one item spans them all.
+For a stacked layout start with one track and enable columns and spans only when they fit.
+Let flexible children shrink and wrap. Fix the oversized element instead of clipping the page.
 
 ## Craft guidance
 
@@ -51,11 +63,18 @@ These apply inside the system you found. Each links to a reference with the deta
 - **UX writing** ([reference](references/ux-writing.md)): specific verb + object labels, errors that say what
   happened and what to do, empty states that teach.
 
-## Before you hand it over
+## Check the result
 
-- The screen uses the project's components and tokens; any new value is either a new token proposed to the
-  person or a one-off with a reason.
-- Keyboard and screen-reader paths work: focus order, labels, roles.
-- Loading, empty and error states exist.
-- It looks right at the project's breakpoints.
-- If the change is visible, say how it was checked (screenshot, story, browser) and what was not checked.
+For a new screen, layout change or visual reference, identify the main task and what should
+draw attention first. Render realistic content at a narrow and a wide project width. Inspect
+both screenshots beside the reference or a neighbouring screen at matching scale. Compare
+reading order, type emphasis, shared edges, spacing within and between groups, and density.
+Remove competing decoration. Stress long labels and check for clipping and unintended scroll.
+
+Exercise the changed journey by keyboard. Check visible focus, accessible names and feedback,
+including pending, empty, error and recovery states where applicable. Fix observed defects and
+repeat the same view and action. For a local copy or token edit, check the affected region
+and likely failure (such as wrapping or contrast). Skip visual work for invisible changes.
+
+Report widths, states and observed results. Name missing evidence when a browser, reference,
+data or assistive technology was unavailable. A screenshot cannot prove keyboard access.

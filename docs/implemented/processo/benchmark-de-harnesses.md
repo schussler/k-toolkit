@@ -1,5 +1,5 @@
 ---
-conferido-em: 2026-12-09
+conferido-em: 2026-12-15
 ---
 
 # Benchmark de harnesses — prompt único e resultados

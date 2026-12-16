@@ -84,6 +84,11 @@ para o home nem para a configuração global dos harnesses, e o manifesto com ha
 projeto. O contrato completo está em
 [`k-toolkit-instalador.md`](docs/implemented/processo/k-toolkit-instalador.md).
 
+**Ativação seletiva.** Diagnósticos e ajustes locais autorizados seguem direto com testes e revisão.
+Use `k-task` para mudanças de contrato, migrações, segurança, impacto entre módulos, decisões em aberto
+ou por pedido explícito. O bloco gerenciado do `AGENTS.md` traz os critérios. Em projetos antigos, confira
+se há uma regra local fora do bloco exigindo a skill em toda mudança. O instalador preserva esse texto.
+
 **De `/k0d3r-task` para `/k-task`:** a `k-task` é o processo de tarefa nos dois harnesses e substituiu a `/k0d3r-task`,
 que saiu em 2026-12, sem shim, depois que os ensaios T1–T7 passaram nos dois harnesses.
 
@@ -130,6 +135,27 @@ se o limite estourar, as consultas falham até a janela renovar.
 - **O hook avisa dos docs:** o `docs-staleness`, no início de cada sessão do Claude Code, imprime uma linha
   quando há docs com código alterado desde a última conferência ou nunca conferidos; o detalhe está em
   [`verificacao-de-docs.md`](docs/implemented/processo/verificacao-de-docs.md).
+
+## Testes durante a edição em projetos consumidores
+
+Na raiz Git, use o comando **Teste** da tabela local depois de `--`. Para consultar a seleção
+sem rodar, acrescente `--list` antes de `--`.
+
+```sh
+node scripts/gates/iterate.mjs -- node --test
+node scripts/gates/iterate.mjs -- go test ./...
+node scripts/gates/iterate.mjs -- python3 -m pytest
+```
+
+O seletor considera arquivos novos, staged e edições desde HEAD. Para Node procura pares
+`src/x.js` e `src/x.test.js` ou `tests/x.test.js` (também mjs e cjs). Para Python espelha
+`src/x.py` em `tests/test_x.py`. Em Go usa o pacote com testes locais. Se qualquer mudança
+não tiver par, houver remoção, renomeação ou o comando for diferente, roda o comando inteiro.
+
+Esse recorte não percorre dependências. Para alterações compartilhadas, commits anteriores,
+comandos compostos de shell ou suítes já rápidas, use diretamente o portão original.
+Antes do commit, execute todos os portões completos. O mapa de `test:affected` deste repositório
+não é instalado no consumidor.
 
 ## Desenvolvendo o toolkit
 

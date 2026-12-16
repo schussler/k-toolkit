@@ -4,7 +4,7 @@ codigo:
   - scripts/render/render.mjs
   - toolkit/catalog.json
   - scripts/hooks/docs-staleness.mjs
-conferido-em: 2026-12-09
+conferido-em: 2026-12-15
 ---
 
 # K Toolkit 5/5 — migração dos agents e comandos restantes, saída do ECC e de `/k0d3r-task`

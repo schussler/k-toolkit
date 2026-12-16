@@ -5,7 +5,7 @@ codigo:
   - scripts/hooks/guard-shell-tabela.test.mjs
   - scripts/hooks/guard-shell-correcoes.test.mjs
   - toolkit/templates/AGENTS.md
-conferido-em: 2026-12-09
+conferido-em: 2026-12-15
 ---
 
 # K Toolkit — correções do guard-shell: variável, variantes e branches protegidas

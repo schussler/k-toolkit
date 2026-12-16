@@ -3,7 +3,7 @@ codigo:
   - scripts/catalog/catalog-check.mjs
   - scripts/install/payload.mjs
   - toolkit/catalog.json
-conferido-em: 2026-12-09
+conferido-em: 2026-12-15
 ---
 
 # K Toolkit — revisores por stack e opcionais

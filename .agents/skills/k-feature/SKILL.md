@@ -1,6 +1,6 @@
 ---
 name: k-feature
-description: Guided feature development that understands the existing code before writing new code — discovery, exploration, clarifying questions, architecture, implementation, quality review and summary. Use when the person asks for a guided feature build outside the k-task; the k-task stays the default path for a code change.
+description: Guided feature development that understands the existing code before writing new code — discovery, exploration, clarifying questions, architecture, implementation, quality review and summary. Use when the person asks for a guided feature build outside the k-task and the selective activation policy permits it.
 license: MIT
 metadata:
   origin: ECC

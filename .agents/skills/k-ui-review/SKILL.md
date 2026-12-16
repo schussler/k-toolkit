@@ -13,16 +13,29 @@ skill text is the toolkit's own.
 ## How to review
 
 1. Read [`references/guideline.md`](references/guideline.md).
-2. Read the files the person named; if none, ask for files or a pattern instead of reviewing the whole repository.
+2. Read the files the person named; otherwise use the scoped UI diff. Ask only if the target is unclear.
 3. Find what the project already decided (design system, tokens, components, lint rules, accessibility
-   statement). A guideline the project deliberately overrides is not a finding; mention it once as context.
+   statement). Respect deliberate style choices. Still report demonstrated barriers to access.
 4. Check each file against the rules that apply to it.
+
+For layout changes, compare the same content and state at each reference width. Check the
+first mismatched region in reading order, including wrapping, alignment and displaced actions.
+Inspect the narrow layout and both sides of a changed breakpoint. Try long content.
+
+Check document scrollWidth against clientWidth and inspect the bounds of visible controls
+inside their containers. Hidden overflow can conceal inaccessible content even when these
+widths match. Trace the first overflow to its cause, including gaps and minimum widths.
+Allow intentional local scrolling when all content remains reachable.
+
+For interaction changes, follow the keyboard path through the changed state and back.
+Check that focus stays visible and unobscured. Record viewport, state and reproduction
+steps. Without a runnable target distinguish source evidence from unverified behavior.
 
 ## What counts as a finding
 
 Each finding is **grounded**:
 
-- `file:line`, the code at that line, the rule it breaks (quoted from the guideline, with its section), and why
+- `file:line`, the code at that line, the rule it breaks (guideline section, project requirement or supplied reference), and why
   it matters for a user (who is affected and how);
 - a concrete fix, using the project's components and tokens when they exist.
 

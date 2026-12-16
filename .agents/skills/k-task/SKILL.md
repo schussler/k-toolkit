@@ -1,6 +1,6 @@
 ---
 name: k-task
-description: "Processo de tarefa docs-first: investigação, classificação em vias, entrevista, spec, uma parada de aprovação, testes por papel independente, implementação até o fim, verificação independente e entrega com os docs resolvidos. Use para qualquer mudança de código, com a entrada OBJETIVO, FLUXO DESEJADO e CRITÉRIOS DE ACEITE."
+description: "Processo docs-first para pedido explícito, requisitos em aberto, contrato, segurança, migração ou impacto entre módulos. Entrada OBJETIVO, FLUXO DESEJADO e CRITÉRIOS DE ACEITE. Dispense em trabalho local simples já autorizado."
 ---
 
 # k-task — processo de tarefa
@@ -60,6 +60,13 @@ A regra das vias está em `toolkit/lifecycle/vias.md`; como investigar e classif
 [references/vias.md](references/vias.md).
 
 ## Fases, em ordem
+
+Em `toolkit/rules/`, leia `feature-lifecycle.md` antes de classificar, inclusive o dia zero.
+Antes de cada atividade leia as seções aplicáveis, sem repetir o que já está no contexto.
+Para especificar e documentar use `docs-writing.md`. Para construir use `development-workflow.md`,
+`coding-style.md`, `testing.md` e, ao decidir padrões, `patterns.md`. Confira `security.md` antes de
+tocar dados ou permissões. Antes de rodar portões use `verification.md`, para revisar `code-review.md`
+e antes das operações Git `git-workflow.md`. Essas leituras complementam o contrato abaixo.
 
 | Fase | O que acontece | Leia |
 | --- | --- | --- |

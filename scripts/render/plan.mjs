@@ -210,11 +210,12 @@ function refuseUnknownKeys(obj, allowed, where) {
   if (unknown.length) throw new PlanError(`${where}: chave ${unknown.join(', ')} fora de ${allowed.join(', ')}`);
 }
 
-function loadRules(root) {
-  const dir = path.join(root, 'toolkit', 'rules');
-  if (!existsSync(dir)) throw new PlanError('toolkit/rules/ não existe');
-  const rules = sortedNames(dir).filter((f) => f.endsWith('.md')).map((f) => `toolkit/rules/${f}`);
-  if (!rules.length) throw new PlanError('toolkit/rules/ não tem nenhuma regra .md no primeiro nível');
+// O instalador copia a pasta completa. Segurança e integridade dos portões valem em toda sessão.
+function initialRules(root) {
+  const rules = ['toolkit/rules/security.md', 'toolkit/rules/verification.md'];
+  for (const rule of rules) {
+    if (!existsSync(path.join(root, rule))) throw new PlanError(`${rule} não existe`);
+  }
   return rules;
 }
 
@@ -272,5 +273,5 @@ export const claudeDeny = (servers) => servers.flatMap((s) => s.deny.map((tool) 
 /** Contrato lido e validado de `root`: papéis, servidores MCP e regras. Lança `PlanError` com fonte inválida. */
 export function loadPlan(root) {
   const servers = loadMcp(root);
-  return { roles: loadRoles(root, servers.map((s) => s.name)), servers, rules: loadRules(root) };
+  return { roles: loadRoles(root, servers.map((s) => s.name)), servers, rules: initialRules(root) };
 }
