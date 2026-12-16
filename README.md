@@ -136,6 +136,27 @@ se o limite estourar, as consultas falham até a janela renovar.
   quando há docs com código alterado desde a última conferência ou nunca conferidos; o detalhe está em
   [`verificacao-de-docs.md`](docs/implemented/processo/verificacao-de-docs.md).
 
+## Testes durante a edição em projetos consumidores
+
+Na raiz Git, use o comando **Teste** da tabela local depois de `--`. Para consultar a seleção
+sem rodar, acrescente `--list` antes de `--`.
+
+```sh
+node scripts/gates/iterate.mjs -- node --test
+node scripts/gates/iterate.mjs -- go test ./...
+node scripts/gates/iterate.mjs -- python3 -m pytest
+```
+
+O seletor considera arquivos novos, staged e edições desde HEAD. Para Node procura pares
+`src/x.js` e `src/x.test.js` ou `tests/x.test.js` (também mjs e cjs). Para Python espelha
+`src/x.py` em `tests/test_x.py`. Em Go usa o pacote com testes locais. Se qualquer mudança
+não tiver par, houver remoção, renomeação ou o comando for diferente, roda o comando inteiro.
+
+Esse recorte não percorre dependências. Para alterações compartilhadas, commits anteriores,
+comandos compostos de shell ou suítes já rápidas, use diretamente o portão original.
+Antes do commit, execute todos os portões completos. O mapa de `test:affected` deste repositório
+não é instalado no consumidor.
+
 ## Desenvolvendo o toolkit
 
 Neste repositório: `pnpm ci`, `pnpm exec playwright install --only-shell chromium` e os portões da tabela do

@@ -1,5 +1,6 @@
 ---
 codigo:
+  - scripts/gates/iterate.mjs
   - scripts/gates/affected.mjs
   - tests/e2e/versionado.test.mjs
   - scripts/install/payload.mjs
@@ -174,3 +175,24 @@ Fatia única aprovada para reduzir o tempo entre edições preservando o lifecyc
    da raiz dentro de pnpm test. Manter controle negativo e isolamento. Preservar aprovação e papéis.
 4. Comparar tempos e detecção por mutações em cópias isoladas. Documentar limites e uso do recorte
    na iteração. A seleção é local a este repositório.
+
+## Seleção adaptativa nos consumidores
+
+Fatia única. O instalador entrega `scripts/gates/iterate.mjs` e orienta no bloco gerenciado de
+AGENTS.md, sem substituir a tabela local. A seleção serve ao Teste durante edições. O comando
+completo da tabela continua obrigatório antes de cada commit e no CI. Aprovação, autoria de testes
+e aceite independente permanecem iguais.
+
+1. Na raiz Git do consumidor, `node scripts/gates/iterate.mjs -- node --test` executa o comando
+   informado após o separador, restringindo a arquivos correspondentes quando seguro.
+   Também aceita `go test ./...` e `python3 -m pytest`. Com `--list` antes de `--`, imprime
+   os argumentos efetivos como array JSON sem rodar. Sem comando ou erro do Git sai com falha.
+2. Somar mudanças staged, locais e novas não ignoradas, sem duplicar. Node associa src/x.js
+   a tests/x.test.js ou src/x.test.js (também .mjs e .cjs com mesma extensão), Python associa
+   src/x.py a tests/test_x.py, inclusive subpastas espelhadas. Testes editados nesses padrões
+   entram diretamente. Go seleciona o pacote do arquivo .go com teste local, inclusive na raiz.
+3. Sem mudanças, exclusão, renomeação, configuração, arquivo sem par, comando diferente ou
+   impacto misto desconhecido, rodar o comando original inteiro. Sem shell, preservar argumentos e
+   propagar falhas. Recorte parcial não prova ausência de regressões indiretas.
+4. Validar instalação e atualização, comparar tempos de iteração e detecção de mutações em
+   consumidores isolados. Não instalar o mapa específico deste repositório nos consumidores.

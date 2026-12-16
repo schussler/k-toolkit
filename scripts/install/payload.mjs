@@ -16,7 +16,7 @@ export const DEFAULT_HARNESSES = ['claude', 'opencode'];
 
 const TOOLKIT_DIRS = ['toolkit/lifecycle', 'toolkit/agents', 'toolkit/rules', 'toolkit/templates'];
 const TOOLKIT_FILES = ['toolkit/mcp.json', 'toolkit/catalog.json'];
-const GATE_SCRIPTS = ['scripts/docs-check/docs-check.mjs', 'scripts/gates/gates-time.mjs'];
+const GATE_SCRIPTS = ['scripts/docs-check/docs-check.mjs', 'scripts/gates/gates-time.mjs', 'scripts/gates/iterate.mjs'];
 const CLAUDE_HOOK_SCRIPTS = ['scripts/hooks/guard-shell.mjs', 'scripts/hooks/docs-staleness.mjs', 'scripts/hooks/suggest-compact.cjs'];
 const OPENCODE_FILES = ['.opencode/commands/k-task.md'];
 const DOCS_TEMPLATE_DIR = 'toolkit/templates/docs';
@@ -211,6 +211,11 @@ function blockArtifacts(pkg, plan, harness) {
     'Carregue outras skills só por pedido ou lacuna concreta. Use `k-ui-design` para composição nova',
     'ou referência visual e `k-verify` para base incerta ou verificação complexa. Leia só as referências',
     'necessárias à decisão atual.',
+    '',
+    'Entre edições locais, use `node scripts/gates/iterate.mjs --` seguido do comando Teste da tabela',
+    'para `node --test`, `go test ./...` ou `python3 -m pytest`. Prefira o seletor próprio do projeto se houver.',
+    'Para suítes já rápidas, impacto indireto, commits anteriores ou outros comandos, rode o Teste original. Antes do commit,',
+    'rode todos os portões completos. O recorte não substitui o aceite independente.',
     ...(harness.includes('codex')
       ? [
         '',
