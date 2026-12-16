@@ -57,7 +57,7 @@ substitui revisão independente. Os 15 agents foram incorporados pela
   só do Claude). **`CLAUDE.md`** fica com `@AGENTS.md` e só as particularidades do Claude (hooks, conselheiro,
   invocação de agents).
 - As regras de processo que valem para os dois harnesses saem de `.claude/rules/common/` para `toolkit/rules/`.
-  Claude Code e OpenCode recebem automaticamente apenas `security.md`. As demais regras ficam
+  Claude Code e OpenCode recebem automaticamente `security.md` e `verification.md`. As demais regras ficam
   disponíveis no disco e são lidas conforme a atividade. A `k-task` exige o lifecycle antes da classificação
   e as regras de cada fase antes da execução. Aprovação, papéis independentes e portões permanecem obrigatórios.
 - **Este repositório deixa de ser um template copiado** e passa a ser a fonte do K Toolkit. O texto de
@@ -293,8 +293,8 @@ harness no `SKILL.md`). Invocação real e papéis independentes: T1, T2 e T5 da
 ## Decisões
 
 - **Carga seletiva.** O plano compartilha a lista inicial entre instalador e render. Mantemos segurança
-  desde o início e adiamos as outras nove regras até a ação correspondente. Importar todas mesmo em
-  diagnósticos consumia contexto. A política de entrada e as fases da skill orientam a leitura explícita.
+  e verificação desde o início. No ensaio sem hooks com apenas segurança, o Claude tentou usar pipes
+  nos portões em quatro de quatro execuções. Adiamos as outras oito regras para reduzir o contexto. A política de entrada e as fases da skill orientam a leitura explícita.
   Os ensaios de importação abaixo registram o desenho anterior.
 
 - A entrada é seletiva. A sessão resolve trabalho local autorizado com testes e revisão própria.

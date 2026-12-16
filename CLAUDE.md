@@ -3,6 +3,7 @@
 @AGENTS.md
 
 @toolkit/rules/security.md
+@toolkit/rules/verification.md
 
 ## Só no Claude Code
 

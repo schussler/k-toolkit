@@ -157,8 +157,8 @@ test('criterio 5: CLAUDE.md importa @AGENTS.md numa linha própria', () => {
   readRequired('AGENTS.md');
 });
 
-test('Claude e OpenCode iniciam só com segurança e a tarefa referencia todas as demais regras', () => {
-  const initial = ['toolkit/rules/security.md'];
+test('Claude e OpenCode iniciam com segurança e verificação e a tarefa referencia todas as demais regras', () => {
+  const initial = ['toolkit/rules/security.md', 'toolkit/rules/verification.md'];
   const imports = readRequired('CLAUDE.md').split('\n').filter(line => line.startsWith('@toolkit/'));
   assert.deepEqual(imports, initial.map(file => '@' + file));
   const config = readRequired('.opencode', 'opencode.jsonc').split('\n').slice(1).join('\n');

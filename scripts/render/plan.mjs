@@ -210,11 +210,13 @@ function refuseUnknownKeys(obj, allowed, where) {
   if (unknown.length) throw new PlanError(`${where}: chave ${unknown.join(', ')} fora de ${allowed.join(', ')}`);
 }
 
-// O instalador copia a pasta completa. Só esta regra entra no contexto de toda sessão.
+// O instalador copia a pasta completa. Segurança e integridade dos portões valem em toda sessão.
 function initialRules(root) {
-  const security = 'toolkit/rules/security.md';
-  if (!existsSync(path.join(root, security))) throw new PlanError(`${security} não existe`);
-  return [security];
+  const rules = ['toolkit/rules/security.md', 'toolkit/rules/verification.md'];
+  for (const rule of rules) {
+    if (!existsSync(path.join(root, rule))) throw new PlanError(`${rule} não existe`);
+  }
+  return rules;
 }
 
 export const json = (value) => `${JSON.stringify(value, null, 2)}\n`;

@@ -84,7 +84,7 @@ Nenhum: os comandos viraram skills `k-*` da biblioteca, e o processo de tarefa �
 
 ## Rules
 
-Das regras comuns de [`toolkit/rules/`](../toolkit/rules/), só `security.md` é importada pelo
+Das regras comuns de [`toolkit/rules/`](../toolkit/rules/), só `security.md` e `verification.md` são importadas pelo
 `CLAUDE.md`. As demais seguem a atividade e a fase da tarefa. Ficam em `rules/common/` só as do Claude: `agents.md`, `hooks.md` e
 `performance.md`.
 
