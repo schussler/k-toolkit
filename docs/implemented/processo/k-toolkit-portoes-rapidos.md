@@ -1,5 +1,6 @@
 ---
 codigo:
+  - toolkit/rules/verification.md
   - scripts/gates/benchmark.mjs
   - scripts/gates/iterate.mjs
   - scripts/gates/affected.mjs
@@ -75,6 +76,10 @@ As duas regras acima também no corpo do agente, porque ele trabalha com context
 projeto por conta própria.
 
 ### `toolkit/rules/verification.md`
+
+- **E2E local por jornada.** Filtrar pelo impacto direto e indireto da tarefa. Sem jornada afetada,
+  dispensar E2E opcional. Preservar exigências explícitas do projeto e do CI. Uma seleção vazia
+  para jornada afetada exige investigação.
 
 - **Medição:** um script versionado mede cada portão e, no portão de teste, os 20 arquivos mais lentos
   quando o runner tem reporter suportado (`node --test` e `go test -json`). A coluna Observação da tabela de portões registra a duração medida e a data.
