@@ -235,7 +235,8 @@ test('criterio 1: init escreve os adaptadores dos dois harnesses, os hooks e o a
   for (const p of pinned()) assert.ok(declared.includes(p), `.mcp.json sem ${p}`);
 
   const oc = readConfig(target, '.opencode/opencode.jsonc');
-  for (const rule of ruleFiles()) assert.ok(oc.instructions.includes(`toolkit/rules/${rule}`), `instructions sem ${rule}`);
+  assert.deepEqual(oc.instructions, ['toolkit/rules/security.md']);
+  for (const rule of ruleFiles()) assert.ok(existsRel(target, `toolkit/rules/${rule}`), rule);
   for (const p of pinned()) assert.ok(JSON.stringify(oc.mcp).includes(p), `opencode.jsonc sem ${p}`);
 });
 
@@ -251,7 +252,7 @@ test('criterio 1: num projeto sem AGENTS.md nem CLAUDE.md, os dois nascem com o 
   const claude = readRel(target, 'CLAUDE.md');
   assert.ok(claude.includes(MARK_BEGIN) && claude.includes(MARK_END), 'CLAUDE.md sem o bloco');
   assert.ok(claude.includes('@AGENTS.md'), 'CLAUDE.md sem @AGENTS.md');
-  for (const rule of ruleFiles()) assert.ok(claude.includes(`@toolkit/rules/${rule}`), `CLAUDE.md sem @toolkit/rules/${rule}`);
+  assert.deepEqual(claude.split('\n').filter(line => line.startsWith('@')), ['@AGENTS.md', '@toolkit/rules/security.md']);
 });
 
 test('criterio 1: o init cria o esqueleto de docs/ que a k-task cita', () => {

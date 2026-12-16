@@ -133,6 +133,11 @@ As etapas, as peças de cada uma e as iniciativas com roadmap estão em
 
 ### Ativação seletiva
 
+Em `toolkit/rules/`, Claude Code e OpenCode carregam só `security.md` de início.
+Leia a seção aplicável antes de agir. Use `testing.md` para testes, `code-review.md` para revisão,
+`docs-writing.md` para docs, `git-workflow.md` para Git e `verification.md` para portões.
+Na `k-task`, siga também as leituras obrigatórias por fase. Não percorra a pasta por rotina.
+
 Para diagnóstico, verificação local ou ajuste delimitado e reversível com escopo já autorizado,
 trabalhe diretamente. Inspecione o caminho afetado, teste, revise o diff e relate evidências.
 Mantenha os portões e aprovações do projeto. Em UI, confira teclado e largura afetada.

@@ -57,8 +57,9 @@ substitui revisão independente. Os 15 agents foram incorporados pela
   só do Claude). **`CLAUDE.md`** fica com `@AGENTS.md` e só as particularidades do Claude (hooks, conselheiro,
   invocação de agents).
 - As regras de processo que valem para os dois harnesses saem de `.claude/rules/common/` para `toolkit/rules/`.
-  O Claude as recebe por `@toolkit/rules/<regra>.md` no `CLAUDE.md` (ou por link em `.claude/rules/`, conforme
-  o spike provar); o OpenCode, pelo campo `instructions` do `.opencode/opencode.jsonc`.
+  Claude Code e OpenCode recebem automaticamente apenas `security.md`. As demais regras ficam
+  disponíveis no disco e são lidas conforme a atividade. A `k-task` exige o lifecycle antes da classificação
+  e as regras de cada fase antes da execução. Aprovação, papéis independentes e portões permanecem obrigatórios.
 - **Este repositório deixa de ser um template copiado** e passa a ser a fonte do K Toolkit. O texto de
   placeholder que hoje está no `CLAUDE.md` vira `toolkit/templates/AGENTS.md`, instalado pela
   [spec 4](../../implemented/processo/k-toolkit-instalador.md) em projeto sem `AGENTS.md`. O `AGENTS.md` da raiz descreve **este**
@@ -173,7 +174,7 @@ apontar para `k-task` como o contrato multi-harness.
 
 - **`.opencode/commands/k-task.md` entra na 3a**: o critério 1, que é da 3a, exige o arquivo.
 - **Como o Claude carrega as regras** (provado em 2026-12-06): o `CLAUDE.md` importa `@AGENTS.md` e uma linha
-  `@toolkit/rules/<regra>.md` por regra comum; nada de link em `.claude/rules/`. Prova: num projeto descartável,
+  `@toolkit/rules/<regra>.md` por regra inicial; nada de link em `.claude/rules/`. Prova: num projeto descartável,
   `claude -p` sem ferramentas citou a palavra-canário de uma regra importada pelo `CLAUDE.md` e a de outra
   importada de dentro do `AGENTS.md`; com os imports removidos, respondeu que não havia nenhuma. O `AGENTS.md`
   não importa regra (o OpenCode não processa `@`); o OpenCode recebe as regras pelo `instructions` (3b).
@@ -218,8 +219,8 @@ apontar para `k-task` como o contrato multi-harness.
 - **Versões dos MCPs**: Context7 `@upstash/context7-mcp@4.9.6` e Playwright MCP `@playwright/mcp@0.0.86`, as que
   os ensaios T4 e T7 da spec 1 exercitaram (`VERSIONS` em `tests/multiharness/spike/setup.mjs`); Node mínimo 22.
   O `.mcp.json` atual (Context7 `4.4.4`) passa a ser gerado.
-- **Regras no OpenCode** (provado em 2026-12-06): `.opencode/opencode.jsonc` lista em `instructions` as dez
-  regras de `toolkit/rules/`, com caminho relativo à raiz do projeto. Prova: num projeto descartável,
+- **Regras no OpenCode** (provado em 2026-12-06): `.opencode/opencode.jsonc` listava em `instructions` as dez
+  regras de `toolkit/rules/` no ensaio inicial, com caminho relativo à raiz do projeto. Prova: num projeto descartável,
   `opencode run` sem ferramentas citou as palavras-canário de duas regras listadas assim; sem a lista, nenhuma.
 - **Formato do OpenCode**: o do spike, que o OpenCode 2.2.7 aceitou: `mcp.<nome> = { type: "local", command:
   ["pnpm", "dlx", "<pacote>@<versão>", ...args] }` e o mapa `permission` com `playwright_browser_run_code_unsafe:
@@ -248,7 +249,7 @@ apontar para `k-task` como o contrato multi-harness.
 - **`permissions.deny` é somado, não substituído**: o render acrescenta as negações do toolkit que faltam e
   mantém as que a pessoa pôs. Tirar uma negação que o toolkit deixou de pedir fica para o instalador (spec 4),
   que sabe pelo manifesto o que é dele. Rejeitado: reescrever a lista, que apagaria negações da pessoa.
-- **`instructions` do OpenCode em ordem alfabética** das regras de `toolkit/rules/`, para a saída não depender da
+- **`instructions` do OpenCode em ordem alfabética** das regras iniciais, para a saída não depender da
   ordem do `readdir`. Os gerados levam um comentário `gerado por scripts/render/render.mjs` (no frontmatter dos
   agents e na primeira linha do `.jsonc`); o `.mcp.json` não, porque JSON não tem comentário.
 - **Saída do render**: 0 sem deriva; 1 com deriva (`--check`), listando cada arquivo e o motivo; 2 com fonte
@@ -290,6 +291,11 @@ modelo), `tests/lifecycle/k-task.test.mjs` (estrutura da skill, referências exi
 harness no `SKILL.md`). Invocação real e papéis independentes: T1, T2 e T5 da [spec 4](../../implemented/processo/k-toolkit-instalador.md).
 
 ## Decisões
+
+- **Carga seletiva.** O plano compartilha a lista inicial entre instalador e render. Mantemos segurança
+  desde o início e adiamos as outras nove regras até a ação correspondente. Importar todas mesmo em
+  diagnósticos consumia contexto. A política de entrada e as fases da skill orientam a leitura explícita.
+  Os ensaios de importação abaixo registram o desenho anterior.
 
 - A entrada é seletiva. A sessão resolve trabalho local autorizado com testes e revisão própria.
   Pedido expresso, ambiguidade, contrato, segurança, migração ou impacto entre módulos acionam

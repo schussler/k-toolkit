@@ -61,6 +61,13 @@ A regra das vias está em `toolkit/lifecycle/vias.md`; como investigar e classif
 
 ## Fases, em ordem
 
+Em `toolkit/rules/`, leia `feature-lifecycle.md` antes de classificar, inclusive o dia zero.
+Antes de cada atividade leia as seções aplicáveis, sem repetir o que já está no contexto.
+Para especificar e documentar use `docs-writing.md`. Para construir use `development-workflow.md`,
+`coding-style.md`, `testing.md` e, ao decidir padrões, `patterns.md`. Confira `security.md` antes de
+tocar dados ou permissões. Antes de rodar portões use `verification.md`, para revisar `code-review.md`
+e antes das operações Git `git-workflow.md`. Essas leituras complementam o contrato abaixo.
+
 | Fase | O que acontece | Leia |
 | --- | --- | --- |
 | 1. Investigar e classificar | Estado atual, docs do planejamento conferidos, via escolhida | [references/vias.md](references/vias.md), `toolkit/lifecycle/vias.md` |

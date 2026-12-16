@@ -239,7 +239,7 @@ Decisões do agente sobre o que a spec deixava aberto, dentro do escopo aprovado
   digitado no `--with` é recusado com 2 (`scripts/install/payload.mjs#resolveSkills`,
   `tests/install/manifesto-transicao.test.mjs`). Neste repositório, o `render` gera
   os adaptadores de todos os contratos.
-- **Blocos.** No `CLAUDE.md`, o bloco traz `@AGENTS.md` e um `@toolkit/rules/<regra>.md` por regra; sem
+- **Blocos.** No `CLAUDE.md`, o bloco traz `@AGENTS.md` e apenas `@toolkit/rules/security.md`. O OpenCode também recebe só segurança em `instructions`. As demais regras continuam instaladas. Sem
   `CLAUDE.md`, o arquivo nasce só com o bloco. No `AGENTS.md`, o bloco indica as regras comuns e quando usar a
   `k-task` ou trabalhar diretamente. Ao atualizar, preserve instruções locais fora dos marcadores.
   Se uma instalação antiga ainda exige a skill em toda mudança fora do bloco, a regra local prevalece.
