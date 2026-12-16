@@ -27,9 +27,21 @@ What exists wins over taste, including over the guidance below. If the existing 
 references call weak (a generic font, a pure-black text color), follow the system and mention the trade-off in
 one line; changing the system is the person's decision, not a side effect of a component.
 
-**Only when nothing exists** (a new project, a prototype with no brand), propose a direction in two or three
-lines (purpose, tone, type, palette) and ask before building on it. Prefer system fonts and a small palette
-until the person chooses otherwise.
+## Match the task
+
+For a supplied reference, inspect each width before styling. Map visible regions to the actual
+markup. Match the outer bounds, reading order, column proportions and stacking first, then
+align baselines, line breaks, controls and whitespace. Check what appears above the fold.
+Keep secondary and initially hidden UI in its intended state. Avoid adding a new visual theme.
+
+For a new composition, start with the user's primary action and group supporting information
+around it. Reuse the product's visual language. If none exists, choose a coherent direction
+based on audience and content. Ask only when a missing decision would materially change it.
+
+Budget the available width inside each container. Include padding, borders, intrinsic control
+sizes and every gap. A grid with N tracks pays for N−1 gaps even when one item spans them all.
+For a stacked layout start with one track and enable columns and spans only when they fit.
+Let flexible children shrink and wrap. Fix the oversized element instead of clipping the page.
 
 ## Craft guidance
 

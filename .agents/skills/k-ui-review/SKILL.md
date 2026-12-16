@@ -18,9 +18,18 @@ skill text is the toolkit's own.
    statement). Respect deliberate style choices. Still report demonstrated barriers to access.
 4. Check each file against the rules that apply to it.
 
-For layout or interaction reviews with a runnable target, inspect narrow and wide screenshots against the design,
-stress long content and exercise keyboard navigation. Record viewport, state and
-reproduction steps for runtime findings. For source-only reviews mark runtime checks as unverified.
+For layout changes, compare the same content and state at each reference width. Check the
+first mismatched region in reading order, including wrapping, alignment and displaced actions.
+Inspect the narrow layout and both sides of a changed breakpoint. Try long content.
+
+Check document scrollWidth against clientWidth and inspect the bounds of visible controls
+inside their containers. Hidden overflow can conceal inaccessible content even when these
+widths match. Trace the first overflow to its cause, including gaps and minimum widths.
+Allow intentional local scrolling when all content remains reachable.
+
+For interaction changes, follow the keyboard path through the changed state and back.
+Check that focus stays visible and unobscured. Record viewport, state and reproduction
+steps. Without a runnable target distinguish source evidence from unverified behavior.
 
 ## What counts as a finding
 

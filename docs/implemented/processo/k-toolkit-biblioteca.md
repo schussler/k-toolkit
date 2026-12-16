@@ -10,7 +10,7 @@ codigo:
   - .agents/skills/k-verify/SKILL.md
   - .agents/skills/k-e2e/SKILL.md
   - toolkit/stack/k-react/SKILL.md
-conferido-em: 2026-12-15
+conferido-em: 2026-12-16
 ---
 
 # K Toolkit 2/5 — biblioteca `.agents/skills/k-*` e catálogo local
@@ -187,6 +187,8 @@ A `/k0d3r-task` continua funcionando, agora citando os IDs novos (até sair na f
 6. `k-e2e` manda converter descoberta do MCP em teste versionado e diz que navegação MCP não é evidência de aceite.
 7. `k-ui-design` diz que respeita design system, tokens e marca existentes e não impõe estética ou fonte;
    `k-ui-review` pede achado fundamentado com referência, não reprovação automática.
+   Na reprodução visual, comparar regiões e ordem por largura. Conferir se colunas e intervalos
+   cabem no espaço útil e se os controles seguem alcançáveis. Ocultar a rolagem pode mascarar recortes.
 
 ## Estratégia de testes e verificação
 
