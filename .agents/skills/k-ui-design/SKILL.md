@@ -51,11 +51,18 @@ These apply inside the system you found. Each links to a reference with the deta
 - **UX writing** ([reference](references/ux-writing.md)): specific verb + object labels, errors that say what
   happened and what to do, empty states that teach.
 
-## Before you hand it over
+## Check the result
 
-- The screen uses the project's components and tokens; any new value is either a new token proposed to the
-  person or a one-off with a reason.
-- Keyboard and screen-reader paths work: focus order, labels, roles.
-- Loading, empty and error states exist.
-- It looks right at the project's breakpoints.
-- If the change is visible, say how it was checked (screenshot, story, browser) and what was not checked.
+For a new screen, layout change or visual reference, identify the main task and what should
+draw attention first. Render realistic content at a narrow and a wide project width. Inspect
+both screenshots beside the reference or a neighbouring screen at matching scale. Compare
+reading order, type emphasis, shared edges, spacing within and between groups, and density.
+Remove competing decoration. Stress long labels and check for clipping and unintended scroll.
+
+Exercise the changed journey by keyboard. Check visible focus, accessible names and feedback,
+including pending, empty, error and recovery states where applicable. Fix observed defects and
+repeat the same view and action. For a local copy or token edit, check the affected region
+and likely failure (such as wrapping or contrast). Skip visual work for invisible changes.
+
+Report widths, states and observed results. Name missing evidence when a browser, reference,
+data or assistive technology was unavailable. A screenshot cannot prove keyboard access.

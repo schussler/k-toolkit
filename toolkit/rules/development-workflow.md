@@ -1,54 +1,28 @@
 # Development Workflow
 
-> This file extends [common/git-workflow.md](./git-workflow.md) with the full feature development process that happens before git operations.
+Use the route in [feature-lifecycle.md](feature-lifecycle.md). Start with the affected path,
+existing tests and local components. Consult primary docs for uncertain API behavior.
+Research external alternatives only for a real gap, keeping private context local.
 
-The Feature Implementation Workflow describes the development pipeline: research, planning, TDD, code review, and then committing to git.
+Keep the plan in the approved spec or the route’s short plan. For complex changes, identify
+dependencies, risks and independently testable slices. Use a planner when it resolves a
+specific uncertainty. Follow the route’s approval and independent review requirements.
 
-> **This project:** the pipeline runs *inside* the docs-first feature lifecycle: a spec moves
-> `docs/planned/ → docs/in-progress/ → docs/implemented/` as its code lands, with the build plan written into the
-> in-progress spec on start and trimmed on graduation. Follow [feature-lifecycle.md](./feature-lifecycle.md).
-
-## Feature Implementation Workflow
-
-0. **Research & Reuse** _(mandatory before any new implementation)_
-   - **GitHub code search first:** Run `gh search repos` and `gh search code` to find existing implementations, templates, and patterns before writing anything new.
-   - **Library docs second:** Use Context7 or primary vendor docs to confirm API behavior, package usage, and version-specific details before implementing.
-   - **Exa only when the first two are insufficient:** Use Exa for broader web research or discovery after GitHub search and primary docs.
-   - **Check package registries:** Search npm, PyPI, crates.io, and other registries before writing utility code. Prefer battle-tested libraries over hand-rolled solutions.
-   - **Search for adaptable implementations:** Look for open-source projects that solve 80%+ of the problem and can be forked, ported, or wrapped.
-   - Prefer adopting or porting a proven approach over writing net-new code when it meets the requirement.
-
-1. **Plan First**
-   - Use **planner** agent to create implementation plan
-   - Generate planning docs before coding: PRD, architecture, system_design, tech_doc, task_list
-   - Identify dependencies and risks
-   - Break down into phases
-
-2. **TDD Approach**
+1. **TDD Approach**
    - In a `k-task` with a spec, the failing tests come from the **test-author** agent, written from the
      approved spec alone, slice by slice in a task with more than one slice, and the slice's code waits for
      them; outside the command, drive the cycle yourself, with the **tdd-guide** agent when it helps
    - Write tests first (RED)
    - Implement to pass tests (GREEN)
    - Refactor (IMPROVE)
-   - Verify 80%+ coverage
+   - Check the project coverage policy
 
-3. **Code Review**
+2. **Code Review**
    - Use **code-reviewer** agent immediately after writing code
    - In a `k-task`, the **acceptance-verifier** agent checks each acceptance criterion with a clean context
    - Address CRITICAL and HIGH issues
    - Fix MEDIUM issues when possible
 
-4. **Commit & Push**
-   - Detailed commit messages
-   - Follow conventional commits format
-   - **One branch per session**; **commit per slice and push after every commit**, only with every gate green
-     (see [verification.md](./verification.md))
-   - Open a PR only when the human asks for it
-   - See [git-workflow.md](./git-workflow.md) for commit message format and PR process
-
-5. **Pre-Review Checks**
-   - Verify all automated checks (CI/CD) are passing
-   - Resolve any merge conflicts
-   - Ensure branch is up to date with target branch
-   - Only request review after these checks pass
+3. **Delivery**
+   - Follow [verification.md](verification.md) and [git-workflow.md](git-workflow.md).
+   - Check CI and conflicts before requesting review. Open a PR only on explicit request.

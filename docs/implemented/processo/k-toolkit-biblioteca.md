@@ -7,9 +7,10 @@ codigo:
   - .agents/skills/k-compact/SKILL.md
   - .agents/skills/k-ui-design/SKILL.md
   - .agents/skills/k-ui-review/SKILL.md
+  - .agents/skills/k-verify/SKILL.md
   - .agents/skills/k-e2e/SKILL.md
   - toolkit/stack/k-react/SKILL.md
-conferido-em: 2026-12-09
+conferido-em: 2026-12-15
 ---
 
 # K Toolkit 2/5 — biblioteca `.agents/skills/k-*` e catálogo local
@@ -216,6 +217,11 @@ foram absorvidos assim: 1, 9, 11 e 13 nas specs 3 a 5 só para Claude e OpenCode
 da `k-task` (spec 3) e nos T2/T5; 8 nas specs 2 (`k-docs-lookup`) e 4 (nada no home).
 
 ## Decisões
+
+- A revisão visual usa a tela executada quando o risco é de composição ou interação. O código
+  sozinho não demonstra recorte ou foco visível. Para texto isolado basta conferir a região afetada.
+- A verificação segue a tabela e a base da tarefa. Seis fases fixas omitiam portões locais e
+  comparar com o pai de HEAD incluía trabalho alheio em uma árvore limpa.
 
 **Decisões comuns às cinco specs** (aprovadas pela pessoa em 2026-12-06, vindas do rascunho
 `toolkit-multiharness-curado.md`, commit `2f4ba60`, que estas specs substituem):
