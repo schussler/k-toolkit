@@ -1,6 +1,6 @@
 {
   "name": "@schussler/k-toolkit",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "private": false,
   "packageManager": "pnpm@11.10.0",
   "description": "K Speckit — lifecycle docs-first de tarefa para Claude Code e OpenCode, com biblioteca local de skills curadas.",
