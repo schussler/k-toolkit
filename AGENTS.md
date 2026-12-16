@@ -57,7 +57,7 @@ comandos. `n/a` marca o portão que a stack não tem.
 | --- | --- | --- | --- |
 | Lint | n/a | | este repositório não tem linter |
 | Typecheck | n/a | | JavaScript sem checagem de tipos |
-| Teste | `pnpm test` | na iteração | `node --test` sobre `scripts/**/*.test.mjs` e `tests/**/*.test.mjs`; medido: 41 s em 2026-12-09 (`node scripts/gates/gates-time.mjs`) |
+| Teste | `pnpm test` | antes do commit | suíte completa de scripts e testes, inclusive integrações. Base medida em 2026-12-16 antes da seleção, 93 s |
 | Build | n/a | | sem etapa de build |
 | E2E | `pnpm run e2e` | antes do commit | `playwright test`, headless, sem MCP; medido: 1,3 s em 2026-12-09 (`node scripts/gates/gates-time.mjs`) |
 | Auditoria de dependências | `pnpm audit --audit-level=high` | antes do commit | medido: 0,6 s em 2026-12-09 (`node scripts/gates/gates-time.mjs`) |
@@ -66,6 +66,10 @@ comandos. `n/a` marca o portão que a stack não tem.
 | Catálogo | `node scripts/catalog/catalog-check.mjs` | na iteração | `toolkit/catalog.json` e as skills `k-*` dizem a mesma coisa ([`k-toolkit-biblioteca.md`](docs/implemented/processo/k-toolkit-biblioteca.md)); medido: 0,1 s em 2026-12-09 (`node scripts/gates/gates-time.mjs`) |
 | Adaptadores | `node scripts/render/render.mjs --check` | na iteração | `.claude/agents`, `.opencode/agents`, `.mcp.json`, `.opencode/opencode.jsonc` e `permissions.deny` iguais ao render de `toolkit/`; para corrigir, rode sem `--check`; medido: 0,1 s em 2026-12-09 (`node scripts/gates/gates-time.mjs`) |
 
+- **Teste na iteração.** Use `pnpm run test:affected` entre edições. Para ver a seleção, use
+  `node scripts/gates/affected.mjs --list`. O recorte considera mudanças locais desde HEAD,
+  inclusive novas e staged. Para mudanças já commitadas ou impacto incerto, use a suíte completa.
+  Na rodada de commit rode diretamente o portão Teste, que inclui o recorte.
 - **Quando rodar.** Enquanto itera numa mudança, rode só os portões "na iteração", que são rápidos. Antes de
   qualquer commit, rode **todos**, os "antes do commit" também.
 - **Nunca mascare o código de saída.** Nada de `| tail`, `| head` ou `| grep` num portão: redirecione para

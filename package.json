@@ -36,6 +36,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "test:affected": "node scripts/gates/affected.mjs",
     "test": "node --test \"scripts/**/*.test.mjs\" \"tests/**/*.test.mjs\"",
     "e2e": "playwright test"
   },

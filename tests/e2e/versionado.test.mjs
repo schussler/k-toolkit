@@ -22,11 +22,9 @@ test('@playwright/test é devDependency em versão exata', () => {
   assert.match(v ?? '', /^\d+\.\d+\.\d+$/);
 });
 
-test('pnpm run e2e roda testes de fato e passa', { timeout: 240000 }, () => {
-  assert.ok(specs().length >= 1, 'nenhum *.spec.* em tests/e2e');
-  const r = spawnSync('pnpm', ['run', 'e2e'], { cwd: ROOT, encoding: 'utf8', timeout: 220000 });
-  assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.ok(passedCount(r.stdout) >= 1, 'nenhum teste passou:\n' + r.stdout);
+// A execução positiva na raiz já é portão separado no commit e no CI.
+test('o portão E2E da raiz executa a suíte Playwright sem filtro', () => {
+  assert.equal(JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).scripts.e2e, 'playwright test');
 });
 
 test('o teste passa num diretório temporário sem .mcp.json nem .opencode, só com @playwright/test', { timeout: 240000 }, (t) => {
@@ -40,7 +38,7 @@ test('o teste passa num diretório temporário sem .mcp.json nem .opencode, só 
   assert.ok(!existsSync(path.join(dir, '.mcp.json')) && !existsSync(path.join(dir, '.opencode')));
   const env = { ...process.env };
   for (const k of Object.keys(env)) if (/^(CLAUDE|OPENCODE|MCP)/i.test(k)) delete env[k];
-  const r = spawnSync('pnpm', ['exec', 'playwright', 'test'], { cwd: dir, encoding: 'utf8', env, timeout: 220000 });
+  const r = spawnSync('pnpm', ['run', 'e2e'], { cwd: dir, encoding: 'utf8', env, timeout: 220000 });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.ok(passedCount(r.stdout) >= 1, 'nenhum teste passou:\n' + r.stdout);
 });

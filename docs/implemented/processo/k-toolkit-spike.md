@@ -106,6 +106,9 @@ como dependência de desenvolvimento, e roda no portão "E2E" (ver Portões).
 
 ### Portões que esta spec acrescenta
 
+A tabela abaixo é histórica. Para a cadência vigente de teste por impacto e suíte completa, veja
+[portões rápidos](k-toolkit-portoes-rapidos.md#iteração-por-impacto-no-próprio-toolkit).
+
 **Proposta (agente).** Entra um `package.json` na raiz (`"name": "k-toolkit"`, `"private": true`,
 `"type": "module"`, `engines.node >= 22`), que não muda o `guard-shell` nem os hooks (continuam Node puro).
 A tabela de portões do `CLAUDE.md` ganha:

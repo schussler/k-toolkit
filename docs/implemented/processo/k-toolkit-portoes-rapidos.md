@@ -1,10 +1,12 @@
 ---
 codigo:
+  - scripts/gates/affected.mjs
+  - tests/e2e/versionado.test.mjs
   - scripts/install/payload.mjs
   - package.json
   - toolkit/rules/feature-lifecycle.md
   - toolkit/templates/AGENTS.md
-conferido-em: 2026-12-15
+conferido-em: 2026-12-16
 ---
 
 # K Toolkit — portões que não custam uma semana
@@ -155,3 +157,20 @@ números.
 - Migrar ou otimizar os dois projetos que geraram a evidência: cada um tem a sua tarefa.
 - Acelerar os portões do próprio toolkit, que levam cerca de um minuto.
 - Testes em Windows.
+
+## Iteração por impacto no próprio toolkit
+
+Fatia única aprovada para reduzir o tempo entre edições preservando o lifecycle.
+
+1. `pnpm run test:affected` na raiz seleciona pela união de alterações staged, locais e novas não ignoradas.
+   `node scripts/gates/affected.mjs --list` imprime um caminho de teste por linha ou apenas FULL se
+   não houver recorte seguro. Considerar ambos os lados de renomeações. Erros do Git são fatais.
+2. Mapear Markdown de skills k-* em .agents/skills para tests/library/biblioteca.test.mjs e
+   tests/library/curadoria.test.mjs, scripts/hooks/guard-shell.mjs para todos os testes guard-shell
+   em scripts/hooks, docs/**/*.md para tests/lifecycle/instrucoes.test.mjs. Somar sem duplicar.
+   Base limpa, exclusão, alteração compartilhada ou desconhecida exigem suíte completa.
+   Executar os testes selecionados e propagar falhas. O recorte é feedback parcial.
+3. Preservar pnpm test e E2E reais obrigatórios antes do commit e no CI, sem repetir o E2E positivo
+   da raiz dentro de pnpm test. Manter controle negativo e isolamento. Preservar aprovação e papéis.
+4. Comparar tempos e detecção por mutações em cópias isoladas. Documentar limites e uso do recorte
+   na iteração. A seleção é local a este repositório.

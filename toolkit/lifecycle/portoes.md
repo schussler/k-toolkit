@@ -7,6 +7,8 @@ Regra normativa. O detalhe de uso está em `toolkit/rules/verification.md`; o de
   repete os comandos; tabela ainda em placeholder vira pergunta à pessoa, não chute.
 - **Na iteração, só os portões marcados "na iteração"; antes de qualquer commit, todos**, mais
   `node scripts/docs-check/docs-check.mjs diff` e `node scripts/docs-check/docs-check.mjs links`, ambos com 0.
+- Na iteração, use o recorte de testes definido pelo projeto quando existir. Na dúvida sobre
+  o impacto, rode a suíte completa. O recorte não substitui o portão final nem o aceite independente.
 - **Nunca mascare o código de saída.** Nada de pipe para `tail`, `head` ou `grep` num portão: redirecione para
   arquivo, imprima o código e só então leia o log. Rode da raiz do repositório.
 - **Commit só com todos os portões verdes**, condicionado ao código de saída de cada um, não à leitura do eco.

@@ -13,6 +13,10 @@ From the project root run each applicable iteration gate once per revision and a
 gates before commit. Skip n/a. Ask for missing placeholder commands. Preserve each exit
 code before reading its log. Never pipe a gate to tail, head or grep.
 
+Use the project's affected tests during iteration when available. Check their scope against
+the task, including earlier commits. Escalate uncertain impact to the full suite. A partial
+run never satisfies the final test gate. Skip a redundant subset when running its full suite.
+
 Review the actual task scope. For local work use `git diff HEAD` (includes staged changes)
 and `git status --short` for new files. For a branch use `git diff <task-base>` against the
 recorded starting commit, plus status. On an unborn branch inspect the index and working
