@@ -753,7 +753,7 @@
     },
     "licenca": "MIT",
     "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT; references/web-interface-checks.md copia regras de Vercel Labs (vercel-labs/web-interface-guidelines, MIT, conferido em 434b7f913646), na cópia do Tech Leads Club (tech-leads-club/agent-skills, ref dfcc75e), aviso em LICENSE.web-interface-guidelines",
-    "adaptacao": "SKILL.md do upstream sem mudança, exceto Related Skills (citava skills fora do toolkit; passa a citar k-react-test e k-paper-to-code) e uma linha que aponta para references/web-interface-checks.md. Esse arquivo recebe, sem mudar o texto das regras, o subconjunto de acesso e tecnologia assistiva das regras da Vercel que estavam na antiga skill de revisão de interface, removida em 2026-12-16 (docs/in-progress/processo/k-toolkit-paper.md). Opcional: instalada só por `k-toolkit init --with accessibility`, quando um critério da tarefa pede auditoria de acessibilidade que o k-react-test e o acceptance-verifier não cobrem.",
+    "adaptacao": "SKILL.md do upstream sem mudança, exceto Related Skills (citava skills fora do toolkit; passa a citar k-react-test e k-paper-to-code) e uma linha que aponta para references/web-interface-checks.md. Esse arquivo recebe, sem mudar o texto das regras, o subconjunto de acesso e tecnologia assistiva das regras da Vercel que estavam na antiga skill de revisão de interface, removida em 2026-12-16 (docs/in-progress/processo/k-toolkit-paper.md), e uma seção \"Toolkit additions\" escrita pelo toolkit com as técnicas WCAG/APG que vinham das notas técnicas da antiga skill de design. Opcional: instalada só por `k-toolkit init --with accessibility`, quando um critério da tarefa pede auditoria de acessibilidade que o k-react-test e o acceptance-verifier não cobrem.",
     "dependencias": []
   },
   {
@@ -785,7 +785,7 @@
       "nomeOriginal": "k-paper-to-code",
       "contrato": "MN Clinic, docs/in-progress/arquitetura/design-no-paper.md, seção skills-paper"
     },
-    "licenca": "própria do k0d3r-template (o repositório não tem arquivo LICENSE)",
+    "licenca": "própria do k0d3r-template, com trechos adaptados sob Apache-2.0 (LICENSE.upstream) e MIT (LICENSE.web-interface-guidelines)",
     "atribuicao": "k0d3r-template (local); verificações de layout adaptadas da antiga skill de design de interface, derivada de Paul Bakaus (Impeccable, pbakaus/impeccable, Apache-2.0) a partir do frontend-design da Anthropic (Apache-2.0), aviso em LICENSE.upstream; verificações de texto e conteúdo adaptadas de Vercel Labs (vercel-labs/web-interface-guidelines, MIT, conferido em 434b7f913646), na cópia do Tech Leads Club (tech-leads-club/agent-skills, ref dfcc75e), aviso em LICENSE.web-interface-guidelines",
     "adaptacao": "Texto do toolkit. Implementa só a revisão aprovada no Paper, relê pelo MCP, mapeia para componentes e tokens existentes, verifica consumidores e mede fidelidade estrutural e por pixels com relatório por célula. Recebe as verificações de layout e o formato de achado das antigas skills de design e de revisão de interface, sem orientação estética. Opcional: vem com a k-paper.",
     "dependencias": [

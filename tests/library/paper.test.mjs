@@ -194,7 +194,7 @@ test('par Paper: os três portões humanos estão escritos na entrada da k-paper
 
 test('redistribuição: cada parte técnica da revisão removida tem destino, com o aviso de licença junto', () => {
   const dest = {
-    'toolkit/opcional/accessibility/references/web-interface-checks.md': ['## Accessibility', '## Focus States', '## Forms (access)', '## Motion', '## Touch & Interaction'],
+    'toolkit/opcional/accessibility/references/web-interface-checks.md': ['## Accessibility', '## Focus States', '## Forms (access)', '## Motion', '## Touch & Interaction', '## Toolkit additions'],
     'toolkit/stack/k-react/references/web-interface-checks.md': ['## Forms (behaviour)', '## Animation (implementation)', '## Content Handling', '## Images', '## Performance', '## Navigation & State', '## Safe Areas & Layout', '## Dark Mode & Theming', '## Locale & i18n', '## Hydration Safety'],
     'toolkit/opcional/k-paper-to-code/references/visual-fidelity.md': ['scrollWidth', 'N−1 gaps', '## Per-cell report'],
     'toolkit/stack/k-react-test/SKILL.md': ['## UI Behaviour Worth a Test'],

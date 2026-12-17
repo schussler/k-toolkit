@@ -57,3 +57,16 @@
 - Form inputs without labels
 - Icon buttons without `aria-label`
 - `autoFocus` without clear justification
+
+## Toolkit additions
+
+> Written by the toolkit (not copied), from the technical notes of the removed UI design skill: standard WCAG 2.2
+> and WAI-ARIA Authoring Practices techniques that the checks above do not name.
+
+- While a modal is open, the content behind it is `inert` (or the dialog opens with `showModal()`), so it can be
+  neither focused nor clicked.
+- In a composite widget (tabs, menu, radio group, toolbar), one item is in the tab order and the arrow keys move
+  within it (roving `tabindex`); Tab leaves the widget.
+- An error message is tied to its field with `aria-describedby`; a placeholder never replaces the visible label.
+- Link text makes sense out of context, without the surrounding sentence (SC 2.4.4).
+- No function depends on hover or on a gesture alone: touch and coarse pointers get a visible alternative.

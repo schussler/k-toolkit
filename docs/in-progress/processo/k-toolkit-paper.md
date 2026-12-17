@@ -82,7 +82,8 @@ cadeia Impeccable e Anthropic) e o aviso MIT da Vercel.
 | `guideline.md` › Content Handling | Vercel (MIT) | `k-react` › `web-interface-checks.md`; estados aprovados na `k-paper-to-code`; dados extremos no `k-react-test` |
 | `guideline.md` › Images, Performance, Hydration Safety, Dark Mode & Theming | Vercel (MIT) | `k-react` › `web-interface-checks.md` |
 | `guideline.md` › Navigation & State | Vercel (MIT) | `k-react` › `web-interface-checks.md`; ação destrutiva provada no `k-react-test` |
-| `guideline.md` › Touch & Interaction | Vercel (MIT) | `accessibility` › `web-interface-checks.md` |
+| `guideline.md` › Touch & Interaction, menos a cor do realce de toque | Vercel (MIT) | `accessibility` › `web-interface-checks.md` |
+| `guideline.md` › Touch & Interaction: `-webkit-tap-highlight-color` | Vercel (MIT) | descartado: é aparência do retorno de toque; o desenho aprovado decide |
 | `guideline.md` › Safe Areas & Layout | Vercel (MIT) | `k-react` › `web-interface-checks.md`; overflow na `k-paper-to-code` |
 | `guideline.md` › Locale & i18n | Vercel (MIT) | `k-react` › `web-interface-checks.md`; formatador provado no `k-react-test` |
 | `guideline.md` › Hover & Interactive States | Vercel (MIT) | descartado como prescrição: os estados interativos são desenhados nas vitrines (`k-paper` › `component-library.md`) e conferidos pela `k-paper-to-code` |
@@ -95,7 +96,11 @@ cadeia Impeccable e Anthropic) e o aviso MIT da Vercel.
 | `k-ui-design` SKILL.md, composição nova (ação primária, direção coerente, remover decoração) | idem | descartado: decisão estética; a composição nasce no Paper, com aceite |
 | `k-ui-design` SKILL.md, "Check the result": conteúdo realista em largura estreita e larga, mesma escala, ordem de leitura, densidade, texto longo, corte e rolagem | idem | `k-paper-to-code` › etapas Pixels e Estrutura |
 | `k-ui-design` SKILL.md, teclado, foco, nomes, pendente, vazio, erro e recuperação; relatar larguras e evidência ausente | idem | `k-paper-to-code` › "Interaction path" e relatório; `k-react-test`; `accessibility` |
-| `k-ui-design` referências de tipografia, cor, espaço, movimento, interação, responsivo e redação | Impeccable/Anthropic (Apache-2.0) | descartadas: orientação estética externa. As partes técnicas (contraste WCAG, cor não é sinal único, foco visível, alvo de toque, movimento reduzido, skip link, roving tabindex, modal inerte) já estão na `accessibility`; áreas seguras na `k-react`; larguras intermediárias e teste em execução na `k-paper-to-code` |
+| `k-ui-design` referências de tipografia, cor, espaço, movimento, interação, responsivo e redação, parte estética (escala, pares de fontes, paleta, OKLCH, 60-30-10, ritmo, durações e curvas, "desfazer em vez de confirmar", voz e tom) | Impeccable/Anthropic (Apache-2.0) | descartada: orientação estética externa |
+| idem, parte técnica já coberta: contraste 4.5:1 e 3:1, cor não é sinal único, foco visível, alvo de toque, movimento reduzido, reflow e zoom, conter o foco no modal | idem | `accessibility` › `SKILL.md` (conferido linha a linha em 2026-12-16) e `web-interface-checks.md` (skip link, `:focus-visible`) |
+| idem, parte técnica que faltava: `inert` atrás do modal, roving `tabindex`, `aria-describedby` no erro, texto de link com sentido sozinho, nada só por hover ou gesto | idem | `accessibility` › `web-interface-checks.md`, "Toolkit additions", escrito pelo toolkit (técnicas WCAG/APG, sem texto copiado) |
+| idem, áreas seguras, carga de fontes sem salto, `tabular-nums` | idem | `k-react` › `web-interface-checks.md`; `tabular-nums` na `k-paper-to-code` |
+| idem, Popover API e "pointer/hover media queries" | idem | descartados: escolha de implementação de cada projeto, sem regra de acesso própria além da linha "nada só por hover" |
 
 Licenças preservadas: `toolkit/opcional/k-paper-to-code/LICENSE.upstream` (Apache-2.0, a mesma da antiga
 `k-ui-design`), e `LICENSE.web-interface-guidelines` (MIT, Vercel Labs) na `k-paper-to-code`, na `accessibility`
@@ -123,6 +128,11 @@ Recorte dos critérios 1–7, 33 e 35 da spec da MN que o pacote pode provar soz
 - **Fonte em `toolkit/opcional/`** (proposta do agente, 2026-12-16): o `catalog-check` exige que o que fica em
   `.agents/skills/` seja `padrao`, ativo em toda sessão deste repositório; no projeto, a instalação continua em
   `.agents/skills/<id>`. Rejeitado: fonte em `.agents/skills/`, que instalaria o par para todos.
+- **Critério para propor `accessibility`** (proposta do agente, 2026-12-16, aguarda o sim da pessoa): a spec diz
+  por que os testes de componente (`k-react-test`) e o `acceptance-verifier` não cobrem o critério; antes, a
+  comparação era com a `k-ui-review`, que saiu. Vale em `k-task/references/spec.md`, em
+  `k-toolkit-revisores-e-portoes.md` e no `motivo` do candidato `a11y-architect`. Rejeitado: comparar com a
+  `k-paper-to-code`, que só existe com o par instalado.
 - **Remoção sem item `rejeitado`** (operador, 2026-12-16): as duas saem do catálogo; o teste de guarda impede a
   volta. Rejeitado: mantê-las como `rejeitado`, que deixaria o id vivo no catálogo.
 
@@ -144,6 +154,12 @@ Em 2026-12-16, com `HOME` e `XDG_*` temporários, o pacote novo rodando desta á
 | Interrupção | `K_TOOLKIT_FAIL_AFTER=5 k init --with k-paper --yes` sobre 0.1.10 | 2 | falha simulada depois de 5 artefatos |
 | | `k init --with k-paper --yes` | 0 | retoma: 15 escritos, 4 adotados do diário |
 | | `k update --yes` duas vezes, `k doctor` | 0, 0, 0 | segundo update nulo; antigas removidas; par no manifesto |
+
+| Formato da MN | `k0 init --harness claude,opencode --with accessibility,deployment-patterns,k-react,k-react-test --yes` | 0 | o `stack` do manifesto da MN, lido sem alterá-lo |
+| | `k init --with k-paper --yes`, `k update --yes` duas vezes, `k doctor` | 0, 0, 0, 0 | segundo update nulo; `stack` com os seis ids; `accessibility`, `k-react` e `k-react-test` instaladas iguais ao pacote; nenhum `k-ui-` |
+| Antiga editada | `k0 init --yes`, linha local em `k-ui-review/SKILL.md`, `k init --with k-paper --yes` | 0, 0 | |
+| | `k update --yes` duas vezes | 0, 0 | o arquivo editado fica e é relatado; o resto das antigas e os dois links saem; segundo update nulo |
+| | `k doctor` | 1 | "divergente do manifesto" no arquivo editado. Controle: o `doctor` do 0.1.10 dá o mesmo 1 para o mesmo arquivo editado, então é o comportamento de sempre do instalador. As cópias da MN são idênticas às do 0.1.10 (conferido com `diff -rq`), então lá vale o caminho limpo |
 
 O `doctor` classifica os três harnesses como `limited` antes e depois da migração, no mesmo ambiente temporário
 (sem `@playwright/test` no projeto de ensaio): o nível não mudou com a migração. Os mesmos cenários, com a
