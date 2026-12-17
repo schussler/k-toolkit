@@ -153,7 +153,8 @@ Resultado da instalação:
 5. Cada contrato novo tem adaptadores Claude, OpenCode e Codex iguais ao render, sem `model:` nem `effort:`, e
    cada item novo tem `licenca`, `origem.ref` e `adaptacao`.
 6. Contagens coerentes em testes e docs: 21 contratos (16 `padrao`, 4 `stack`, 1 `opcional`) e 4 skills
-   `opcional`.
+   `opcional` (6 desde 2026-12-16, com o par `k-paper` e `k-paper-to-code` de
+   [`k-toolkit-paper.md`](../../in-progress/processo/k-toolkit-paper.md)).
 7. Nenhum item da lista "fica local" ou sem licença clara está no pacote, e nenhum item novo é `padrao`.
 8. Todos os portões do `AGENTS.md` verdes.
 

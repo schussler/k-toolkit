@@ -26,8 +26,8 @@ ele ajuda nesta tarefa (os de costume: as skills de padrões e de testes da ling
 especialidade, como `accessibility`). Escreva a lista na seção "Ferramentas do catálogo para esta tarefa" da spec,
 como **Proposta (agente)**: uma linha por item, com o que ele faz, por que ajuda aqui e em qual fase entra.
 
-Ao propor `accessibility`, diga por que a `k-ui-review` não cobre o critério daquela tarefa; sem essa
-justificativa, não a proponha.
+Ao propor `accessibility`, diga por que os testes de componente (`k-react-test`, quando instalada) e o
+`acceptance-verifier` não cobrem o critério daquela tarefa; sem essa justificativa, não a proponha.
 
 Item `candidato` e fonte externa não estão no pacote e não são adotados na tarefa. Se um deles cobriria uma
 lacuna, a seção registra isso como nota, com a origem e a licença, para a `k-retro` levar ao toolkit. Se nada
@@ -56,6 +56,9 @@ Crie ou atualize a spec conforme `toolkit/rules/feature-lifecycle.md`, a partir 
 - problema e objetivo; comportamento atual e evidências; comportamento desejado;
 - escopo e limites explícitos; fluxos principais, estados de falha e recuperação;
 - contratos e documentos afetados;
+- quando a tarefa muda algo visível, a seção "Interface e design" do template: o comportamento fica na spec, e a
+  aparência, no desenho; com o par Paper instalado (`k-paper`), a spec aponta o desenho e a revisão aprovada, e
+  o desenho segue a `k-paper` antes de qualquer código de UI;
 - critérios de aceite verificáveis, cada um dizendo o que se observa quando é cumprido (são o que o
   `test-author` e o `acceptance-verifier` vão receber);
 - estratégia de testes e verificação;

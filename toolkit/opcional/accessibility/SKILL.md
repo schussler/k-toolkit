@@ -138,7 +138,10 @@ Switch(
 - [iOS Human Interface Guidelines - Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)
 - [Android Accessibility Developer Guide](https://developer.android.com/guide/topics/ui/accessibility)
 
+For concrete web checks under these criteria (labels, focus states, form access, motion, touch, zoom), see
+[`references/web-interface-checks.md`](references/web-interface-checks.md).
+
 ## Related Skills
 
-- `k-ui-review`
-- `k-ui-design`
+- `k-react-test` — proves names, announcements, keyboard, focus and error recovery in component tests
+- `k-paper-to-code` — visual fidelity against an approved Paper design, when the project uses it

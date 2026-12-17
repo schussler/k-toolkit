@@ -16,9 +16,10 @@ const PADRAO_2A = [
   'k-search', 'k-docs-lookup', 'k-tdd', 'k-verify', 'k-coding', 'k-errors',
   'k-security', 'k-api', 'k-commit', 'k-pr', 'k-context', 'k-compact',
 ];
-// k-ui-review fica fora: entra como padrao só se a licença do upstream se confirmar (ver o teste próprio).
-const PADRAO_2B = { 'k-ui-design': 'frontend-design', 'k-e2e': 'e2e-testing' };
-const UI_REVIEW = { id: 'k-ui-review', nomeOriginal: 'web-design-guidelines' };
+// As duas skills de interface da fatia 2b (a de design e a de revisão, ambas da Tech Leads Club) saíram do pacote
+// em 2026-12-16 (docs/in-progress/processo/k-toolkit-paper.md); a guarda contra a volta delas está em
+// tests/library/paper.test.mjs. Da fatia 2b fica a k-e2e.
+const PADRAO_2B = { 'k-e2e': 'e2e-testing' };
 const STACK = {
   'k-go': 'golang-patterns',
   'k-go-test': 'golang-testing',
@@ -37,7 +38,6 @@ const CANDIDATOS = [
   'a11y-architect', 'playwright-skill', 'make-interfaces-feel-better',
 ];
 const REJEITADOS = ['e2e-runner', 'ux-checklist'];
-const TLC = { fonte: 'tech-leads-club/agent-skills', ref: 'dfcc75e' };
 
 /** Itens do catálogo: lista JSON no topo (spec, seção Catálogo). */
 function catalogItems() {
@@ -109,24 +109,6 @@ function readSkill(dir, id) {
 
 // --- critério 3: caminhos de exceção ---------------------------------------------------------------
 
-test('criterio 3: k-ui-review é padrao com conteúdo, ou candidato com motivo e sem nenhum conteúdo copiado', () => {
-  const items = catalogItems();
-  const it = byId(items, UI_REVIEW.id);
-  assert.ok(it, `${UI_REVIEW.id} fora do catálogo`);
-  assert.ok(['padrao', 'candidato'].includes(it.estado), `${UI_REVIEW.id} com estado ${it.estado}`);
-  assert.equal(it.origem?.nomeOriginal, UI_REVIEW.nomeOriginal, `${UI_REVIEW.id} sem origem.nomeOriginal`);
-  const skills = skillsByName();
-  if (it.estado === 'candidato') {
-    assert.ok(nonEmpty(it.motivo), `${UI_REVIEW.id} candidato sem motivo`);
-    const copied = [...contentOf(UI_REVIEW.id, skills), ...contentOf(UI_REVIEW.nomeOriginal, skills)];
-    assert.deepEqual(copied, [], `${UI_REVIEW.id} candidato com conteúdo copiado`);
-    return;
-  }
-  assert.equal(it.caminho, `.agents/skills/${UI_REVIEW.id}`);
-  assert.ok(nonEmpty(it.licenca), `${UI_REVIEW.id} padrao sem licenca`);
-  assert.equal(frontmatterName(readSkill('.agents/skills', UI_REVIEW.id)), UI_REVIEW.id);
-});
-
 test('criterio 3: nenhum candidato ou rejeitado tem conteúdo copiado (diretório, link ou SKILL.md)', () => {
   const items = catalogItems();
   const semConteudo = items.filter((x) => x.estado === 'candidato' || x.estado === 'rejeitado');
@@ -193,15 +175,14 @@ const PADRAO_5B = [
 // docs/implemented/processo/k-toolkit-discover.md: a k-discover entra como padrao.
 const PADRAO_DISCOVER = ['k-discover'];
 
-test('criterio 3: o conjunto padrao é o da tabela (12 da fatia 2a, k-ui-design, k-e2e, k-ui-review se a licença confirmar, k-task e k-audit-docs da spec 3, os 8 comandos da fatia 5b e a k-discover)', () => {
+test('criterio 3: o conjunto padrao é o da tabela (12 da fatia 2a, k-e2e, k-task e k-audit-docs da spec 3, os 8 comandos da fatia 5b e a k-discover)', () => {
   const items = catalogItems();
   const expected = [...PADRAO_2A, ...Object.keys(PADRAO_2B), ...PADRAO_3A, ...PADRAO_5B, ...PADRAO_DISCOVER];
-  if (byId(items, UI_REVIEW.id)?.estado === 'padrao') expected.push(UI_REVIEW.id);
   const padrao = items.filter((x) => x.tipo === 'skill' && x.estado === 'padrao').map((x) => x.id);
   assert.deepEqual([...padrao].sort(), [...expected].sort());
 });
 
-test('criterio 3: k-ui-design e k-e2e são skill padrao em .agents/skills, com origem da tabela', () => {
+test('criterio 3: k-e2e é skill padrao em .agents/skills, com origem da tabela', () => {
   const items = catalogItems();
   const problems = [];
   for (const [id, nomeOriginal] of Object.entries(PADRAO_2B)) {
@@ -215,16 +196,6 @@ test('criterio 3: k-ui-design e k-e2e são skill padrao em .agents/skills, com o
     if (it.caminho !== `.agents/skills/${id}`) problems.push(`${id}: caminho ${it.caminho}`);
     if (it.origem?.nomeOriginal !== nomeOriginal) problems.push(`${id}: nomeOriginal ${it.origem?.nomeOriginal}`);
   }
-  assert.deepEqual(problems, []);
-});
-
-test('criterio 3: os itens da Tech Leads Club guardam a fonte e a ref dfcc75e', () => {
-  const items = catalogItems();
-  const tlc = [byId(items, 'k-ui-design'), byId(items, UI_REVIEW.id)];
-  assert.ok(tlc.every(Boolean), 'k-ui-design ou k-ui-review fora do catálogo');
-  const problems = tlc
-    .filter((it) => it.origem?.fonte !== TLC.fonte || !String(it.origem?.ref ?? '').startsWith(TLC.ref))
-    .map((it) => `${it.id}: ${JSON.stringify(it.origem)}`);
   assert.deepEqual(problems, []);
 });
 
@@ -283,21 +254,4 @@ test('criterio 6 (piso): k-e2e existe na cópia canônica, com name: k-e2e, e fa
   assert.equal(frontmatterName(text), 'k-e2e');
   assert.match(text, /Playwright/);
   assert.match(text, /\bMCP\b/);
-});
-
-// --- critério 7 ------------------------------------------------------------------------------------
-
-// Piso: o critério 7 é semântico (acceptance-verifier). Estes testes só garantem as skills na cópia canônica.
-test('criterio 7 (piso): k-ui-design existe na cópia canônica, com name: k-ui-design', () => {
-  assert.equal(frontmatterName(readSkill('.agents/skills', 'k-ui-design')), 'k-ui-design');
-});
-
-test('criterio 7 (piso): k-ui-review, se padrao, existe na cópia canônica com name: k-ui-review', (t) => {
-  const it = byId(catalogItems(), UI_REVIEW.id);
-  assert.ok(it, `${UI_REVIEW.id} fora do catálogo`);
-  if (it.estado !== 'padrao') {
-    t.skip(`${UI_REVIEW.id} é ${it.estado}: a metade de k-ui-review do critério 7 não se aplica sem conteúdo`);
-    return;
-  }
-  assert.equal(frontmatterName(readSkill('.agents/skills', UI_REVIEW.id)), UI_REVIEW.id);
 });

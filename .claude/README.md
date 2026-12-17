@@ -31,8 +31,6 @@ um link relativo em `.claude/skills/k-*`. Origem, licença e adaptação de cada
 | `k-pr` | local (de `mattpocock/skills`, MIT) | Corpo de PR em pt-BR, só quando a pessoa pede o PR. |
 | `k-context` | ECC (adapt) | Contexto ao vivo: aponta para o `/context` nativo; auditoria estática dos componentes só quando pedida. |
 | `k-compact` | ECC (adapt) | Sessões longas: `/compact` nas fronteiras de fase (com hook). |
-| `k-ui-design` | TLC (Impeccable, Apache-2.0) | Construir ou mudar interface dentro do design system existente. |
-| `k-ui-review` | toolkit + regras da Vercel (MIT) | Revisar código de UI com achados fundamentados. |
 | `k-e2e` | ECC (adapt) | Testes Playwright versionados; descoberta pelo MCP vira teste. |
 | `k-task` | local | O contrato de tarefa multi-harness (vias, parada de aprovação, papéis independentes, portões): o caminho padrão para qualquer mudança de código. |
 | `k-discover` | local | Opcional, antes da `k-task`: objetivo vago vira bloco de entrada (explora, entrevista uma pergunta por vez, emite só com o ok); roda numa sessão separada da que implementa. |

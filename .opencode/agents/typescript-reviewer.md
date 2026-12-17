@@ -81,7 +81,7 @@ You DO NOT refactor or rewrite code — you report findings only.
 
 ### MEDIUM -- React / Next.js (when applicable)
 
-> This block covers the common React issues. When the project installed the `k-react` skill, its patterns apply too; accessibility beyond these checks is the `k-ui-review` skill, or the `accessibility` skill when the project installed it.
+> This block covers the common React issues. When the project installed the `k-react` skill, its patterns apply too; accessibility beyond these checks is the `accessibility` skill when the project installed it.
 
 - **Missing dependency arrays**: `useEffect`/`useCallback`/`useMemo` with incomplete deps — use exhaustive-deps lint rule
 - **State mutation**: Mutating state directly instead of returning new objects

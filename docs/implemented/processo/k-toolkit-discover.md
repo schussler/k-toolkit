@@ -4,7 +4,7 @@ codigo:
   - .agents/skills/k-discover/references/opencode.md
   - .agents/skills/k-task/SKILL.md
   - tests/lifecycle/k-discover.test.mjs
-conferido-em: 2026-12-15
+conferido-em: 2026-12-16
 ---
 
 # K Toolkit — descoberta antes da tarefa

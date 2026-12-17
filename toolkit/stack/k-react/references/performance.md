@@ -446,7 +446,7 @@ When the project ships React Compiler, demote `rerender-*` manual memoization ru
 
 ## Related
 
-- Skills: [k-react](../SKILL.md), `k-react-test`, `k-ui-review`
+- Skills: [k-react](../SKILL.md), `k-react-test`, `accessibility`
 - Agents: `react-reviewer` enforces these rules in code review; `react-build-resolver` handles related build failures
 - Commands: `/react-review`, `/react-build`, `/react-test`
 

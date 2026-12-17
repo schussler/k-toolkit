@@ -220,7 +220,8 @@ Wrap a component in `React.memo` only when:
 - Form inputs need labels — `<label htmlFor>` or `aria-label` if visually labeled by an icon
 - Manage focus on route changes and modal open/close
 - Run `axe` in component tests (see the `k-react-test` skill)
-- For a WCAG audit beyond this, see `k-ui-review` (and the `accessibility` candidate in the toolkit catalog)
+- For a WCAG audit beyond this, see the `accessibility` skill (`opcional` in the toolkit catalog)
+- Engineering checks for forms, images, lists, layout reads, theming, locale and hydration: [web interface checks](references/web-interface-checks.md)
 
 ## Routing
 
@@ -232,7 +233,7 @@ The patterns above are router-agnostic: loaders, search params and nested layout
 
 ## Related
 
-- Skills: [performance reference](references/performance.md) for the Vercel-derived performance ruleset, `k-react-test` for tests, `k-ui-review` for accessibility and UI review
+- Skills: [performance reference](references/performance.md) for the Vercel-derived performance ruleset, [web interface checks](references/web-interface-checks.md) for the engineering rules from Vercel's Web Interface Guidelines, `k-react-test` for tests, `accessibility` for a WCAG audit
 - Agents: `react-reviewer` for code review, `react-build-resolver` for build/bundler errors
 - Commands: `/react-review`, `/react-build`, `/react-test`
 

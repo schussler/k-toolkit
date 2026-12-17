@@ -5,8 +5,6 @@ codigo:
   - .agents/skills/k-search/SKILL.md
   - .agents/skills/k-docs-lookup/SKILL.md
   - .agents/skills/k-compact/SKILL.md
-  - .agents/skills/k-ui-design/SKILL.md
-  - .agents/skills/k-ui-review/SKILL.md
   - .agents/skills/k-verify/SKILL.md
   - .agents/skills/k-e2e/SKILL.md
   - toolkit/stack/k-react/SKILL.md
@@ -69,10 +67,11 @@ adaptado. O catálogo substitui o ECC como inventário e é o que o dia zero e a
 | `k-pr` | `pr-body` | mantém `LICENSE.upstream` |
 | `k-context` | `context-budget` | |
 | `k-compact` | `strategic-compact` | o hook segue só no Claude |
-| `k-ui-design` | TLC `frontend-design` | respeita design system, tokens e marca existentes; sem estética ou fonte imposta |
-| `k-ui-review` | TLC `web-design-guidelines` | referências portáveis; achado fundamentado, não reprovação automática |
 | `k-e2e` | `e2e-testing` (CRM-v0) | autoria de testes Playwright versionados; converte achado do MCP em teste; navegação MCP não é evidência de aceite |
 
+- `k-ui-design` (TLC `frontend-design`) e `k-ui-review` (TLC `web-design-guidelines`) estiveram nesta tabela até
+  2026-12-16, quando saíram do pacote; o inventário do que cada uma fazia e o destino de cada verificação estão em
+  [`k-toolkit-paper.md`](../../in-progress/processo/k-toolkit-paper.md#inventario).
 - **Catálogo por stack** (empacotado, instalado só por escolha): `k-go` (`golang-patterns`), `k-go-test`
   (`golang-testing`), `k-vue` (`vue-patterns`), `k-react` (`react-patterns`), `k-react-test`
   (`react-testing`); desde [`k-toolkit-agents-por-stack.md`](k-toolkit-agents-por-stack.md), `k-postgres` (índice escrito no toolkit, com `dependencias`
@@ -87,8 +86,8 @@ adaptado. O catálogo substitui o ECC como inventário e é o que o dia zero e a
   `security-threat-model`, `harness-eval`, `a11y-architect`, `playwright-skill`,
   `make-interfaces-feel-better`, `frontend-a11y` e `web-accessibility`. A `accessibility` era candidata e virou
   `opcional` ([`k-toolkit-revisores-e-portoes.md`](../../implemented/processo/k-toolkit-revisores-e-portoes.md)). `e2e-runner` e `ux-checklist` entram com `estado: "rejeitado"` e o motivo.
-- **Opcionais** (instalados só por `--with`): as skills `accessibility`, `contract-first`, `docker-patterns` e
-  `deployment-patterns`, em `toolkit/opcional/<id>/`, e o agent `rag-pipeline-reviewer` ([`k-toolkit-agents-por-stack.md`](k-toolkit-agents-por-stack.md)). Contratos de
+- **Opcionais** (instalados só por `--with`): as skills `accessibility`, `contract-first`, `docker-patterns`,
+  `deployment-patterns` e o par `k-paper` e `k-paper-to-code` ([`k-toolkit-paper.md`](../../in-progress/processo/k-toolkit-paper.md)), em `toolkit/opcional/<id>/`, e o agent `rag-pipeline-reviewer` ([`k-toolkit-agents-por-stack.md`](k-toolkit-agents-por-stack.md)). Contratos de
   agent: 21 em `toolkit/agents/`, 16 `padrao`, 4 `stack` e 1 `opcional`.
 
 ### Catálogo
@@ -97,13 +96,13 @@ adaptado. O catálogo substitui o ECC como inventário e é o que o dia zero e a
 
 ```json
 {
-  "id": "k-ui-review",
+  "id": "k-e2e",
   "tipo": "skill",
   "estado": "padrao",
-  "caminho": ".agents/skills/k-ui-review",
-  "origem": { "fonte": "tech-leads-club/agent-skills", "caminho": "packages/skills-catalog/skills/(design)/web-design-guidelines", "ref": "dfcc75e", "nomeOriginal": "web-design-guidelines" },
-  "licenca": "CC-BY-4.0",
-  "atribuicao": "Tech Leads Club; conteúdo de Vercel",
+  "caminho": ".agents/skills/k-e2e",
+  "origem": { "fonte": "affaan-m/ECC", "ref": "76aaa77df6adc5b889e689007bf99b9a4f74af34", "nomeOriginal": "e2e-testing" },
+  "licenca": "MIT",
+  "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
   "adaptacao": "o que mudou em relação à origem",
   "dependencias": []
 }
@@ -146,7 +145,9 @@ adaptado. O catálogo substitui o ECC como inventário e é o que o dia zero e a
 - **Origem das skills do ECC** (desvio técnico da fatia 2a): o item guarda `origem.fonte`, `origem.ref` e
   `origem.nomeOriginal`, sem `origem.caminho`, que no ECC é sempre `skills/<nomeOriginal>`; assim o nome antigo
   aparece no catálogo só em `nomeOriginal` (critério 4). O catálogo é uma lista JSON no topo.
-- **Licenças da fatia 2b** (conferidas no GitHub em 2026-12-06; desvio técnico, sem mudar comportamento):
+- **Licenças da fatia 2b** (conferidas no GitHub em 2026-12-06; desvio técnico, sem mudar comportamento; registro
+  histórico: `k-ui-design` e `k-ui-review` saíram em 2026-12-16, e os avisos viajaram com o que foi redistribuído,
+  conforme [`k-toolkit-paper.md`](../../in-progress/processo/k-toolkit-paper.md#inventario)):
   - `k-ui-design`: o `frontend-design` do TLC é de Paul Bakaus (`pbakaus/impeccable`, Apache-2.0), baseado no
     da Anthropic (Apache-2.0 no `LICENSE.txt` da skill); o CC-BY-4.0 do TLC cobre só o que os mantenedores
     escreveram. Licença `Apache-2.0`, com `LICENSE.upstream`.
@@ -185,10 +186,10 @@ A `/k0d3r-task` continua funcionando, agora citando os IDs novos (até sair na f
 5. `k-docs-lookup` diz, no texto, como relatar Context7 ausente ou indisponível sem tratar isso como "biblioteca
    sem documentação".
 6. `k-e2e` manda converter descoberta do MCP em teste versionado e diz que navegação MCP não é evidência de aceite.
-7. `k-ui-design` diz que respeita design system, tokens e marca existentes e não impõe estética ou fonte;
-   `k-ui-review` pede achado fundamentado com referência, não reprovação automática.
-   Na reprodução visual, comparar regiões e ordem por largura. Conferir se colunas e intervalos
-   cabem no espaço útil e se os controles seguem alcançáveis. Ocultar a rolagem pode mascarar recortes.
+7. Substituído em 2026-12-16: `k-ui-design` e `k-ui-review` saíram do pacote. O achado fundamentado e as
+   verificações de reprodução visual (regiões e ordem por largura, colunas e intervalos no espaço útil, controles
+   alcançáveis, rolagem oculta que mascara recortes) passaram à `k-paper-to-code`, opcional; ver
+   [`k-toolkit-paper.md`](../../in-progress/processo/k-toolkit-paper.md#inventario).
 
 ## Estratégia de testes e verificação
 

@@ -77,7 +77,9 @@ onde um erro aparece.
 - `accessibility` (ECC, `ref 76aaa77`, MIT) passa de `candidato` a `opcional`, com o SKILL.md portado para
   `toolkit/opcional/accessibility/` e a atribuição no catálogo. O conteúdo upstream (6,5 KB) não cita caminho de
   harness nem link relativo; entra sem adaptação além da atribuição, exceto "Related Skills", que citava skills
-  fora do toolkit e passa a citar `k-ui-review` e `k-ui-design` (desvio técnico da revisão, 2026-12-08).
+  fora do toolkit e passa a citar `k-ui-review` e `k-ui-design` (desvio técnico da revisão, 2026-12-08). Desde
+  2026-12-16 cita `k-react-test` e `k-paper-to-code`, e recebe em `references/web-interface-checks.md` as regras
+  de acesso da Vercel que estavam na `k-ui-review`.
 - Instalável por `k-toolkit init --with accessibility`; idempotente como as demais.
 
 ### Revisor de TypeScript
@@ -88,7 +90,8 @@ onde um erro aparece.
   sem `model:` nem `effort:`. A descrição segue a adaptação do `code-reviewer`: diz quando usar, sem o
   "MUST BE USED" do upstream. O corpo é o do upstream, com dois trechos trocados: a nota que mandava ao
   `react-reviewer` (fora do toolkit) e a seção "Reference", que citava skills que o toolkit não tem, passam a
-  apontar para `k-react`, `k-ui-review`, `accessibility`, `k-coding` e `k-api` (desvio técnico, 2026-12-08).
+  apontar para `k-react`, `k-ui-review`, `accessibility`, `k-coding` e `k-api` (desvio técnico, 2026-12-08; desde
+  2026-12-16 a nota não cita mais a `k-ui-review`, que saiu do pacote).
 - Os textos que contam "15 agents" (testes, `toolkit/compatibility.md`, `.claude/README.md`) passam a 16, e a
   tabela de `.claude/rules/common/agents.md` ganha a linha do `typescript-reviewer`.
 - `toolkit/rules/code-review.md` passa a nomear o `typescript-reviewer` como o revisor de JS/TS do toolkit,
@@ -101,8 +104,10 @@ onde um erro aparece.
   `candidato` — como o conjunto proponível na spec.
 - A adoção de `opcional` é `k-toolkit init --with <id>` (ou `update`, se já instalado), num commit
   `chore(toolset): adota <itens do catálogo>`, como já acontece com `stack`.
-- Ao propor `accessibility`, a spec diz **por que a `k-ui-review` não cobre** o critério daquela tarefa; sem
-  essa justificativa, a skill não é proposta.
+- Ao propor `accessibility`, a spec diz **por que os testes de componente (`k-react-test`) e o
+  `acceptance-verifier` não cobrem** o critério daquela tarefa; sem essa justificativa, a skill não é proposta.
+  Até 2026-12-16 a comparação era com a `k-ui-review`, que saiu do pacote
+  ([`k-toolkit-paper.md`](../../in-progress/processo/k-toolkit-paper.md#inventario)).
 - `candidato` continua significando "não está no pacote"; a `k-retro` segue como o lugar de propor fontes
   externas e de promover candidato a item do catálogo. Na spec da tarefa, um `candidato` ou uma fonte externa que
   cobriria uma lacuna vira nota, com origem e licença, e na construção uma linha do backlog para a `k-retro`

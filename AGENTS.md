@@ -148,9 +148,8 @@ Mantenha os portões e aprovações do projeto. Em UI, confira teclado e largura
 Use `k-task` por pedido explícito, requisito em aberto, mudança de contrato, risco de segurança,
 migração ou impacto entre módulos. Se surgir um desses sinais, reavalie antes de ampliar o escopo.
 Na `k-task`, preserve as fases e os papéis independentes.
-Carregue outras skills só por pedido ou lacuna concreta. Use `k-ui-design` para composição nova
-ou referência visual e `k-verify` para base incerta ou verificação complexa. Leia só as referências
-necessárias à decisão atual.
+Carregue outras skills só por pedido ou lacuna concreta. Use `k-verify` para base incerta ou
+verificação complexa. Leia só as referências necessárias à decisão atual.
 
 ## Decisões
 

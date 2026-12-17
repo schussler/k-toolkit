@@ -244,7 +244,27 @@ Run axe in component tests for every interactive component. Catches:
 - Missing alt text on images
 - Heading order violations
 
-For a broader accessibility review, see `k-ui-review`.
+For a broader accessibility review, see the `accessibility` skill.
+
+## UI Behaviour Worth a Test
+
+The engineering rules in [k-react's web interface checks](../k-react/references/web-interface-checks.md) and the
+access rules of the `accessibility` skill become tests, not review comments, when they protect a journey:
+
+- **Names and announcements**: every control has an accessible name; async results (toast, validation) reach an
+  `aria-live` region.
+- **Keyboard and focus**: the changed journey works by keyboard; focus moves into a dialog, stays inside it,
+  returns to the trigger on close, and lands on the first invalid field after a failed submit; focus is never
+  hidden behind another element or lost.
+- **Shared hit target**: clicking the label of a checkbox or radio toggles it.
+- **Paste**: pasting into a field is never blocked.
+- **Errors and recovery**: errors render next to the field and clear when fixed; the submit control stays enabled
+  until the request starts and shows the pending state while it runs; leaving with unsaved changes warns.
+- **Destructive actions**: they ask for confirmation or offer undo, and cancelling changes nothing.
+- **Extreme data**: empty, one, many and very long values (lists, tables, labels, chart series) render without
+  breaking; numbers and dates use the locale formatter.
+
+Visual fidelity against an approved design belongs to `k-paper-to-code` when the project uses it.
 
 ## When NOT to Use Snapshot Tests
 
@@ -355,7 +375,7 @@ CI=true vitest run --coverage
 
 ## Related
 
-- Skills: [k-react](../k-react/SKILL.md), `k-ui-review`, `k-e2e`, `k-tdd`
+- Skills: [k-react](../k-react/SKILL.md), `accessibility`, `k-e2e`, `k-tdd`
 - Agents: `react-reviewer` (reviews test quality during code review), `tdd-guide` (enforces TDD process)
 - Commands: `/react-test`, `/react-review`
 

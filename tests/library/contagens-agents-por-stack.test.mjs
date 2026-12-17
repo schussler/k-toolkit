@@ -25,7 +25,8 @@ const CONTENT_STATES = new Set(['padrao', 'stack', 'opcional']);
 
 /** Seção "Contagens e docs (fatia D)" e critério 6 da spec. */
 const EXPECTED = { total: 21, padrao: 16, stack: 4, opcional: 1 };
-const OPCIONAL_SKILLS = ['accessibility', 'contract-first', 'docker-patterns', 'deployment-patterns'];
+// O par Paper entrou em 2026-12-16 (docs/in-progress/processo/k-toolkit-paper.md).
+const OPCIONAL_SKILLS = ['accessibility', 'contract-first', 'docker-patterns', 'deployment-patterns', 'k-paper', 'k-paper-to-code'];
 
 /** Os itens novos das tabelas "Agents (fatia B)" e "Skills (fatia C)", com o estado que a spec dá a cada um. */
 const NEW_ITEMS = {
@@ -220,7 +221,7 @@ test('criterio 6: o catálogo tem 21 agents com contrato, 16 padrao, 4 stack e 1
   );
 });
 
-test('criterio 6: o catálogo tem exatamente 4 skills opcional: accessibility e as 3 novas', () => {
+test('criterio 6: o catálogo tem exatamente 6 skills opcional: accessibility, as 3 da fatia C e o par Paper', () => {
   const ids = catalog().filter((i) => i.tipo === 'skill' && i.estado === 'opcional').map((i) => i.id);
   assert.deepEqual(sorted(ids), sorted(OPCIONAL_SKILLS));
 });
@@ -307,7 +308,7 @@ test('criterio 6: no README.md, a linha do init lista as entradas do --with que 
   const accepted = new Set(items
     .filter((i) => (i.tipo === 'skill' && (i.estado === 'stack' || i.estado === 'opcional')) || (i.tipo === 'agent' && i.estado === 'opcional'))
     .map((i) => i.id));
-  // Os comandos da tabela "Resultado da instalação" e as 4 skills opcional.
+  // Os comandos da tabela "Resultado da instalação" e as skills opcional.
   const required = ['k-go', 'k-react', 'k-vue', 'k-postgres', 'rag-pipeline-reviewer', ...OPCIONAL_SKILLS];
   assert.deepEqual(required.filter((id) => !cited.includes(id)), [], `ids que a linha do init não cita:\n${row}`);
   assert.deepEqual(cited.filter((id) => !accepted.has(id)), [], `ids citados que o --with não aceita:\n${row}`);

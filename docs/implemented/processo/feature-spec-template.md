@@ -29,8 +29,18 @@ conferido-em: AAAA-MM-DD   # a data da graduação: "o código citado não mudou
 ## Comportamento e fluxos
 <passo a passo: entrada, edição, salvar, validação, casos de borda, mensagens de erro.>
 
-## Interface
-<layout, componentes reaproveitados, estados (vazio, carregando, erro).>
+## Interface e design
+<Comportamento: o que a interface faz em cada estado (vazio, carregando, erro, sucesso), sem decidir aparência.
+Componentes reaproveitados. Divergência de comportamento volta a esta spec, não ao desenho.>
+
+<Só com o par Paper instalado (`k-toolkit init --with k-paper`); sem ele, apague este bloco e descreva o layout
+acima:
+- **Referência:** arquivo base, página e grupos do Paper que esta tarefa toca.
+- **Matriz de cobertura:** estados × Desktop/Mobile × claro/escuro, com as exclusões justificadas (fonte única no
+  manifesto de design do projeto; aqui, o link).
+- **Revisão aprovada:** digest e commit da exportação com o aceite final; vazio até o aceite.
+- **Critério de fidelidade:** o portão de fidelidade do projeto passa em toda célula aplicável e em toda tela
+  consumidora atingida.>
 
 ## Privacidade e segurança (se houver)
 <dados pessoais ou sensíveis que a feature toca; quem pode ler e escrever; segredos envolvidos; retenção e

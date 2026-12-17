@@ -183,41 +183,6 @@
     "dependencias": []
   },
   {
-    "id": "k-ui-design",
-    "tipo": "skill",
-    "estado": "padrao",
-    "caminho": ".agents/skills/k-ui-design",
-    "origem": {
-      "fonte": "tech-leads-club/agent-skills",
-      "caminho": "packages/skills-catalog/skills/(design)/frontend-design",
-      "ref": "dfcc75e",
-      "nomeOriginal": "frontend-design"
-    },
-    "licenca": "Apache-2.0",
-    "atribuicao": "Paul Bakaus (Impeccable, pbakaus/impeccable, Apache-2.0), a partir do frontend-design da Anthropic (anthropics/skills, Apache-2.0 no LICENSE.txt da skill); distribuída pelo Tech Leads Club; aviso em LICENSE.upstream",
-    "adaptacao": "SKILL.md reescrita: parte do design system, dos tokens e da marca existentes e não impõe estética, fonte nem paleta (o upstream pede direção ousada e proíbe fontes comuns); só sem nada existente propõe uma direção e pergunta. Referências mantidas, com uma nota em references/typography.md: a escolha de fontes vale só para projeto sem sistema de tipos.",
-    "dependencias": [
-      "k-ui-review"
-    ]
-  },
-  {
-    "id": "k-ui-review",
-    "tipo": "skill",
-    "estado": "padrao",
-    "caminho": ".agents/skills/k-ui-review",
-    "origem": {
-      "fonte": "tech-leads-club/agent-skills",
-      "caminho": "packages/skills-catalog/skills/(design)/web-design-guidelines",
-      "ref": "dfcc75e",
-      "nomeOriginal": "web-design-guidelines",
-      "regras": "vercel-labs/web-interface-guidelines (command.md, MIT; conferido em 434b7f913646)"
-    },
-    "licenca": "MIT",
-    "atribuicao": "Vercel Labs (vercel-labs/web-interface-guidelines, MIT) nas regras de references/guideline.md, na cópia do Tech Leads Club; aviso em LICENSE.upstream",
-    "adaptacao": "Só as regras (references/guideline.md) foram copiadas; o SKILL.md da Vercel (vercel-labs/agent-skills, sem licença) não foi copiado, e o SKILL.md é texto do toolkit: achado fundamentado (arquivo:linha, regra citada, motivo, correção), severidade em vez de veredito, \"não conferido\" para o que o código não mostra. O preâmbulo de comando do upstream ($ARGUMENTS, saída telegráfica) saiu de references/guideline.md.",
-    "dependencias": []
-  },
-  {
     "id": "k-e2e",
     "tipo": "skill",
     "estado": "padrao",
@@ -325,7 +290,7 @@
     },
     "licenca": "MIT",
     "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
-    "adaptacao": "Renomeada para o ID k-*. Do CRM-v0: saiu a referência à skill frontend-patterns (não adotada) da seção Related. Related Skills aponta para k-ui-review e k-coding em vez de skills ausentes.",
+    "adaptacao": "Renomeada para o ID k-*. Do CRM-v0: saiu a referência à skill frontend-patterns (não adotada) da seção Related. Related Skills aponta para accessibility e k-coding em vez de skills ausentes.",
     "dependencias": []
   },
   {
@@ -338,12 +303,13 @@
       "ref": "sha256:ce1e23fe5719867e50b8aec5d793ec321cd5ba6b53de9c1f83eed8d5716b737f",
       "nomeOriginal": "react-patterns",
       "referencias": {
-        "references/performance.md": "react-performance da MN-Clinic, sha256:0cbc65334159981598ac695d8e0fc384c1fa0b808b2de94ee448ce971badbe31; adapta vercel-labs/agent-skills react-best-practices (license: MIT no frontmatter do upstream)"
+        "references/performance.md": "react-performance da MN-Clinic, sha256:0cbc65334159981598ac695d8e0fc384c1fa0b808b2de94ee448ce971badbe31; adapta vercel-labs/agent-skills react-best-practices (license: MIT no frontmatter do upstream)",
+        "references/web-interface-checks.md": "subconjunto de engenharia das regras de Vercel Labs (vercel-labs/web-interface-guidelines, MIT, conferido em 434b7f913646), na cópia do Tech Leads Club (tech-leads-club/agent-skills, ref dfcc75e), vindo da antiga skill de revisão de interface, removida em 2026-12-16"
       }
     },
     "licenca": "MIT",
-    "atribuicao": "affaan-m/ECC (MIT), via MN-Clinic; references/performance.md adapta Vercel Labs react-best-practices (MIT)",
-    "adaptacao": "Renomeada para o ID k-*; react-performance entra como references/performance.md, sem frontmatter de skill, para não haver duas skills de performance React; links para skills ausentes saíram. Depende de k-react-test, para a stack vir com a skill de testes (k-toolkit-agents-por-stack.md).",
+    "atribuicao": "affaan-m/ECC (MIT), via MN-Clinic; references/performance.md adapta Vercel Labs react-best-practices (MIT); references/web-interface-checks.md copia regras de Vercel Labs web-interface-guidelines (MIT), aviso em LICENSE.web-interface-guidelines",
+    "adaptacao": "Renomeada para o ID k-*; react-performance entra como references/performance.md, sem frontmatter de skill, para não haver duas skills de performance React; links para skills ausentes saíram. Depende de k-react-test, para a stack vir com a skill de testes (k-toolkit-agents-por-stack.md). Em 2026-12-16 recebe references/web-interface-checks.md (regras de engenharia da antiga skill de revisão de interface, texto das regras sem mudança) e a seção Related deixa de citá-la.",
     "dependencias": [
       "k-react-test"
     ]
@@ -360,7 +326,7 @@
     },
     "licenca": "MIT",
     "atribuicao": "affaan-m/ECC (MIT), via MN-Clinic",
-    "adaptacao": "Renomeada para o ID k-*.",
+    "adaptacao": "Renomeada para o ID k-*. Em 2026-12-16 ganha a seção \"UI Behaviour Worth a Test\", texto do toolkit que transforma em testes as verificações de formulário, foco, erro, ação destrutiva e dados extremos da antiga skill de revisão de interface; Related cita accessibility em vez dela.",
     "dependencias": [
       "k-react"
     ]
@@ -743,7 +709,7 @@
     },
     "licenca": "MIT",
     "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
-    "adaptacao": "Sem `model:`/`effort:` no frontmatter: herda da sessão. Contrato neutro em toolkit/agents/ com capacidades (ler e shell) em vez de tools; adaptadores gerados pelo render. Descrição reescrita para dizer quando usar, sem o MUST BE USED do upstream. A nota que mandava ao react-reviewer e a seção Reference, que citavam itens fora do toolkit, apontam para k-react, k-ui-review, accessibility, k-coding e k-api.",
+    "adaptacao": "Sem `model:`/`effort:` no frontmatter: herda da sessão. Contrato neutro em toolkit/agents/ com capacidades (ler e shell) em vez de tools; adaptadores gerados pelo render. Descrição reescrita para dizer quando usar, sem o MUST BE USED do upstream. A nota que mandava ao react-reviewer e a seção Reference, que citavam itens fora do toolkit, apontam para k-react, accessibility, k-coding e k-api.",
     "dependencias": []
   },
   {
@@ -786,9 +752,45 @@
       "nomeOriginal": "accessibility"
     },
     "licenca": "MIT",
-    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT",
-    "adaptacao": "Conteúdo sem mudança, exceto Related Skills, que citava skills fora do toolkit e passa a citar k-ui-review e k-ui-design. Opcional: instalada só por `k-toolkit init --with accessibility`, quando um critério da tarefa pede auditoria de acessibilidade que a k-ui-review não cobre.",
+    "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT; references/web-interface-checks.md copia regras de Vercel Labs (vercel-labs/web-interface-guidelines, MIT, conferido em 434b7f913646), na cópia do Tech Leads Club (tech-leads-club/agent-skills, ref dfcc75e), aviso em LICENSE.web-interface-guidelines",
+    "adaptacao": "SKILL.md do upstream sem mudança, exceto Related Skills (citava skills fora do toolkit; passa a citar k-react-test e k-paper-to-code) e uma linha que aponta para references/web-interface-checks.md. Esse arquivo recebe, sem mudar o texto das regras, o subconjunto de acesso e tecnologia assistiva das regras da Vercel que estavam na antiga skill de revisão de interface, removida em 2026-12-16 (docs/in-progress/processo/k-toolkit-paper.md). Opcional: instalada só por `k-toolkit init --with accessibility`, quando um critério da tarefa pede auditoria de acessibilidade que o k-react-test e o acceptance-verifier não cobrem.",
     "dependencias": []
+  },
+  {
+    "id": "k-paper",
+    "tipo": "skill",
+    "estado": "opcional",
+    "caminho": "toolkit/opcional/k-paper",
+    "origem": {
+      "fonte": "k0d3r-template (local)",
+      "ref": "00ce7d4",
+      "nomeOriginal": "k-paper",
+      "contrato": "MN Clinic, docs/in-progress/arquitetura/design-no-paper.md, seção skills-paper"
+    },
+    "licenca": "própria do k0d3r-template (o repositório não tem arquivo LICENSE)",
+    "atribuicao": "k0d3r-template (local); técnica de MCP conferida no guia do Paper (paper.design/docs) e nas skills MIT listadas no contrato, sem texto copiado",
+    "adaptacao": "Texto do toolkit. Desenho no Paper como única autoridade visual: inventário, par claro Desktop/Mobile, aceite inicial, expansão das células, reuso da biblioteca com análise de impacto antes de mudança compartilhada, organização do canvas e aceite final. Referências por etapa. Sem orientação estética. Opcional: instalada por `k-toolkit init --with k-paper`, que traz também a k-paper-to-code.",
+    "dependencias": [
+      "k-paper-to-code"
+    ]
+  },
+  {
+    "id": "k-paper-to-code",
+    "tipo": "skill",
+    "estado": "opcional",
+    "caminho": "toolkit/opcional/k-paper-to-code",
+    "origem": {
+      "fonte": "k0d3r-template (local)",
+      "ref": "00ce7d4",
+      "nomeOriginal": "k-paper-to-code",
+      "contrato": "MN Clinic, docs/in-progress/arquitetura/design-no-paper.md, seção skills-paper"
+    },
+    "licenca": "própria do k0d3r-template (o repositório não tem arquivo LICENSE)",
+    "atribuicao": "k0d3r-template (local); verificações de layout adaptadas da antiga skill de design de interface, derivada de Paul Bakaus (Impeccable, pbakaus/impeccable, Apache-2.0) a partir do frontend-design da Anthropic (Apache-2.0), aviso em LICENSE.upstream; verificações de texto e conteúdo adaptadas de Vercel Labs (vercel-labs/web-interface-guidelines, MIT, conferido em 434b7f913646), na cópia do Tech Leads Club (tech-leads-club/agent-skills, ref dfcc75e), aviso em LICENSE.web-interface-guidelines",
+    "adaptacao": "Texto do toolkit. Implementa só a revisão aprovada no Paper, relê pelo MCP, mapeia para componentes e tokens existentes, verifica consumidores e mede fidelidade estrutural e por pixels com relatório por célula. Recebe as verificações de layout e o formato de achado das antigas skills de design e de revisão de interface, sem orientação estética. Opcional: vem com a k-paper.",
+    "dependencias": [
+      "k-paper"
+    ]
   },
   {
     "id": "make-interfaces-feel-better",
@@ -816,7 +818,7 @@
     },
     "licenca": "MIT",
     "atribuicao": "affaan-m/ECC (Everything Claude Code), MIT; conteúdo não copiado",
-    "motivo": "Só com um critério de aceite que exija auditoria especializada de acessibilidade; a k-ui-review e o acceptance-verifier cobrem os critérios declarados."
+    "motivo": "Só com um critério de aceite que exija auditoria especializada de acessibilidade; a skill opcional accessibility e o acceptance-verifier cobrem os critérios declarados."
   },
   {
     "id": "frontend-a11y",

@@ -381,7 +381,7 @@ Lido da cópia antes do init (primeiro commit), `.claude/README.md` e `.claude/e
 | `type-design-analyzer` | correspondente no toolkit: `type-design-analyzer` |
 | `typescript-reviewer` | correspondente no toolkit: `typescript-reviewer` |
 | `vue-reviewer` | correspondente no toolkit: `vue-reviewer` (via `--with k-vue`) |
-| `a11y-architect` | **SEM CLASSIFICAÇÃO NA SPEC.** A spec só diz "Estado não muda: os `candidato`/`rejeitado` existentes", e no catálogo ele é `candidato`, sem conteúdo no pacote. Isso fixa o estado no catálogo, não a linha de paridade. Proposta: "local (o CRM o usa na revisão de interface; não tem correspondente instalável)" até a `k-retro` promovê-lo, ou "descartado (substituto: `accessibility` + `k-ui-review`)" |
+| `a11y-architect` | **SEM CLASSIFICAÇÃO NA SPEC.** A spec só diz "Estado não muda: os `candidato`/`rejeitado` existentes", e no catálogo ele é `candidato`, sem conteúdo no pacote. Isso fixa o estado no catálogo, não a linha de paridade. Proposta: "local (o CRM o usa na revisão de interface; não tem correspondente instalável)" até a `k-retro` promovê-lo, ou "descartado (substituto: `accessibility`; a `k-ui-review` citada aqui saiu do pacote em 2026-12-16)" |
 
 #### Commands (`.claude/commands/`, 11)
 

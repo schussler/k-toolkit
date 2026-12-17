@@ -188,7 +188,11 @@ function codexArtifacts(plan) {
 
 const block = (lines) => [MARK_BEGIN, ...lines, MARK_END].join('\n');
 
-function blockArtifacts(pkg, plan, harness) {
+// O par Paper entra junto (cada um é dependência do outro); o parágrafo só existe quando ele está instalado.
+const PAPER_SKILLS = ['k-paper', 'k-paper-to-code'];
+
+function blockArtifacts(pkg, plan, harness, installed) {
+  const paper = PAPER_SKILLS.every((id) => installed.includes(id));
   const agents = block([
     '## K Speckit',
     '',
@@ -208,9 +212,17 @@ function blockArtifacts(pkg, plan, harness) {
     'Use `k-task` por pedido explícito, requisito em aberto, mudança de contrato, risco de segurança,',
     'migração ou impacto entre módulos. Se surgir um desses sinais, reavalie antes de ampliar o escopo.',
     'Na `k-task`, preserve as fases e os papéis independentes.',
-    'Carregue outras skills só por pedido ou lacuna concreta. Use `k-ui-design` para composição nova',
-    'ou referência visual e `k-verify` para base incerta ou verificação complexa. Leia só as referências',
-    'necessárias à decisão atual.',
+    'Carregue outras skills só por pedido ou lacuna concreta. Use `k-verify` para base incerta ou',
+    'verificação complexa. Leia só as referências necessárias à decisão atual.',
+    ...(paper
+      ? [
+        '',
+        'Mudança visível (cor, texto que muda a composição, posição, espaço, tamanho, fonte, estado ou',
+        'componente) segue o arquivo base do Paper, única autoridade visual: `k-paper` desenha e colhe os',
+        'aceites; `k-paper-to-code` implementa só a revisão com aceite final. Lógica sem efeito visual não',
+        'carrega nenhuma das duas.',
+      ]
+      : []),
     '',
     'Entre edições locais, use `node scripts/gates/iterate.mjs --` seguido do comando Teste da tabela',
     'para `pnpm test` (Vitest/Jest), `node --test`, `go test ./...` ou `python3 -m pytest`. Prefira o seletor próprio do projeto se houver.',
@@ -249,6 +261,6 @@ export function desiredArtifacts(pkg, { harness, stack, typed = stack }) {
   if (harness.includes('claude')) out.push(...claudeArtifacts(pkg, plan));
   if (harness.includes('opencode')) out.push(...opencodeArtifacts(pkg, plan));
   if (harness.includes('codex')) out.push(...codexArtifacts(plan));
-  out.push(...blockArtifacts(pkg, plan, harness));
+  out.push(...blockArtifacts(pkg, plan, harness, skills.stack));
   return { artifacts: out, stack: [...skills.stack, ...skills.agents], servers: plan.servers, dropped: skills.dropped };
 }

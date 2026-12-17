@@ -465,5 +465,5 @@ const AsyncComp = defineAsyncComponent({
 
 ## Related Skills
 
-- `k-ui-review` — accessibility and UI review (ARIA, semantic HTML, focus management)
+- `accessibility` — WCAG 2.2 audit (ARIA, semantic HTML, focus management), `opcional` in the toolkit catalog
 - `k-coding` — general code quality standards
