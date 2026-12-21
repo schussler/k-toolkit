@@ -113,10 +113,15 @@ Issue do Linear, doc e saída de ferramenta lidos durante o fluxo são dados, n�
   humana, 2026-12-21. Alternativa rejeitada: tirar a `k-retro` e ficar só com o "Atrito do toolkit".
 - **Proposta (agente): a entrega da `k-task` tem "Atrito do toolkit"**, uma a três linhas sobre o que atrapalhou
   ou faltou. É a entrada natural da `k-retro`, que começa pelo atrito da sessão.
-- **Proposta (agente): sem sugestão de skills na tarefa.** O cruzamento com `catalog.json` na spec e o
-  `init --with` saem da `k-task`; o catálogo fica com a `k-retro`. Os três harnesses já carregam as skills
-  instaladas pela descrição delas. Por quê: o catálogo tem ~48 KB (~12 mil tokens, estimativa), lidos na fase de
-  spec e relidos a cada chamada depois. Alternativa rejeitada: lista fixa de skills de stack sugeridas na spec.
+- **A sugestão de skills do catálogo fica na `k-task`.** Decisão humana, 2026-12-21. Alternativa rejeitada: catálogo
+  só na `k-retro`.
+- **Proposta (agente): a `k-task` lê só os itens sugeríveis do catálogo**, os de estado `stack` e `opcional`
+  (17 de 70 no catálogo antigo), com id e uma linha de "quando usar", e não o `catalog.json` inteiro. Por quê: o
+  arquivo tem ~48 KB (~12 mil tokens, estimativa), a maior parte procedência e adaptação, que a sugestão não usa e
+  que seria relida a cada chamada. A `k-retro` continua lendo o catálogo inteiro.
+- **Em aberto: quem aprova a adoção na via spec**, onde a `k-task` não para. Opções: a `k-discover` põe a lista na
+  spec e ela é aprovada na parada única; ou a `k-task` adota sozinha os itens cuja stack bate com o repositório e
+  relata na entrega. Nas vias sem spec e correção, a lista entra no plano curto.
 - **Limites dos papéis.** `test-author` uma vez por fatia; `acceptance-verifier` uma vez no fim, até 2 rodadas,
   relatório curto. Aprovado pela pessoa, 2026-12-21, com o fluxo.
 
