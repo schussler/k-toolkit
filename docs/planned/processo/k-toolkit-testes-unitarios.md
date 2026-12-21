@@ -32,6 +32,14 @@
 - **Rejeitadas do ai-squad:** prova por mutação de todo teste novo (redundante com o teste vermelho antes do
   código), cinco repetições de cada teste novo (custo; a regra de teste instável cobre) e teste-guarda com duas
   violações (caso raro). Decisão humana, 2026-12-21.
+- **Um teste por critério de aceite, numa camada só.** Mais de um teste só quando a spec nomeia casos distintos;
+  cada critério é testado na camada mais baixa que observa o contrato, e E2E só quando o critério é uma jornada de
+  usuário na tela. Por quê: no benchmark do toolkit antigo o `test-author` foi o maior bloco de tempo (10 min de
+  E2E + 10 min de unitários, Claude medium), e os testes foram de 16 para até 88 com o mesmo 7/7. Decisão humana,
+  2026-12-21. Alternativa rejeitada: "um ou mais testes por critério", como no `test-author` antigo.
+- **Sem cobertura mínima no núcleo.** Saem a meta de 80%, a `k-coverage`, a `k-tdd` e o `tdd-guide`. Projeto que
+  quiser cobertura mínima põe na própria tabela de portões. Por quê: meta numérica multiplica testes, e nenhuma
+  medição mostrou que ela pega defeito. Decisão humana, 2026-12-21.
 
 ## Fora de escopo / questões em aberto
 <o que esta spec não cobre e o que ainda falta decidir.>
