@@ -24,7 +24,9 @@
 <lista verificável do que precisa funcionar para a feature estar entregue.>
 
 ## Decisões
-<o quê / por quê / alternativa rejeitada, 2–6 linhas cada. Decisão ainda não aprovada é escrita como proposta.>
+- **Tarefa pequena mostra o plano curto antes.** Nas vias sem spec e correção, a `k-task` apresenta o plano curto
+  e espera o ok antes do código. Decisão humana, 2026-12-21. Alternativa rejeitada: rodar direto, sem parada,
+  como edição dentro do escopo aprovado.
 
 ## Fora de escopo / questões em aberto
 <o que esta spec não cobre e o que ainda falta decidir.>
