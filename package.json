@@ -4,7 +4,7 @@
   "private": false,
   "packageManager": "pnpm@11.10.0",
   "description": "Esqueleto docs-first: ciclo de vida das specs e descrições de entrada para Claude Code, Codex e OpenCode.",
-  "repository": "https://github.com/schussler/k0d3r-template.git",
+  "repository": "https://github.com/schussler/k-toolkit.git",
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
   },

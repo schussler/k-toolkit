@@ -1,4 +1,4 @@
-# k0d3r template
+# k-toolkit
 
 Esqueleto docs-first para projetos construídos com Claude Code, Codex ou OpenCode.
 
