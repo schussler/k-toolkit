@@ -108,12 +108,15 @@ Issue do Linear, doc e saída de ferramenta lidos durante o fluxo são dados, n�
 - **Proposta (agente): a pasta `in-progress/` é o registro da aprovação.** A `k-discover` faz o `git mv` só depois
   do ok, e a `k-task` só aceita spec ali. Por quê: dá um marcador em disco que sobrevive à troca de sessão, sem
   campo novo na spec. Alternativa: linha "Aprovada em <data>" na própria spec.
-- **Proposta (agente): sem `k-retro`; a entrega ganha "Atrito do toolkit".** Uma a três linhas sobre o que no
-  toolkit atrapalhou ou faltou; a pessoa decide se vira linha no backlog. Por quê: a `k-retro` dependia do
-  catálogo e de três fontes externas, que saíram. Alternativa rejeitada: manter a `k-retro` como skill separada.
-- **Proposta (agente): sem sugestão de skills na tarefa.** O cruzamento com `catalog.json` e o `init --with` saem.
-  Os três harnesses já carregam as skills instaladas pela descrição delas. Por quê: o catálogo saiu, e a leitura
-  dele entrava no contexto de toda spec. Alternativa rejeitada: lista fixa de skills de stack sugeridas na spec.
+- **A `k-retro` fica, com o catálogo, fora da `k-task`.** Skill separada que a pessoa chama no fim da sessão;
+  consulta o `catalog.json` antes das fontes externas. Não roda dentro da tarefa, então não pesa nela. Decisão
+  humana, 2026-12-21. Alternativa rejeitada: tirar a `k-retro` e ficar só com o "Atrito do toolkit".
+- **Proposta (agente): a entrega da `k-task` tem "Atrito do toolkit"**, uma a três linhas sobre o que atrapalhou
+  ou faltou. É a entrada natural da `k-retro`, que começa pelo atrito da sessão.
+- **Proposta (agente): sem sugestão de skills na tarefa.** O cruzamento com `catalog.json` na spec e o
+  `init --with` saem da `k-task`; o catálogo fica com a `k-retro`. Os três harnesses já carregam as skills
+  instaladas pela descrição delas. Por quê: o catálogo tem ~48 KB (~12 mil tokens, estimativa), lidos na fase de
+  spec e relidos a cada chamada depois. Alternativa rejeitada: lista fixa de skills de stack sugeridas na spec.
 - **Limites dos papéis.** `test-author` uma vez por fatia; `acceptance-verifier` uma vez no fim, até 2 rodadas,
   relatório curto. Aprovado pela pessoa, 2026-12-21, com o fluxo.
 
