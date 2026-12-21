@@ -40,7 +40,8 @@ Na dúvida, desça uma via, não mais.
 1. Explora o código e os docs ligados ao objetivo; o que o repositório já responde não vira pergunta.
 2. Entrevista **uma pergunta por vez**: o problema em uma frase, duas ou três opções com a consequência, a
    recomendação. Para quando as dúvidas que restam não mudariam a spec.
-3. Escreve a spec em `docs/planned/<área>/` a partir do template, com critérios de aceite verificáveis, o plano
+3. Escreve a spec em `docs/planned/<área>/` a partir do template, com critérios de aceite verificáveis (cada um
+   com a camada do teste e, se for E2E, o papel e o nome acessível dos elementos da jornada), o plano
    em fatias (quais critérios cada fatia entrega) e a seção "Skills do catálogo para esta tarefa": os itens
    sugeríveis do catálogo que ajudam nela, um por linha, com o porquê, ou "nenhum".
 4. **Parada única:** apresenta a spec e pede a aprovação explícita. A pessoa pode cortar skills da lista; aprovar a
