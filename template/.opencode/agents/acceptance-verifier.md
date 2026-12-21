@@ -3,7 +3,6 @@ description: "Confere, com contexto novo, se o trabalho feito cumpre cada crité
 mode: subagent
 permission:
   edit: deny
-  bash: allow
   webfetch: deny
   websearch: deny
 ---

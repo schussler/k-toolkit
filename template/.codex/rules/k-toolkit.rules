@@ -1,0 +1,34 @@
+# Bloqueio de comandos do k-toolkit. Não é barreira de segurança: casa só o prefixo do comando.
+# A regra escrita no AGENTS.md vale para o resto.
+
+prefix_rule(
+    pattern = ["git", "push", ["--force", "-f", "--force-with-lease", "--force-if-includes"]],
+    decision = "forbidden",
+    justification = "Force-push é proibido pelo AGENTS.md. Faça um commit novo e um push normal.",
+    match = ["git push --force", "git push -f origin feat", "git push --force-with-lease"],
+    not_match = ["git push", "git push origin feat"],
+)
+
+prefix_rule(
+    pattern = ["git", ["commit", "push", "merge"], "--no-verify"],
+    decision = "forbidden",
+    justification = "Nunca --no-verify (AGENTS.md). Corrija o que o hook acusou.",
+    match = ["git commit --no-verify -m x", "git push --no-verify"],
+    not_match = ["git commit -m x"],
+)
+
+prefix_rule(
+    pattern = ["git", "reset", "--hard"],
+    decision = "forbidden",
+    justification = "git reset --hard descarta trabalho. Use um commit WIP ou git restore no arquivo.",
+    match = ["git reset --hard", "git reset --hard HEAD~1"],
+    not_match = ["git reset --soft HEAD~1", "git reset arquivo"],
+)
+
+prefix_rule(
+    pattern = ["rm", ["-rf", "-fr", "-Rf", "-rF"]],
+    decision = "forbidden",
+    justification = "rm -rf é bloqueado pelo k-toolkit. Apague o caminho exato sem -rf, ou peça à pessoa.",
+    match = ["rm -rf build", "rm -fr /tmp/x"],
+    not_match = ["rm arquivo", "rm -r pasta"],
+)

@@ -71,9 +71,11 @@ Não se aplica.
   `security.md` e as regras `allow` do `settings.json`; `k-security` e `k-scan` viram `opcional`.
 
 ## Fora de escopo / questões em aberto
-- **Formato do OpenCode varia por versão:** a documentação atual usa o vetor `permissions` (`action`/`resource`/
-  `effect`); a versão anterior usava o mapa `permission: { bash: { "<padrão>": "deny" } }`. O spike de 2026-12-06
-  já tinha achado essa divergência. O instalador escreve o formato da versão suportada, a fixar na implementação.
+- **Formato do OpenCode, resolvido na implementação (2026-12-21):** o instalador escreve o vetor `permissions` em
+  `.opencode/opencode.jsonc`. Conferido com `opencode debug agents` no OpenCode 2.2.7: ele aceita o vetor e
+  converte o mapa v1 `permission` para o vetor. Achado: um agent com `bash: allow` no frontmatter ganha
+  `shell * allow` depois dos `deny` do projeto e anula o bloqueio naquele subagent; por isso os agents do toolkit
+  não declaram `bash`.
 
 ## Plano de build
 Implementada junto com as outras 9 specs do toolkit mínimo; fatias, definição de pronto e andamento em
