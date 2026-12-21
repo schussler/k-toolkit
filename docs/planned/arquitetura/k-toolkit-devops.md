@@ -46,9 +46,8 @@ Actions fixadas por SHA, `persist-credentials: false`, `timeout-minutes`, `concu
 Não se aplica.
 
 ## Privacidade e segurança (se houver)
-O token de publicação é o `GITHUB_TOKEN` do job, nunca um segredo no repositório. Nenhum job faz push na `main`,
-o que deixa a proteção da `main` valer sem exceção para o bot
-([`k-toolkit-seguranca.md`](k-toolkit-seguranca.md)).
+O token de publicação é o `GITHUB_TOKEN` do job, nunca um segredo no repositório. Nenhum job faz push na `main`.
+Actions por SHA, mantidos pelo Dependabot (só `github-actions`).
 
 ## Critérios de aceite
 1. Push na `main` não publica nada.
@@ -69,7 +68,6 @@ o que deixa a proteção da `main` valer sem exceção para o bot
 
 ## Fora de escopo / questões em aberto
 - O desenho do instalador mínimo (`init`, `update`, `remove`): spec de estrutura.
-- Dependabot para manter os SHAs das actions atualizados: spec de segurança.
 
 <!-- Seções de plano: entram quando a spec vai para in-progress/ e saem na graduação.
 ## Plano de build
