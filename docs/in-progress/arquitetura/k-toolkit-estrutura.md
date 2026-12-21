@@ -135,10 +135,26 @@ Uma implementação para as 10 specs do toolkit mínimo, nesta ordem, um commit 
 - Resultado por harness: `passou`, `falhou` ou `não testado`.
 
 ### Feito vs pendente
-- [ ] Fatia 1 — pacote separado
-- [ ] Fatia 2 — skills do núcleo
-- [ ] Fatia 3 — agents
-- [ ] Fatia 4 — bloqueio de comandos
-- [ ] Fatia 5 — catálogo
-- [ ] Fatia 6 — instalador
-- [ ] Fatia 7 — CI
+- [x] Fatia 1 — pacote separado (`1141b4c`)
+- [x] Fatia 2 — skills do núcleo (`be3324d`)
+- [x] Fatia 3 — agents (`83cfbe6`)
+- [x] Fatia 4 — bloqueio de comandos (`014f90f`)
+- [x] Fatia 5 — catálogo (`2c8317c`)
+- [x] Fatia 6 — instalador (`03130d4`)
+- [x] Fatia 7 — CI (`13012f3`)
+
+Verificação, 2026-12-21:
+- Portões locais: `pnpm test` 0 (14 testes), `pnpm audit --audit-level=high` 0, `pnpm run check:size` 0. Cinco
+  mutações do instalador (sem confirmação, sobrescrever `AGENTS.md`, sem conflito, sem checagem do manifesto, sem
+  dependências) deixaram cada uma um teste vermelho.
+- Codex 0.178.0: **passou** a descoberta — com o projeto confiável, `codex debug prompt-input` lista as 4 skills e
+  os papéis `test-author`, `acceptance-verifier` e `security-reviewer` no `spawn_agent`; `codex execpolicy
+  check` dá `forbidden` para force-push, `--no-verify`, `reset --hard` e `rm -rf`, e nada para `git push origin
+  feat` e `rm -r pasta`. **Não testado:** a carga automática de `.codex/rules/` numa sessão real.
+- OpenCode 2.2.7: **passou** agents e bloqueio — `opencode debug agents` mostra os papéis como `subagent`, os 14
+  `deny` de shell como últimas regras de shell em todos os agents, e `edit: deny` no verificador. **Não testado:**
+  a descoberta das skills (a doc da 2.2.7 lista `.agents/skills`; a sonda `skill.list` volta vazia até com skills
+  globais instaladas, então não prova nada).
+- Claude Code: **não testado** com o binário (o `claude agents` lista sessões, não subagents, e as definições
+  globais da máquina contaminariam uma sessão real); formato conferido contra a documentação.
+- `publish.yml`: **não testado** — só roda no GitHub com a tag.
