@@ -58,7 +58,8 @@ Na dúvida, desça uma via, não mais.
    implementa até verde; roda os portões sem mascarar o código de saída; commit e push na branch da sessão.
 4. No fim: chama o `acceptance-verifier` uma vez sobre a spec inteira. Relatório de uma linha por critério, com
    detalhe só em **falhou**. Até **2 rodadas** de correção; ainda com **falhou**, para e relata.
-5. Revisor de segurança só quando o diff toca autenticação, entrada de usuário, segredo ou dados.
+5. Revisor de segurança só quando a spec aprovou o `security-reviewer` do catálogo (a `k-discover` sugere quando a
+   spec toca autenticação, entrada de usuário, segredo ou dados).
 6. Entrega no chat: resultado em uma ou duas frases; critério → veredito; portões com código de saída; o que
    decidiu sozinha; docs tocados; pendências; atrito do toolkit.
 
