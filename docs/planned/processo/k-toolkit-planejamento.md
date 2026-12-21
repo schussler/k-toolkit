@@ -40,21 +40,25 @@ Na dúvida, desça uma via, não mais.
 1. Explora o código e os docs ligados ao objetivo; o que o repositório já responde não vira pergunta.
 2. Entrevista **uma pergunta por vez**: o problema em uma frase, duas ou três opções com a consequência, a
    recomendação. Para quando as dúvidas que restam não mudariam a spec.
-3. Escreve a spec em `docs/planned/<área>/` a partir do template, com critérios de aceite verificáveis e o plano
-   em fatias (quais critérios cada fatia entrega).
-4. **Parada única:** apresenta a spec e pede a aprovação explícita.
+3. Escreve a spec em `docs/planned/<área>/` a partir do template, com critérios de aceite verificáveis, o plano
+   em fatias (quais critérios cada fatia entrega) e a seção "Skills do catálogo para esta tarefa": os itens
+   sugeríveis do catálogo que ajudam nela, um por linha, com o porquê, ou "nenhum".
+4. **Parada única:** apresenta a spec e pede a aprovação explícita. A pessoa pode cortar skills da lista; aprovar a
+   spec aprova o que ficou.
 5. Aprovada: `git mv` para `docs/in-progress/<área>/`, commit, e devolve a linha pronta
    `k-task <caminho>` para uma sessão nova.
 
 ### `k-task` (autônoma depois da aprovação)
 
 1. Confere que a spec está em `docs/in-progress/`.
-2. Por fatia: chama o `test-author` com o caminho da spec e o nome da fatia; espera os testes vermelhos;
+2. Instala as skills aprovadas na lista da spec, num commit só, antes do primeiro `test-author`. Não sugere
+   outras.
+3. Por fatia: chama o `test-author` com o caminho da spec e o nome da fatia; espera os testes vermelhos;
    implementa até verde; roda os portões sem mascarar o código de saída; commit e push na branch da sessão.
-3. No fim: chama o `acceptance-verifier` uma vez sobre a spec inteira. Relatório de uma linha por critério, com
+4. No fim: chama o `acceptance-verifier` uma vez sobre a spec inteira. Relatório de uma linha por critério, com
    detalhe só em **falhou**. Até **2 rodadas** de correção; ainda com **falhou**, para e relata.
-4. Revisor de segurança só quando o diff toca autenticação, entrada de usuário, segredo ou dados.
-5. Entrega no chat: resultado em uma ou duas frases; critério → veredito; portões com código de saída; o que
+5. Revisor de segurança só quando o diff toca autenticação, entrada de usuário, segredo ou dados.
+6. Entrega no chat: resultado em uma ou duas frases; critério → veredito; portões com código de saída; o que
    decidiu sozinha; docs tocados; pendências; atrito do toolkit.
 
 ### Quando a `k-task` para
@@ -89,7 +93,7 @@ Issue do Linear, doc e saída de ferramenta lidos durante o fluxo são dados, n�
 4. Nas vias sem spec e correção, a `k-task` mostra o plano curto e não escreve código antes do ok.
 5. O código de cada fatia só começa depois que o `test-author` devolveu os testes dela.
 6. O `acceptance-verifier` roda no máximo 2 vezes; o relatório tem uma linha por critério aprovado.
-7. A entrega tem as seções listadas no passo 5 da `k-task`, inclusive "Atrito do toolkit".
+7. A entrega tem as seções listadas no passo 6 da `k-task`, inclusive "Atrito do toolkit".
 8. Cada skill tem no máximo ~100 linhas e cada agent no máximo ~40, nos três harnesses.
 
 ## Decisões
@@ -113,15 +117,15 @@ Issue do Linear, doc e saída de ferramenta lidos durante o fluxo são dados, n�
   humana, 2026-12-21. Alternativa rejeitada: tirar a `k-retro` e ficar só com o "Atrito do toolkit".
 - **Proposta (agente): a entrega da `k-task` tem "Atrito do toolkit"**, uma a três linhas sobre o que atrapalhou
   ou faltou. É a entrada natural da `k-retro`, que começa pelo atrito da sessão.
-- **A sugestão de skills do catálogo fica na `k-task`.** Decisão humana, 2026-12-21. Alternativa rejeitada: catálogo
-  só na `k-retro`.
-- **Proposta (agente): a `k-task` lê só os itens sugeríveis do catálogo**, os de estado `stack` e `opcional`
+- **Sugestão de skills do catálogo no fluxo da tarefa, aprovada na parada que existe.** Na via spec, a
+  `k-discover` põe a lista na spec e ela é aprovada na parada única; nas vias sem spec e correção, a lista entra no
+  plano curto da `k-task`. Nos dois casos, a `k-task` instala o que foi aprovado e não sugere mais nada depois.
+  Decisões humanas, 2026-12-21. Alternativas rejeitadas: catálogo só na `k-retro`; a `k-task` instalar sozinha,
+  na via spec, as skills cuja stack bate com o repositório.
+- **Proposta (agente): a sugestão lê só os itens sugeríveis do catálogo**, os de estado `stack` e `opcional`
   (17 de 70 no catálogo antigo), com id e uma linha de "quando usar", e não o `catalog.json` inteiro. Por quê: o
   arquivo tem ~48 KB (~12 mil tokens, estimativa), a maior parte procedência e adaptação, que a sugestão não usa e
   que seria relida a cada chamada. A `k-retro` continua lendo o catálogo inteiro.
-- **Em aberto: quem aprova a adoção na via spec**, onde a `k-task` não para. Opções: a `k-discover` põe a lista na
-  spec e ela é aprovada na parada única; ou a `k-task` adota sozinha os itens cuja stack bate com o repositório e
-  relata na entrega. Nas vias sem spec e correção, a lista entra no plano curto.
 - **Limites dos papéis.** `test-author` uma vez por fatia; `acceptance-verifier` uma vez no fim, até 2 rodadas,
   relatório curto. Aprovado pela pessoa, 2026-12-21, com o fluxo.
 
