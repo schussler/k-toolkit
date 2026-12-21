@@ -10,7 +10,8 @@ Horthy (`humanlayer`, MIT); aviso em [`LICENSE.upstream`](LICENSE.upstream). Man
 "menor visual". Acrescentado: deploy, docs e decisões, pendências. Mudado: títulos em pt-BR.
 
 **Quando:** só depois de a pessoa pedir o PR na conversa, com todos os portões de CI do `AGENTS.md` verdes
-localmente. Esta skill escreve o corpo; nunca abre PR por conta própria.
+localmente. Portão de CI vermelho ou não rodado: não abra o PR, e diga qual. Esta skill escreve o corpo; nunca
+abre PR por conta própria.
 
 **Regras:** sem preâmbulo, prosa curta, o vocabulário do projeto. Toda afirmação é algo que você rodou ou leu
 nesta sessão; portão não rodado aparece como "não rodado", nunca omitido. Sem segredo, token ou dado pessoal no
@@ -27,7 +28,7 @@ corpo. Termine com a linha de atribuição que a sessão der.
 
 - **Antes:** <o teste que falhava, ou a medida que mostrava o defeito>
   **Depois:** <o mesmo teste passando / a mesma medida corrigida>
-- Portões: <comando → código de saída, uma linha>
+- Portões: <cada portão do CI: comando → código de saída local, uma linha>
 
 ## Risco do merge
 

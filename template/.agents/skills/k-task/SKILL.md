@@ -67,7 +67,8 @@ vira uma linha em `docs/planned/backlog.md`, com a reprodução.
 
 1. O resultado em uma ou duas frases: o que funciona e o que não ficou pronto.
 2. Critério → veredito do `acceptance-verifier` (visto funcionando, falhou, não conferido).
-3. Portões rodados, com o código de saída de cada um.
+3. Portões rodados, com o código de saída de cada um; no E2E, o filtro, as jornadas, a contagem e o resultado, ou
+   por que foi dispensado.
 4. O que você decidiu sozinho (desvios do plano, critério reescrito, teste do `test-author` alterado).
 5. Docs tocados, uma linha cada.
 6. Pendências, e a pergunta de graduação para `implemented/` (aprovação separada).

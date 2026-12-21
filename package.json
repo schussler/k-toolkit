@@ -6,7 +6,6 @@
   "packageManager": "pnpm@11.10.0",
   "description": "Toolkit docs-first mínimo para Claude Code, Codex e OpenCode: spec aprovada antes do código, testes antes da implementação.",
   "repository": "https://github.com/schussler/k-toolkit.git",
-  "license": "MIT",
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
   },
