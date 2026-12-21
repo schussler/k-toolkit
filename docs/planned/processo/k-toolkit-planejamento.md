@@ -27,6 +27,9 @@
 - **Tarefa pequena mostra o plano curto antes.** Nas vias sem spec e correção, a `k-task` apresenta o plano curto
   e espera o ok antes do código. Decisão humana, 2026-12-21. Alternativa rejeitada: rodar direto, sem parada,
   como edição dentro do escopo aprovado.
+- **A entrada é o chat; o quadro é opcional.** A tarefa começa pela conversa. A ferramenta de gestão do time é o
+  Linear, e o fluxo funciona sem ela: quando há issue, ela é referência, nunca pré-requisito. Jira fica fora do escopo.
+  Decisão humana, 2026-12-21. Alternativa rejeitada: card no quadro como entrada obrigatória, como no ai-squad.
 
 ## Fora de escopo / questões em aberto
 <o que esta spec não cobre e o que ainda falta decidir.>

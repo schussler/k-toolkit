@@ -24,7 +24,14 @@
 <lista verificável do que precisa funcionar para a feature estar entregue.>
 
 ## Decisões
-<o quê / por quê / alternativa rejeitada, 2–6 linhas cada. Decisão ainda não aprovada é escrita como proposta.>
+- **Dublê nasce do contrato real.** Mock, stub ou fake usa o tipo real da dependência (linguagem tipada, sem
+  conversão que apague o tipo) ou é derivado dele (`spec=`/autospec em linguagem dinâmica). Remover do contrato
+  um membro usado pelo teste tem de quebrar o teste ou o typecheck. Por quê: teste escrito por IA tende a
+  inventar a forma do dublê e passa validando o dublê. Origem: `schussler/ai-squad`, `workflow.md` §6.
+  Aprovado pela pessoa, 2026-12-21.
+- **Rejeitadas do ai-squad:** prova por mutação de todo teste novo (redundante com o teste vermelho antes do
+  código), cinco repetições de cada teste novo (custo; a regra de teste instável cobre) e teste-guarda com duas
+  violações (caso raro). Decisão humana, 2026-12-21.
 
 ## Fora de escopo / questões em aberto
 <o que esta spec não cobre e o que ainda falta decidir.>

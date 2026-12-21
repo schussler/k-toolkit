@@ -24,7 +24,11 @@
 <lista verificável do que precisa funcionar para a feature estar entregue.>
 
 ## Decisões
-<o quê / por quê / alternativa rejeitada, 2–6 linhas cada. Decisão ainda não aprovada é escrita como proposta.>
+- **"0", vazio ou "nenhum" só depois da consulta concluída com sucesso.** Carregando e erro têm estado próprio. A
+  tela que a mudança cria, ou cuja exibição de resultado ela altera, ganha testes de carregando, erro e sucesso
+  vazio, que falham se "0", vazio ou "nenhum" aparecer em carregando ou erro. Por quê: o bug é comum e engana
+  quem usa (por exemplo "0 pacientes" enquanto carrega). Origem: `schussler/ai-squad`, `workflow.md` §6.
+  Aprovado pela pessoa, 2026-12-21.
 
 ## Fora de escopo / questões em aberto
 <o que esta spec não cobre e o que ainda falta decidir.>
