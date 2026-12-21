@@ -21,7 +21,7 @@ cria. No projeto que usa o toolkit, merge, deploy e produção ficam fora do flu
 | --- | --- |
 | Testes do instalador | O instalador npm copia, atualiza e remove os arquivos do toolkit no projeto |
 | `pnpm audit --audit-level=high` | Dependências com vulnerabilidade alta |
-| Limite de tamanho | Cada `SKILL.md` com no máximo ~100 linhas e cada agent com no máximo ~40; conta de linhas no próprio workflow, sem script mantido à parte |
+| Limite de tamanho | Cada `SKILL.md` do núcleo com no máximo 100 linhas e cada agent com no máximo 40 de corpo; `pnpm run check:size`, o mesmo comando local e no CI |
 
 ### `pull-request.yml`
 Roda os três portões. Permissão só de leitura.
@@ -58,13 +58,16 @@ Actions por SHA, mantidos pelo Dependabot (só `github-actions`).
 
 ## Decisões
 - **Publicar por tag, não a cada push na `main`.** Por quê: o fluxo antigo fazia o bot commitar a versão direto na
-  `main`, o que conflita com a proteção da `main`, e precisava de ~60 linhas para recuperar estados intermediários.
+  `main`, o que exige push do bot direto na `main`, e precisava de ~60 linhas para recuperar estados intermediários.
   Decisão humana, 2026-12-21. Alternativa rejeitada: bump e publicação automáticos a cada push na `main`.
 - **Três portões: testes do instalador, audit e limite de tamanho.** Saem E2E, render-check, catalog-check e
   docs-check. Decisão humana, 2026-12-21.
 - **O workflow de publicação sem portões sai da branch.** O `publish-package.yml` desta branch (só o job
   `release`, sem portões, vindo do reset `8e239f5`) foi apagado para não chegar à `main` num merge. Decisão
   humana, 2026-12-21. A `main` ainda tem a versão antiga, com o job `validate`; ela não foi tocada.
+- **O limite de tamanho é um script (`scripts/check-size.mjs`), não conta de linhas no workflow.** Por quê: o
+  `AGENTS.md` pede os mesmos portões localmente antes do PR, e conta só no workflow não roda local. Decisão do
+  agente na implementação, 2026-12-21.
 
 ## Fora de escopo / questões em aberto
 - O desenho do instalador mínimo (`init`, `update`, `remove`): spec de estrutura.

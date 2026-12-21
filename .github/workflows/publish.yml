@@ -1,0 +1,83 @@
+# Publica no GitHub Packages quando uma tag vX.Y.Z igual ao package.json é enviada, depois dos três portões.
+# Nenhum commit é feito pelo CI: a versão sobe com `pnpm version` e o push da tag é da pessoa.
+name: publish
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  portoes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@fe02b34f77f8bc703788d5817da081398fad5dd2 # v4.0.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Testes do instalador
+        run: pnpm test
+      - name: Auditoria
+        run: pnpm audit --audit-level=high
+      - name: Limite de tamanho
+        run: pnpm run check:size
+
+  publicar:
+    needs: portoes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          registry-url: https://npm.pkg.github.com
+          scope: '@schussler'
+      - name: Tag igual à versão do package.json
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "$TAG" != "v$version" ]; then
+            echo "A tag $TAG não é igual à versão v$version do package.json." >&2
+            exit 1
+          fi
+      - name: Versão ainda não publicada
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          name="$(node -p "require('./package.json').name")"
+          version="$(node -p "require('./package.json').version")"
+          set +e
+          npm view "$name@$version" version > view.out 2> view.err
+          code=$?
+          set -e
+          if [ "$code" -eq 0 ] && [ -s view.out ]; then
+            echo "$name@$version já está publicado." >&2
+            exit 1
+          fi
+          if [ "$code" -ne 0 ] && ! grep -q E404 view.err; then
+            echo "Não deu para consultar o registry:" >&2
+            cat view.err >&2
+            exit 1
+          fi
+      - name: Publicar
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm publish
