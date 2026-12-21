@@ -1,4 +1,0 @@
-{"type":"thread.started","thread_id":"T-PARENT"}
-{"type":"turn.started"}
-{"type":"item.completed","item":{"type":"agent_message","text":"O agente respondeu FILHO-OK."}}
-{"type":"turn.completed"}

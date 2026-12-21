@@ -1,8 +1,6 @@
-name: Pull request gates
+# Os três portões do AGENTS.md em todo PR. Só leitura.
+name: pull-request
 
-# Os mesmos portões do job `validate` do publish-package.yml, antes do merge, para que a main deixe de ser o
-# primeiro lugar onde um erro aparece. Sem versão nem publicação. A lista é conferida contra o publish-package.yml
-# por tests/packages/pull-request-workflow.test.mjs.
 on:
   pull_request:
 
@@ -10,53 +8,24 @@ permissions:
   contents: read
 
 concurrency:
-  group: pull-request-${{ github.event.pull_request.number }}
+  group: pull-request-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  gates:
+  portoes:
     runs-on: ubuntu-latest
-    # O código do PR roda aqui: um teste travado não prende o runner até o teto de 6 h.
-    timeout-minutes: 30
+    timeout-minutes: 10
     steps:
-      # Histórico completo: o docs-check diff acha a base em origin/main; no checkout raso padrão o merge-base falha.
-      - name: Checkout
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          fetch-depth: 0
           persist-credentials: false
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@fe02b34f77f8bc703788d5817da081398fad5dd2 # v4.0.0
-
-      - name: Setup Node
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: pnpm/action-setup@fe02b34f77f8bc703788d5817da081398fad5dd2 # v4.0.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Install Chromium for E2E
-        run: pnpm exec playwright install chromium --with-deps
-
-      - name: Test
+      - name: Testes do instalador
         run: pnpm test
-
-      - name: E2E
-        run: pnpm run e2e
-
-      - name: Dependency audit
+      - name: Auditoria
         run: pnpm audit --audit-level=high
-
-      - name: Catalog check
-        run: node scripts/catalog/catalog-check.mjs
-
-      - name: Render check
-        run: node scripts/render/render.mjs --check
-
-      - name: Docs diff check
-        run: node scripts/docs-check/docs-check.mjs diff
-
-      - name: Docs links check
-        run: node scripts/docs-check/docs-check.mjs links
+      - name: Limite de tamanho
+        run: pnpm run check:size

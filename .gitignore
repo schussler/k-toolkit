@@ -5,6 +5,7 @@
 *.pem
 *.key
 .claude/settings.local.json
+.claude/worktrees/
 
 # Sistema operacional e editores
 .DS_Store
@@ -16,12 +17,4 @@ Thumbs.db
 # Artefatos e logs
 *.log
 tmp/
-coverage/
-
-# Dependências e artefatos do Playwright
 node_modules/
-test-results/
-playwright-report/
-.auth/
-.playwright-mcp/
-.claude/worktrees/

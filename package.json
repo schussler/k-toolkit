@@ -1,52 +1,27 @@
 {
   "name": "@schussler/k-toolkit",
-  "version": "0.1.10",
+  "version": "0.2.0",
   "private": false,
-  "packageManager": "pnpm@11.10.0",
-  "description": "K Speckit — lifecycle docs-first de tarefa para Claude Code e OpenCode, com biblioteca local de skills curadas.",
   "type": "module",
-  "repository": "https://github.com/schussler/k0d3r-template.git",
+  "packageManager": "pnpm@11.10.0",
+  "description": "Toolkit docs-first mínimo para Claude Code, Codex e OpenCode: spec aprovada antes do código, testes antes da implementação.",
+  "repository": "https://github.com/schussler/k-toolkit.git",
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
   },
   "bin": {
-    "k-speckit": "scripts/install/k-toolkit.mjs",
-    "k-toolkit": "scripts/install/k-toolkit.mjs"
+    "k-toolkit": "bin/k-toolkit.mjs"
   },
   "files": [
-    ".agents/skills/",
-    "toolkit/agents/",
-    "toolkit/lifecycle/",
-    "toolkit/rules/",
-    "toolkit/templates/",
-    "toolkit/stack/",
-    "toolkit/opcional/",
-    "toolkit/mcp.json",
-    "toolkit/catalog.json",
-    "scripts/install/",
-    "scripts/render/plan.mjs",
-    "scripts/docs-check/docs-check.mjs",
-    "scripts/gates/gates-time.mjs",
-    "scripts/gates/iterate.mjs",
-    "scripts/hooks/guard-shell.mjs",
-    "scripts/hooks/docs-staleness.mjs",
-    "scripts/hooks/suggest-compact.cjs",
-    ".opencode/commands/k-task.md",
-    "docs/implemented/processo/feature-spec-template.md"
+    "bin/",
+    "template/",
+    "catalog/"
   ],
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "test:affected": "node scripts/gates/affected.mjs",
-    "test": "node --test \"scripts/**/*.test.mjs\" \"tests/**/*.test.mjs\"",
-    "e2e": "playwright test"
-  },
-  "devDependencies": {
-    "@playwright/test": "1.65.2"
-  },
-  "dependencies": {
-    "jsonc-parser": "3.3.1",
-    "toml-eslint-parser": "0.10.0"
+    "test": "node --test \"tests/*.test.mjs\"",
+    "check:size": "node scripts/check-size.mjs"
   }
 }

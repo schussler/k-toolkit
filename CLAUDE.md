@@ -1,19 +1,3 @@
 # CLAUDE.md
 
 @AGENTS.md
-
-@toolkit/rules/security.md
-@toolkit/rules/verification.md
-
-## Só no Claude Code
-
-- **Regras só do Claude** (`agents`, `hooks`, `performance`) ficam em `.claude/rules/common/` e carregam sozinhas.
-- **Hooks** registrados em `.claude/settings.json`: `guard-shell` barra portão com pipe, operação destrutiva,
-  `--no-verify` e push em branch protegida; ele lê os portões da tabela e as branches da seção `Branches
-  protegidas` do `AGENTS.md`, então um portão novo na tabela passa a ser barrado sem editar o script.
-  `suggest-compact` sugere `/compact`; `docs-staleness` avisa dos docs por conferir.
-- **Agents** de `.claude/agents/` são chamados pelo nome, pelo Agent tool. A `k-task` diz como chamar os papéis
-  independentes no Claude em `.agents/skills/k-task/references/claude.md`.
-- **Conselheiro:** o `advisorModel` do `.claude/settings.json` vale só para a ferramenta de conselho do Claude Code.
-- **Comandos:** o processo de tarefa é a skill `k-task`; as outras skills estão em
-  [`.claude/README.md`](.claude/README.md). Fim de sessão substantiva: a skill `k-retro`.

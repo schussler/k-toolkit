@@ -1,0 +1,7 @@
+# Mantém os SHAs das actions atualizados. Só github-actions: o pacote não tem dependências.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
