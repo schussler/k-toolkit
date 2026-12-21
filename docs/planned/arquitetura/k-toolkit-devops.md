@@ -3,31 +3,73 @@
 > A pasta de ciclo de vida declara o estado do código; não há bloco de status aqui.
 
 ## Propósito
-<1–2 frases: o que o usuário realiza com esta feature.>
+O toolkit só chega ao GitHub Packages depois de passar pelos próprios portões, publicado por uma tag que a pessoa
+cria. No projeto que usa o toolkit, merge, deploy e produção ficam fora do fluxo do agente.
 
 ## Rotas e navegação
-<caminhos, onde fica na navegação, como é alcançada.>
+- `.github/workflows/pull-request.yml` — em todo PR.
+- `.github/workflows/publish.yml` — em push de tag `v*`.
 
 ## Formato dos dados
-<entidades e campos, onde ficam persistidos. Marque os valores derivados que NÃO são persistidos.>
+- A versão mora no `package.json`. A pessoa sobe com `pnpm version <patch|minor|major>` e faz push da tag.
+- Nenhum commit de versão é feito pelo CI.
 
 ## Comportamento e fluxos
-<passo a passo: entrada, edição, salvar, validação, casos de borda, mensagens de erro.>
+
+### Portões do toolkit
+| Portão | O que confere |
+| --- | --- |
+| Testes do instalador | O instalador npm copia, atualiza e remove os arquivos do toolkit no projeto |
+| `pnpm audit --audit-level=high` | Dependências com vulnerabilidade alta |
+| Limite de tamanho | Cada `SKILL.md` com no máximo ~100 linhas e cada agent com no máximo ~40; conta de linhas no próprio workflow, sem script mantido à parte |
+
+### `pull-request.yml`
+Roda os três portões. Permissão só de leitura.
+
+### `publish.yml`
+1. Roda os três portões.
+2. Confere que a tag (`vX.Y.Z`) é igual à versão do `package.json`; diferente, falha.
+3. Recusa versão que já existe no registry.
+4. Publica.
+
+### Regras comuns aos dois workflows
+Actions fixadas por SHA, `persist-credentials: false`, `timeout-minutes`, `concurrency` e permissão mínima por job
+(`packages: write` só no job que publica).
+
+### No projeto que usa o toolkit
+- Merge, deploy e ação em produção nunca são feitos pelo agente; a `k-task` termina no commit e push da branch da
+  sessão.
+- O CI é do projeto. O toolkit só exige que a tabela de portões do `AGENTS.md` liste o que o CI roda.
+- `docker-patterns` e `deployment-patterns` são itens `opcional` do catálogo.
 
 ## Interface
-<layout, componentes reaproveitados, estados (vazio, carregando, erro).>
+Não se aplica.
 
 ## Privacidade e segurança (se houver)
-<dados sensíveis que a feature toca; quem pode ler e escrever; o que nunca pode ir para log, URL ou erro.>
+O token de publicação é o `GITHUB_TOKEN` do job, nunca um segredo no repositório. Nenhum job faz push na `main`,
+o que deixa a proteção da `main` valer sem exceção para o bot
+([`k-toolkit-seguranca.md`](k-toolkit-seguranca.md)).
 
 ## Critérios de aceite
-<lista verificável do que precisa funcionar para a feature estar entregue.>
+1. Push na `main` não publica nada.
+2. Push de uma tag `vX.Y.Z` igual ao `package.json` publica essa versão depois dos três portões verdes.
+3. Tag diferente da versão do `package.json`, ou versão já publicada, falha sem publicar.
+4. Um `SKILL.md` com mais de ~100 linhas, ou agent com mais de ~40, reprova o PR.
+5. Nenhum workflow tem `contents: write`.
 
 ## Decisões
-<o quê / por quê / alternativa rejeitada, 2–6 linhas cada. Decisão ainda não aprovada é escrita como proposta.>
+- **Publicar por tag, não a cada push na `main`.** Por quê: o fluxo antigo fazia o bot commitar a versão direto na
+  `main`, o que conflita com a proteção da `main`, e precisava de ~60 linhas para recuperar estados intermediários.
+  Decisão humana, 2026-12-21. Alternativa rejeitada: bump e publicação automáticos a cada push na `main`.
+- **Três portões: testes do instalador, audit e limite de tamanho.** Saem E2E, render-check, catalog-check e
+  docs-check. Decisão humana, 2026-12-21.
+- **O workflow de publicação sem portões sai da branch.** O `publish-package.yml` desta branch (só o job
+  `release`, sem portões, vindo do reset `8e239f5`) foi apagado para não chegar à `main` num merge. Decisão
+  humana, 2026-12-21. A `main` ainda tem a versão antiga, com o job `validate`; ela não foi tocada.
 
 ## Fora de escopo / questões em aberto
-<o que esta spec não cobre e o que ainda falta decidir.>
+- O desenho do instalador mínimo (`init`, `update`, `remove`): spec de estrutura.
+- Dependabot para manter os SHAs das actions atualizados: spec de segurança.
 
 <!-- Seções de plano: entram quando a spec vai para in-progress/ e saem na graduação.
 ## Plano de build
