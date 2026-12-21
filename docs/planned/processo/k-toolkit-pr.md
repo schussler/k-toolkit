@@ -29,17 +29,17 @@ O corpo não leva segredo, token nem dado pessoal (ids são aceitos).
 
 ## Critérios de aceite
 1. A `k-pr` está no núcleo, com o `LICENSE.upstream` (mattpocock/skills, MIT).
-2. A `k-pr` não cita script que o toolkit mínimo não tem.
-3. A `k-pr` cabe no limite de tamanho do portão (~100 linhas).
+2. A `k-pr` não cita script que o toolkit mínimo não tem; "Docs e decisões" tem uma linha por doc tocado.
+3. A `k-pr` tem no máximo ~100 linhas.
 
 ## Decisões
 - **Manter a `k-pr`.** Por quê: já resolve o corpo do PR; simplificar o PR é não criar nada além dela. Decisão
   humana, 2026-12-21. Alternativa rejeitada: levar as seções para o `pull_request_template.md` e tirar a skill.
+- **`k-pr` enxuta.** Cabe em ~100 linhas (a antiga tinha 132) e troca o `docs-check diff` por "uma linha por doc
+  tocado". Ficam as seis seções do template; sai o detalhe que o modelo já faz sozinho. Decisão humana,
+  2026-12-21. Alternativa rejeitada: exceção ao limite de tamanho.
 
 ## Fora de escopo / questões em aberto
-- A `k-pr` antiga tem 132 linhas e cita `scripts/docs-check/docs-check.mjs diff` na seção "Docs e decisões".
-  Manter pede dois ajustes: trocar o docs-check por "uma linha por doc tocado" e caber em ~100 linhas, ou abrir
-  exceção ao limite de tamanho para ela.
 - O `pull_request_template.md` atual pode ficar como está ou sair, já que a `k-pr` escreve o corpo inteiro.
 
 <!-- Seções de plano: entram quando a spec vai para in-progress/ e saem na graduação.

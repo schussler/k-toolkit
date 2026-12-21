@@ -29,10 +29,18 @@ Ruleset da branch padrão:
    `.gitignore`.
 3. **Merge, deploy e produção** nunca pelo agente ([`k-toolkit-devops.md`](k-toolkit-devops.md)).
 
-### `permissions.deny` (Claude Code)
-Bloqueia na forma em que o agente costuma escrever: force-push, `--no-verify`, `git reset --hard`, `rm -rf`. O
-toolkit não instala regras `allow`. Não é barreira de segurança: a documentação do Claude Code diz que
-`Bash(git push *)` não pega `git -C . push` nem `sh -c '...'`; a barreira é o ruleset.
+### Bloqueio de comandos por harness
+Bloqueia, na forma em que o agente costuma escrever: force-push, `--no-verify`, `git reset --hard`, `rm -rf`. O
+toolkit não instala regras de liberação.
+
+| Harness | Onde | Como |
+| --- | --- | --- |
+| Claude Code | `.claude/settings.json` | `permissions.deny` com `Bash(<comando> *)`; vale também dentro de comando composto (`&&`, `;`, `\|`, subshell) |
+| Codex | `.codex/rules/k-toolkit.rules` | `prefix_rule(pattern=[...], decision="forbidden", justification=...)`, com `match`/`not_match` como exemplos validados ao carregar. Casa por prefixo do argv. Só carrega se o projeto estiver como confiável no `config.toml` do usuário; `codex exec --ignore-rules` desliga |
+| OpenCode | `opencode.jsonc` | Regra `{ "action": "shell", "resource": "<comando> *", "effect": "deny" }`; vale a última regra que casa, então os `deny` vão por último |
+
+Nenhum dos três é barreira de segurança: a documentação do Claude Code diz que `Bash(git push *)` não pega
+`git -C . push` nem `sh -c '...'`, e o Codex casa só o prefixo. A barreira é o ruleset.
 
 ### Revisor de segurança
 Item `opcional` do catálogo. A `k-discover` sugere quando a spec toca autenticação, entrada de usuário, segredo
@@ -72,7 +80,9 @@ Não se aplica.
   check agora travaria o merge dela. Proposta (agente).
 
 ## Fora de escopo / questões em aberto
-- O equivalente de `permissions.deny` no Codex e no OpenCode: conferir na documentação de cada um.
+- **Formato do OpenCode varia por versão:** a documentação atual usa o vetor `permissions` (`action`/`resource`/
+  `effect`); a versão anterior usava o mapa `permission: { bash: { "<padrão>": "deny" } }`. O spike de 2026-12-06
+  já tinha achado essa divergência. O instalador escreve o formato da versão suportada, a fixar na implementação.
 - Com o ruleset ativo, o publish antigo da `main` falha no passo que commita a versão direto na `main` (nada é
   publicado). Resolve-se com a publicação por tag desta refatoração, ou desativando o workflow antes.
 

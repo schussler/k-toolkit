@@ -60,8 +60,8 @@ apagado.
   já teve roteamento (níveis, script, hook e portão) e o removeu em 2026-12-06. Decisão humana, 2026-12-21.
   Alternativa rejeitada: níveis por função (`forte`/`padrao`/`rapido`), por apelido no Claude Code ou com IDs
   gravados pelo instalador. Reabrir pelo item do backlog.
-- **Estrutura por harness: `.claude/`, `.codex/` e `.opencode/`.** Decisão humana, 2026-12-21. (A mensagem dizia
-  "openbot"; registrado como OpenCode, o terceiro harness já decidido.)
+- **Estrutura por harness: `.claude/`, `.codex/` e `.opencode/`** (Claude Code, Codex e OpenCode). Decisão humana,
+  2026-12-21.
 - **Um comando que desinstala tudo e mantém só `docs/`.** Por quê: o projeto precisa poder sair do toolkit sem
   perder as specs. Decisão humana, 2026-12-21.
 - **O `remove` mantém o `AGENTS.md` e apaga os arquivos editados.** O `AGENTS.md` guarda a stack e a tabela de
