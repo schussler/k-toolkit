@@ -19,6 +19,23 @@ A spec é escrita e acordada **antes** do código e é a fonte da intenção de 
   sessão.
 - **Prova:** só diga que algo funciona se viu funcionar.
 
+## Portões de verificação
+
+| Portão | Comando | Quando | CI |
+| --- | --- | --- | --- |
+| Testes do instalador | `pnpm test` | antes do commit | sim |
+| Auditoria | `pnpm audit --audit-level=high` | antes do commit | sim |
+| Limite de tamanho | `pnpm run check:size` | na iteração | sim |
+
+Nunca mascare o código de saída: saída para arquivo, código impresso, depois o log. Antes de um PR, os três verdes.
+
+## Estrutura
+
+- `template/`: o que o `k-toolkit init` instala no projeto (acordo, skills do núcleo, agents, bloqueios, `docs/`
+  vazia).
+- `catalog/`: itens opcionais e o `catalog.json`.
+- `bin/k-toolkit.mjs`: o instalador. `docs/` é a documentação deste repositório, não vai no pacote.
+
 ## Convenções
 
 - Identificadores em inglês no código; comentários, docs e texto de interface em português do Brasil.
