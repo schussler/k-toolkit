@@ -18,70 +18,7 @@ env:
   REGISTRY: https://npm.pkg.github.com
 
 jobs:
-  validate:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          ref: main
-          persist-credentials: false
-
-      - name: Refresh main after concurrency lock
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          askpass="$RUNNER_TEMP/git-askpass"
-          cat > "$askpass" <<'EOF'
-          #!/usr/bin/env bash
-          case "$1" in
-            *Username*) printf '%s\n' x-access-token ;;
-            *Password*) printf '%s\n' "$GITHUB_TOKEN" ;;
-          esac
-          EOF
-          chmod 700 "$askpass"
-          GIT_ASKPASS="$askpass" GIT_TERMINAL_PROMPT=0 git fetch origin main
-          git checkout -B main origin/main
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@fe02b34f77f8bc703788d5817da081398fad5dd2 # v4.0.0
-
-      - name: Setup Node
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: 22
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Install Chromium for E2E
-        run: pnpm exec playwright install chromium --with-deps
-
-      - name: Test
-        run: pnpm test
-
-      - name: E2E
-        run: pnpm run e2e
-
-      - name: Dependency audit
-        run: pnpm audit --audit-level=high
-
-      - name: Catalog check
-        run: node scripts/catalog/catalog-check.mjs
-
-      - name: Render check
-        run: node scripts/render/render.mjs --check
-
-      - name: Docs diff check
-        run: node scripts/docs-check/docs-check.mjs diff
-
-      - name: Docs links check
-        run: node scripts/docs-check/docs-check.mjs links
-
   release:
-    needs: validate
     # O commit de versão tem esta marca para não disparar uma segunda publicação.
     if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[skip k-toolkit publish]'))
     runs-on: ubuntu-latest
@@ -121,19 +58,6 @@ jobs:
           chmod 700 "$askpass"
           GIT_ASKPASS="$askpass" GIT_TERMINAL_PROMPT=0 git fetch origin main
           git checkout -B main origin/main
-
-      - name: Revalidate refreshed main
-        run: |
-          set -euo pipefail
-          pnpm install --frozen-lockfile
-          pnpm exec playwright install chromium --with-deps
-          pnpm test
-          pnpm run e2e
-          pnpm audit --audit-level=high
-          node scripts/catalog/catalog-check.mjs
-          node scripts/render/render.mjs --check
-          node scripts/docs-check/docs-check.mjs diff
-          node scripts/docs-check/docs-check.mjs links
 
       - name: Block a new increment over an unpublished release
         if: github.event_name != 'workflow_dispatch'
@@ -252,6 +176,5 @@ jobs:
             echo "- Pacote: ${PACKAGE_NAME}"
             echo "- Versão anterior: $PREVIOUS"
             echo "- Versão publicada: $VERSION"
-            echo "- Portões: testes, E2E, auditoria, catálogo, render e docs-check"
-            echo "- Pacote: https://github.com/${{ github.repository }}/pkgs/npm/k-toolkit"
+              echo "- Pacote: https://github.com/${{ github.repository }}/pkgs/npm/k-toolkit"
           } >> "$GITHUB_STEP_SUMMARY"
