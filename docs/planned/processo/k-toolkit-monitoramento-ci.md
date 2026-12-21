@@ -3,31 +3,40 @@
 > A pasta de ciclo de vida declara o estado do código; não há bloco de status aqui.
 
 ## Propósito
-<1–2 frases: o que o usuário realiza com esta feature.>
+O CI não é o primeiro lugar onde um erro aparece: antes de abrir o PR, os testes que o CI roda já passaram na
+máquina.
 
 ## Rotas e navegação
-<caminhos, onde fica na navegação, como é alcançada.>
+Tabela de portões do `AGENTS.md` do projeto, com uma coluna que marca o que o CI roda.
 
 ## Formato dos dados
-<entidades e campos, onde ficam persistidos. Marque os valores derivados que NÃO são persistidos.>
+- A tabela de portões tem, por linha: portão, comando, quando roda (iteração, antes do commit, antes do PR) e se o
+  CI roda.
 
 ## Comportamento e fluxos
-<passo a passo: entrada, edição, salvar, validação, casos de borda, mensagens de erro.>
+1. Antes de abrir o PR, a sessão roda localmente todos os portões que o CI roda, com o código de saída de cada um.
+2. Qualquer um vermelho: não abre o PR; corrige ou relata.
+3. A `k-pr` lista esses portões na seção Evidência, com o código de saída.
 
 ## Interface
-<layout, componentes reaproveitados, estados (vazio, carregando, erro).>
+Não se aplica.
 
 ## Privacidade e segurança (se houver)
-<dados sensíveis que a feature toca; quem pode ler e escrever; o que nunca pode ir para log, URL ou erro.>
+Não se aplica.
 
 ## Critérios de aceite
-<lista verificável do que precisa funcionar para a feature estar entregue.>
+1. A tabela de portões do modelo do `AGENTS.md` tem a coluna "CI".
+2. Pedido de PR com algum portão do CI sem rodar localmente, ou vermelho: o PR não é aberto, e a sessão diz qual.
+3. O corpo do PR lista cada portão do CI com o código de saída local.
 
 ## Decisões
-<o quê / por quê / alternativa rejeitada, 2–6 linhas cada. Decisão ainda não aprovada é escrita como proposta.>
+- **Antes de abrir o PR, rodar localmente os testes mínimos que o CI roda.** Decisão humana, 2026-12-21.
+  Alternativa rejeitada: só acompanhar o CI depois do push.
+- **Proposta (agente): "rodei os portões locais" e "o CI vai passar" são afirmações diferentes.** Se o CI roda um
+  portão que a tabela não lista, a tabela está incompleta e ganha a linha.
 
 ## Fora de escopo / questões em aberto
-<o que esta spec não cobre e o que ainda falta decidir.>
+- Acompanhar o CI depois do push (`gh pr checks --watch`) e relatar o resultado: não decidido.
 
 <!-- Seções de plano: entram quando a spec vai para in-progress/ e saem na graduação.
 ## Plano de build

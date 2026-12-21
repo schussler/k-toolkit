@@ -29,8 +29,8 @@ A `k-task` investiga e põe o pedido na primeira via que servir:
 
 | Via | Quando | Parada |
 | --- | --- | --- |
-| **Sem spec** | Não muda comportamento nem contrato: refactor, dependência, typo, teste | Plano curto, espera o ok |
-| **Correção** | Devolve o que um doc de `docs/implemented/` já descreve | Plano curto citando o doc e a seção, espera o ok |
+| **Sem spec** | Não muda comportamento nem contrato: refactor, dependência, typo, teste | Plano curto com os critérios de aceite, espera o ok |
+| **Correção** | Devolve o que um doc de `docs/implemented/` já descreve | Plano curto com os critérios de aceite, citando o doc e a seção, espera o ok |
 | **Spec** | Comportamento novo ou mudança além do pontual | A da `k-discover`. Pedido nessa via sem spec aprovada: a `k-task` para e manda rodar a `k-discover` |
 
 Na dúvida, desça uma via, não mais.

@@ -3,31 +3,60 @@
 > A pasta de ciclo de vida declara o estado do código; não há bloco de status aqui.
 
 ## Propósito
-<1–2 frases: o que o usuário realiza com esta feature.>
+A `k-task` implementa do começo ao fim sem parar e sem ciclos longos, porque os critérios de aceite estão fechados
+antes de ela começar.
 
 ## Rotas e navegação
-<caminhos, onde fica na navegação, como é alcançada.>
+Skill `k-task`; o fluxo completo está em [`k-toolkit-planejamento.md`](k-toolkit-planejamento.md).
 
 ## Formato dos dados
-<entidades e campos, onde ficam persistidos. Marque os valores derivados que NÃO são persistidos.>
+Os critérios de aceite vêm da spec aprovada (via spec) ou do plano curto aprovado (vias sem spec e correção).
 
 ## Comportamento e fluxos
-<passo a passo: entrada, edição, salvar, validação, casos de borda, mensagens de erro.>
+
+### Critérios antes de começar
+- Nenhuma linha de código antes de os critérios de aceite estarem escritos e aprovados.
+- Via spec: os critérios estão na spec que a `k-discover` escreveu.
+- Vias sem spec e correção: o plano curto traz os critérios; sem efeito de comportamento, o critério é "os testes
+  existentes continuam verdes".
+
+### Sem muitos loops
+| Ciclo | Limite | Depois do limite |
+| --- | --- | --- |
+| `acceptance-verifier` | Uma vez no fim; até 2 rodadas de correção | Para e relata o **falhou** |
+| Mesmo portão vermelho pelo mesmo motivo | 3 tentativas | Para e relata o erro e o que tentou |
+| Verificador por fatia | Não existe | — |
+
+### Regras de verificação (no `AGENTS.md`)
+1. Nunca mascarar o código de saída: nada de pipe num portão; a saída vai para arquivo e o código é impresso.
+2. Commit só com todos os portões verdes, condicionado ao código de saída de cada um.
+3. Relatório de agente não é evidência: reler o diff antes de usar.
+
+### Branch e commit
+Uma branch por sessão; commit por fatia, em Conventional Commits; push depois de cada commit; nunca na `main`,
+nunca `--no-verify`, nunca force-push.
 
 ## Interface
-<layout, componentes reaproveitados, estados (vazio, carregando, erro).>
+Não se aplica.
 
 ## Privacidade e segurança (se houver)
-<dados sensíveis que a feature toca; quem pode ler e escrever; o que nunca pode ir para log, URL ou erro.>
+Ver [`k-toolkit-seguranca.md`](../arquitetura/k-toolkit-seguranca.md).
 
 ## Critérios de aceite
-<lista verificável do que precisa funcionar para a feature estar entregue.>
+1. A `k-task` recusa começar código sem critérios de aceite aprovados.
+2. O plano curto das vias sem spec e correção lista critérios de aceite.
+3. A `k-task` para depois de 2 rodadas do verificador ou de 3 falhas do mesmo portão pelo mesmo motivo, e relata.
+4. As regras de verificação ocupam no máximo 3 linhas no `AGENTS.md`.
 
 ## Decisões
-<o quê / por quê / alternativa rejeitada, 2–6 linhas cada. Decisão ainda não aprovada é escrita como proposta.>
+- **`k-task` limpa, sem muitos loops, com os critérios definidos antes de começar.** Por quê: com os critérios
+  fechados na aprovação, a tarefa não precisa parar no meio. Decisão humana, 2026-12-21.
+- **Proposta (agente): teto de 3 tentativas para o mesmo portão vermelho pelo mesmo motivo.** Por quê: o toolkit
+  antigo não tinha teto para correção de portão, e ciclos de correção entravam no contexto da sessão a cada
+  chamada.
 
 ## Fora de escopo / questões em aberto
-<o que esta spec não cobre e o que ainda falta decidir.>
+- A tabela de portões de cada projeto é preenchida no próprio projeto; o toolkit traz o modelo vazio.
 
 <!-- Seções de plano: entram quando a spec vai para in-progress/ e saem na graduação.
 ## Plano de build

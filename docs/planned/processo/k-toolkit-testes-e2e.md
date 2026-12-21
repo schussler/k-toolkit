@@ -27,6 +27,7 @@ Não se aplica. As regras vivem no `test-author`, no `AGENTS.md` e na configura�
 | --- | --- |
 | Iteração e antes do commit | Só as jornadas afetadas pelo diff da tarefa, incluindo commits anteriores dela; o relato diz filtro, jornadas, contagem e resultado |
 | `acceptance-verifier` | Os E2E ligados aos critérios de jornada |
+| Antes de abrir o PR | Tudo o que o CI roda, inclusive a suíte E2E inteira se o CI a roda ([`k-toolkit-monitoramento-ci.md`](k-toolkit-monitoramento-ci.md)) |
 | CI | A suíte E2E inteira |
 
 - Sem jornada afetada, o E2E local é dispensado e a entrega diz por quê.
