@@ -11,7 +11,7 @@
       "id": "k-discover",
       "tipo": "skill",
       "estado": "nucleo",
-      "caminho": "template/.agents/skills/k-discover",
+      "caminho": ".agents/skills/k-discover",
       "origem": {
         "fonte": "schussler/k-toolkit"
       },
@@ -23,7 +23,7 @@
       "id": "k-task",
       "tipo": "skill",
       "estado": "nucleo",
-      "caminho": "template/.agents/skills/k-task",
+      "caminho": ".agents/skills/k-task",
       "origem": {
         "fonte": "schussler/k-toolkit"
       },
@@ -35,7 +35,7 @@
       "id": "k-pr",
       "tipo": "skill",
       "estado": "nucleo",
-      "caminho": "template/.agents/skills/k-pr",
+      "caminho": ".agents/skills/k-pr",
       "origem": {
         "fonte": "k0d3r-template (local)",
         "ref": "412efae",
@@ -50,7 +50,7 @@
       "id": "k-retro",
       "tipo": "skill",
       "estado": "nucleo",
-      "caminho": "template/.agents/skills/k-retro",
+      "caminho": ".agents/skills/k-retro",
       "origem": {
         "fonte": "schussler/k-toolkit"
       },
@@ -62,7 +62,7 @@
       "id": "test-author",
       "tipo": "agent",
       "estado": "nucleo",
-      "caminho": "template/.{claude,codex,opencode}/agents/test-author",
+      "caminho": ".claude/agents/test-author.md",
       "origem": {
         "fonte": "schussler/k-toolkit"
       },
@@ -74,7 +74,7 @@
       "id": "acceptance-verifier",
       "tipo": "agent",
       "estado": "nucleo",
-      "caminho": "template/.{claude,codex,opencode}/agents/acceptance-verifier",
+      "caminho": ".claude/agents/acceptance-verifier.md",
       "origem": {
         "fonte": "schussler/k-toolkit"
       },
@@ -86,7 +86,7 @@
       "id": "k-ui-design",
       "tipo": "skill",
       "estado": "opcional",
-      "caminho": "catalog/k-ui-design",
+      "caminho": ".agents/skills/k-ui-design",
       "quando": "Tela nova, mudança grande de layout ou implementação de referência visual.",
       "origem": {
         "fonte": "tech-leads-club/agent-skills",
@@ -105,7 +105,7 @@
       "id": "k-ui-review",
       "tipo": "skill",
       "estado": "opcional",
-      "caminho": "catalog/k-ui-review",
+      "caminho": ".agents/skills/k-ui-review",
       "quando": "Revisar código de interface contra as Web Interface Guidelines, quando a pessoa pede.",
       "origem": {
         "fonte": "tech-leads-club/agent-skills",
@@ -123,7 +123,7 @@
       "id": "accessibility",
       "tipo": "skill",
       "estado": "opcional",
-      "caminho": "catalog/accessibility",
+      "caminho": ".agents/skills/accessibility",
       "quando": "Critério que pede auditoria de acessibilidade além do que a k-ui-review cobre.",
       "origem": {
         "fonte": "affaan-m/ECC",
@@ -140,7 +140,7 @@
       "id": "k-e2e",
       "tipo": "skill",
       "estado": "opcional",
-      "caminho": "catalog/k-e2e",
+      "caminho": ".agents/skills/k-e2e",
       "quando": "Primeira suíte Playwright do projeto, page objects, configuração ou CI de E2E.",
       "origem": {
         "fonte": "affaan-m/ECC",
@@ -157,7 +157,7 @@
       "id": "security-reviewer",
       "tipo": "agent",
       "estado": "opcional",
-      "caminho": "catalog/security-reviewer",
+      "caminho": ".claude/agents/security-reviewer.md",
       "quando": "A spec toca autenticação, entrada de usuário, segredo ou dados pessoais: revisão no fim da k-task.",
       "origem": {
         "fonte": "affaan-m/ECC",
@@ -174,7 +174,7 @@
       "id": "k-security",
       "tipo": "skill",
       "estado": "opcional",
-      "caminho": "catalog/k-security",
+      "caminho": ".agents/skills/k-security",
       "quando": "A spec toca autenticação, entrada de usuário, segredo ou pagamento: checklist para quem implementa.",
       "origem": {
         "fonte": "affaan-m/ECC",
@@ -190,7 +190,7 @@
       "id": "k-scan",
       "tipo": "skill",
       "estado": "opcional",
-      "caminho": "catalog/k-scan",
+      "caminho": ".agents/skills/k-scan",
       "quando": "Auditar a configuração do Claude Code (agents, permissões, MCP) com o AgentShield.",
       "origem": {
         "fonte": "affaan-m/ECC",
@@ -207,7 +207,7 @@
       "id": "docker-patterns",
       "tipo": "skill",
       "estado": "opcional",
-      "caminho": "catalog/docker-patterns",
+      "caminho": ".agents/skills/docker-patterns",
       "quando": "Dockerfile, compose ou imagem de contêiner do projeto.",
       "origem": {
         "fonte": "affaan-m/ECC",
@@ -223,7 +223,7 @@
       "id": "deployment-patterns",
       "tipo": "skill",
       "estado": "opcional",
-      "caminho": "catalog/deployment-patterns",
+      "caminho": ".agents/skills/deployment-patterns",
       "quando": "Pipeline de deploy, rollback ou health check.",
       "origem": {
         "fonte": "affaan-m/ECC",

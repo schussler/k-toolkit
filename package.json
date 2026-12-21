@@ -1,19 +1,28 @@
 {
   "name": "@schussler/k-toolkit",
-  "version": "0.1.10",
+  "version": "0.2.0",
   "private": false,
+  "type": "module",
   "packageManager": "pnpm@11.10.0",
-  "description": "Esqueleto docs-first: ciclo de vida das specs e descrições de entrada para Claude Code, Codex e OpenCode.",
+  "description": "Toolkit docs-first mínimo para Claude Code, Codex e OpenCode: spec aprovada antes do código, testes antes da implementação.",
   "repository": "https://github.com/schussler/k-toolkit.git",
+  "license": "MIT",
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
   },
+  "bin": {
+    "k-toolkit": "bin/k-toolkit.mjs"
+  },
   "files": [
-    "AGENTS.md",
-    "CLAUDE.md",
-    "docs/",
-    ".claude/",
-    ".codex/",
-    ".opencode/"
-  ]
+    "bin/",
+    "template/",
+    "catalog/"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\"",
+    "check:size": "node scripts/check-size.mjs"
+  }
 }

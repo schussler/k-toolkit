@@ -29,7 +29,7 @@ Busque em `.agents/k-toolkit/catalog.json` pela **descrição e adaptação**, n
 | O catálogo diz | A retro propõe |
 | --- | --- |
 | Item `nucleo` que cobre | Usá-lo: nome e onde está. A falha foi de descoberta, não de ferramenta. |
-| Item `opcional` ou `stack` que cobre | Instalar: `npx k-toolkit init --with <id>`. |
+| Item `opcional` que cobre | Instalar com o comando do topo de `.agents/k-toolkit/sugeriveis.md`. |
 | `candidato` que cobre | Promover: a entrada já tem fonte, ref e licença; diga por que o gatilho do `motivo` agora vale. |
 | `rejeitado` que cobre | Repetir o `motivo`; só repropor se o motivo não vale mais, e dizer por quê. |
 | Nada | Ir ao passo 3, dizendo que o catálogo foi consultado. |

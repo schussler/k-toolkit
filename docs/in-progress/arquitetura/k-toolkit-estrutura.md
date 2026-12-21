@@ -83,6 +83,25 @@ apagado.
   guarda quais, para o `remove` tirar só elas; o `opencode.jsonc` só é escrito quando não existe; o `.gitignore`
   ganha a linha `.env` quando falta, e o `remove` não a tira, porque tirá-la exporia segredos. Decisão do agente
   na implementação, 2026-12-21.
+- **Arquivo do projeto no caminho de um arquivo do toolkit faz o `init` parar sem escrever nada**; com config do
+  OpenCode já existente (`opencode.json(c)` na raiz ou em `.opencode/`), o `init` não escreve a sua e avisa que o
+  bloqueio do OpenCode não foi instalado. Decisão do agente na implementação, 2026-12-21.
+- **`update` troca só o que o projeto não editou**; o editado fica e é listado, e o que saiu do pacote sai do
+  projeto se não foi editado. O `remove` continua apagando os editados. Decisão do agente na implementação,
+  2026-12-21.
+- **O comando de instalação vai fixado na versão** no topo do `sugeriveis.md`
+  (`npx @schussler/k-toolkit@<versão> init --with <id>`), e as skills apontam para ele. Por quê: `npx k-toolkit`
+  sem escopo resolveria um pacote homônimo do npm público, rodado sem a pessoa olhar; e a versão fixa evita um
+  item opcional mais novo que o núcleo. Decisão do agente na implementação, 2026-12-21.
+- **O `remove` recusa manifesto com caminho fora do projeto ou em `docs/`, `AGENTS.md` e `CLAUDE.md`**, e pede
+  confirmação lida da entrada (`--yes` dispensa); sem resposta, não apaga. Decisão do agente na implementação,
+  2026-12-21.
+- **O `acceptance-verifier` do Codex sai sem `sandbox_mode = "read-only"`**: ele roda os testes, que escrevem
+  cache e relatório em disco; a proibição de editar fica no texto, como nos outros harnesses ela fica também nas
+  ferramentas. Decisão do agente na implementação, 2026-12-21.
+- **Limite de tamanho:** `SKILL.md` do núcleo com até 100 linhas; agent com até 40 linhas de corpo, sem o
+  frontmatter (no Codex, o `developer_instructions`). Itens do catálogo ficam fora. Decisão do agente na
+  implementação, 2026-12-21.
 
 ## Fora de escopo / questões em aberto
 - Configuração de MCP (Context7, Playwright) fica fora do pacote mínimo; cada pessoa usa a do próprio harness.

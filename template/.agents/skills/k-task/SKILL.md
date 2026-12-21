@@ -24,7 +24,7 @@ critérios aprovados.
 
 ## Construir
 
-1. Instale as skills aprovadas na spec ou no plano (`npx k-toolkit init --with <id>`), num commit só. Não
+1. Instale os itens aprovados na spec ou no plano com o comando do topo de `sugeriveis.md`, num commit só. Não
    sugira outras.
 2. **Por fatia:**
    - via spec: chame o `test-author` com só `Spec: <caminho>. Fatia: <nome>.` e espere o relatório antes de
