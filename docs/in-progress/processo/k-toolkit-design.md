@@ -60,9 +60,6 @@ Não se aplica.
 - Projeto sem design system: a `k-ui-design` propõe uma direção e pergunta; sem ela instalada, a decisão visual vira
   pergunta na `k-discover`.
 
-<!-- Seções de plano: entram quando a spec vai para in-progress/ e saem na graduação.
 ## Plano de build
-### Escopo e fatias
-### Definição de pronto
-### Feito vs pendente
--->
+Implementada junto com as outras 9 specs do toolkit mínimo; fatias, definição de pronto e andamento em
+[`k-toolkit-estrutura.md` › Plano de build](../arquitetura/k-toolkit-estrutura.md#plano-de-build).

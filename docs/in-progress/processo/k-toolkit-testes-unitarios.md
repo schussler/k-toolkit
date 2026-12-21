@@ -92,9 +92,6 @@ Teste não usa dado pessoal real nem credencial real; fixtures usam dados fictí
 - A economia do formato novo não foi medida; confirmar numa corrida real.
 - Exemplos de estrutura (AAA) e de nomes de teste saem do núcleo.
 
-<!-- Seções de plano: entram quando a spec vai para in-progress/ e saem na graduação.
 ## Plano de build
-### Escopo e fatias
-### Definição de pronto
-### Feito vs pendente
--->
+Implementada junto com as outras 9 specs do toolkit mínimo; fatias, definição de pronto e andamento em
+[`k-toolkit-estrutura.md` › Plano de build](../arquitetura/k-toolkit-estrutura.md#plano-de-build).

@@ -42,9 +42,6 @@ O corpo não leva segredo, token nem dado pessoal (ids são aceitos).
 ## Fora de escopo / questões em aberto
 - O `pull_request_template.md` atual pode ficar como está ou sair, já que a `k-pr` escreve o corpo inteiro.
 
-<!-- Seções de plano: entram quando a spec vai para in-progress/ e saem na graduação.
 ## Plano de build
-### Escopo e fatias
-### Definição de pronto
-### Feito vs pendente
--->
+Implementada junto com as outras 9 specs do toolkit mínimo; fatias, definição de pronto e andamento em
+[`k-toolkit-estrutura.md` › Plano de build](../arquitetura/k-toolkit-estrutura.md#plano-de-build).

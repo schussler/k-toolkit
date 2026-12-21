@@ -69,9 +69,6 @@ Actions por SHA, mantidos pelo Dependabot (só `github-actions`).
 ## Fora de escopo / questões em aberto
 - O desenho do instalador mínimo (`init`, `update`, `remove`): spec de estrutura.
 
-<!-- Seções de plano: entram quando a spec vai para in-progress/ e saem na graduação.
 ## Plano de build
-### Escopo e fatias
-### Definição de pronto
-### Feito vs pendente
--->
+Implementada junto com as outras 9 specs do toolkit mínimo; fatias, definição de pronto e andamento em
+[`k-toolkit-estrutura.md` › Plano de build](k-toolkit-estrutura.md#plano-de-build).

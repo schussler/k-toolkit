@@ -67,15 +67,59 @@ apagado.
 - **O `remove` mantém o `AGENTS.md` e apaga os arquivos editados.** O `AGENTS.md` guarda a stack e a tabela de
   portões do projeto; uma skill editada continua sendo do toolkit e sai. Decisão humana, 2026-12-21. Alternativas
   rejeitadas: apagar o `AGENTS.md`; manter os editados, como o `remove` antigo.
-- **Proposta (agente): o `CLAUDE.md` fica junto com o `AGENTS.md`.** Ele só importa o `AGENTS.md`; sem ele, o
+- **o `CLAUDE.md` fica junto com o `AGENTS.md`.** Aprovado pela pessoa com o "pode desenvolver", 2026-12-21. Ele só importa o `AGENTS.md`; sem ele, o
   Claude Code deixa de ler o acordo que ficou.
 
-## Fora de escopo / questões em aberto
-- Onde fica o `catalog.json` no pacote e como a `k-discover` lê só os itens sugeríveis.
+- **`init --with <id>` instala itens opcionais do catálogo**, e o `remove` os desinstala junto. Por quê: a `k-task`
+  instala as skills aprovadas na spec, e a estrutura só previa `init/update/remove`. Decisão do agente na
+  implementação, 2026-12-21.
+- **O catálogo vai para `.agents/k-toolkit/`**: `catalog.json` completo (para a `k-retro`) e `sugeriveis.md`, a
+  lista curta (id e "quando usar") que o instalador gera para a `k-discover` e a `k-task`. Por quê: dado um JSON,
+  o modelo lê o arquivo inteiro. Decisão do agente na implementação, 2026-12-21.
+- **Skills de stack fora do pacote mínimo**, com linha no backlog. Por quê: "bem enxuto". Decisão do agente na
+  implementação, 2026-12-21.
+- **O `init` não sobrescreve o que o projeto já tem**: `AGENTS.md`, `CLAUDE.md` e `docs/` só são escritos quando
+  não existem; no `.claude/settings.json` existente, só as entradas de `deny` são acrescentadas, e o manifesto
+  guarda quais, para o `remove` tirar só elas; o `opencode.jsonc` só é escrito quando não existe; o `.gitignore`
+  ganha a linha `.env` quando falta, e o `remove` não a tira, porque tirá-la exporia segredos. Decisão do agente
+  na implementação, 2026-12-21.
 
-<!-- Seções de plano: entram quando a spec vai para in-progress/ e saem na graduação.
+## Fora de escopo / questões em aberto
+- Configuração de MCP (Context7, Playwright) fica fora do pacote mínimo; cada pessoa usa a do próprio harness.
+
 ## Plano de build
+
 ### Escopo e fatias
+Uma implementação para as 10 specs do toolkit mínimo, nesta ordem, um commit por fatia:
+
+1. **Pacote separado do repositório:** `template/` (o que vai para o projeto: `AGENTS.md` modelo com as regras
+   das specs e a tabela de portões com coluna "CI", `CLAUDE.md`, árvore `docs/` vazia com o template de spec) e
+   `catalog/` (itens opcionais e `catalog.json`). O `AGENTS.md` da raiz continua sendo o do repositório do
+   toolkit, com os 3 portões reais.
+2. **Skills do núcleo** em `template/.agents/skills/`: `k-discover`, `k-task`, `k-pr` (enxuta) e `k-retro`, cada uma
+   com no máximo ~100 linhas.
+3. **2 agents × 3 harnesses** (`.claude/agents/*.md`, `.codex/agents/*.toml`, `.opencode/agents/*.md`), cada um
+   com no máximo ~40 linhas, e os comandos do OpenCode.
+4. **Bloqueio de comandos por harness:** `.claude/settings.json`, `.codex/rules/k-toolkit.rules`,
+   `.opencode/opencode.jsonc`.
+5. **Catálogo:** `catalog.json` e o conteúdo dos itens opcionais (`k-ui-design`, `k-ui-review`, `accessibility`,
+   `k-e2e`, `security-reviewer`, `k-security`, `k-scan`, `docker-patterns`, `deployment-patterns`), copiados de
+   `00ce7d4` com os `LICENSE.upstream`.
+6. **Instalador** `bin/k-toolkit.mjs` (`init [--with]`, `update`, `remove`) com manifesto e testes `node --test`
+   em diretórios temporários.
+7. **CI:** `pull-request.yml`, `publish.yml` por tag, `dependabot.yml`; `package.json` e `pnpm-lock.yaml`.
+
 ### Definição de pronto
+- Os critérios de aceite das 10 specs, conferidos por teste ou execução, ou declarados como não conferidos.
+- Os 3 portões verdes localmente, com o código de saída.
+- `init` → `remove` num diretório descartável deixa só `docs/`, `AGENTS.md`, `CLAUDE.md` e o que já existia.
+- Resultado por harness: `passou`, `falhou` ou `não testado`.
+
 ### Feito vs pendente
--->
+- [ ] Fatia 1 — pacote separado
+- [ ] Fatia 2 — skills do núcleo
+- [ ] Fatia 3 — agents
+- [ ] Fatia 4 — bloqueio de comandos
+- [ ] Fatia 5 — catálogo
+- [ ] Fatia 6 — instalador
+- [ ] Fatia 7 — CI

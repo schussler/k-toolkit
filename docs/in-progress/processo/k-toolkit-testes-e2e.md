@@ -71,9 +71,6 @@ E2E não usa conta real de pessoa nem dado de produção; roda contra ambiente l
 - O valor da espera curta da fase vermelha (2 s é exemplo) se decide na primeira corrida.
 - Nenhuma economia do formato novo foi medida.
 
-<!-- Seções de plano: entram quando a spec vai para in-progress/ e saem na graduação.
 ## Plano de build
-### Escopo e fatias
-### Definição de pronto
-### Feito vs pendente
--->
+Implementada junto com as outras 9 specs do toolkit mínimo; fatias, definição de pronto e andamento em
+[`k-toolkit-estrutura.md` › Plano de build](../arquitetura/k-toolkit-estrutura.md#plano-de-build).

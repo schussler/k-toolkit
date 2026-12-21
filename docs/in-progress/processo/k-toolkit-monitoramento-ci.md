@@ -32,15 +32,12 @@ Não se aplica.
 ## Decisões
 - **Antes de abrir o PR, rodar localmente os testes mínimos que o CI roda.** Decisão humana, 2026-12-21.
   Alternativa rejeitada: só acompanhar o CI depois do push.
-- **Proposta (agente): "rodei os portões locais" e "o CI vai passar" são afirmações diferentes.** Se o CI roda um
+- **"rodei os portões locais" e "o CI vai passar" são afirmações diferentes.** Aprovado pela pessoa com o "pode desenvolver", 2026-12-21. Se o CI roda um
   portão que a tabela não lista, a tabela está incompleta e ganha a linha.
 
 ## Fora de escopo / questões em aberto
 - Acompanhar o CI depois do push (`gh pr checks --watch`) e relatar o resultado: não decidido.
 
-<!-- Seções de plano: entram quando a spec vai para in-progress/ e saem na graduação.
 ## Plano de build
-### Escopo e fatias
-### Definição de pronto
-### Feito vs pendente
--->
+Implementada junto com as outras 9 specs do toolkit mínimo; fatias, definição de pronto e andamento em
+[`k-toolkit-estrutura.md` › Plano de build](../arquitetura/k-toolkit-estrutura.md#plano-de-build).

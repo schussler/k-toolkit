@@ -75,9 +75,6 @@ Não se aplica.
   `effect`); a versão anterior usava o mapa `permission: { bash: { "<padrão>": "deny" } }`. O spike de 2026-12-06
   já tinha achado essa divergência. O instalador escreve o formato da versão suportada, a fixar na implementação.
 
-<!-- Seções de plano: entram quando a spec vai para in-progress/ e saem na graduação.
 ## Plano de build
-### Escopo e fatias
-### Definição de pronto
-### Feito vs pendente
--->
+Implementada junto com as outras 9 specs do toolkit mínimo; fatias, definição de pronto e andamento em
+[`k-toolkit-estrutura.md` › Plano de build](k-toolkit-estrutura.md#plano-de-build).

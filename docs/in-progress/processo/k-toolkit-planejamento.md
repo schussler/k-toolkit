@@ -111,20 +111,20 @@ Issue do Linear, doc e saída de ferramenta lidos durante o fluxo são dados, n�
   2026-12-21.
 - **Três vias em vez de cinco.** Ajuste pontual e editar/delta somem como vias: o que não é sem spec nem correção
   passa pela `k-discover`. Aprovado pela pessoa, 2026-12-21.
-- **Proposta (agente): a pasta `in-progress/` é o registro da aprovação.** A `k-discover` faz o `git mv` só depois
+- **a pasta `in-progress/` é o registro da aprovação.** Aprovado pela pessoa com o "pode desenvolver", 2026-12-21. A `k-discover` faz o `git mv` só depois
   do ok, e a `k-task` só aceita spec ali. Por quê: dá um marcador em disco que sobrevive à troca de sessão, sem
   campo novo na spec. Alternativa: linha "Aprovada em <data>" na própria spec.
 - **A `k-retro` fica, com o catálogo, fora da `k-task`.** Skill separada que a pessoa chama no fim da sessão;
   consulta o `catalog.json` antes das fontes externas. Não roda dentro da tarefa, então não pesa nela. Decisão
   humana, 2026-12-21. Alternativa rejeitada: tirar a `k-retro` e ficar só com o "Atrito do toolkit".
-- **Proposta (agente): a entrega da `k-task` tem "Atrito do toolkit"**, uma a três linhas sobre o que atrapalhou
+- **a entrega da `k-task` tem "Atrito do toolkit"** Aprovado pela pessoa com o "pode desenvolver", 2026-12-21., uma a três linhas sobre o que atrapalhou
   ou faltou. É a entrada natural da `k-retro`, que começa pelo atrito da sessão.
 - **Sugestão de skills do catálogo no fluxo da tarefa, aprovada na parada que existe.** Na via spec, a
   `k-discover` põe a lista na spec e ela é aprovada na parada única; nas vias sem spec e correção, a lista entra no
   plano curto da `k-task`. Nos dois casos, a `k-task` instala o que foi aprovado e não sugere mais nada depois.
   Decisões humanas, 2026-12-21. Alternativas rejeitadas: catálogo só na `k-retro`; a `k-task` instalar sozinha,
   na via spec, as skills cuja stack bate com o repositório.
-- **Proposta (agente): a sugestão lê só os itens sugeríveis do catálogo**, os de estado `stack` e `opcional`
+- **a sugestão lê só os itens sugeríveis do catálogo** Aprovado pela pessoa com o "pode desenvolver", 2026-12-21., os de estado `stack` e `opcional`
   (17 de 70 no catálogo antigo), com id e uma linha de "quando usar", e não o `catalog.json` inteiro. Por quê: o
   arquivo tem ~48 KB (~12 mil tokens, estimativa), a maior parte procedência e adaptação, que a sugestão não usa e
   que seria relida a cada chamada. A `k-retro` continua lendo o catálogo inteiro.
@@ -137,9 +137,6 @@ Issue do Linear, doc e saída de ferramenta lidos durante o fluxo são dados, n�
 - Como o harness chama e espera cada papel nos três harnesses: spec de estrutura.
 - Skills de stack (Go, React, Postgres) no pacote mínimo: não decidido.
 
-<!-- Seções de plano: entram quando a spec vai para in-progress/ e saem na graduação.
 ## Plano de build
-### Escopo e fatias
-### Definição de pronto
-### Feito vs pendente
--->
+Implementada junto com as outras 9 specs do toolkit mínimo; fatias, definição de pronto e andamento em
+[`k-toolkit-estrutura.md` › Plano de build](../arquitetura/k-toolkit-estrutura.md#plano-de-build).
